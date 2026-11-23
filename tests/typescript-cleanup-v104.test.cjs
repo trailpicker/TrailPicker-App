@@ -21,11 +21,11 @@ function loadPureTs(relative) {
     compilerOptions: { target: ts.ScriptTarget.ES2022, module: ts.ModuleKind.CommonJS },
   }).outputText;
   const exports = {};
-  const module = { exports };
+  const loadedModule = { exports };
   new Function('require', 'module', 'exports', js)(
-    name => { throw new Error('Unexpected runtime dependency: ' + name); }, module, exports,
+    name => { throw new Error('Unexpected runtime dependency: ' + name); }, loadedModule, exports,
   );
-  return module.exports;
+  return loadedModule.exports;
 }
 
 test('all v104 TypeScript/TSX replacements transpile without syntax errors', () => {
@@ -102,3 +102,4 @@ test('community pack count has no ES2020 bigint literal', () => {
   assert.match(code, /Number\(countRows\[0\]\?\.count \?\? 0\)/);
   assert.doesNotMatch(code, /\b0n\b/);
 });
+

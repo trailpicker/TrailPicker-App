@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {auditFuelPlan} from '../lib/fuel-audit.ts';
-import {projectFuelPlan,validateFuelPlan} from '../lib/fuel-system.ts';
+import {validateFuelPlan} from '../lib/fuel-system.ts';
 import {emptyFoodPlan} from '../lib/food-plan.ts';
 import {exportFuelPlanCsv,exportPackCsv,printableTripHtml} from '../lib/trip-resources-export.ts';
 
@@ -129,4 +129,5 @@ test('audit does not invent meal-day mismatch when meal roster was not supplied'
   const c=context();delete c.meals;
   assert.ok(!codes(p,c).includes('meal-day-mismatch'));
 });
+
 

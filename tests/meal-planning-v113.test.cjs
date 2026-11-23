@@ -1,9 +1,5 @@
 const {test}=require('node:test');const assert=require('node:assert/strict');const fs=require('node:fs');const path=require('node:path');const ts=require('typescript');
-const root=path.resolve(__dirname,'..');function load(file,deps={}){
- const {outputText,diagnostics}=ts.transpileModule(fs.readFileSync(path.join(root,file),'utf8'),{fileName:file,compilerOptions:{target:ts.ScriptTarget.ES2020,module:ts.ModuleKind.CommonJS}});
- assert.deepEqual(diagnostics?.filter(d=>d.category===ts.DiagnosticCategory.Error)??[],[]);
- const mod={exports:{}};new Function('require','module','exports',outputText)(name=>{if(name in deps)return deps[name];throw Error('Missing '+name);},mod,mod.exports);return mod.exports;
-}
+const root=path.resolve(__dirname,'..');const {loadSource:load} = require('./helpers/load-source.cjs');
 const estimate=load('lib/food-planning-estimate.ts');const model=load('lib/food-plan.ts',{'./food-planning-estimate':estimate});const inventory=load('lib/food-inventory.ts',{'./food-plan':model});const meals=load('lib/meal-planning.ts',{'./food-plan':model,'./food-inventory':inventory});
 let counter=0;const uid=()=>`v113-${++counter}`;
 const days=['a','b','c','d','e','f','g'].map((id,i)=>({id,date:new Date(Date.UTC(2026,10,15+i))}));const dayIds=days.map(d=>d.id);
@@ -37,4 +33,5 @@ test('no-cook and heated requirements produce a conflict warning',()=>{assert.ok
 test('scenario comparison reports pack mass with actual planned supply',()=>{const p=event(base(),'rice',100),compare=meals.compareMealScenarios(p,dayIds,[],[])[0];assert.ok(compare.peakKnownPackGrams>=compare.knownFoodGrams);assert.equal(compare.knownFoodGrams,300);assert.equal(compare.endKnownPackGrams,model.projectFoodPlan(p,dayIds,[],0,0).days.at(-1).packEndKnownGrams);});
 test('day deletion and duplication handlers process repeat bounds',()=>{const content=fs.readFileSync(path.join(root,'lib/trip-planner-actions.ts'),'utf8'),duplicator=fs.readFileSync(path.join(root,'app/build/actions.ts'),'utf8');for(const token of ['keptRepeatRules','skipDayIds','firstDayId','lastDayId'])assert.ok(content.includes(token));for(const token of ['phase7.mealRepeats','skipDayIds: rule.skipDayIds.map','sourceToNewDay.get(rule.firstDayId)'])assert.ok(duplicator.includes(token));});
 test('UI includes named participants, repeat exceptions, templates, warnings and comparisons',()=>{const ui=fs.readFileSync(path.join(root,'components/builder/MealPlanningSection.tsx'),'utf8');for(const token of ['Trip participants','participantIds','Per hiker','Repeat this meal','Skip specific days','Compare alternatives','Peak consumable pack mass','Preparation requirements','Add ingredient from inventory','Use route-based suggestion'])assert.ok(ui.includes(token),token);});
+
 

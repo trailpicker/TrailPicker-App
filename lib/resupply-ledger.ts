@@ -16,7 +16,6 @@ export type ResupplyLedgerReceipt={eventId:string;lineId:string;category:'water'
 export type UnifiedLedgers={water?:WaterPlan;fuel?:FuelPlan;issues:ResupplyLedgerIssue[];receipts:ResupplyLedgerReceipt[];
   /** If true, the water forecast is only a known lower bound, not an exact amount. */
   waterQuantityUncertain:boolean};
-const rounded=(n:number)=>Math.round((n+Number.EPSILON)*1000)/1000;
 const statusActive=(e:ResupplyEvent)=>!['draft','missed','cancelled'].includes(e.status);
 /** Planned receipts are forecasts; collected/partial require explicit received quantities. */
 export function resupplyReceipt(e:ResupplyEvent,l:ResupplyLine):number|null{
@@ -163,4 +162,5 @@ export function assertResupplyLedgerLinks(plan:ResupplyPlan|undefined,water:Wate
   if(resolved.water)validateWaterPlan(resolved.water,dayIds,stops);
   if(resolved.fuel)validateFuelPlan(resolved.fuel,dayIds,stops.map(s=>s.id));
 }
+
 

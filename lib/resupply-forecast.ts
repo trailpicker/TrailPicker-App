@@ -6,9 +6,9 @@
  * water and fuel timelines are not globally time-synchronized; don't claim an
  * exact carried mass at an itinerary stop or time of day.
  */
-import type {FoodPlan,FoodForecast} from './food-plan';
+import type { FoodPlan } from './food-plan';
 import {projectFoodPlan} from './food-plan';
-import {materializeResupplyLedgers, type ResupplyLedgerStop, type UnifiedLedgers} from './resupply-ledger';
+import { materializeResupplyLedgers, type ResupplyLedgerStop } from './resupply-ledger';
 import {projectFuelPlan} from './fuel-system';
 import {projectWaterPlan} from './water-system';
 import type {ResupplyPlan,ResupplyEvent,ResupplyScenario} from './resupply-plan';
@@ -207,4 +207,5 @@ export function compareResupplyScenario(foodPlan:FoodPlan,scenario:ResupplyScena
   return {scenario,baseline,alternative,comparisonValid,
     maxMassDifferenceGrams:!comparisonValid||a===null||b===null?null:round(a-b),warnings};
 }
+
 

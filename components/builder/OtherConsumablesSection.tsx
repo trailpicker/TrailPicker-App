@@ -230,7 +230,7 @@ export default function OtherConsumablesSection({
             <div className="space-y-2 rounded-lg border border-gray-100 bg-gray-50 p-3 text-xs text-gray-700">
               <label className="flex items-center gap-2"><input type="checkbox" className="accent-green-800" checked={s.countContentsInPack} onChange={e=>update(s.id,{countContentsInPack:e.target.checked})}/>Count contents toward carried weight</label>
               <label className="flex items-center gap-2"><input type="checkbox" className="accent-green-800" disabled={!!s.linkedGearItemId} checked={s.countTareInPack} onChange={e=>update(s.id,{countTareInPack:e.target.checked})}/>Count empty packaging weight separately</label>
-              <p className="leading-5 text-gray-500">When packaging is linked to a Builder item, its tare is counted in Builder, not here. If the Builder item's weight already includes the full contents, uncheck contents too. Missing mass is never assumed to be zero in the completeness indicator.</p>
+              <p className="leading-5 text-gray-500">When packaging is linked to a Builder item, its tare is counted in Builder, not here. If the Builder item&apos;s weight already includes the full contents, uncheck contents too. Missing mass is never assumed to be zero in the completeness indicator.</p>
             </div>
             <label className={label}>Notes
               <textarea className={field} rows={2} maxLength={500} value={s.notes??''} placeholder="Optional details" onChange={e=>update(s.id,{notes:e.target.value})}/>
@@ -327,3 +327,4 @@ export default function OtherConsumablesSection({
     {mass.hasUnknownMass&&<div className="flex items-start gap-2 rounded-lg border border-amber-200 bg-amber-50 p-3 text-xs text-amber-900"><AlertTriangle aria-hidden="true" className="h-4 w-4 shrink-0"/>At least one carried supply has an unknown quantity or mass. Displayed weight is a known subtotal, not a complete estimate.</div>}
   </div>;
 }
+

@@ -14,7 +14,7 @@ function cleanTemplates(raw: unknown, max: number): FoodTemplate[] {
   if (!Array.isArray(raw) || raw.length>max) throw Error(`Too many foods (maximum ${max}).`);
   const uniqueIds=raw.map((_: unknown,i: number) => `import-${i}`);
   const plan={...emptyFoodPlan(),foods:raw.map((entry: unknown,i: number) => ({...(typeof entry === 'object' && entry!==null && !Array.isArray(entry) ? entry : {}),id:uniqueIds[i]}))};
-  return validateFoodPlan(plan,[],[]).foods.map(({id,...item}) => item);
+  return validateFoodPlan(plan,[],[]).foods.map(({id,...item}) => {void id;return item;});
 }
 export function readFoodLibraryJSON(json: string): FoodLibrary {
   if (json.length>MAX_LIBRARY_BYTES) throw Error('Food library file is too large (5 MB maximum).');
@@ -38,7 +38,7 @@ export function foodFromTemplate(entry: FoodTemplate, id: string): FoodItem {
 }
 /** Intentional inventory-only transfer. Excludes meals, resupplies and other consumables. */
 export function exportFoodInventoryJSON(foods: readonly FoodItem[]): string {
-  return JSON.stringify({type:'trailpicker-food-inventory',version:INVENTORY_EXPORT_VERSION,foods:foods.map(({id,...food})=>food)},null,2);
+  return JSON.stringify({type:'trailpicker-food-inventory',version:INVENTORY_EXPORT_VERSION,foods:foods.map(({id,...food})=>{void id;return food;})},null,2);
 }
 export function readFoodInventoryJSON(json: string): FoodTemplate[] {
   if (json.length>MAX_INVENTORY_BYTES) throw Error('Inventory file exceeds the 250 KB limit.');
@@ -225,3 +225,4 @@ export function applyFoodImport(
 export function templateKeyForImport(f:FoodTemplate):string {
   return `${normalizeFoodName(f.name)}\u0000${f.unitType??'item'}\u0000${normalizeFoodName(f.customUnit??'')}`;
 }
+

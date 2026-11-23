@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { computeRouteMetrics } from "../lib/route-metrics.ts";
 import { parseRouteResponse, validTrailSegment, usableTrailSegment } from "../lib/trail-routing.ts";
 
-const a = [49.2, -123.2], b = [49.21, -123.19], c = [49.22, -123.18], d = [49.23, -123.17];
+const a = [49.2, -123.2], b = [49.21, -123.19], c = [49.22, -123.18];
 const waypoint = (id, coords, dayId = "day1") => ({id, name:id, lat:coords[0], lng:coords[1], elevationM:null, kind:"waypoint", dayId});
 function leg(toId, start, end, distanceM, elevationsM, ascentM = 100, descentM = 25) {
   return {toId,geometry:[start,end],distanceM,elevationsM,ascentM,descentM,source:"openrouteservice"};
@@ -128,4 +128,5 @@ test("vertical elevation peaks survive simplification of a nearly straight mappe
   assert.ok(parsed.elevationsM.length <= 400);
   assert.ok(Math.max(...parsed.elevationsM) > 795, "The summit must not be erased by XY-only decimation");
 });
+
 

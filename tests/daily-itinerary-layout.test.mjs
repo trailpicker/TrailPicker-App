@@ -34,13 +34,14 @@ test('forecast uses an accessible expandable row and the same WeatherPanel', () 
 });
 
 test('spacing is balanced around later day separators', () => {
-  assert.match(daySection, /index === 0 \? "pt-1" : "pt-6"/);
-  assert.match(daySection, /min-w-0 pb-6/);
+  assert.match(daySection, /index === 0 \? "pt-1" : "pt-4"/);
+  assert.match(daySection, /rounded-lg pb-4/);
   assert.doesNotMatch(daySection, /first:pt-1/);
 });
 
-test('only adjacent days get dividers; Unassigned stops never get an extra top line', () => {
+test('days use whitespace instead of obsolete divider lines, with a distinct Unassigned section', () => {
   assert.doesNotMatch(component, /className="divide-y divide-gray-200/);
-  assert.match(component, /index > 0 \? "border-t border-gray-200" : ""/);
-  assert.match(component, /\{unassigned\.length > 0 && \(\s*<section className="mt-3 rounded-xl border border-amber-200 bg-amber-50\/40 p-4"/);
+  assert.doesNotMatch(component, /index > 0 \? "border-t border-gray-200" : ""/);
+  assert.match(component, /\{unassigned\.length > 0 && \(\s*<section className="mt-5 rounded-xl border border-amber-200 bg-amber-50\/40 p-4"/);
 });
+

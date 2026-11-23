@@ -1,7 +1,7 @@
 /** Fuel / Meal Planning bridge. All quantities are advisory until a consume event is created.
  * No manufacturer compatibility, rate, cooking method or water temperature is inferred.
  */
-import type {FoodPlan,MealEvent} from './food-plan';
+import type { FoodPlan } from './food-plan';
 import {mealServingCount} from './meal-planning';
 import type {FuelEvent,FuelPlan,FuelStove,FuelSupply} from './fuel-system';
 import {projectFuelPlan} from './fuel-system';
@@ -151,3 +151,4 @@ export function scheduleMealFuel(food:Pick<FoodPlan,'mealEvents'|'mealParticipan
     mealEventId,...(budget?.stoveId?{stoveId:budget.stoveId}:{})};
   return {...fuel,events:[...(fuel.events??[]),event]};
 }
+

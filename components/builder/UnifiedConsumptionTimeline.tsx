@@ -1,7 +1,7 @@
 "use client";
 
 import {useMemo,useState} from "react";
-import {AlertTriangle,ChevronDown,ChevronUp,Clock3,Info,Layers3,Search} from "lucide-react";
+import { AlertTriangle, ChevronDown, ChevronUp, Info, Layers3, Search } from "lucide-react";
 import type {FoodPlan} from "@/lib/food-plan";
 import {normalizeConsumablesTimeline,type UnifiedCategory,type UnifiedEvent} from "@/lib/unified-consumables";
 import type {ResupplyLedgerStop} from "@/lib/resupply-ledger";
@@ -64,7 +64,7 @@ export default function UnifiedConsumptionTimeline({plan,days,route}:{plan:FoodP
         </label>
       </div>
       <p className="flex items-start gap-2 rounded-lg bg-blue-50 px-3 py-2 text-xs leading-5 text-blue-900"><Info className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true"/>
-        Each system's ledger order is preserved. Rows across different systems are grouped for inspection, not presented as a verified clock sequence. Precise cross-system ordering is part of the next forecasting stages.</p>
+        Each system&apos;s ledger order is preserved. Rows across different systems are grouped for inspection, not presented as a verified clock sequence. Precise cross-system ordering is part of the next forecasting stages.</p>
       <div className="space-y-4">
         {shownDays.map(day=>{
           const list=matches.filter(e=>e.dayId===day.dayId);
@@ -114,3 +114,4 @@ export default function UnifiedConsumptionTimeline({plan,days,route}:{plan:FoodP
     </div>}
   </section>;
 }
+

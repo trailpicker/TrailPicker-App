@@ -2,10 +2,7 @@
  * Templates carry no transaction IDs, receipts, ledger positions or group ownership.
  * Participant allocation is advisory and must never mint Food/Water/Fuel transactions.
  */
-import type {
-  ResupplyAllocation,ResupplyChecklistItem,ResupplyEvent,ResupplyLine,
-  ResupplyPackageTemplate,ResupplyPlan
-} from './resupply-plan';
+import type { ResupplyChecklistItem, ResupplyEvent, ResupplyLine, ResupplyPlan } from './resupply-plan';
 
 const round=(value:number)=>Math.round((value+Number.EPSILON)*1000)/1000;
 const active=(event:ResupplyEvent)=>!['draft','missed','cancelled'].includes(event.status);
@@ -113,3 +110,4 @@ export function pruneResupplyParticipants(plan:ResupplyPlan,validIds:ReadonlySet
     ...(line.allocations?{allocations:line.allocations.filter(a=>validIds.has(a.participantId))}:{})
   }))}))};
 }
+

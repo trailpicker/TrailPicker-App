@@ -35,7 +35,7 @@ test('GPX import retains size validation, preview, day assignment, replacement c
   assert.match(toolbar, /window\.confirm/);
   assert.match(toolbar, /will not be stored until you click Save route/);
   assert.match(toolbar, /window\.dispatchEvent\(new CustomEvent\(GPX_TOOLBAR_IMPORT/);
-  assert.match(route, /const accepted = replaceFromGpx\(detail\.points\)/);
+  assert.match(route, /const accepted = replaceFromGpxRef\.current\(detail\.points\)/);
   assert.match(route, /setEditing\(true\)/);
   assert.match(route, /function save\(\)/);
 });
@@ -67,3 +67,4 @@ test('Route Analysis no longer hosts duplicate GPX controls or accordion', () =>
   assert.doesNotMatch(route, /onImport=\{replaceFromGpx\}/);
   assert.match(route, /onSave=\{save\}/);
 });
+

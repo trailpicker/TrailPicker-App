@@ -4,12 +4,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const { stripTypeScriptTypes } = require('node:module');
 const root = path.resolve(__dirname, '..');
-function load(rel, mocks = {}) {
-  let js = stripTypeScriptTypes(fs.readFileSync(path.join(root, rel), 'utf8'));
-  const names = [...js.matchAll(/export (?:async )?function (\w+)|export const (\w+)/g)].map(m=>m[1]||m[2]);
-  js = js.replace(/import\s+\{([^}]+)\}\s+from\s+["']([^"']+)["'];/g, (_,imports,spec)=>`const {${imports}} = require(${JSON.stringify(spec)});`).replace(/export /g, '');
-  return new Function('require', js+`\nreturn {${names.join(',')}};`)(key => key in mocks ? mocks[key] : require(key));
-}
+const {loadSource:load} = require('./helpers/load-source.cjs');
 const arrangements = load('lib/trip-arrangements.ts');
 const resources = load('lib/trip-resources.ts', {'./trail-routing': {metersBetween:()=>0, usableTrailSegment:()=>null}});
 const notes = {permits:'old permit text',reservations:'old reservation text',transportation:'drive',parking:'lot',emergencyContact:'private',emergencyPlan:'exit',notes:'other'};
@@ -115,3 +110,4 @@ test('private CSV and printable exports include reservations only when explicitl
   assert.ok(!publicHtml.includes('SECRET-123'));
   assert.ok(privateHtml.includes('SECRET-123'));
 });
+

@@ -57,7 +57,8 @@ test('map, elevation, itinerary and analysis data paths stay intact', () => {
   assert.match(route, /<ResizableRouteLayout enabled=\{Boolean\(renderItinerary\)\}>/);
   assert.match(route, /hoverLocation=\{hoverProfile \?/);
   assert.match(route, /\{elevationOpen && <ResizableElevationDock/);
-  assert.match(route, /\{renderItinerary\?\.\(routeControls\)\}/);
+  assert.match(route, /<ItineraryContent render=\{renderItinerary\} controls=\{routeControls\}/);
   assert.match(route, /<RouteAnalysisSection points=\{points\}/);
 });
+
 

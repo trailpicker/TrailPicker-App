@@ -70,9 +70,9 @@ test('facility audit updates do not convert unverified storage into confident NO
   assert.equal(byId['alder-flats'].foodStorage,'unknown');
   assert.equal(byId['magnesia-meadows-cypress'].foodStorage,'unknown');
   assert.equal(byId['circlet-lake-strathcona'].foodStorage,'yes');
-  assert.equal(byId['kwai-lake-strathcona'].foodStorage,'yes');
+  assert.equal(byId['kwai-lake-strathcona'].foodStorage,'unknown');
   assert.equal(byId['dark-creek-campground-pinecone-burke']?.foodStorage ?? 'not found','no');
-  assert.match(byId['alder-flats'].caution,/does not confirm/);
+  assert.match(byId['alder-flats'].caution,/verify current food-storage/);
 });
 
 test('planner recognises tab=trip and shows TripPlanner',()=>{
@@ -83,3 +83,4 @@ test('planner recognises tab=trip and shows TripPlanner',()=>{
   assert.match(page,/<TripPlanner/);
   assert.match(build,/discoverPlan \? "\?tab=trip" : ""/);
 });
+

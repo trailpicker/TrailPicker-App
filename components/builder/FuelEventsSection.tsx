@@ -75,7 +75,7 @@ export default function FuelEventsSection({fuel,days,waypoints,participants,meal
   return <section className="space-y-4 rounded-xl border border-gray-200 bg-gray-50/70 p-4" aria-label="Chronological fuel ledger">
     <div className="space-y-1">
       <h4 className="text-sm font-bold text-gray-900">Chronological fuel events</h4>
-      <p className="text-xs leading-5 text-gray-600">Optional detailed events. Adding the first consumption event on a day converts that day's manual total; it never counts both. To move a consumption event to another day, clear that day's manual total first. Resupply activates one new supply at its event position. Handoffs change who carries a supply, not the fuel inside it.</p>
+      <p className="text-xs leading-5 text-gray-600">Optional detailed events. Adding the first consumption event on a day converts that day&apos;s manual total; it never counts both. To move a consumption event to another day, clear that day&apos;s manual total first. Resupply activates one new supply at its event position. Handoffs change who carries a supply, not the fuel inside it.</p>
     </div>
     <EventAdder fuel={fuel} days={days} participants={participants} add={add}/>
     <p className="text-xs text-gray-500">When scheduling a supply arrival, choose a supply you intend to obtain later. This changes its availability from its current day to the event’s position. Removing that arrival changes it back to the start of the same day.</p>
@@ -192,4 +192,5 @@ function EventAdder({fuel,days,participants,add}:{fuel:FuelPlan;days:readonly Da
     {!participants.length&&<p className="text-xs text-gray-500">Add named participants in Meal Planning to assign fuel supplies and handoffs.</p>}
   </div>;
 }
+
 

@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import {validateResupplyPlan,readResupplyPlan,resupplyPlanIssues,remapResupplyPlanDays,pruneResupplyPlanDays} from '../lib/resupply-plan.ts';
 import {saveResupplyPackage,applyResupplyPackage,deleteResupplyPackage,preparationChecklist,
   reconcileResupplyEvent,participantResupplyBreakdown,pruneResupplyParticipants} from '../lib/resupply-logistics.ts';
-import {emptyFoodPlan,validateFoodPlan,projectFoodPlan,readFoodPlan} from '../lib/food-plan.ts';
+import {emptyFoodPlan,validateFoodPlan,projectFoodPlan} from '../lib/food-plan.ts';
 import {materializeResupplyLedgers} from '../lib/resupply-ledger.ts';
 const days=['d1','d2'];const stops=[{id:'town',dayId:'d2',name:'Town stop',kind:'resupply'}];
 const participants=[{id:'a',name:'Anna'},{id:'b',name:'Bo'}];
@@ -177,3 +177,4 @@ const foodPlan=(p=plan())=>{const x=emptyFoodPlan();x.foods=[food()];x.mealParti
   template.events=[];
   assert.deepEqual(readResupplyPlan(template),template);
  });
+

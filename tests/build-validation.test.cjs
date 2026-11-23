@@ -1,16 +1,7 @@
 const { test } = require('node:test');
 const assert = require('node:assert/strict');
-const fs = require('node:fs');
-const path = require('node:path');
-const { stripTypeScriptTypes } = require('node:module');
-function load(relative, mocks={}) {
-  let code = stripTypeScriptTypes(fs.readFileSync(path.join(__dirname, '..', relative), 'utf8'));
-  const names = [...code.matchAll(/export (?:async )?function (\w+)|export const (\w+)/g)].map(m => m[1] || m[2]);
-  code = code.replace(/import\s+\{([^}]+)\}\s+from\s+["']([^"']+)["'];/g,
-    (_, items, spec) => `const {${items}} = require(${JSON.stringify(spec)});`).replace(/export /g, '');
-  return new Function('require', code + `\nreturn {${names.join(',')}};`)(spec => spec in mocks ? mocks[spec] : require(spec));
-}
-const planner = load('lib/trip-planner.ts');
+const {loadSource:load} = require('./helpers/load-source.cjs');
+const planner = load('lib/trip-planner.ts', {'./route-shaping': load('lib/route-shaping.ts')});
 const v = load('lib/build-validation.ts', {'./trip-planner': planner});
 const form = values => { const data = new FormData(); for (const [k,x] of Object.entries(values)) data.set(k,String(x)); return data; };
 test('strict build creation input', () => {
@@ -36,3 +27,4 @@ test('logistics validator rejects arbitrary JSON, unknown keys, and oversize tex
     assert.throws(() => v.parseLogistics(bad), /logistics/);
   }
 });
+

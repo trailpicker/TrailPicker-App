@@ -83,7 +83,7 @@ export default function UnifiedCarriedWeight({plan,days,route,pack}:{plan:FoodPl
             <div className="rounded-lg bg-white p-3"><p className="text-xs text-gray-500">Recorded net change</p><p className="mt-1 text-base font-bold tabular-nums">{signed(why.netKnownDeltaGrams,format)}</p></div>
             <div className="rounded-lg bg-white p-3"><p className="text-xs text-gray-500">Day end</p><p className="mt-1 text-base font-bold tabular-nums">{format(why.knownClosingGrams)}</p></div>
           </div>
-          {why.openingToStartKnownGrams!==0&&<p className="text-xs text-gray-700">Events before the day's opening snapshot: <strong>{signed(why.openingToStartKnownGrams,format)}</strong>. Those changes are included in the net change above.</p>}
+          {why.openingToStartKnownGrams!==0&&<p className="text-xs text-gray-700">Events before the day&apos;s opening snapshot: <strong>{signed(why.openingToStartKnownGrams,format)}</strong>. Those changes are included in the net change above.</p>}
           <div className="space-y-1">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <h6 className="text-xs font-semibold uppercase tracking-wide text-gray-600">Source-linked changes</h6>
@@ -151,4 +151,5 @@ export default function UnifiedCarriedWeight({plan,days,route,pack}:{plan:FoodPl
     </div>}
   </section>;
 }
+
 

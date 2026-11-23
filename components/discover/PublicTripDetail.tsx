@@ -1,5 +1,5 @@
 import Link from "next/link";
-import {ArrowLeft, ArrowRight, Backpack, CalendarDays, Compass, ExternalLink, Footprints, MapPin, Mountain, Route, Tent, Users} from "lucide-react";
+import { ArrowLeft, ArrowRight, CalendarDays, Compass, ExternalLink, Footprints, MapPin, Mountain, Tent, Users } from "lucide-react";
 import type {Destination} from "@/lib/destinations";
 import {getDiscoverPhoto, discoverPhotoUrl, discoverPhotoSource} from "@/lib/discover-photos";
 import {openStreetMapLink, validCoordinates} from "@/lib/destination-detail";
@@ -68,3 +68,4 @@ export default function PublicTripDetail({id,name,location,author,destination,st
     </div>
   </main>;
 }
+

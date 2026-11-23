@@ -44,7 +44,7 @@ test('planned lunch is not double-counted in Route Analysis or default itinerary
   assert.match(itineraryDefault, /ITINERARY_DEFAULT_BREAKS: BreakSettings = \{\s*style: "minimal", customMinutesPerHour: 10, lunchMinutes: 0/);
   assert.match(breakModel, /DEFAULT_BREAK_SETTINGS: BreakSettings = \{\s*style: "normal", customMinutesPerHour: 10, lunchMinutes: 0/);
   assert.match(panel, /const totalMinutes = movingMinutes !== null && breakEstimate !== null \? movingMinutes \+ breakEstimate : null/);
-  assert.match(route, /useState<BreakSettings>\(\{\.\.\.ITINERARY_DEFAULT_BREAKS\}\)/);
+  assert.match(route, /readRouteTimingPreferences\(tripLogistics\)\.breaks/);
 });
 
 test('no unrelated regressions to bar colors or route conflict warning', () => {
@@ -59,3 +59,4 @@ test('modified TypeScript and TSX source parses without errors', () => {
     assert.deepEqual((result.diagnostics || []).map(d=>ts.flattenDiagnosticMessageText(d.messageText,' ')),[],name);
   }
 });
+

@@ -1,5 +1,5 @@
 import Link from "next/link";
-import {ArrowLeft, Backpack, Compass, Search, Tent} from "lucide-react";
+import { ArrowLeft, Compass } from "lucide-react";
 /** Small contextual links for detail pages. Never another four-tab navigation. */
 export default function DiscoverSectionNav({active}: {active:"destinations"|"trips"|"packs"}) {
   const back=active==="destinations"?{href:"/discover/search",label:"Search destinations"}:active==="trips"?{href:"/discover/community",label:"Community trips"}:{href:"/discover/community?type=packs",label:"Community gear lists"};
@@ -9,3 +9,4 @@ export default function DiscoverSectionNav({active}: {active:"destinations"|"tri
     <Link href="/discover" className="inline-flex min-h-9 items-center gap-1 font-semibold text-slate-600 hover:text-green-900"><Compass size={15}/>Discover home</Link>
   </nav>;
 }
+

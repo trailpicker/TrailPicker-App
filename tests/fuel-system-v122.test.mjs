@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {validateFuelPlan,projectFuelPlan} from '../lib/fuel-system.ts';
-import {projectFuelMeals,scheduleMealFuel} from '../lib/fuel-meals.ts';
+import {projectFuelMeals} from '../lib/fuel-meals.ts';
 import {projectFuelOutlook} from '../lib/fuel-forecast.ts';
 import {pruneFuelPlanDays,remapFuelPlanDays} from '../lib/fuel-lifecycle.ts';
 import {validateFoodPlan,emptyFoodPlan} from '../lib/food-plan.ts';
@@ -151,4 +151,5 @@ test('mid-day arrival of unknown fuel never reports an exact peak carried mass',
  assert.equal(summary.days[0].peakFuelCarriedGrams,null);
  assert.equal(summary.days[0].endGrams,null);
 });
+
 

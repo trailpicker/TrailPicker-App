@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import {
   validateOtherConsumables,readOtherConsumables,projectOtherConsumables,
-  projectOtherStartingMass,pruneOtherConsumableDays,remapOtherConsumableDays,detachOtherGearLinks
+  pruneOtherConsumableDays,remapOtherConsumableDays,detachOtherGearLinks
 } from '../lib/other-consumables.ts';
 import {emptyFoodPlan,projectFoodPlan,readFoodPlan,validateFoodPlan} from '../lib/food-plan.ts';
 const days=['d1','d2','d3'];

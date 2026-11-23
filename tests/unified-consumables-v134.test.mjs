@@ -4,7 +4,7 @@ import {emptyFoodPlan} from '../lib/food-plan.ts';
 import {normalizeConsumablesTimeline} from '../lib/unified-consumables.ts';
 import {projectWaterPlan} from '../lib/water-system.ts';
 import {projectFuelPlan} from '../lib/fuel-system.ts';
-import {unifiedFuelIds,unifiedWaterId,materializeResupplyLedgers} from '../lib/resupply-ledger.ts';
+import {unifiedFuelIds,unifiedWaterId} from '../lib/resupply-ledger.ts';
 
 const days=['day1','day2','day3'];
 const basic=()=>emptyFoodPlan();
@@ -189,4 +189,5 @@ test('v134 source-reference metadata tells individual versus category balances a
  const p=foodPlan();p.water=water();p.water.events=[{id:'drink',dayId:'day1',position:1,kind:'consume',liters:0.1,containerId:'bottle'}];
  const r=go(p);assert.equal(events(r,'food')[0].balanceScope,'item');assert.equal(events(r,'water')[0].balanceScope,'category');
 });
+
 

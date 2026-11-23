@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
-import { BookOpen, CalendarDays, Check, ChevronDown, ChevronRight, House, LockKeyhole, Package, Plus, Ticket, Trash2, X } from "lucide-react";
+import { BookOpen, Check, ChevronDown, ChevronRight, House, LockKeyhole, Package, Plus, Ticket, Trash2, X } from "lucide-react";
 import DateRangePicker from "@/components/build/DateRangePicker";
 import { saveTripBooking } from "@/lib/tracked-build-actions";
 import type { PlannerDay } from "@/lib/trip-planner";
@@ -123,9 +123,14 @@ export default function PermitReservationManager({ buildId, value, days, waypoin
   const signature = JSON.stringify(value ?? null);
   useEffect(() => {
     // Keep the open form intact when another panel triggers a refresh.
-    if (draft) return;
-    setArrangements(readArrangements(value));
-    setCamps(readPrivateResources(value).bookings);
+    let cancelled = false;
+    if (!draft) queueMicrotask(() => {
+      if (cancelled) return;
+      const updatedValue = JSON.parse(signature);
+      setArrangements(readArrangements(updatedValue));
+      setCamps(readPrivateResources(updatedValue).bookings);
+    });
+    return () => { cancelled = true; };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [signature]);
   const savedStops = readWaypoints(waypoints);
@@ -263,3 +268,4 @@ export default function PermitReservationManager({ buildId, value, days, waypoin
     <p className="flex items-center gap-1.5 text-xs leading-5 text-gray-500"><LockKeyhole className="h-3.5 w-3.5"/> Booking details stay private. This records a plan; it does not make a reservation.</p>
   </div>;
 }
+

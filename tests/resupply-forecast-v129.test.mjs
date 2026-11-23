@@ -1,8 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {emptyFoodPlan,projectFoodPlan,validateFoodPlan,readFoodPlan} from '../lib/food-plan.ts';
+import {emptyFoodPlan,validateFoodPlan,readFoodPlan} from '../lib/food-plan.ts';
 import {analyzeResupplyForecast,simulateResupplyScenario,compareResupplyScenario} from '../lib/resupply-forecast.ts';
-import {emptyResupplyPlan,validateResupplyPlan,readResupplyPlan,resupplyPlanIssues,remapResupplyPlanDays,pruneResupplyPlanDays} from '../lib/resupply-plan.ts';
+import {validateResupplyPlan,readResupplyPlan,resupplyPlanIssues,remapResupplyPlanDays,pruneResupplyPlanDays} from '../lib/resupply-plan.ts';
 import {materializeResupplyLedgers} from '../lib/resupply-ledger.ts';
 
 const days=['d1','d2','d3','d4'];
@@ -248,4 +248,5 @@ test('v129 frontloading nothing never mints food when no arrivals are linked',()
  assert.deepEqual(result.alternative.days,result.baseline.days);
  assert.deepEqual(fp,before);
 });
+
 

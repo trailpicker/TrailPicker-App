@@ -34,12 +34,17 @@ export default function WaterPlanningSection({ buildId, routePoints, logistics, 
   const [source, setSource] = useState<RouteWaterPointsChanged | null>(null);
 
   useEffect(() => {
-    if (!dirty) setSettings(readPrivateResources(logistics).settings);
+    let cancelled = false;
+    if (!dirty) queueMicrotask(() => {
+      if (!cancelled) setSettings(readPrivateResources(logistics).settings);
+    });
+    return () => { cancelled = true; };
     // Server props are authoritative only when local settings aren't dirty.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [serverKey]);
   useEffect(() => {
-    setSource(null);
+    let active = true;
+    queueMicrotask(() => { if (active) setSource(current => current?.buildId === buildId ? current : null); });
     const update = (event: Event) => {
       const detail = (event as CustomEvent<RouteWaterPointsChanged>).detail;
       if (detail?.buildId === buildId) setSource(detail);
@@ -47,7 +52,7 @@ export default function WaterPlanningSection({ buildId, routePoints, logistics, 
     window.addEventListener(ROUTE_WATER_POINTS_CHANGED, update);
     const request: RouteWaterPointsRequest = { buildId, respond: setSource };
     window.dispatchEvent(new CustomEvent(ROUTE_WATER_POINTS_REQUEST, { detail: request }));
-    return () => window.removeEventListener(ROUTE_WATER_POINTS_CHANGED, update);
+    return () => { active = false; window.removeEventListener(ROUTE_WATER_POINTS_CHANGED, update); };
   }, [buildId]);
   const points = source?.buildId === buildId ? source.points : routePoints;
   const usingDetailed = !!detailedWater;
@@ -214,5 +219,6 @@ export default function WaterPlanningSection({ buildId, routePoints, logistics, 
     <p className="mt-3 text-xs leading-5 text-gray-500">Planning estimates only. Check water availability and safety independently; conditions and needs can vary. Unverified water sources are not guaranteed refills.</p>
   </section>;
 }
+
 
 

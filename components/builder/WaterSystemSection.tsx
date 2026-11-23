@@ -229,7 +229,7 @@ export default function WaterSystemSection({water,onChange,days,points,gear,part
       <div><h4 id="water-requirements-heading" className="text-base font-bold text-gray-950">Water requirements</h4><p className="mt-1 text-xs text-gray-500">Estimate drinking, cooking and camp water before scheduling refills.</p></div>
       {routeRateEditor}
       <div className="space-y-3" aria-label="Water demand estimation">
-        <div><h4 className="text-sm font-bold text-gray-950">Expected water needs</h4><p className="mt-1 text-xs text-gray-500">Advisory estimates only. Uses saved route usage setting ({rateLph} L/hour/person), each day's planned hiking duration, and {groupSize} participant(s). These are estimates, not automatic consumption events.</p></div>
+        <div><h4 className="text-sm font-bold text-gray-950">Expected water needs</h4><p className="mt-1 text-xs text-gray-500">Advisory estimates only. Uses saved route usage setting ({rateLph} L/hour/person), each day&apos;s planned hiking duration, and {groupSize} participant(s). These are estimates, not automatic consumption events.</p></div>
         <div className="grid gap-3 sm:grid-cols-2">
           <label className={label}>Other camp water / person / day (L)<input type="number" className={input} min="0" max="20" step="0.1" value={demand.campLPerPersonDay} onChange={e=>changeDemand({campLPerPersonDay:safeNum(e.target.value,20)})}/></label>
           <label className={label}>Cooking water / person / day (L)<input type="number" className={input} min="0" max="20" step="0.1" value={demand.cookingLPerPersonDay} onChange={e=>changeDemand({cookingLPerPersonDay:safeNum(e.target.value,20)})}/></label>
@@ -242,7 +242,7 @@ export default function WaterSystemSection({water,onChange,days,points,gear,part
               <span>Scheduled: <strong>{format(day.scheduledLiters)}</strong></span>
             </div>
             {day.differenceLiters!==null&&day.differenceLiters>0&&<p className="mt-2 text-xs text-amber-800">{format(day.differenceLiters)} estimated use not yet scheduled. This is not a recorded supply shortage.</p>}
-            {day.hours===null&&<p className="mt-2 text-xs text-amber-800">Set this day's hiking duration to estimate demand.</p>}
+            {day.hours===null&&<p className="mt-2 text-xs text-amber-800">Set this day&apos;s hiking duration to estimate demand.</p>}
           </div>)}
           {!demandReport.days.length&&<p className="text-xs text-gray-500">Add trip days in the itinerary to estimate water use.</p>}
         </div>
@@ -366,3 +366,4 @@ export default function WaterSystemSection({water,onChange,days,points,gear,part
     </div>
   </div>;
 }
+

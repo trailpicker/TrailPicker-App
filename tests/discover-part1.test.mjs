@@ -6,7 +6,6 @@ import {publicRouteWaypoints} from '../lib/discover-public-route.ts';
 import {relatedCampgrounds} from '../lib/destination-detail.ts';
 const read=rel=>readFileSync(new URL('../'+rel,import.meta.url),'utf8');
 const destinations=JSON.parse(read('data/destinations.json'));
-const sample=destinations.find(x=>x.dogs==='leashed'&&x.toilet==='yes');
 
 test('10 non-redundant finder questions use the existing Lucide icon family',()=>{
  const finder=read('components/discover/AdventureFinder.tsx');
@@ -84,3 +83,4 @@ test('nearby campground copy is natural and suggestions stay in same region acro
  const c={...b,id:'c',region:'Canadian Rockies'};
  assert.deepEqual(relatedCampgrounds(a,[a,b,c]).map(x=>x.destination.id),['b']);
 });
+

@@ -46,13 +46,17 @@ test('profile is measured at rendered size; 0km is never clipped or stretched', 
 test('mapped polylines reset stale Leaflet dash styles after routing or saving', () => {
   const map=read('RouteMapInner.tsx');
   assert.match(map,/key=\{trail \? "mapped" : "direct"\}/);
-  assert.match(map,/trail \? \{ color: "#166534", dashArray: undefined/);
-  assert.match(map,/\{ color: "#d97706", weight: 3, dashArray: "6 8"/);
+  assert.match(map,/pathOptions=\{routeLegStyle\(\{/);
+  const styles = fs.readFileSync(path.join(__dirname, '../lib/route-leg-style.ts'), 'utf8');
+  assert.match(styles,/color: "#166534"/);
+  assert.match(styles,/dashArray: undefined/);
+  assert.match(styles,/color: "#d97706"/);
+  assert.match(styles,/dashArray: "6 8"/);
   // Leaflet's setStyle merges options: explicitly resetting dashArray is essential.
   const priorStyle={color:'#d97706',dashArray:'6 8'};
   const nextStyle=Object.assign(priorStyle,{color:'#166534',dashArray:undefined});
   assert.equal(nextStyle.dashArray,undefined);
-  assert.match(read('TripRoute.tsx'),/routeForSave\(followTrails \? points/);
+  assert.match(read('TripRoute.tsx'),/routeForSave\(consolidateOvernightStops\(followTrails \? points/);
   assert.match(read('TripRoute.tsx'),/saveTripRoute\(form\)/);
 });
 
@@ -65,3 +69,4 @@ test('map and itinerary sharing, editing and daylight analysis remain wired', ()
   assert.match(dock,/onDayChange\(activeDayId === day.id \? null : day.id\)/);
   assert.match(dock,/locationAtDistance\(route/);
 });
+

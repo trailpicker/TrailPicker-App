@@ -7,19 +7,7 @@ const root = path.resolve(__dirname, '..');
 const read = rel => fs.readFileSync(path.join(root, rel), 'utf8');
 const exists = rel => fs.existsSync(path.join(root, rel));
 
-function loadTypeScript(rel, deps = {}) {
-  const file = read(rel);
-  const compiled = ts.transpileModule(file, { fileName: rel, compilerOptions: {
-    module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2022,
-  }}).outputText;
-  const exports = {};
-  const mod = { exports };
-  new Function('require','module','exports',compiled)((name) => {
-    if (Object.prototype.hasOwnProperty.call(deps, name)) return deps[name];
-    throw new Error('Unexpected dependency: ' + name);
-  }, mod, exports);
-  return mod.exports;
-}
+const {loadSource:loadTypeScript} = require('./helpers/load-source.cjs');
 
 test('old Campsites & water navigation, editor, and Overpass-only endpoint are removed', () => {
   assert.equal(exists('components/builder/TripPlanner/TripResourcesSection.tsx'), false);
@@ -49,7 +37,7 @@ test('water estimates now live in Consumables and use live route updates', () =>
   const water = read('components/builder/WaterPlanningSection.tsx');
   const route = read('components/builder/TripPlanner/TripRoute.tsx');
   assert.match(food, /<WaterPlanningSection/);
-  assert.match(water, /calculateWaterLegs\(points, settings\)/);
+  assert.match(water, /calculateWaterLegs\(points, effectiveSettings\)/);
   assert.match(water, /ROUTE_WATER_POINTS_REQUEST/);
   assert.match(route, /ROUTE_WATER_POINTS_CHANGED/);
   assert.match(route, /window\.addEventListener\(TRIP_EXPORT_REQUEST/);
@@ -115,3 +103,4 @@ test('water-only settings update rejects invalid input without writes', async ()
   await assert.rejects(actions.saveTripWaterSettings(form), /Water rateLph/);
   assert.equal(writes, 0);
 });
+

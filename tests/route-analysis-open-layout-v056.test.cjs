@@ -14,7 +14,7 @@ test('Route Analysis remains an open, two-section page with whitespace, not a pa
 test('estimates stay visible while pace and break settings can collapse',()=>{
  assert.match(source,/useState\(true\)/);
  assert.match(source,/Show settings/);
- assert.doesNotMatch(source, /Estimated hiking time/);
+ assert.match(source, /route-hiking-time-heading/);
  assert.ok(source.indexOf('route-hiking-time-heading')<source.indexOf('{settingsOpen && <section'));
  for(const label of ['Hiking pace','Break duration','Advanced settings'])assert.ok(source.includes(label));
  assert.match(source,/onBreaksChange\(prev/);
@@ -28,5 +28,6 @@ test('itinerary owns stop scheduling and daylight; gradient stays visible and ma
  assert.doesNotMatch(source,/<GradientBar/);
  assert.match(source,/onInspect=\{onInspectTerrain\}/);
 });
+
 
 

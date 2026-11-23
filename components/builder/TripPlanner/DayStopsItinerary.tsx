@@ -556,7 +556,7 @@ function DaySection({
   useEffect(() => {
     if (selectedInDay && previousSelected.current !== route.selectedId) setOpen(true);
     previousSelected.current = route.selectedId;
-  }, [selectedInDay, route.selectedId]);
+  }, [selectedInDay, route.selectedId, setOpen]);
 
   return (
     <article
@@ -934,6 +934,7 @@ export default function DayStopsItinerary({
     </section>
   );
 }
+
 
 
 

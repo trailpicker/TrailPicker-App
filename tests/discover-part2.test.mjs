@@ -26,11 +26,12 @@ test('scenery has Lucide icons instead of handdrawn SVGs or emoji',()=>{
   assert.doesNotMatch(icons,/<svg|<path|<circle|[\u{1F300}-\u{1FAFF}]/u);
 });
 
-test('question numbers are sequential 1-10 and section number badges are gone',()=>{
+test('finder does not display decorative question numbers and retains filter sections',()=>{
   const finder=read('components/discover/AdventureFinder.tsx');
-  const matches=[...finder.matchAll(/(?:label="|<legend[^>]*>)(\d+)\.\s/g)].map(m=>Number(m[1]));
-  assert.deepEqual(matches,[1,2,3,4,5,6,7,8,9,10]);
   assert.doesNotMatch(finder,/<GroupHeading number=|\{number\}/);
+  assert.doesNotMatch(finder, /(?:label="|<legend[^>]*>)(\d+)\.\s/);
+  assert.match(finder, /name="activity"/);
+  assert.match(finder, /name="difficulty"/);
 });
 
 test('three destination detail actions share height, font size, padding',()=>{
@@ -60,3 +61,4 @@ test('text-only public trip hero is content-sized; photos retain room',()=>{
   assert.doesNotMatch(pub,/sm:min-h-\[330px\]|min-h-52/);
   assert.match(pub,/Public community itinerary/i);
 });
+

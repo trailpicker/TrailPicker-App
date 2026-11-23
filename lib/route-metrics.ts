@@ -84,10 +84,6 @@ export function ascentDescentFromSamples(samples: readonly number[]): { ascentM:
   return { ascentM: Math.round(ascentM), descentM: Math.round(descentM) };
 }
 
-function walkingMinutes(distanceM: number, ascentM: number, paceKmh: number) {
-  return Math.round(60 * (distanceM / 1000 / paceKmh + ascentM / CLIMB_METRES_PER_HOUR));
-}
-
 /** Scale geometric fractions along a simplifed line to the provider's measured route length. */
 function sampleElevation(path: LatLng[], elevationsM: number[], distanceM: number, offsetM: number): ElevationSample[] {
   const distances = [0];
@@ -251,6 +247,7 @@ export function completeDaySummaries(metrics: RouteMetrics) {
     return [{ dayId: day.dayId, distanceKm, elevationGainM, elevationLossM, durationMinutes: day.estimatedMinutes }];
   });
 }
+
 
 
 

@@ -40,7 +40,7 @@ test('notable climbs stay in Route Analysis and the gradient bars move to the ma
   const dock = fs.readFileSync(path.resolve(__dirname, '../components/builder/TripPlanner/RouteProfileDock.tsx'), 'utf8');
   assert.match(panel, /<section id="route-notable-terrain"/);
   assert.match(panel, /<details id="route-terrain-method"/);
-  for(const phrase of ['Notable climbs & descents', 'terrainFindings.map', 'Locate on map', 'onInspect={onInspectTerrain}', 'value={activeDayId ?? ""}']) {
+  for(const phrase of ['Notable climbs & descents', 'terrainFindings.map', 'Locate on map', 'onInspect={onInspectTerrain}', 'routeAnalysisScope(metrics, activeDayId, breaks)']) {
     assert.ok(panel.includes(phrase), `missing ${phrase}`);
   }
   assert.doesNotMatch(panel, /<GradientBar|Gradient distribution/);
@@ -50,7 +50,8 @@ test('notable climbs stay in Route Analysis and the gradient bars move to the ma
 });
 
 test('terrain and hiking time are open sections, without a duplicate daily planner',()=>{
- for(const item of ['aria-label="Hiking time and breaks"','estimateBreaks(dayMoving[i], breaks)','classicNaismithMinutes'])assert.ok(panel.includes(item),`missing ${item}`);
+ for(const item of ['aria-label="Hiking time and breaks"','routeAnalysisScope(metrics, activeDayId, breaks)','classicNaismithMinutes'])assert.ok(panel.includes(item),`missing ${item}`);
  assert.doesNotMatch(panel,/Daily hiking analysis|Plan your hiking days|How reliable is this analysis/);
 });
+
 

@@ -69,10 +69,12 @@ test("map profile and itinerary share explicit day and cursor state", () => {
   assert.match(trip,/hoverLocation=\{hoverProfile/);
   assert.match(map,/CircleMarker center=\{hoverLocation\}/);
   assert.match(map,/FocusSelectedDay/);
-  assert.match(day,/route\.focusDay\(isFocused/);
+  assert.match(day,/route\.activeDayId === day.id/);
+  assert.match(day,/route\.expandedDayIds.includes\(day.id\)/);
   assert.match(dock,/onPointerMove=\{move\}/);
   assert.match(dock,/onKeyDown=\{keyDown\}/);
   assert.match(analysis,/<section id="route-notable-terrain"/);
   assert.doesNotMatch(analysis,/<ProfileChart/);
 });
+
 

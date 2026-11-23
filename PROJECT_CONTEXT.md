@@ -2,11 +2,11 @@
 
 > Generated automatically. Treat source files as authoritative; summaries are derived metadata.
 
-- Generated: 2026-11-19T05:27:09.398Z
+- Generated: 2026-11-23T00:50:38.917Z
 - Root: `trailpicker`
-- Files scanned: 437
-- Files included with readable text: 436
-- Total included source lines: 57,836
+- Files scanned: 446
+- Files included with readable text: 445
+- Total included source lines: 58,302
 - Total scanned size: 4.7 MB
 - Max file size: 293.0 KB
 
@@ -157,7 +157,9 @@
 │   │   ├── UnifiedVisualAnalysis.tsx
 │   │   ├── useIgnoredCompatibility.ts
 │   │   ├── useIgnoredFindings.ts
+│   │   ├── WaterForecastSection.tsx
 │   │   ├── WaterPlanningSection.tsx
+│   │   ├── WaterRateSettings.tsx
 │   │   ├── WaterSystemSection.tsx
 │   │   └── WeightSummary.tsx
 │   ├── discover/
@@ -253,6 +255,7 @@
 │   ├── discover-trips.ts
 │   ├── discover.ts
 │   ├── finding-dismissals.ts
+│   ├── food-inventory-toolbar-events.ts
 │   ├── food-inventory.ts
 │   ├── food-library-actions.ts
 │   ├── food-library.ts
@@ -277,6 +280,7 @@
 │   ├── itinerary-timing.ts
 │   ├── meal-planning.ts
 │   ├── meal-template-actions.ts
+│   ├── meal-template-toolbar-events.ts
 │   ├── ors-request-control.ts
 │   ├── ors-request.ts
 │   ├── other-consumables.ts
@@ -352,10 +356,12 @@
 │   ├── build-validation.test.cjs
 │   ├── builder-ownership.test.cjs
 │   ├── campsites-water-retirement-v101.test.cjs
+│   ├── combined-plan-v141.test.cjs
 │   ├── compatibility.test.mjs
 │   ├── consumables-model.test.mjs
 │   ├── consumables-style-v107.test.cjs
 │   ├── consumables-style-v108.test.cjs
+│   ├── consumables-v142.test.mjs
 │   ├── daily-itinerary-alignment.test.mjs
 │   ├── daily-itinerary-layout.test.mjs
 │   ├── date-range-position-v096.test.cjs
@@ -382,6 +388,7 @@
 │   ├── food-inventory-v109.test.cjs
 │   ├── food-inventory-v110.test.cjs
 │   ├── food-inventory-v111.test.cjs
+│   ├── food-inventory-v139.test.cjs
 │   ├── food-plan-integration.test.mjs
 │   ├── food-plan.test.mjs
 │   ├── food-planning-estimate.test.mjs
@@ -397,6 +404,7 @@
 │   ├── gpx-toolbar-v053.test.cjs
 │   ├── hiking-time-compact-v052.test.cjs
 │   ├── hiking-time-v4.test.mjs
+│   ├── import-export-v140.test.cjs
 │   ├── itinerary-schedule-anchors-v066.test.cjs
 │   ├── itinerary-timing-v057.test.mjs
 │   ├── itinerary-warning-polish-v065.test.cjs
@@ -489,6 +497,7 @@
 │   ├── water-system-v116.test.mjs
 │   ├── water-system-v117.test.mjs
 │   ├── water-system-v118.test.mjs
+│   ├── water-v143-layout.test.mjs
 │   ├── weather-client-cache.test.ts
 │   ├── weather-ui.test.ts
 │   └── weather.test.ts
@@ -594,6 +603,7 @@
 - `lib/discover-search-map.ts` → `lib/destinations.ts` (import: `./destinations`)
 - `lib/discover-trip.ts` → `lib/destinations.ts` (import: `./destinations`)
 - `lib/finding-dismissals.ts` → `lib/pack-intelligence.ts` (import: `./pack-intelligence`)
+- `lib/food-inventory-toolbar-events.ts` → `lib/food-plan.ts` (import: `./food-plan`)
 - `lib/food-inventory.ts` → `lib/food-plan.ts` (import: `./food-plan`)
 - `lib/food-inventory.ts` → `lib/resupply-food.ts` (import: `./resupply-food`)
 - `lib/food-library.ts` → `lib/food-plan.ts` (import: `./food-plan`)
@@ -606,7 +616,6 @@
 - `lib/food-plan.ts` → `lib/resupply-ledger.ts` (import: `./resupply-ledger`)
 - `lib/food-plan.ts` → `lib/resupply-food.ts` (import: `./resupply-food`)
 - `lib/food-plan.ts` → `lib/fuel-system.ts` (import: `./fuel-system`)
-- `lib/food-plan.ts` → `lib/water-system.ts` (import: `./water-system`)
 - `lib/food-plan.ts` → `lib/water-system.ts` (import: `./water-system`)
 - `lib/fuel-audit.ts` → `lib/fuel-system.ts` (import: `./fuel-system`)
 - `lib/fuel-forecast.ts` → `lib/food-plan.ts` (import: `./food-plan`)
@@ -634,6 +643,8 @@
 - `lib/itinerary-timing.ts` → `lib/route-analysis-insights.ts` (import: `./route-analysis-insights`)
 - `lib/meal-planning.ts` → `lib/food-plan.ts` (import: `./food-plan`)
 - `lib/meal-planning.ts` → `lib/food-inventory.ts` (import: `./food-inventory`)
+- `lib/meal-planning.ts` → `lib/resupply-food.ts` (import: `./resupply-food`)
+- `lib/meal-template-toolbar-events.ts` → `lib/meal-planning.ts` (import: `./meal-planning`)
 - `lib/ors-request-control.ts` → `lib/trail-routing.ts` (import: `./trail-routing`)
 - `lib/overnight-handoffs.ts` → `lib/trip-planner.ts` (import: `./trip-planner`)
 - `lib/overnight-handoffs.ts` → `lib/shared-overnight-stop.ts` (import: `./shared-overnight-stop`)
@@ -752,6 +763,12 @@
 - `lib/weather/service.ts` → `lib/weather/model-forecast.ts` (import: `./model-forecast`)
 - `tests/compatibility.test.mjs` → `lib/compatibility.ts` (import: `../lib/compatibility.ts`)
 - `tests/consumables-model.test.mjs` → `lib/consumables-model.ts` (import: `../lib/consumables-model.ts`)
+- `tests/consumables-v142.test.mjs` → `lib/food-plan.ts` (import: `../lib/food-plan.ts`)
+- `tests/consumables-v142.test.mjs` → `lib/water-system.ts` (import: `../lib/water-system.ts`)
+- `tests/consumables-v142.test.mjs` → `lib/unified-consumables.ts` (import: `../lib/unified-consumables.ts`)
+- `tests/consumables-v142.test.mjs` → `lib/unified-consumables-mass.ts` (import: `../lib/unified-consumables-mass.ts`)
+- `tests/consumables-v142.test.mjs` → `lib/food-inventory.ts` (import: `../lib/food-inventory.ts`)
+- `tests/consumables-v142.test.mjs` → `lib/resupply-ledger.ts` (import: `../lib/resupply-ledger.ts`)
 - `tests/discover-packs.test.mjs` → `lib/discover-packs.ts` (import: `../lib/discover-packs.ts`)
 - `tests/discover-part1.test.mjs` → `lib/discover-finder.ts` (import: `../lib/discover-finder.ts`)
 - `tests/discover-part1.test.mjs` → `lib/discover-public-route.ts` (import: `../lib/discover-public-route.ts`)
@@ -781,7 +798,6 @@
 - `tests/food-planning-estimate.test.mjs` → `lib/food-planning-estimate.ts` (import: `../lib/food-planning-estimate.ts`)
 - `tests/food-planning-estimate.test.mjs` → `lib/food-plan.ts` (import: `../lib/food-plan.ts`)
 - `tests/fuel-system-v119.test.mjs` → `lib/fuel-system.ts` (import: `../lib/fuel-system.ts`)
-- `tests/fuel-system-v119.test.mjs` → `lib/fuel-migration.ts` (import: `../lib/fuel-migration.ts`)
 - `tests/fuel-system-v119.test.mjs` → `lib/food-plan.ts` (import: `../lib/food-plan.ts`)
 - `tests/fuel-system-v120.test.mjs` → `lib/fuel-system.ts` (import: `../lib/fuel-system.ts`)
 - `tests/fuel-system-v120.test.mjs` → `lib/fuel-lifecycle.ts` (import: `../lib/fuel-lifecycle.ts`)
@@ -929,6 +945,9 @@
 - `tests/water-system-v118.test.mjs` → `lib/water-itinerary.ts` (import: `../lib/water-itinerary.ts`)
 - `tests/water-system-v118.test.mjs` → `lib/water-meals.ts` (import: `../lib/water-meals.ts`)
 - `tests/water-system-v118.test.mjs` → `lib/water-meals.ts` (import: `../lib/water-meals.ts`)
+- `tests/water-v143-layout.test.mjs` → `lib/water-system.ts` (import: `../lib/water-system.ts`)
+- `tests/water-v143-layout.test.mjs` → `lib/water-demand.ts` (import: `../lib/water-demand.ts`)
+- `tests/water-v143-layout.test.mjs` → `lib/water-itinerary.ts` (import: `../lib/water-itinerary.ts`)
 - `tests/weather-client-cache.test.ts` → `lib/weather/client-cache.ts` (import: `../lib/weather/client-cache`)
 - `tests/weather-ui.test.ts` → `lib/weather/model-forecast.ts` (import: `../lib/weather/model-forecast`)
 - `tests/weather-ui.test.ts` → `lib/weather/presentation.ts` (import: `../lib/weather/presentation`)
@@ -942,8 +961,8 @@
 
 ## UNRESOLVED RELATIVE IMPORTS
 
-- `next-env.d.ts` → `./.next/dev/types/routes.d.ts`
-- `next-env.d.ts` → `./.next/dev/types/root-params.d.ts`
+- `next-env.d.ts` → `./.next/types/routes.d.ts`
+- `next-env.d.ts` → `./.next/types/root-params.d.ts`
 - `prisma/seed-compatibility-specs.ts` → `../app/generated/prisma/client`
 - `prisma/seed.ts` → `../app/generated/prisma/client`
 
@@ -967,8 +986,8 @@
 | `app/api/trails/route/route.ts` | 2.2 KB | 43 | Included |
 | `app/api/trails/snap/route.ts` | 1.4 KB | 30 | Included |
 | `app/api/weather/route.ts` | 1.2 KB | 36 | Included |
-| `app/build/[id]/page.tsx` | 13.0 KB | 288 | Included |
-| `app/build/actions.ts` | 26.7 KB | 555 | Included |
+| `app/build/[id]/page.tsx` | 12.9 KB | 289 | Included |
+| `app/build/actions.ts` | 26.4 KB | 551 | Included |
 | `app/build/page.tsx` | 4.3 KB | 116 | Included |
 | `app/community/page.tsx` | 207 B | 6 | Included |
 | `app/discover/actions.ts` | 7.8 KB | 190 | Included |
@@ -1013,7 +1032,7 @@
 | `components/builder/AddGearButton.tsx` | 875 B | 50 | Included |
 | `components/builder/AnalysisFindingCard.tsx` | 3.2 KB | 30 | Included |
 | `components/builder/build-data-utils.ts` | 3.3 KB | 103 | Included |
-| `components/builder/BuildDataTools.tsx` | 50.4 KB | 971 | Included |
+| `components/builder/BuildDataTools.tsx` | 63.7 KB | 1212 | Included |
 | `components/builder/BuildHeader.tsx` | 1.5 KB | 48 | Included |
 | `components/builder/BuildRow.tsx` | 9.9 KB | 210 | Included |
 | `components/builder/BuildSaveStatus.tsx` | 1.1 KB | 20 | Included |
@@ -1022,8 +1041,8 @@
 | `components/builder/CompatibilityDetails.tsx` | 2.3 KB | 51 | Included |
 | `components/builder/ConsumablesTimeline.tsx` | 19.7 KB | 454 | Included |
 | `components/builder/CostSummary.tsx` | 839 B | 23 | Included |
-| `components/builder/FoodConsumablesPlanner.tsx` | 33.6 KB | 425 | Included |
-| `components/builder/FoodInventorySection.tsx` | 64.0 KB | 602 | Included |
+| `components/builder/FoodConsumablesPlanner.tsx` | 26.1 KB | 363 | Included |
+| `components/builder/FoodInventorySection.tsx` | 65.8 KB | 663 | Included |
 | `components/builder/FuelAuditSection.tsx` | 2.1 KB | 25 | Included |
 | `components/builder/FuelEventsSection.tsx` | 15.4 KB | 196 | Included |
 | `components/builder/FuelForecastSection.tsx` | 8.8 KB | 106 | Included |
@@ -1032,13 +1051,13 @@
 | `components/builder/FuelScenariosSection.tsx` | 13.2 KB | 156 | Included |
 | `components/builder/GearPicker.tsx` | 12.7 KB | 247 | Included |
 | `components/builder/ItemCategoryToggle.tsx` | 2.6 KB | 90 | Included |
-| `components/builder/MealPlanningSection.tsx` | 50.8 KB | 420 | Included |
+| `components/builder/MealPlanningSection.tsx` | 51.9 KB | 447 | Included |
 | `components/builder/OtherConsumablesSection.tsx` | 29.5 KB | 330 | Included |
 | `components/builder/PrivateBuildNotice.tsx` | 1008 B | 17 | Included |
 | `components/builder/PublicBuildView.tsx` | 5.9 KB | 190 | Included |
 | `components/builder/QuantityStepper.tsx` | 2.4 KB | 88 | Included |
 | `components/builder/RemoveGearButton.tsx` | 652 B | 36 | Included |
-| `components/builder/ResupplyPlanningSection.tsx` | 53.1 KB | 537 | Included |
+| `components/builder/ResupplyPlanningSection.tsx` | 53.0 KB | 538 | Included |
 | `components/builder/ShareBar.tsx` | 3.2 KB | 87 | Included |
 | `components/builder/TripPlanner/DayStopsItinerary.tsx` | 48.4 KB | 944 | Included |
 | `components/builder/TripPlanner/PermitReservationManager.tsx` | 22.5 KB | 266 | Included |
@@ -1060,14 +1079,16 @@
 | `components/builder/TripPlanner/WaypointIcon.tsx` | 463 B | 8 | Included |
 | `components/builder/TripPlanner/WaypointSearch.tsx` | 5.0 KB | 80 | Included |
 | `components/builder/TripPlanner/WeatherPanel.tsx` | 36.3 KB | 685 | Included |
-| `components/builder/UnifiedCarriedWeight.tsx` | 16.7 KB | 154 | Included |
+| `components/builder/UnifiedCarriedWeight.tsx` | 16.7 KB | 155 | Included |
 | `components/builder/UnifiedConsumptionTimeline.tsx` | 10.1 KB | 117 | Included |
 | `components/builder/UnifiedForecastScenarios.tsx` | 14.5 KB | 144 | Included |
 | `components/builder/UnifiedVisualAnalysis.tsx` | 18.3 KB | 181 | Included |
 | `components/builder/useIgnoredCompatibility.ts` | 2.7 KB | 60 | Included |
 | `components/builder/useIgnoredFindings.ts` | 2.4 KB | 51 | Included |
-| `components/builder/WaterPlanningSection.tsx` | 20.4 KB | 218 | Included |
-| `components/builder/WaterSystemSection.tsx` | 43.4 KB | 327 | Included |
+| `components/builder/WaterForecastSection.tsx` | 3.3 KB | 48 | Included |
+| `components/builder/WaterPlanningSection.tsx` | 20.4 KB | 219 | Included |
+| `components/builder/WaterRateSettings.tsx` | 3.0 KB | 56 | Included |
+| `components/builder/WaterSystemSection.tsx` | 42.7 KB | 369 | Included |
 | `components/builder/WeightSummary.tsx` | 3.5 KB | 97 | Included |
 | `components/discover/AdventureFinder.tsx` | 16.3 KB | 128 | Included |
 | `components/discover/DestinationDetail.tsx` | 16.8 KB | 196 | Included |
@@ -1147,10 +1168,11 @@
 | `lib/discover-trips.ts` | 4.0 KB | 82 | Included |
 | `lib/discover.ts` | 7.6 KB | 124 | Included |
 | `lib/finding-dismissals.ts` | 2.6 KB | 65 | Included |
-| `lib/food-inventory.ts` | 10.2 KB | 172 | Included |
+| `lib/food-inventory-toolbar-events.ts` | 588 B | 18 | Included |
+| `lib/food-inventory.ts` | 9.3 KB | 166 | Included |
 | `lib/food-library-actions.ts` | 2.4 KB | 47 | Included |
 | `lib/food-library.ts` | 13.2 KB | 228 | Included |
-| `lib/food-plan.ts` | 50.6 KB | 686 | Included |
+| `lib/food-plan.ts` | 42.8 KB | 576 | Included |
 | `lib/food-planning-estimate.ts` | 2.5 KB | 67 | Included |
 | `lib/fuel-audit.ts` | 7.9 KB | 116 | Included |
 | `lib/fuel-forecast.ts` | 8.3 KB | 138 | Included |
@@ -1169,20 +1191,21 @@
 | `lib/hiking-time.ts` | 5.6 KB | 110 | Included |
 | `lib/itinerary-links.ts` | 1.8 KB | 46 | Included |
 | `lib/itinerary-timing.ts` | 11.5 KB | 219 | Included |
-| `lib/meal-planning.ts` | 25.6 KB | 333 | Included |
+| `lib/meal-planning.ts` | 25.2 KB | 323 | Included |
 | `lib/meal-template-actions.ts` | 1.8 KB | 26 | Included |
+| `lib/meal-template-toolbar-events.ts` | 543 B | 10 | Included |
 | `lib/ors-request-control.ts` | 3.8 KB | 103 | Included |
 | `lib/ors-request.ts` | 1.3 KB | 41 | Included |
-| `lib/other-consumables.ts` | 30.0 KB | 441 | Included |
+| `lib/other-consumables.ts` | 30.0 KB | 442 | Included |
 | `lib/overnight-handoffs.ts` | 3.8 KB | 72 | Included |
 | `lib/pack-analysis.ts` | 5.8 KB | 160 | Included |
 | `lib/pack-intelligence.ts` | 16.0 KB | 195 | Included |
 | `lib/prisma.ts` | 471 B | 20 | Included |
 | `lib/profile.ts` | 1.5 KB | 44 | Included |
-| `lib/resupply-audit.ts` | 6.5 KB | 112 | Included |
-| `lib/resupply-food.ts` | 3.4 KB | 52 | Included |
-| `lib/resupply-forecast.ts` | 14.1 KB | 211 | Included |
-| `lib/resupply-ledger.ts` | 12.5 KB | 166 | Included |
+| `lib/resupply-audit.ts` | 6.5 KB | 113 | Included |
+| `lib/resupply-food.ts` | 3.1 KB | 51 | Included |
+| `lib/resupply-forecast.ts` | 13.9 KB | 211 | Included |
+| `lib/resupply-ledger.ts` | 12.4 KB | 167 | Included |
 | `lib/resupply-logistics.ts` | 7.8 KB | 116 | Included |
 | `lib/resupply-plan.ts` | 27.1 KB | 315 | Included |
 | `lib/route-analysis-insights.ts` | 12.1 KB | 222 | Included |
@@ -1206,24 +1229,24 @@
 | `lib/trip-arrangements.ts` | 4.2 KB | 72 | Included |
 | `lib/trip-export-actions.ts` | 1.5 KB | 39 | Included |
 | `lib/trip-export-events.ts` | 454 B | 12 | Included |
-| `lib/trip-planner-actions.ts` | 28.4 KB | 417 | Included |
+| `lib/trip-planner-actions.ts` | 28.2 KB | 416 | Included |
 | `lib/trip-planner.ts` | 5.9 KB | 69 | Included |
-| `lib/trip-resources-export.ts` | 29.5 KB | 372 | Included |
+| `lib/trip-resources-export.ts` | 28.4 KB | 362 | Included |
 | `lib/trip-resources.ts` | 10.3 KB | 154 | Included |
 | `lib/trip.ts` | 1.9 KB | 65 | Included |
-| `lib/unified-consumables-mass.ts` | 22.6 KB | 305 | Included |
-| `lib/unified-consumables.ts` | 21.9 KB | 294 | Included |
-| `lib/unified-forecast-explain.ts` | 12.9 KB | 190 | Included |
-| `lib/unified-forecast-scenarios.ts` | 17.8 KB | 251 | Included |
-| `lib/unified-visual-analysis.ts` | 7.3 KB | 105 | Included |
+| `lib/unified-consumables-mass.ts` | 21.5 KB | 298 | Included |
+| `lib/unified-consumables.ts` | 18.7 KB | 254 | Included |
+| `lib/unified-forecast-explain.ts` | 12.9 KB | 191 | Included |
+| `lib/unified-forecast-scenarios.ts` | 17.1 KB | 244 | Included |
+| `lib/unified-visual-analysis.ts` | 7.3 KB | 106 | Included |
 | `lib/use-build-autosave.ts` | 6.3 KB | 125 | Included |
 | `lib/user-preferences.ts` | 2.5 KB | 65 | Included |
-| `lib/water-advisory.ts` | 4.6 KB | 72 | Included |
-| `lib/water-demand.ts` | 2.6 KB | 39 | Included |
-| `lib/water-itinerary.ts` | 4.1 KB | 71 | Included |
-| `lib/water-meals.ts` | 3.8 KB | 70 | Included |
-| `lib/water-route-plan.ts` | 6.0 KB | 95 | Included |
-| `lib/water-system.ts` | 28.1 KB | 356 | Included |
+| `lib/water-advisory.ts` | 4.5 KB | 73 | Included |
+| `lib/water-demand.ts` | 2.5 KB | 40 | Included |
+| `lib/water-itinerary.ts` | 4.1 KB | 72 | Included |
+| `lib/water-meals.ts` | 3.8 KB | 71 | Included |
+| `lib/water-route-plan.ts` | 6.0 KB | 96 | Included |
+| `lib/water-system.ts` | 24.2 KB | 311 | Included |
 | `lib/waypoint-map.ts` | 8.4 KB | 168 | Included |
 | `lib/weather/cache.ts` | 1.9 KB | 63 | Included |
 | `lib/weather/canada.json` | 1.5 MB | — | Skipped: File exceeds maxFileBytes (293.0 KB). |
@@ -1234,7 +1257,7 @@
 | `lib/weather/presentation.ts` | 2.4 KB | 37 | Included |
 | `lib/weather/service.ts` | 10.1 KB | 152 | Included |
 | `lib/weather/tz-lookup.d.ts` | 101 B | 4 | Included |
-| `next-env.d.ts` | 296 B | 8 | Included |
+| `next-env.d.ts` | 288 B | 8 | Included |
 | `next.config.ts` | 259 B | 15 | Included |
 | `package.json` | 1.2 KB | 46 | Included |
 | `postcss.config.mjs` | 94 B | 8 | Included |
@@ -1250,10 +1273,12 @@
 | `tests/build-validation.test.cjs` | 2.4 KB | 39 | Included |
 | `tests/builder-ownership.test.cjs` | 12.4 KB | 173 | Included |
 | `tests/campsites-water-retirement-v101.test.cjs` | 5.9 KB | 118 | Included |
+| `tests/combined-plan-v141.test.cjs` | 3.1 KB | 59 | Included |
 | `tests/compatibility.test.mjs` | 12.9 KB | 219 | Included |
 | `tests/consumables-model.test.mjs` | 919 B | 22 | Included |
 | `tests/consumables-style-v107.test.cjs` | 2.2 KB | 34 | Included |
 | `tests/consumables-style-v108.test.cjs` | 3.2 KB | 51 | Included |
+| `tests/consumables-v142.test.mjs` | 4.6 KB | 81 | Included |
 | `tests/daily-itinerary-alignment.test.mjs` | 2.7 KB | 51 | Included |
 | `tests/daily-itinerary-layout.test.mjs` | 2.4 KB | 47 | Included |
 | `tests/date-range-position-v096.test.cjs` | 3.8 KB | 93 | Included |
@@ -1283,21 +1308,23 @@
 | `tests/food-inventory-v109.test.cjs` | 5.8 KB | 94 | Included |
 | `tests/food-inventory-v110.test.cjs` | 12.4 KB | 196 | Included |
 | `tests/food-inventory-v111.test.cjs` | 11.5 KB | 189 | Included |
-| `tests/food-plan-integration.test.mjs` | 1.8 KB | 35 | Included |
+| `tests/food-inventory-v139.test.cjs` | 4.8 KB | 103 | Included |
+| `tests/food-plan-integration.test.mjs` | 2.0 KB | 33 | Included |
 | `tests/food-plan.test.mjs` | 4.7 KB | 89 | Included |
-| `tests/food-planning-estimate.test.mjs` | 3.2 KB | 57 | Included |
-| `tests/fuel-system-v119.test.mjs` | 8.7 KB | 130 | Included |
+| `tests/food-planning-estimate.test.mjs` | 3.2 KB | 58 | Included |
+| `tests/fuel-system-v119.test.mjs` | 5.3 KB | 82 | Included |
 | `tests/fuel-system-v120.test.mjs` | 12.7 KB | 198 | Included |
-| `tests/fuel-system-v121.test.mjs` | 11.0 KB | 161 | Included |
-| `tests/fuel-system-v122.test.mjs` | 9.3 KB | 154 | Included |
-| `tests/fuel-system-v123.test.mjs` | 10.0 KB | 170 | Included |
-| `tests/fuel-system-v124.test.mjs` | 8.6 KB | 140 | Included |
+| `tests/fuel-system-v121.test.mjs` | 10.9 KB | 162 | Included |
+| `tests/fuel-system-v122.test.mjs` | 9.3 KB | 155 | Included |
+| `tests/fuel-system-v123.test.mjs` | 10.0 KB | 171 | Included |
+| `tests/fuel-system-v124.test.mjs` | 8.1 KB | 133 | Included |
 | `tests/gear-category-specs-v102.test.mjs` | 6.1 KB | 98 | Included |
 | `tests/gear-comparison.test.mjs` | 3.2 KB | 61 | Included |
 | `tests/gpx-route.test.mjs` | 2.1 KB | 38 | Included |
 | `tests/gpx-toolbar-v053.test.cjs` | 3.6 KB | 70 | Included |
 | `tests/hiking-time-compact-v052.test.cjs` | 1.6 KB | 28 | Included |
 | `tests/hiking-time-v4.test.mjs` | 3.9 KB | 71 | Included |
+| `tests/import-export-v140.test.cjs` | 4.6 KB | 88 | Included |
 | `tests/itinerary-schedule-anchors-v066.test.cjs` | 5.0 KB | 112 | Included |
 | `tests/itinerary-timing-v057.test.mjs` | 6.4 KB | 103 | Included |
 | `tests/itinerary-warning-polish-v065.test.cjs` | 4.3 KB | 85 | Included |
@@ -1309,20 +1336,20 @@
 | `tests/logistics-status-cleanup-v100.test.cjs` | 4.1 KB | 65 | Included |
 | `tests/manual-consumables-v106.test.cjs` | 6.0 KB | 105 | Included |
 | `tests/meal-planning-v112.test.cjs` | 12.3 KB | 205 | Included |
-| `tests/meal-planning-v113.test.cjs` | 13.5 KB | 40 | Included |
+| `tests/meal-planning-v113.test.cjs` | 13.4 KB | 41 | Included |
 | `tests/ors-optimization-v081.test.cjs` | 6.5 KB | 128 | Included |
 | `tests/ors-request.test.mjs` | 1.5 KB | 36 | Included |
-| `tests/other-consumables-v131.test.mjs` | 9.6 KB | 148 | Included |
-| `tests/other-consumables-v132.test.mjs` | 12.4 KB | 214 | Included |
-| `tests/other-consumables-v133.test.mjs` | 12.9 KB | 200 | Included |
+| `tests/other-consumables-v131.test.mjs` | 9.2 KB | 141 | Included |
+| `tests/other-consumables-v132.test.mjs` | 12.1 KB | 209 | Included |
+| `tests/other-consumables-v133.test.mjs` | 12.9 KB | 201 | Included |
 | `tests/overnight-booking-migration-v092.test.cjs` | 3.4 KB | 50 | Included |
 | `tests/overnight-handoff-v092.test.cjs` | 4.6 KB | 76 | Included |
 | `tests/overnight-itinerary-ui-v093.test.cjs` | 4.1 KB | 64 | Included |
 | `tests/pack-analysis.test.mjs` | 5.0 KB | 114 | Included |
 | `tests/pack-intelligence.test.mjs` | 5.5 KB | 77 | Included |
-| `tests/resupply-food-v126.test.mjs` | 10.6 KB | 166 | Included |
-| `tests/resupply-forecast-v129.test.mjs` | 14.9 KB | 251 | Included |
-| `tests/resupply-ledger-v127.test.mjs` | 16.6 KB | 243 | Included |
+| `tests/resupply-food-v126.test.mjs` | 10.3 KB | 162 | Included |
+| `tests/resupply-forecast-v129.test.mjs` | 14.9 KB | 252 | Included |
+| `tests/resupply-ledger-v127.test.mjs` | 16.6 KB | 244 | Included |
 | `tests/resupply-logistics-v128.test.mjs` | 11.9 KB | 180 | Included |
 | `tests/resupply-plan-v125.test.mjs` | 8.2 KB | 124 | Included |
 | `tests/resupply-stabilization-v130.test.mjs` | 11.1 KB | 182 | Included |
@@ -1380,18 +1407,19 @@
 | `tests/trip-planner.test.cjs` | 5.1 KB | 18 | Included |
 | `tests/trip-resources.test.mjs` | 4.8 KB | 67 | Included |
 | `tests/typescript-cleanup-v104.test.cjs` | 4.6 KB | 105 | Included |
-| `tests/unified-consumables-v134.test.mjs` | 15.4 KB | 205 | Included |
-| `tests/unified-forecast-explain-v136.test.mjs` | 14.6 KB | 196 | Included |
-| `tests/unified-forecast-scenarios-v138.test.mjs` | 16.9 KB | 245 | Included |
-| `tests/unified-mass-v135.test.mjs` | 15.3 KB | 218 | Included |
-| `tests/unified-visual-analysis-v137.test.mjs` | 11.4 KB | 167 | Included |
+| `tests/unified-consumables-v134.test.mjs` | 14.3 KB | 193 | Included |
+| `tests/unified-forecast-explain-v136.test.mjs` | 13.7 KB | 184 | Included |
+| `tests/unified-forecast-scenarios-v138.test.mjs` | 16.5 KB | 241 | Included |
+| `tests/unified-mass-v135.test.mjs` | 14.3 KB | 202 | Included |
+| `tests/unified-visual-analysis-v137.test.mjs` | 10.9 KB | 160 | Included |
 | `tests/user-preferences.test.mjs` | 1.4 KB | 39 | Included |
-| `tests/water-export-v118.test.mjs` | 2.3 KB | 39 | Included |
-| `tests/water-system-v114.test.mjs` | 8.0 KB | 133 | Included |
-| `tests/water-system-v115.test.mjs` | 5.4 KB | 94 | Included |
-| `tests/water-system-v116.test.mjs` | 7.3 KB | 112 | Included |
-| `tests/water-system-v117.test.mjs` | 7.7 KB | 124 | Included |
-| `tests/water-system-v118.test.mjs` | 7.5 KB | 106 | Included |
+| `tests/water-export-v118.test.mjs` | 2.0 KB | 34 | Included |
+| `tests/water-system-v114.test.mjs` | 6.4 KB | 106 | Included |
+| `tests/water-system-v115.test.mjs` | 5.5 KB | 97 | Included |
+| `tests/water-system-v116.test.mjs` | 7.2 KB | 113 | Included |
+| `tests/water-system-v117.test.mjs` | 7.7 KB | 125 | Included |
+| `tests/water-system-v118.test.mjs` | 7.5 KB | 107 | Included |
+| `tests/water-v143-layout.test.mjs` | 3.9 KB | 63 | Included |
 | `tests/weather-client-cache.test.ts` | 734 B | 22 | Included |
 | `tests/weather-ui.test.ts` | 2.0 KB | 31 | Included |
 | `tests/weather.test.ts` | 12.5 KB | 374 | Included |
@@ -1695,7 +1723,7 @@ export default async function BuildPage({
         .filter(s=>!s.availableDayId).reduce((sum,s)=>sum+(s.startingGrams??0),0) : 0)
       + plannedFood.fuelPlan.supplies.filter(s=>!s.availableDayId&&s.countContainerInPack)
         .reduce((sum,s)=>sum+(s.tareGrams??0),0)
-    : (plannedFood.settings.countFuelInPack?plannedFood.settings.startingFuelGrams:0);
+    : 0;
   const plannedConsumables = plannedFood.foods.filter(item=>item.countInPack).reduce((sum,item)=>sum+(item.gramsPerUnit??0)*item.startingUnits,0)
     + fuelContents;
   const plannedUnknown = plannedFood.foods.some(item=>item.countInPack && item.gramsPerUnit===null && item.startingUnits>0)
@@ -1907,6 +1935,7 @@ export default async function BuildPage({
     </div>
   );
 }
+
 
 
 
@@ -2139,9 +2168,6 @@ export async function importBuildItems(formData: FormData) {
                     lines:entry.lines.map(line=>({...line,fuelLinkedGearItemId:undefined})),
                   })),
                 } } : {}),
-                ...(phase7.fuelDays ? { fuelDays: phase7.fuelDays.map(entry => ({
-                  ...entry, dayId: sourceToNewDay.get(entry.dayId) || entry.dayId,
-                })) } : {}),
                 ...(phase7.fuelPlan ? { fuelPlan: { ...phase7.fuelPlan,
                   days: phase7.fuelPlan.days.map(entry => ({
                     ...entry, dayId: sourceToNewDay.get(entry.dayId) || entry.dayId,
@@ -2161,11 +2187,9 @@ export async function importBuildItems(formData: FormData) {
                 ...(phase7.packagingDisposals ? { packagingDisposals: phase7.packagingDisposals.map(entry => ({
                   ...entry, dayId: sourceToNewDay.get(entry.dayId) || entry.dayId,
                 })) } : {}),
-                ...(phase7.water ? { water: { ...phase7.water, days: phase7.water.days.map(entry => ({
+                ...(phase7.water ? { water: { ...phase7.water, events: phase7.water.events.map(entry => ({
                   ...entry, dayId: sourceToNewDay.get(entry.dayId) || entry.dayId,
-                })), ...(phase7.water.events ? { events: phase7.water.events.map(entry => ({
-                  ...entry, dayId: sourceToNewDay.get(entry.dayId) || entry.dayId,
-                })) } : {}) } } : {}),
+                })) } } : {}),
               } } : {}),
             }));
           })(),
@@ -2470,6 +2494,7 @@ export async function removeGear(formData: FormData) {
 
 export async function updateTripDetails(formData: FormData) { return saveTripDetails(formData); }
 export async function updateTripDay(formData: FormData) { return saveTripDay(formData); }
+
 
 
 ```
@@ -6115,6 +6140,7 @@ import {
   Loader2,
   MapPinned,
   PackageOpen,
+  Utensils,
   RotateCcw,
   UploadCloud,
   X,
@@ -6129,9 +6155,18 @@ import {
   type TripExport, type TripDocumentSection, type TripDocumentOptions,
 } from "@/lib/trip-resources-export";
 import { TRIP_EXPORT_REQUEST, type TripExportRequest } from "@/lib/trip-export-events";
+import { exportFoodInventoryCSVSafe, exportFoodInventoryJSON } from "@/lib/food-library";
+import { getRemoteMealLibrary } from "@/lib/meal-template-actions";
+import { emptyMealLibrary, validateMealLibrary, type MealLibrary } from "@/lib/meal-planning";
+import { MEAL_TEMPLATE_EXPORT_REQUEST, MEAL_TEMPLATE_IMPORT, MEAL_TEMPLATE_PENDING_PREFIX, type MealTemplateExportRequest, type MealTemplateImportRequest } from "@/lib/meal-template-toolbar-events";
+import {
+  FOOD_INVENTORY_EXPORT_REQUEST, FOOD_INVENTORY_IMPORT, FOOD_INVENTORY_PENDING_PREFIX,
+  type FoodInventoryExportRequest, type FoodInventoryImportRequest,
+} from "@/lib/food-inventory-toolbar-events";
+import type { FoodItem } from "@/lib/food-plan";
 
-type Tool = "import" | "export" | "history" | "gpx-import" | "gpx-export" | "trip-document" | "csv-export";
-type CsvKind = "logistics" | "campsites" | "packing" | "water" | "fuel" | "resupply" | "other";
+type Tool = "import" | "export" | "history" | "gpx-import" | "gpx-export" | "trip-document" | "csv-export" | "food-export" | "food-import-error" | "meal-export" | "meal-import-error";
+type CsvKind = "logistics" | "campsites" | "packing" | "food" | "water" | "fuel" | "resupply" | "other";
 type ImportMode = "merge" | "replace";
 import { inspectImport, bytes, safeFileName, relativeTime, historyGroups, type SelectedImport, type HistoryEntry } from "./build-data-utils";
 
@@ -6151,6 +6186,10 @@ const toolTitle: Record<Tool, string> = {
   "gpx-export": "Export GPX route",
   "trip-document": "Export trip document",
   "csv-export": "Export spreadsheet",
+  "food-export": "Export food inventory",
+  "food-import-error": "Import food inventory",
+  "meal-export": "Export meal templates",
+  "meal-import-error": "Import meal templates",
 };
 
 export default function BuildDataTools({
@@ -6172,6 +6211,8 @@ export default function BuildDataTools({
   const dialog = useRef<HTMLDialogElement>(null);
   const fileInput = useRef<HTMLInputElement>(null);
   const gpxFileInput = useRef<HTMLInputElement>(null);
+  const foodFileInput = useRef<HTMLInputElement>(null);
+  const mealFileInput = useRef<HTMLInputElement>(null);
   const menuRoot = useRef<HTMLDivElement>(null);
   const router = useRouter();
 
@@ -6194,6 +6235,7 @@ export default function BuildDataTools({
   const [includePrivate, setIncludePrivate] = useState(false);
   const [csvKind, setCsvKind] = useState<CsvKind>("logistics");
   const [gpxStopCount, setGpxStopCount] = useState<number | null>(null);
+  const [mealCount, setMealCount] = useState<number | null>(null);
   const [history, setHistory] = useState<HistoryEntry[]>([]);
   const [historyLoading, setHistoryLoading] = useState(false);
   const [historyError, setHistoryError] = useState<string | null>(null);
@@ -6228,6 +6270,7 @@ export default function BuildDataTools({
     dialog.current?.showModal();
     if (nextTool === "history") void loadHistory();
     if (nextTool === "gpx-export") void loadGpxStatus();
+    if (nextTool === "meal-export") void loadMealCount();
   }
 
   // Import/export actions in the global toolbar also work from Gear: opening
@@ -6262,6 +6305,144 @@ export default function BuildDataTools({
     // The open Trip Planner supplies current route and booking drafts. On Gear,
     // use a full saved server projection with up-to-date catalog gear specs.
     return liveTripExport() ?? getTripExportData(buildId);
+  }
+
+  // The route's generic export snapshot contains the last saved food plan.
+  // Ask Food Inventory itself first so an unsaved food edit exports accurately.
+  async function currentFoods(): Promise<FoodItem[]> {
+    let current: FoodItem[] | null = null;
+    const detail: FoodInventoryExportRequest = {
+      buildId,
+      respond: foods => { current = foods; },
+    };
+    window.dispatchEvent(new CustomEvent(FOOD_INVENTORY_EXPORT_REQUEST, { detail }));
+    if (current !== null) return current;
+    return (await getTripExportData(buildId)).foodPlan?.foods ?? [];
+  }
+
+  function startFoodImport() {
+    setMenu(null);
+    foodFileInput.current?.click();
+  }
+
+  async function readFoodFile(file: File | undefined) {
+    if (!file) return;
+    try {
+      if (file.size > 250000) throw Error("Inventory import exceeds the 250 KB limit.");
+      if (!/\.(csv|json)$/i.test(file.name)) throw Error("Choose a JSON or CSV food inventory file.");
+      const payload: FoodInventoryImportRequest = { buildId, fileName: file.name, text: await file.text() };
+      if (activeTab === "trip") {
+        window.dispatchEvent(new CustomEvent(FOOD_INVENTORY_IMPORT, { detail: payload }));
+        document.getElementById("food-inventory")?.scrollIntoView({ behavior: "smooth", block: "start" });
+      } else {
+        sessionStorage.setItem(`${FOOD_INVENTORY_PENDING_PREFIX}${buildId}`, JSON.stringify(payload));
+        router.push(`/build/${encodeURIComponent(buildId)}?tab=trip#food-inventory`);
+      }
+    } catch (error) {
+      open("food-import-error");
+      setImportError(error instanceof Error ? error.message : "Could not read food inventory file.");
+    } finally {
+      if (foodFileInput.current) foodFileInput.current.value = "";
+    }
+  }
+
+  function startMealImport() {
+    setMenu(null);
+    mealFileInput.current?.click();
+  }
+
+  async function readMealFile(file: File | undefined) {
+    if (!file) return;
+    try {
+      if (file.size > 300000) throw Error("Meal template import exceeds the 300 KB limit.");
+      if (!/\.json$/i.test(file.name)) throw Error("Choose a meal templates JSON file.");
+      const contents = await file.text();
+      validateMealLibrary(JSON.parse(contents));
+      const payload: MealTemplateImportRequest = { fileName: file.name, text: contents };
+      if (activeTab === "trip") {
+        window.dispatchEvent(new CustomEvent(MEAL_TEMPLATE_IMPORT, { detail: payload }));
+        document.getElementById("meal-planning")?.scrollIntoView({ behavior: "smooth", block: "start" });
+      } else {
+        sessionStorage.setItem(`${MEAL_TEMPLATE_PENDING_PREFIX}${buildId}`, JSON.stringify(payload));
+        router.push(`/build/${encodeURIComponent(buildId)}?tab=trip#meal-planning`);
+      }
+    } catch (error) {
+      open("meal-import-error");
+      setImportError(error instanceof Error ? error.message : "Could not read meal templates.");
+    } finally {
+      if (mealFileInput.current) mealFileInput.current.value = "";
+    }
+  }
+
+  async function currentMealLibrary(): Promise<MealLibrary> {
+    let live: MealLibrary | null = null;
+    const detail: MealTemplateExportRequest = { respond: library => { live = library; } };
+    window.dispatchEvent(new CustomEvent(MEAL_TEMPLATE_EXPORT_REQUEST, { detail }));
+    if (live !== null) return live;
+    const remote = await getRemoteMealLibrary();
+    if (remote) return remote.library;
+    try {
+      const saved = localStorage.getItem("trailpicker:meal-templates:v112");
+      return saved ? validateMealLibrary(JSON.parse(saved)) : emptyMealLibrary();
+    } catch {
+      throw Error("Could not read local meal templates. Open Meal Planning to check the library.");
+    }
+  }
+
+  async function loadMealCount() {
+    setMealCount(null);
+    try {
+      setMealCount((await currentMealLibrary()).recipes.length);
+    } catch (error) {
+      setExportNotice(error instanceof Error ? error.message : "Could not read meal templates.");
+    }
+  }
+
+  async function runMealExport() {
+    if (exporting) return;
+    setExporting(true);
+    setExportNotice(null);
+    try {
+      const library = await currentMealLibrary();
+      const content = JSON.stringify(library, null, 2);
+      const url = URL.createObjectURL(new Blob([content], { type: "application/json" }));
+      const link = document.createElement("a");
+      link.href = url;
+      link.download = "trailpicker-meal-templates.json";
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+      window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+      setMealCount(library.recipes.length);
+      setExportNotice(`Downloaded ${library.recipes.length} meal templates.`);
+    } catch (error) {
+      setExportNotice(error instanceof Error ? error.message : "Meal template export failed.");
+    } finally {
+      setExporting(false);
+    }
+  }
+
+  async function runFoodExport() {
+    if (exporting) return;
+    setExporting(true);
+    setExportNotice(null);
+    try {
+      const foods = await currentFoods();
+      const content = exportFoodInventoryJSON(foods);
+      const url = URL.createObjectURL(new Blob([content], { type: "application/json" }));
+      const link = document.createElement("a");
+      link.href = url;
+      link.download = `${buildName.replace(/[^a-zA-Z0-9_-]+/g, "-").slice(0, 50) || "trailpicker"}-food-inventory.json`;
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+      window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+      setExportNotice(`Downloaded food inventory JSON (${foods.length} foods).`);
+    } catch (error) {
+      setExportNotice(error instanceof Error ? error.message : "Food inventory export failed.");
+    } finally {
+      setExporting(false);
+    }
   }
 
   async function loadGpxStatus() {
@@ -6474,14 +6655,15 @@ export default function BuildDataTools({
     setExportNotice(null);
     setExporting(true);
     try {
-      const data = await tripExport();
-      const text = csvKind === "logistics" ? exportLogisticsCsv(data, includePrivate)
-        : csvKind === "campsites" ? exportCampsitesCsv(data, includePrivate)
-        : csvKind === "water" ? exportWaterPlanCsv(data, includePrivate)
-        : csvKind === "fuel" ? exportFuelPlanCsv(data, includePrivate)
-        : csvKind === "resupply" ? exportResupplyPlanCsv(data, includePrivate)
-        : csvKind === "other" ? exportOtherConsumablesCsv(data, includePrivate)
-        : exportPackCsv(data);
+      const data = csvKind === "food" ? null : await tripExport();
+      const text = csvKind === "food" ? exportFoodInventoryCSVSafe(await currentFoods())
+        : csvKind === "logistics" ? exportLogisticsCsv(data!, includePrivate)
+        : csvKind === "campsites" ? exportCampsitesCsv(data!, includePrivate)
+        : csvKind === "water" ? exportWaterPlanCsv(data!, includePrivate)
+        : csvKind === "fuel" ? exportFuelPlanCsv(data!, includePrivate)
+        : csvKind === "resupply" ? exportResupplyPlanCsv(data!, includePrivate)
+        : csvKind === "other" ? exportOtherConsumablesCsv(data!, includePrivate)
+        : exportPackCsv(data!);
       const name = buildName.replace(/[^a-zA-Z0-9_-]+/g, "-").slice(0, 50) || "trailpicker";
       const url = URL.createObjectURL(new Blob([text], { type: "text/csv;charset=utf-8" }));
       const link = document.createElement("a");
@@ -6570,6 +6752,18 @@ export default function BuildDataTools({
                   <span><span className="block text-sm font-semibold text-gray-900">GPX route</span>
                     <span className="block text-xs text-gray-500">{action === "import" ? "Load a GPS track" : "Navigation apps and GPS devices"}</span></span>
                 </button>
+                <button type="button" role="menuitem" onClick={() => action === "import" ? startFoodImport() : open("food-export")}
+                  className="flex w-full items-start gap-3 rounded-lg px-3 py-2.5 text-left hover:bg-gray-50">
+                  <Utensils className="mt-0.5 h-4 w-4 shrink-0 text-gray-500" aria-hidden="true" />
+                  <span><span className="block text-sm font-semibold text-gray-900">Food inventory</span>
+                    <span className="block text-xs text-gray-500">{action === "import" ? "Import JSON or CSV" : "Food inventory JSON backup"}</span></span>
+                </button>
+                <button type="button" role="menuitem" onClick={() => action === "import" ? startMealImport() : open("meal-export")}
+                  className="flex w-full items-start gap-3 rounded-lg px-3 py-2.5 text-left hover:bg-gray-50">
+                  <Utensils className="mt-0.5 h-4 w-4 shrink-0 text-gray-500" aria-hidden="true" />
+                  <span><span className="block text-sm font-semibold text-gray-900">Meal templates</span>
+                    <span className="block text-xs text-gray-500">{action === "import" ? "Import reusable recipes (JSON)" : "Export reusable recipes (JSON)"}</span></span>
+                </button>
                 {action === "export" && (
                   <>
                     <div className="my-1 border-t border-gray-100" />
@@ -6591,6 +6785,15 @@ export default function BuildDataTools({
         History
       </button>
 
+      <input ref={mealFileInput} type="file" accept=".json,application/json"
+        className="hidden" aria-label="Import meal templates JSON"
+        onChange={event => { void readMealFile(event.target.files?.[0]); }}
+      />
+      <input
+        ref={foodFileInput} type="file" accept=".json,.csv,application/json,text/csv"
+        className="hidden" aria-label="Import food inventory JSON or CSV"
+        onChange={event => { void readFoodFile(event.target.files?.[0]); }}
+      />
       <dialog
         ref={dialog}
         aria-labelledby="build-data-title"
@@ -6846,6 +7049,67 @@ export default function BuildDataTools({
               </div>
             )}
 
+            {tool === "food-import-error" && (
+              <div className="space-y-4">
+                <p role="alert" className="rounded-lg border border-amber-200 bg-amber-50 p-3 text-sm text-amber-900">{importError ?? "The selected file could not be read."}</p>
+                <button type="button" onClick={() => foodFileInput.current?.click()} className="inline-flex min-h-9 items-center gap-2 rounded-lg bg-green-800 px-3.5 text-xs font-semibold text-white hover:bg-green-900">
+                  <FileUp className="h-4 w-4"/> Choose another file
+                </button>
+              </div>
+            )}
+
+            {tool === "meal-import-error" && (
+              <div className="space-y-4">
+                <p role="alert" className="rounded-lg border border-amber-200 bg-amber-50 p-3 text-sm text-amber-900">{importError ?? "The selected meal templates file could not be read."}</p>
+                <button type="button" onClick={() => mealFileInput.current?.click()} className="inline-flex min-h-9 items-center gap-2 rounded-lg bg-green-800 px-3.5 text-xs font-semibold text-white hover:bg-green-900">
+                  <FileUp className="h-4 w-4"/> Choose another file
+                </button>
+              </div>
+            )}
+
+            {tool === "food-export" && (
+              <div className="space-y-5">
+                <div className="rounded-xl border border-gray-200 p-5">
+                  <div className="flex items-start gap-4">
+                    <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-green-50 text-green-800"><FileJson2 className="h-5 w-5" /></span>
+                    <div className="min-w-0 flex-1">
+                      <p className="truncate font-semibold text-gray-950">{buildName}</p>
+                      <p className="mt-1 text-sm text-gray-500">Back up the complete food inventory as JSON for reimport.</p>
+                    </div>
+                  </div>
+                  <p className="mt-4 text-sm text-gray-600">Includes food quantities, weights, packaging and custom details. Meal plans and resupply events are not included. For a spreadsheet, use Export → Spreadsheet (CSV) → Food inventory.</p>
+                  <button type="button" disabled={exporting} onClick={() => void runFoodExport()}
+                    className="mt-5 inline-flex items-center gap-2 rounded-lg bg-green-800 px-4 py-2.5 text-sm font-semibold text-white hover:bg-green-900 disabled:opacity-40">
+                    {exporting ? <Loader2 className="h-4 w-4 animate-spin" /> : <FileDown className="h-4 w-4" />}
+                    {exporting ? "Preparing…" : "Download JSON"}
+                  </button>
+                </div>
+                <p className="text-xs text-gray-500">Includes unsaved food inventory edits when Trip Planner is open; otherwise uses saved inventory.</p>
+                {exportNotice && <p role="status" className="rounded-lg bg-gray-50 px-3 py-2 text-sm text-gray-700">{exportNotice}</p>}
+              </div>
+            )}
+
+            {tool === "meal-export" && (
+              <div className="space-y-5">
+                <div className="rounded-xl border border-gray-200 p-5">
+                  <div className="flex items-start gap-4">
+                    <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-green-50 text-green-800"><Utensils className="h-5 w-5" /></span>
+                    <div className="min-w-0 flex-1">
+                      <p className="truncate font-semibold text-gray-950">Meal templates</p>
+                      <p className="mt-1 text-sm text-gray-500">Export reusable meal recipes as a JSON backup.</p>
+                    </div>
+                  </div>
+                  <p className="mt-4 text-sm text-gray-600">{mealCount === null ? "Loading meal templates…" : `${mealCount} reusable ${mealCount === 1 ? "template" : "templates"} available. Trip-specific meal schedules are not included.`}</p>
+                  <button type="button" disabled={exporting || mealCount === null} onClick={() => void runMealExport()}
+                    className="mt-5 inline-flex items-center gap-2 rounded-lg bg-green-800 px-4 py-2.5 text-sm font-semibold text-white hover:bg-green-900 disabled:opacity-40">
+                    {exporting ? <Loader2 className="h-4 w-4 animate-spin" /> : <FileDown className="h-4 w-4" />}
+                    {exporting ? "Preparing…" : "Download JSON"}
+                  </button>
+                </div>
+                {exportNotice && <p role="status" className="rounded-lg bg-gray-50 px-3 py-2 text-sm text-gray-700">{exportNotice}</p>}
+              </div>
+            )}
+
             {tool === "csv-export" && (
               <div className="space-y-5">
                 <div className="rounded-xl border border-gray-200 p-5">
@@ -6862,6 +7126,7 @@ export default function BuildDataTools({
                       ["logistics", "Trip logistics", "Transportation, parking, permits and bookings"],
                       ["campsites", "Campsites", "Campsite stops, coordinates and booking status"],
                       ["packing", "Packing checklist", "Gear, weights, quantities and planned food"],
+                      ["food", "Food inventory", "Individual foods, quantities, weights and packaging"],
                       ["water", "Water planning", "Daily clean/untreated balances and optional event details"],
                       ["fuel", "Fuel planning", "Daily fuel balances and optional event-level details"],
                       ["resupply", "Resupply planning", "Daily pickup totals and optional private package details"],
@@ -6873,7 +7138,7 @@ export default function BuildDataTools({
                       </label>
                     ))}
                   </fieldset>
-                  {csvKind !== "packing" && (
+                  {csvKind !== "packing" && csvKind !== "food" && (
                     <label className="mt-5 flex items-start gap-3 text-sm text-gray-800">
                       <input type="checkbox" checked={includePrivate} onChange={event=>setIncludePrivate(event.target.checked)} className="mt-0.5 h-4 w-4 accent-green-800" />
                       <span>{csvKind === "campsites" ? "Include booking confirmation numbers" : csvKind === "water" ? "Include water-event details and notes" : csvKind === "fuel" ? "Include fuel events, container names and notes" : csvKind === "resupply" ? "Include pickup names, contents, contacts and checklists" : csvKind === "other" ? "Include supply names, owners, event details and notes" : "Include private reservation and emergency details"}<span className="block text-xs text-gray-500">Off by default.</span></span>
@@ -6885,7 +7150,7 @@ export default function BuildDataTools({
                     {exporting ? "Preparing…" : "Download CSV"}
                   </button>
                 </div>
-                <p className="text-xs text-gray-500">Saved data is used from Gear; current route and campsite drafts are available when Trip Planner is open.</p>
+                <p className="text-xs text-gray-500">Saved data is used from Gear; current route, campsite and food inventory drafts are available when Trip Planner is open.</p>
                 {exportNotice && <p role="status" className="rounded-lg bg-gray-50 px-3 py-2 text-sm text-gray-700">{exportNotice}</p>}
               </div>
             )}
@@ -7059,6 +7324,7 @@ export default function BuildDataTools({
     </>
   );
 }
+
 
 
 
@@ -8116,12 +8382,11 @@ export default function CostSummary({ totalCost, costToBuy }: Props) {
 ```typescript
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState, type KeyboardEvent } from "react";
 import { useRouter } from "next/navigation";
 import {
-  AlertTriangle, Check, ChevronDown, Droplets,
-  Flame, Info, Package, Plus, Minus, Pencil, Save, Trash2,
-  LockKeyhole,
+  AlertTriangle, Check, Droplets, Flame, Info, Save,
+  LockKeyhole, ArrowLeft, PackagePlus, Utensils, Boxes,
 } from "lucide-react";
 import { saveTripFoodPlan } from "@/lib/tracked-build-actions";
 import { readWaypoints, type PlannerBuild } from "@/lib/trip-planner";
@@ -8129,6 +8394,8 @@ import { readPrivateResources } from "@/lib/trip-resources";
 import { type PackAnalysis } from "@/lib/pack-analysis";
 import WaterPlanningSection from "@/components/builder/WaterPlanningSection";
 import WaterSystemSection from "@/components/builder/WaterSystemSection";
+import WaterRateSettings from "@/components/builder/WaterRateSettings";
+import WaterForecastSection from "@/components/builder/WaterForecastSection";
 import FuelPlanningSection from "@/components/builder/FuelPlanningSection";
 import ResupplyPlanningSection from "@/components/builder/ResupplyPlanningSection";
 import OtherConsumablesSection from "@/components/builder/OtherConsumablesSection";
@@ -8138,29 +8405,28 @@ import UnifiedVisualAnalysis from "@/components/builder/UnifiedVisualAnalysis";
 import UnifiedForecastScenarios from "@/components/builder/UnifiedForecastScenarios";
 import {pruneOtherParticipants,projectOtherStartingMass,projectOtherConsumables} from "@/lib/other-consumables";
 import {pruneResupplyParticipants} from "@/lib/resupply-logistics";
-import { activateFuelSupplies } from "@/lib/fuel-migration";
 import { projectFuelPlan } from "@/lib/fuel-system";
 import { materializeResupplyLedgers } from "@/lib/resupply-ledger";
 import FoodInventorySection from "@/components/builder/FoodInventorySection";
 import MealPlanningSection from "@/components/builder/MealPlanningSection";
 import { useDisplayPreferences } from "@/components/settings/DisplayPreferencesProvider";
 import { weightText } from "@/lib/user-preferences";
+import { FOOD_INVENTORY_IMPORT } from "@/lib/food-inventory-toolbar-events";
+import { MEAL_TEMPLATE_IMPORT } from "@/lib/meal-template-toolbar-events";
 import {
   projectFoodPlan, readFoodPlan, type FoodPlan,
-  type FoodResupply, type ManualWaterPlan,
 } from "@/lib/food-plan";
 
-const input = "w-full min-w-0 rounded-lg border border-gray-200 bg-white px-3 py-2.5 text-sm text-gray-900 outline-none transition-colors placeholder:text-gray-400 hover:border-gray-300 focus:border-green-700 focus:ring-2 focus:ring-green-700/10 disabled:bg-gray-50 disabled:text-gray-400";
-const button = "inline-flex min-h-9 items-center justify-center gap-1.5 rounded-lg border border-gray-200 bg-white px-3 py-2 text-xs font-semibold text-gray-800 transition-colors hover:border-green-300 hover:bg-green-50 hover:text-green-900 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-green-700 disabled:cursor-not-allowed disabled:opacity-40";
-const iconButton = "inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-lg text-gray-500 transition-colors hover:bg-red-50 hover:text-red-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-green-700";
-const label = "block min-w-0 space-y-1.5 text-xs font-semibold text-gray-700";
 const detail = "text-xs leading-5 text-gray-500";
+const resourceTabs = [
+  { id: "food", label: "Food & meals", icon: Utensils },
+  { id: "water", label: "Water", icon: Droplets },
+  { id: "fuel", label: "Fuel", icon: Flame },
+  { id: "other", label: "Other", icon: Boxes },
+] as const;
+type Resource = (typeof resourceTabs)[number]["id"];
 const newId = () => crypto.randomUUID();
-const amount = (raw: string, maximum: number, minimum = 0) => {
-  const value = Number(raw);
-  return raw.trim() === "" || !Number.isFinite(value) ? minimum : Math.max(minimum, Math.min(maximum, value));
-};
-const defaultWater: ManualWaterPlan = { startingLiters: 0, countInPack: true, days: [] };
+const defaultWater = { startingLiters:0, countInPack:true, reserveLiters:0, containers:[], events:[] };
 
 export default function FoodConsumablesPlanner({ pack, trip }: { pack: PackAnalysis; trip: PlannerBuild }) {
   const router = useRouter();
@@ -8171,7 +8437,34 @@ export default function FoodConsumablesPlanner({ pack, trip }: { pack: PackAnaly
   const [dirty, setDirty] = useState(false);
   const [saving, setSaving] = useState(false);
   const [status, setStatus] = useState("");
-  const [expanded, setExpanded] = useState({ water: false, fuel: false, resupply: false, unifiedResupply: true, other: true });
+  // Keep the Food editor mounted in hidden panels: it owns the account food library
+  // and the meal-template import/export listeners used by the Builder toolbar.
+  const [resource, setResource] = useState<Resource>("food");
+  const [resupplyOpen, setResupplyOpen] = useState(false);
+  const resourceTabRefs = useRef<Array<HTMLButtonElement | null>>([]);
+
+  // The Builder import menu can dispatch these events from any selected resource.
+  // Reveal the destination before scrolling so previews and imported templates
+  // never land inside a hidden Food panel.
+  useEffect(() => {
+    const revealFood = (event: Event) => {
+      if (event.type === FOOD_INVENTORY_IMPORT) {
+        const request = (event as CustomEvent<{buildId?: string}>).detail;
+        if (request?.buildId && request.buildId !== trip.id) return;
+      }
+      setResource("food");
+      setResupplyOpen(false);
+      window.requestAnimationFrame(() => window.requestAnimationFrame(() => {
+        document.getElementById(event.type === FOOD_INVENTORY_IMPORT ? "food-inventory" : "meal-planning")?.scrollIntoView({behavior:"smooth",block:"start"});
+      }));
+    };
+    window.addEventListener(FOOD_INVENTORY_IMPORT,revealFood);
+    window.addEventListener(MEAL_TEMPLATE_IMPORT,revealFood);
+    return () => {
+      window.removeEventListener(FOOD_INVENTORY_IMPORT,revealFood);
+      window.removeEventListener(MEAL_TEMPLATE_IMPORT,revealFood);
+    };
+  }, [trip.id]);
 
   useEffect(() => {
     if (!dirty) setPlanState(readFoodPlan(trip.tripLogistics));
@@ -8189,7 +8482,6 @@ export default function FoodConsumablesPlanner({ pack, trip }: { pack: PackAnaly
   const days = useMemo(() => [...trip.days].sort((a, b) => +new Date(a.date) - +new Date(b.date)), [trip.days]);
   const dayIds = useMemo(() => days.map(day => day.id), [days]);
   const route = useMemo(() => readWaypoints(trip.routeWaypoints), [trip.routeWaypoints]);
-  const resupplyStops = route.filter(point => point.kind === "resupply");
   const unified = useMemo(()=>materializeResupplyLedgers(plan.resupplyPlan,plan.water,plan.fuelPlan,dayIds,route),[plan.resupplyPlan,plan.water,plan.fuelPlan,dayIds,route]);
   const fuelReport = useMemo(() => unified.fuel ? projectFuelPlan(unified.fuel,dayIds):null,[unified.fuel,dayIds]);
   const forecast = useMemo(() => projectFoodPlan(plan, dayIds, route, pack.baseGrams, pack.consumableGrams), [plan, dayIds, route, pack.baseGrams, pack.consumableGrams]);
@@ -8201,7 +8493,7 @@ export default function FoodConsumablesPlanner({ pack, trip }: { pack: PackAnaly
   const updatePlan = (incoming: FoodPlan) => {
     // Participant removal must not strand water allocations on deleted roster IDs.
     let next = incoming;
-    if (next.water?.mode === "events" && next.water.events) {
+    if (next.water?.events) {
       const people = new Set((next.mealParticipants ?? []).map(p => p.id));
       next = {...next, water: {...next.water, events: next.water.events.map(event => {
         if (!event.participantId || people.has(event.participantId)) return event;
@@ -8232,21 +8524,7 @@ export default function FoodConsumablesPlanner({ pack, trip }: { pack: PackAnaly
     }
     setPlanState(next); setDirty(true); setStatus("");
   };
-  const updateResupply = (id: string, patch: Partial<FoodResupply>) => updatePlan({ ...plan, resupplies: plan.resupplies.map(row => row.id === id ? { ...row, ...patch } : row) });
-  const updateWater = (next: ManualWaterPlan) => updatePlan({...plan,water:next});
-  const activateFuel = () => {
-    try { updatePlan(activateFuelSupplies(plan,dayIds,route,newId)); }
-    catch (error) { setStatus(error instanceof Error ? error.message : "Could not convert the legacy fuel plan."); }
-  };
-  const updateFuelDay = (dayId: string, gramsUsed: number) => updatePlan({
-    ...plan, fuelDays: [...(plan.fuelDays ?? []).filter(row => row.dayId !== dayId), { dayId, gramsUsed }],
-  });
-
-  function addResupply() {
-    if (!resupplyStops.length || plan.resupplies.length >= 200 || (plan.fuelPlan && !plan.foods.length)) return;
-    updatePlan({ ...plan, resupplies: [...plan.resupplies, { id: newId(), waypointId: resupplyStops[0].id,
-      foodId: plan.foods[0]?.id ?? "", units: plan.foods.length ? 1 : 0, fuelGrams: plan.fuelPlan || plan.foods.length ? 0 : 100 }] });
-  }
+  const updateWater = (next: NonNullable<FoodPlan['water']>) => updatePlan({...plan,water:next});
   async function save() {
     if (!dirty || saving) return;
     setSaving(true); setStatus("");
@@ -8260,33 +8538,28 @@ export default function FoodConsumablesPlanner({ pack, trip }: { pack: PackAnaly
       setStatus(error instanceof Error ? error.message : "Could not save your plan. Unsaved changes are still here.");
     } finally { setSaving(false); }
   }
-  const toggle = (key: keyof typeof expanded) => setExpanded(value => ({ ...value, [key]: !value[key] }));
-  // As in Route analysis and Weather, headings are outside information cards.
-  const accordionHeader = (key: keyof typeof expanded, title: string, description: string, total?: string) => (
-    <div className="flex flex-wrap items-start justify-between gap-3">
-      <div>
-        <h3 className="text-base font-bold text-gray-950">{title}</h3>
-        <p className="mt-1 text-sm text-gray-500">{description}</p>
-      </div>
-      <div className="flex shrink-0 items-center gap-3">
-        {total && <span className="hidden text-xs font-medium tabular-nums text-gray-500 sm:block">{total}</span>}
-        <button type="button" aria-expanded={expanded[key]} aria-controls={`consumables-${key}-content`}
-          onClick={() => toggle(key)}
-          className={`inline-flex min-h-9 items-center gap-2 rounded-lg border bg-white px-3 py-2 text-xs font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-green-700 ${expanded[key] ? "border-green-700 text-green-900 hover:bg-green-50" : "border-gray-200 text-gray-800 hover:bg-gray-50"}`}>
-          {expanded[key] ? "Hide details" : "Edit details"}
-          <ChevronDown aria-hidden="true" className={`h-3.5 w-3.5 transition-transform ${expanded[key] ? "rotate-180" : ""}`} />
-        </button>
-      </div>
-    </div>
-  );
-  const sectionCard = "min-w-0 rounded-xl border border-gray-200 bg-white p-5 sm:p-6";
+  const openResource = (next: Resource) => {
+    setResource(next);
+    setResupplyOpen(false);
+  };
+  const onResourceKeyDown = (event: KeyboardEvent<HTMLButtonElement>, index: number) => {
+    const nextIndex = event.key === "ArrowRight" ? (index + 1) % resourceTabs.length
+      : event.key === "ArrowLeft" ? (index - 1 + resourceTabs.length) % resourceTabs.length
+      : event.key === "Home" ? 0
+      : event.key === "End" ? resourceTabs.length - 1 : -1;
+    if (nextIndex < 0) return;
+    event.preventDefault();
+    openResource(resourceTabs[nextIndex].id);
+    resourceTabRefs.current[nextIndex]?.focus();
+  };
+  const sectionCard = "min-w-0 rounded-xl border border-gray-200 bg-white p-4 sm:p-5";
 
   return (
     <section aria-labelledby="food-consumables-heading" className="min-w-0 scroll-mt-20 border-b border-gray-200 pb-6 text-gray-800">
-      <header className="mb-5 flex flex-wrap items-start justify-between gap-3">
+      <header className="mb-4 flex flex-wrap items-start justify-between gap-3">
         <div>
           <h2 id="food-consumables-heading" className="text-xl font-bold text-gray-950">Food & consumables</h2>
-          <p className="mt-1 text-sm text-gray-500">Plan meals and supplies, then track what you carry each day.</p>
+          <p className="mt-1 text-sm text-gray-500">Prepare supplies and meals; see how they change across the trip.</p>
         </div>
         <div className="flex flex-wrap items-center gap-3 text-xs font-medium text-gray-500">
           {dirty ? (
@@ -8300,188 +8573,110 @@ export default function FoodConsumablesPlanner({ pack, trip }: { pack: PackAnaly
       </header>
       {status && <p role="status" className="mb-4 rounded-lg border border-gray-200 bg-gray-50 px-3 py-2 text-xs text-gray-700">{status}</p>}
 
-      {/* Weather-style featured summary with a prominent total and supporting metrics. */}
-      <div className="mb-6 grid min-w-0 overflow-hidden rounded-xl border border-gray-200 bg-white lg:grid-cols-[minmax(0,1.4fr)_minmax(260px,1fr)]">
-        <div className="p-5 sm:p-6">
-          <p className="text-xs font-semibold uppercase tracking-wide text-gray-500">Starting carried weight</p>
-          <p className="mt-1 text-xs text-gray-500">Known pack weight including your recorded consumables</p>
-          <p className="mt-5 text-4xl font-semibold tabular-nums tracking-tight text-gray-950 sm:text-5xl">
-            {format(forecast.initialCarriedKnownGrams)}
-            {unknownMass && <span className="ml-2 text-base font-medium text-gray-500">+ unknown</span>}
-          </p>
-          <p className="mt-2 text-xs text-gray-500">Manual entries only. No automatic food or fuel estimates.</p>
+      {/* Compact reference figures. The interactive editors start immediately below. */}
+      <div className="mb-6 grid min-w-0 grid-cols-2 overflow-hidden rounded-xl border border-gray-200 bg-white sm:grid-cols-4">
+        <div className="border-b border-r border-gray-100 p-3 sm:border-b-0 sm:p-4">
+          <p className="text-xs text-gray-500">Starting carried weight</p>
+          <p className="mt-1 text-lg font-bold tabular-nums text-gray-950">{format(forecast.initialCarriedKnownGrams)}{unknownMass ? <span className="ml-1 text-xs font-normal text-gray-500">+ unknown</span> : null}</p>
         </div>
-        <div className="grid grid-cols-3 border-t border-gray-200 bg-gray-50/60 lg:grid-cols-1 lg:border-l lg:border-t-0">
-          <div className="min-w-0 px-3 py-4 sm:px-5 lg:py-3">
-            <p className="flex items-center gap-1.5 text-xs font-medium text-gray-500"><Package aria-hidden="true" className="h-4 w-4" /> Food</p>
-            <p className="mt-2 text-lg font-semibold tabular-nums text-gray-950">{format(forecast.startingFoodKnownGrams)}{forecast.missingFoodWeights ? " +?" : ""}</p>
-          </div>
-          <div className="min-w-0 border-l border-gray-200 px-3 py-4 sm:px-5 lg:border-l-0 lg:border-t lg:py-3">
-            <p className="flex items-center gap-1.5 text-xs font-medium text-gray-500"><Droplets aria-hidden="true" className="h-4 w-4" /> Water</p>
-            <p className="mt-2 text-lg font-semibold tabular-nums text-gray-950">{water.startingLiters} L</p>
-          </div>
-          <div className="min-w-0 border-l border-gray-200 px-3 py-4 sm:px-5 lg:border-l-0 lg:border-t lg:py-3">
-            <p className="flex items-center gap-1.5 text-xs font-medium text-gray-500"><Flame aria-hidden="true" className="h-4 w-4" /> Fuel</p>
-            <p className="mt-2 text-lg font-semibold tabular-nums text-gray-950">{format(plan.settings.startingFuelGrams)}</p>
-          </div>
+        <div className="border-b border-gray-100 p-3 sm:border-b-0 sm:border-r sm:p-4">
+          <p className="text-xs text-gray-500">Food packed</p>
+          <p className="mt-1 text-lg font-bold tabular-nums text-gray-950">{format(forecast.startingFoodKnownGrams)}{forecast.missingFoodWeights ? " +?" : ""}</p>
+        </div>
+        <div className="border-r border-gray-100 p-3 sm:p-4">
+          <p className="text-xs text-gray-500">Water at start</p>
+          <p className="mt-1 text-lg font-bold tabular-nums text-gray-950">{water.containers.reduce((n,c)=>n+c.startingLiters,0)} L</p>
+        </div>
+        <div className="p-3 sm:p-4">
+          <p className="text-xs text-gray-500">Fuel at start</p>
+          <p className="mt-1 text-lg font-bold tabular-nums text-gray-950">{format(fuelReport?.initialKnownGrams ?? 0)}{fuelReport?.hasUnknownStartingFuel ? " +?" : ""}</p>
         </div>
       </div>
-      <div className="space-y-5">
-        <FoodInventorySection plan={plan} onChange={updatePlan} forecast={forecast} days={days} format={format} resupplyStops={resupplyStops} builderConsumables={pack.lines.filter(line=>line.weightClass === "consumable")} />
 
-        <MealPlanningSection plan={plan} onChange={updatePlan} days={days} route={route} gear={pack.lines} people={trip.people} />
-
-        <UnifiedConsumptionTimeline plan={plan} days={days} route={route} />
-
-        <section className="min-w-0 space-y-3" aria-label="Unified resupply planning">
-          {accordionHeader("unifiedResupply", "Resupply", "Schedule pickups across food, water, and fuel using the existing itinerary", `${plan.resupplyPlan?.events.length??0} pickups`)}
-          <div className={sectionCard}>
-            {expanded.unifiedResupply ? <div id="consumables-unifiedResupply-content">
-              <ResupplyPlanningSection plan={plan.resupplyPlan} onChange={resupplyPlan=>updatePlan({...plan,resupplyPlan})}
-                days={days} stops={route} foods={plan.foods} foodPlan={plan} forecast={forecast} gear={pack.lines}
-                baseGrams={pack.baseGrams} builderConsumablesGrams={pack.consumableGrams}
-                unknownPackMass={pack.lines.some(line=>line.grams===null)} participants={plan.mealParticipants??[]}/>
-            </div>:<div className="flex flex-wrap items-center justify-between gap-2 text-sm">
-              <span className="font-semibold text-gray-950">{plan.resupplyPlan?.events.length??0} unified pickup events</span>
-              <span className="text-xs text-gray-500">Food, water and fuel inventory linking available</span>
-            </div>}
+      <section aria-labelledby="consumables-plan-heading" className="min-w-0 space-y-4">
+        <header className="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <h3 id="consumables-plan-heading" className="text-lg font-bold text-gray-950">Plan</h3>
+            <p className="mt-1 text-sm text-gray-500">Choose what to carry, plan meals, and arrange replenishment.</p>
           </div>
-        </section>
+          <button type="button" aria-expanded={resupplyOpen} aria-controls="consumables-resupply-editor"
+            onClick={() => setResupplyOpen(open => !open)}
+            className={`inline-flex min-h-10 items-center gap-2 rounded-lg border px-3.5 py-2 text-sm font-semibold focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-green-700 ${resupplyOpen ? "border-green-800 bg-green-50 text-green-900" : "border-gray-200 bg-white text-gray-800 hover:bg-gray-50"}`}>
+            <PackagePlus className="h-4 w-4" aria-hidden="true" /> Resupply
+            <span className="rounded-full bg-gray-100 px-1.5 py-0.5 text-xs tabular-nums text-gray-600">{plan.resupplyPlan?.events.length ?? 0}</span>
+          </button>
+        </header>
 
-        <section className="min-w-0 space-y-3" aria-label="Water planning and inventory">
-          {accordionHeader("water", "Water", "Container inventory, daily use, source refills and treatment events", `${water.startingLiters} L start`)}
-          <div className={sectionCard}>
-            <div className="flex flex-wrap items-center justify-between gap-2 text-sm">
-              <span className="font-semibold text-gray-950">Starting water: {water.startingLiters} L</span>
-              <span className="text-xs text-gray-500">{water.mode === "events" ? `${water.events?.length ?? 0} scheduled events` : `${water.days.length} days with manual entries`}</span>
-            </div>
-            {expanded.water && <div id="consumables-water-content" className="mt-4 space-y-5 border-t border-gray-100 pt-4">
-              {unified.water?.mode==='events'&&unified.water.events!.length>(water.events?.length??0)&&<p className="rounded-lg border border-blue-200 bg-blue-50 p-3 text-xs text-blue-900">Unified Resupply refills are included in the trip water forecast below. Edit them in Resupply; the Water event editor shows only independently recorded events, preventing duplicate transactions.</p>}
-              <WaterSystemSection foodPlan={plan} water={water} onChange={updateWater} days={days} points={route} gear={pack.lines} participants={plan.mealParticipants??[]} partyCount={trip.people} rateLph={readPrivateResources(trip.tripLogistics).settings.rateLph} />
-              <div className="border-t border-gray-100 pt-4">
-                <h4 className="mb-2 text-xs font-semibold text-gray-800">Route carry estimates</h4>
-                <p className="mb-3 text-xs text-gray-500">These route-wide pace, reserve and capacity assumptions remain separate from the actual water-container event ledger.</p>
-                <WaterPlanningSection buildId={trip.id} routePoints={route} logistics={trip.tripLogistics} detailedWater={unified.water} tripDayIds={days.map(d=>d.id)} participantCount={plan.mealParticipants?.length||Math.max(1,trip.people||1)} />
+        <div id="consumables-resupply-editor" hidden={!resupplyOpen} className="min-w-0 space-y-4">
+            <button type="button" onClick={() => setResupplyOpen(false)} className="inline-flex items-center gap-2 text-sm font-semibold text-green-900 hover:underline focus-visible:outline-2 focus-visible:outline-green-700">
+              <ArrowLeft className="h-4 w-4" aria-hidden="true" /> Back to {resourceTabs.find(tab => tab.id === resource)?.label}
+            </button>
+            <div className="min-w-0 space-y-3">
+              <div>
+                <h4 className="text-base font-bold text-gray-950">Resupply</h4>
+                <p className="mt-1 text-sm text-gray-500">Schedule food, water and fuel pickups against trip days and itinerary stops.</p>
               </div>
-            </div>}
-          </div>
-        </section>
+              <div className={sectionCard}>
+                <ResupplyPlanningSection plan={plan.resupplyPlan} onChange={resupplyPlan=>updatePlan({...plan,resupplyPlan})}
+                  days={days} stops={route} foods={plan.foods} foodPlan={plan} forecast={forecast} gear={pack.lines}
+                  baseGrams={pack.baseGrams} builderConsumablesGrams={pack.consumableGrams}
+                  unknownPackMass={pack.lines.some(line=>line.grams===null)} participants={plan.mealParticipants??[]}/>
+              </div>
+            </div>
+        </div>
+        <div hidden={resupplyOpen} className="min-w-0 space-y-4">
+            <div role="tablist" aria-label="Supply type" className="flex min-w-0 flex-wrap gap-1 rounded-xl border border-gray-200 bg-gray-50 p-1">
+              {resourceTabs.map((tab, index) => <button key={tab.id} ref={node=>{resourceTabRefs.current[index]=node;}}
+                id={`consumables-resource-tab-${tab.id}`} type="button" role="tab" aria-controls={resource === tab.id || tab.id === "food" ? `consumables-resource-panel-${tab.id}` : undefined}
+                aria-selected={resource===tab.id} tabIndex={resource===tab.id?0:-1} onKeyDown={event=>onResourceKeyDown(event,index)}
+                onClick={()=>openResource(tab.id)}
+                className={`inline-flex min-h-10 flex-1 items-center justify-center gap-2 whitespace-nowrap rounded-lg px-3 py-2 text-sm font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-green-700 ${resource===tab.id ? "bg-white text-green-900 shadow-sm ring-1 ring-gray-200" : "text-gray-600 hover:bg-white/70 hover:text-gray-900"}`}>
+                <tab.icon className="h-4 w-4" aria-hidden="true" /> {tab.label}
+              </button>)}
+            </div>
 
-        <section className="min-w-0 space-y-3" aria-label="Fuel planning">
-          {accordionHeader("fuel", "Fuel", "Fuel supply inventory, daily use and carried weight", format(fuelReport?.initialKnownGrams ?? plan.settings.startingFuelGrams))}
-          <div className={sectionCard}>
-            <div className="flex flex-wrap items-center justify-between gap-2 text-sm">
-              <span className="font-semibold text-gray-950">Starting fuel: {format(fuelReport?.initialKnownGrams ?? plan.settings.startingFuelGrams)}{fuelReport?.hasUnknownStartingFuel ? " + unknown" : ""}</span>
-              <span className="text-xs text-gray-500">{plan.fuelPlan ? `${plan.fuelPlan.supplies.length} separate supplies` : plan.fuelDays === undefined ? "Legacy heating estimates" : `${plan.fuelDays.length} manual day entries`}</span>
+            {/* Intentionally always mounted: saved-food and meal-template toolbar requests
+                are delivered as global events even when a different resource is selected. */}
+            <div id="consumables-resource-panel-food" role="tabpanel" aria-labelledby="consumables-resource-tab-food" hidden={resource!=="food"} className="min-w-0 space-y-5">
+              <FoodInventorySection buildId={trip.id} plan={plan} onChange={updatePlan} forecast={forecast} days={days} format={format} builderConsumables={pack.lines.filter(line=>line.weightClass === "consumable")} />
+              <MealPlanningSection buildId={trip.id} plan={plan} onChange={updatePlan} days={days} route={route} gear={pack.lines} people={trip.people} />
             </div>
-            {expanded.fuel && (
-              <div id="consumables-fuel-content" className="mt-4 space-y-4 border-t border-gray-100 pt-4">
-              {plan.fuelPlan ? <FuelPlanningSection fuel={plan.fuelPlan} projectedFuel={unified.fuel} foodPlan={plan} days={days} gear={pack.lines} waypoints={route} participants={plan.mealParticipants??[]} onChange={fuelPlan=>updatePlan({...plan,fuelPlan})}/> : <>
-              <div className="rounded-lg border border-green-200 bg-green-50 p-3 sm:flex sm:items-center sm:justify-between sm:gap-3">
-                <p className="text-xs leading-5 text-green-900">Switch to individual fuel supplies, track partly used canisters and unknown amounts. Existing manual fuel use and mapped fuel resupply will be converted once, with no double counting.</p>
-                <button type="button" className={`${button} mt-2 shrink-0 sm:mt-0`} onClick={activateFuel}>Enable fuel supplies</button>
-              </div>
-              <div className="grid gap-4 md:grid-cols-2">
-                <label className={label}>Starting fuel (g, fuel only)
-                  <input className={input} type="number" min="0" max="50000" step="1" value={plan.settings.startingFuelGrams}
-                    onChange={event => updatePlan({ ...plan, settings: { ...plan.settings, startingFuelGrams: amount(event.target.value, 50000) } })} />
-                </label>
-                <label className="flex items-center gap-2 self-end pb-3 text-xs text-gray-600">
-                  <input type="checkbox" className="accent-green-800" checked={plan.settings.countFuelInPack}
-                    onChange={event => updatePlan({ ...plan, settings: { ...plan.settings, countFuelInPack: event.target.checked } })} />
-                  Include fuel mass in forecast (unless counted in Builder)
-                </label>
-              </div>
-              {plan.fuelDays === undefined ? (
-                <div className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-gray-200 bg-gray-50 p-3">
-                  <p className="max-w-xl text-xs leading-5 text-gray-600">This older plan uses heating-session assumptions. Switch to daily entries for manual fuel tracking.</p>
-                  <button type="button" className={button} onClick={() => updatePlan({ ...plan, fuelDays: [] })}>Use manual fuel tracking</button>
+
+            {resource === "water" && (
+              <div id="consumables-resource-panel-water" role="tabpanel" aria-labelledby="consumables-resource-tab-water" className="min-w-0 space-y-3">
+                <div><h4 className="text-base font-bold text-gray-950">Water</h4><p className="mt-1 text-sm text-gray-500">Carry water, estimate needs, and plan your refills.</p></div>
+                <div className={sectionCard}>
+                  {unified.water&&unified.water.events.length>water.events.length&&<p className="mb-4 rounded-lg border border-blue-200 bg-blue-50 p-3 text-xs text-blue-900">Resupply refills are already included in the water forecast. Edit those pickups in Resupply, not a second time here.</p>}
+                  <WaterSystemSection foodPlan={plan} water={water} onChange={updateWater} days={days} points={route} gear={pack.lines} participants={plan.mealParticipants??[]} partyCount={trip.people} rateLph={readPrivateResources(trip.tripLogistics).settings.rateLph} routeRateEditor={<WaterRateSettings buildId={trip.id} logistics={trip.tripLogistics}/>} />
                 </div>
-              ) : (
-                <div>
-                  <h4 className="mb-3 text-xs font-semibold text-gray-800">Daily fuel consumption</h4>
-                  {!days.length && <p className={detail}>Add itinerary days to record usage.</p>}
-                  <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-                    {days.map((day, i) => (
-                      <label key={day.id} className={label}>Day {i + 1} · Fuel used (g)
-                        <input className={input} type="number" min="0" max="50000" step="1" value={plan.fuelDays?.find(row => row.dayId === day.id)?.gramsUsed ?? 0}
-                          onChange={event => updateFuelDay(day.id, amount(event.target.value, 50000))} />
-                      </label>
-                    ))}
-                  </div>
-                </div>
-              )}
-              <p className={detail}>Fuel canisters and containers remain in Builder. No automatic stove calculations are applied in manual mode.</p>
-              </>}
-              <label className={`${label} max-w-xs`}>Legacy Builder consumable mass used per day (g)
-                <input className={input} type="number" min="0" max="100000" step="1" value={plan.settings.otherDailyUseGrams}
-                  onChange={event => updatePlan({ ...plan, settings: { ...plan.settings, otherDailyUseGrams: amount(event.target.value, 100000) } })} />
-              </label>
               </div>
             )}
-          </div>
-        </section>
 
-        <section className="min-w-0 space-y-3" aria-label="Other consumables inventory">
-          {accordionHeader("other", "Other consumables", "Custom supplies, partially used quantities, categories and carried weight", `${plan.otherConsumables?.supplies.length??0} supplies · ${plan.otherConsumables?.events?.length??0} events`)}
-          <div className={sectionCard}>
-            {expanded.other ? <div id="consumables-other-content">
-              <OtherConsumablesSection value={plan.otherConsumables} onChange={otherConsumables=>updatePlan({...plan,otherConsumables})}
-                gear={pack.lines} participants={plan.mealParticipants??[]} format={format} days={days} stops={route} resupplies={plan.resupplyPlan}/>
-            </div> : <div className="flex flex-wrap items-center justify-between gap-3 text-sm">
-              <span className="font-semibold text-gray-950">{plan.otherConsumables?.supplies.length??0} supplies</span>
-              <span className="text-xs text-gray-500">{format(otherMass.knownGrams)}{otherMass.hasUnknownMass?" + unknown":""} starting weight</span>
-            </div>}
-          </div>
-        </section>
-
-        <section className="min-w-0 space-y-3" aria-label="Supply stops">
-          {accordionHeader("resupply", "Existing food pickups (legacy)", plan.fuelPlan ? "Existing food additions remain in the original inventory ledger" : "Existing legacy pickup records still affect food/fuel forecasting", `${plan.resupplies.length} entries`)}
-          <div className={sectionCard}>
-            <div className="flex flex-wrap items-center justify-between gap-2 text-sm">
-              <span className="font-semibold text-gray-950">{plan.resupplies.length} planned resupply {plan.resupplies.length === 1 ? "entry" : "entries"}</span>
-              <span className="text-xs text-gray-500">{resupplyStops.length} route waypoints marked as resupply</span>
-            </div>
-            {expanded.resupply && (
-              <div id="consumables-resupply-content" className="mt-4 space-y-3 border-t border-gray-100 pt-4">
-              <p className={detail}>{plan.fuelPlan ? "Food additions are scheduled here. For fuel resupply, add a new fuel supply and choose its arrival day above." : "Supplies arrive at the start of the waypoint’s assigned day. Add resupply stops in Route & itinerary first."}</p>
-              <div className="divide-y divide-gray-100">
-                {plan.resupplies.map(row => (
-                  <div key={row.id} className="grid gap-3 py-3 first:pt-0 sm:grid-cols-2 lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)_6rem_7rem_auto]">
-                    <label className={label}>Resupply waypoint
-                      <select className={input} value={row.waypointId} onChange={event => updateResupply(row.id, { waypointId: event.target.value })}>
-                        {!resupplyStops.some(point => point.id === row.waypointId) && <option value={row.waypointId}>Deleted or unassigned stop</option>}
-                        {resupplyStops.map(point => <option key={point.id} value={point.id}>{point.name || "Resupply stop"} · {days.findIndex(day => day.id === point.dayId) < 0 ? "Day not set" : `Day ${days.findIndex(day => day.id === point.dayId) + 1}`}</option>)}
-                      </select>
-                    </label>
-                    <label className={label}>Food
-                      <select className={input} value={row.foodId} onChange={event => {
-                          const food = plan.foods.find(item => item.id === event.target.value);
-                          updateResupply(row.id, { foodId: event.target.value, units: food ? (food.unitType === "g" ? 100 : 1) : 0 });
-                        }}>
-                        {!plan.fuelPlan && <option value="">Fuel only</option>}{plan.foods.map(food => <option key={food.id} value={food.id}>{food.name}{food.unitType === "g" ? " (g)" : ""}</option>)}
-                      </select>
-                    </label>
-                    <label className={label}>Food {plan.foods.find(food => food.id === row.foodId)?.unitType === "g" ? "grams" : "units"}
-                      <input className={input} type="number" min="0" max="10000" step={plan.foods.find(food => food.id === row.foodId)?.unitType === "g" ? "1" : "0.25"} disabled={!row.foodId} value={row.units}
-                        onChange={event => updateResupply(row.id, { units: amount(event.target.value, 10000) })} />
-                    </label>
-                    {!plan.fuelPlan && <label className={label}>Fuel added (g)
-                      <input className={input} type="number" min="0" max="50000" step="1" value={row.fuelGrams}
-                        onChange={event => updateResupply(row.id, { fuelGrams: amount(event.target.value, 50000) })} />
-                    </label>}
-                    <button type="button" className={`${iconButton} self-end`} aria-label="Remove resupply"
-                      onClick={() => updatePlan({ ...plan, resupplies: plan.resupplies.filter(entry => entry.id !== row.id) })}><Trash2 className="h-4 w-4" aria-hidden="true" /></button>
-                  </div>
-                ))}
-              </div>
-              <button type="button" className={button} disabled={!resupplyStops.length || plan.resupplies.length >= 200 || (!!plan.fuelPlan && !plan.foods.length)} onClick={addResupply}><Plus className="h-4 w-4" aria-hidden="true" /> Add resupply</button>
-              {!resupplyStops.length && <p className="text-xs text-amber-800">No mapped resupply waypoints yet.</p>}
+            {resource === "fuel" && (
+              <div id="consumables-resource-panel-fuel" role="tabpanel" aria-labelledby="consumables-resource-tab-fuel" className="min-w-0 space-y-3">
+                <div><h4 className="text-base font-bold text-gray-950">Fuel</h4><p className="mt-1 text-sm text-gray-500">Starting fuel, cooking requirements and daily use.</p></div>
+                <div className={`${sectionCard} space-y-4`}>
+                  {plan.fuelPlan ? <FuelPlanningSection fuel={plan.fuelPlan} projectedFuel={unified.fuel} foodPlan={plan} days={days} gear={pack.lines} waypoints={route} participants={plan.mealParticipants??[]} onChange={fuelPlan=>updatePlan({...plan,fuelPlan})}/> : <div className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-gray-200 bg-gray-50 p-3">
+                    <p className="text-xs text-gray-600">No fuel supplies configured. Create a fuel inventory to plan canisters and cooking usage.</p>
+                    <button type="button" className="rounded-lg border border-green-300 bg-white px-3 py-2 text-xs font-semibold text-green-900 hover:bg-green-100" onClick={()=>updatePlan({...plan,fuelPlan:{mode:'supplies',version:1,supplies:[],days:[],countContentsInPack:true,reserveGrams:0}})}>Create fuel plan</button>
+                  </div>}
+                </div>
               </div>
             )}
-          </div>
-        </section>
 
+            {resource === "other" && (
+              <div id="consumables-resource-panel-other" role="tabpanel" aria-labelledby="consumables-resource-tab-other" className="min-w-0 space-y-3">
+                <div><h4 className="text-base font-bold text-gray-950">Other consumables</h4><p className="mt-1 text-sm text-gray-500">Additional supplies and optional usage tracking.</p></div>
+                <div className={sectionCard}>
+                  <OtherConsumablesSection value={plan.otherConsumables} onChange={otherConsumables=>updatePlan({...plan,otherConsumables})}
+                    gear={pack.lines} participants={plan.mealParticipants??[]} format={format} days={days} stops={route} resupplies={plan.resupplyPlan}/>
+                </div>
+              </div>
+            )}
+        </div>
+      </section>
+
+      <div className="mt-8 space-y-5">
         <section className="min-w-0 space-y-3" aria-labelledby="consumable-forecast-heading">
           <div className="flex flex-wrap items-start justify-between gap-3">
             <div>
@@ -8491,6 +8686,14 @@ export default function FoodConsumablesPlanner({ pack, trip }: { pack: PackAnaly
             <span className="text-xs font-medium tabular-nums text-gray-500">Start: {format(forecast.initialCarriedKnownGrams)}{unknownMass ? " + unknown" : ""}</span>
           </div>
           <div>
+            <UnifiedConsumptionTimeline plan={plan} days={days} route={route} />
+            <details className="mt-4 min-w-0 rounded-xl border border-gray-200 bg-white p-4 sm:p-5" aria-label="Detailed water forecast">
+              <summary className="cursor-pointer text-sm font-bold text-gray-950">Water analysis · daily balance, consumption and route assessment</summary>
+              <div className="mt-4 space-y-4">
+                <WaterForecastSection water={unified.water} dayIds={dayIds} points={route} participants={plan.mealParticipants??[]}/>
+                <WaterPlanningSection buildId={trip.id} routePoints={route} logistics={trip.tripLogistics} detailedWater={unified.water} tripDayIds={dayIds} participantCount={plan.mealParticipants?.length||Math.max(1,trip.people||1)} readOnly />
+              </div>
+            </details>
             {forecast.days.length ? (
               <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3" role="list" aria-label="Daily carried weight forecast">
                 {forecast.days.map(day => (
@@ -8512,11 +8715,11 @@ export default function FoodConsumablesPlanner({ pack, trip }: { pack: PackAnaly
                 ))}
               </div>
             ) : <p className="mt-4 text-sm text-gray-500">Add itinerary days in Overview to see how carried supplies change.</p>}
-            {(forecast.orphanedMeals > 0 || forecast.orphanedResupplies > 0 || unknownMass || forecast.fuelUncertain || forecast.days.some(day => day.shortfalls.length || day.foodResupplyUncertain || day.fuelShortfallGrams || day.waterShortfallLiters)) && (
+            {(forecast.orphanedMeals > 0 || unknownMass || forecast.fuelUncertain || forecast.days.some(day => day.shortfalls.length || day.foodResupplyUncertain || day.fuelShortfallGrams || day.waterShortfallLiters)) && (
               <p role="status" className="mt-3 flex items-start gap-2 rounded-lg border border-amber-200 bg-amber-50 px-3 py-3 text-xs leading-5 text-amber-900">
                 <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
                 <span>
-                  {forecast.orphanedMeals > 0 || forecast.orphanedResupplies > 0 ? "Some entries refer to removed or unassigned days/stops. " : ""}
+                  {forecast.orphanedMeals > 0 ? "Some entries refer to removed or unassigned days/stops. " : ""}
                   {unknownMass ? "Some item weights are unknown. " : ""}
                   {forecast.fuelUncertain ? "Fuel quantities or daily usage are uncertain. " : ""}
                   {forecast.days.some(day=>day.foodResupplyUncertain) ? "Food pickup amounts are uncertain and are not assumed received. " : ""}
@@ -8529,7 +8732,7 @@ export default function FoodConsumablesPlanner({ pack, trip }: { pack: PackAnaly
             <UnifiedCarriedWeight plan={plan} days={days} route={route} pack={pack} />
             <p className={`mt-3 flex items-start gap-2 border-t border-gray-100 pt-3 ${detail}`}>
               <Info className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
-              Known masses only. Food is tracked here; detailed fuel can include fuel contents and separately specified container tare only when not already counted in Builder. Unknown fuel quantities remain uncertain. Legacy daily water refills and older food/fuel resupplies are modeled at the start of the assigned day. Linked unified food arrivals use their explicit meal-position anchors; snack timing is conservative. Water events use their chosen order, and peak water carry is estimated separately.
+              Known masses only. Food, water, fuel, and other supplies use their recorded inventory and events. Linked resupply arrivals use their configured position. Snack timing has no exact clock time; peak water carry is estimated separately.
             </p>
           </div>
         </section>
@@ -8537,6 +8740,7 @@ export default function FoodConsumablesPlanner({ pack, trip }: { pack: PackAnaly
     </section>
   );
 }
+
 
 
 ```
@@ -8549,7 +8753,7 @@ export default function FoodConsumablesPlanner({ pack, trip }: { pack: PackAnaly
 import { useEffect, useMemo, useRef, useState } from "react";
 import {
   AlertTriangle, Check, ChevronDown, Copy, Download, FileUp, Library, Minus,
-  Package, Plus, RotateCcw, Search, SlidersHorizontal, Trash2, X, CloudUpload, ArchiveRestore, ShieldAlert,
+  Package, Plus, RotateCcw, Search, SlidersHorizontal, Trash2, X, CloudUpload, ArchiveRestore, ShieldAlert, Settings2, Info,
 } from "lucide-react";
 import {
   FOOD_CATEGORIES, FOOD_UNIT_TYPES, type FoodCategory, type FoodForecast,
@@ -8560,13 +8764,18 @@ import {
   FOOD_UNIT_LABELS, FOOD_UNIT_OPTION_LABELS, normalizeFoodName,
 } from "@/lib/food-inventory";
 import {
-  emptyFoodLibrary, exportFoodInventoryCSVSafe, exportFoodInventoryJSON, parseFoodInventoryCSV, applyFoodImport, templateKeyForImport,
+  emptyFoodLibrary, parseFoodInventoryCSV, applyFoodImport, templateKeyForImport,
   FOOD_LIBRARY_KEY, foodFromTemplate, mergeFoodTemplates, parseBulkFoodLines,
   readFoodInventoryJSON, readFoodLibraryJSON,
   type FoodBundle, type FoodLibrary, type FoodTemplate, type ImportConflictStrategy,
 } from "@/lib/food-library";
 import { getRemoteFoodLibrary, putRemoteFoodLibrary } from "@/lib/food-library-actions";
 import type { PackLine } from "@/lib/pack-analysis";
+import StopSelectPicker from "@/components/builder/TripPlanner/StopSelectPicker";
+import {
+  FOOD_INVENTORY_IMPORT, FOOD_INVENTORY_EXPORT_REQUEST, FOOD_INVENTORY_PENDING_PREFIX,
+  type FoodInventoryImportRequest, type FoodInventoryExportRequest,
+} from "@/lib/food-inventory-toolbar-events";
 
 const input = "w-full min-w-0 rounded-lg border border-gray-200 bg-white px-3 py-2.5 text-sm text-gray-900 outline-none transition-colors placeholder:text-gray-400 hover:border-gray-300 focus:border-green-700 focus:ring-2 focus:ring-green-700/10 disabled:bg-gray-50";
 const btn = "inline-flex min-h-9 items-center justify-center gap-1.5 rounded-lg border border-gray-200 bg-white px-3 py-2 text-xs font-semibold text-gray-800 transition-colors hover:border-green-300 hover:bg-green-50 hover:text-green-900 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-green-700 disabled:cursor-not-allowed disabled:opacity-40";
@@ -8587,10 +8796,10 @@ function downloadText(text: string, fileName: string, mime: string) {
   }
 }
 
-export default function FoodInventorySection({plan,onChange,forecast,days,format,resupplyStops=[],builderConsumables=[]}:{
-  plan:FoodPlan;onChange:(p:FoodPlan)=>void;forecast:FoodForecast;
+export default function FoodInventorySection({buildId,plan,onChange,forecast,days,format,builderConsumables=[]}:{
+  buildId:string;plan:FoodPlan;onChange:(p:FoodPlan)=>void;forecast:FoodForecast;
   days:{id:string,date:Date}[];format:(grams:number)=>string;
-  resupplyStops?:{id:string}[];builderConsumables?:PackLine[];
+  builderConsumables?:PackLine[];
 }) {
   const [name,setName]=useState('');
   const [notice,setNotice]=useState('');
@@ -8627,8 +8836,10 @@ export default function FoodInventorySection({plan,onChange,forecast,days,format
   const libraryMutationRef=useRef(0);
   const [libraryQuery,setLibraryQuery]=useState('');
   const [bundleName,setBundleName]=useState('');
-  const [newDisposalDay,setNewDisposalDay]=useState('');
-  const inventoryFile=useRef<HTMLInputElement|null>(null);
+  const [advancedFood,setAdvancedFood]=useState<string|null>(null);
+  const [disposalDraftFood,setDisposalDraftFood]=useState<string|null>(null);
+  const [disposalDraftDay,setDisposalDraftDay]=useState('');
+  const [bundleFoodSelections,setBundleFoodSelections]=useState<Record<string,string>>({});
   const libraryFile=useRef<HTMLInputElement|null>(null);
 
   useEffect(()=>{
@@ -8741,7 +8952,6 @@ export default function FoodInventorySection({plan,onChange,forecast,days,format
   const potentialDoubleCounts=builderConsumables.filter(line=>
     plan.foods.some(food=>food.countInPack && normalizeFoodName(food.name)===normalizeFoodName(line.name)) ||
     (plan.foods.some(food=>food.countInPack) && /^(food|snack|meal|nutrition|consumable food)$/i.test(line.category.trim())));
-  const legacyExcluded=plan.foods.filter(f=>!f.countInPack).length;
   const unknownCount=balances.filter(b=>b.weightUnknown).length;
   const selectedFoods=plan.foods.filter(f=>selectedSet.has(f.id));
 
@@ -8787,7 +8997,7 @@ export default function FoodInventorySection({plan,onChange,forecast,days,format
       const next=archiveFoods(plan,new Set(ids),new Date().toISOString());
       setUndo(plan);onChange(next);
       setConfirmation(null);setEditing(null);setSelected([]);
-      setNotice(`Archived ${ids.length} food ${ids.length===1?'entry':'entries'}. Linked meal and food-resupply assignments are retained in the trip trash and can be restored after saving.`);
+      setNotice(`Archived ${ids.length} food ${ids.length===1?'entry':'entries'}. Linked meal assignments are retained in the trip trash and can be restored after saving.`);
     } catch(error) {setNotice(error instanceof Error?error.message:'Could not archive food safely.');}
   }
   function permanentlyDeleteArchive(id:string){
@@ -8796,8 +9006,8 @@ export default function FoodInventorySection({plan,onChange,forecast,days,format
   }
   function restoreFood(id:string){
     try {
-      const result=restoreArchivedFood(plan,id,new Set(days.map(d=>d.id)),new Set(resupplyStops.map(r=>r.id)),newId);
-      commit(result.plan,`Food restored with ${result.restoredMeals} meals and ${result.restoredResupplies} resupplies. ${result.skippedMeals+result.skippedResupplies} references to removed trip days/stops were skipped.`);
+      const result=restoreArchivedFood(plan,id,new Set(days.map(d=>d.id)),newId);
+      commit(result.plan,`Food restored with ${result.restoredMeals} meals. ${result.skippedMeals} meal references to removed trip days were skipped.`);
       setEditing(id);
     }catch(error){setNotice(error instanceof Error?error.message:'Could not restore archived food.');}
   }
@@ -8855,18 +9065,11 @@ export default function FoodInventorySection({plan,onChange,forecast,days,format
   function setCustomUnit(food:FoodItem,name:string) {
     updateFood(food.id,{customUnit:name.slice(0,32)});
   }
-  function addCustomField(food:FoodItem) {
-    if((food.customFields?.length??0)>=8) return;
-    const used=new Set(food.customFields?.map(f=>f.label.toLowerCase())??[]);
-    let index=1;while(used.has(`field ${index}`))index++;
-    updateFood(food.id,{customFields:[...(food.customFields??[]),{label:`Field ${index}`,value:''}]});
-  }
   function updateCustomField(food:FoodItem,index:number,patch:{label?:string;value?:string}) {
     const fields=(food.customFields??[]).map((f,i)=>i===index?{...f,...patch}:f);
     updateFood(food.id,{customFields:fields});
   }
-  function addPackagingDisposal(food:FoodItem) {
-    const dayId=newDisposalDay || days[0]?.id;
+  function addPackagingDisposal(food:FoodItem,dayId:string) {
     if(!dayId) return setNotice('Set trip dates before scheduling packaging disposal.');
     if((plan.packagingDisposals?.length??0)>=1000) return setNotice('Packaging disposal limit reached.');
     const existing=plan.packagingDisposals?.filter(d=>d.foodId===food.id)??[];
@@ -8874,21 +9077,50 @@ export default function FoodInventorySection({plan,onChange,forecast,days,format
     const suggested=Math.max(0,Number((mass-existing.reduce((n,d)=>n+d.grams,0)).toFixed(3)));
     const disposal:FoodPackagingDisposal={id:newId(),dayId,foodId:food.id,grams:Math.max(0.01,suggested)};
     commit({...plan,packagingDisposals:[...(plan.packagingDisposals??[]),disposal]},'Packaging disposal added. Review its grams and the forecast warning if it exceeds available packaging.');
+    setDisposalDraftFood(null);
   }
   function removeDisposal(id:string) {commit({...plan,packagingDisposals:plan.packagingDisposals?.filter(d=>d.id!==id)});}
-  async function importInventory(file:File|undefined) {
-    if(!file)return;
+  function reviewImportedInventory(fileName:string, text:string) {
     try {
-      if(file.size>250000) throw Error('Inventory import exceeds the 250 KB limit.');
-      const text=await file.text();
-      const isCsv=file.name.toLowerCase().endsWith('.csv');
+      if(new TextEncoder().encode(text).length>250000) throw Error('Inventory import exceeds the 250 KB limit.');
+      const isCsv=fileName.toLowerCase().endsWith('.csv');
       const imported=isCsv?parseFoodInventoryCSV(text):readFoodInventoryJSON(text);
-      setImportPreview({name:file.name,source:isCsv?'CSV':'JSON',items:imported});
+      setImportPreview({name:fileName,source:isCsv?'CSV':'JSON',items:imported});
       setImportSelection(imported.map((_,i)=>i));setImportStrategy('skip');
-      setNotice('Import reviewed but not applied. Choose which foods to add and how conflicts should be handled.');
-    }catch(e){setNotice(e instanceof Error?e.message:'Could not read inventory import.');}
-    if(inventoryFile.current)inventoryFile.current.value='';
+      setNotice('Review the imported foods below. No changes are applied until you confirm.');
+    }catch(e){setImportPreview(null);setNotice(e instanceof Error?e.message:'Could not read inventory import.');}
   }
+
+  useEffect(() => {
+    function receiveImport(event:Event) {
+      const request=(event as CustomEvent<FoodInventoryImportRequest>).detail;
+      if(request?.buildId!==buildId) return;
+      reviewImportedInventory(request.fileName,request.text);
+      window.requestAnimationFrame(()=>document.getElementById('food-inventory')?.scrollIntoView({behavior:'smooth',block:'start'}));
+    }
+    function receiveExport(event:Event) {
+      const request=(event as CustomEvent<FoodInventoryExportRequest>).detail;
+      if(request?.buildId===buildId) request.respond(plan.foods);
+    }
+    window.addEventListener(FOOD_INVENTORY_IMPORT,receiveImport);
+    window.addEventListener(FOOD_INVENTORY_EXPORT_REQUEST,receiveExport);
+    // Import may have been selected in Gear before Trip Planner mounted.
+    const pendingKey=`${FOOD_INVENTORY_PENDING_PREFIX}${buildId}`;
+    const pending=sessionStorage.getItem(pendingKey);
+    if(pending){
+      sessionStorage.removeItem(pendingKey);
+      try {
+        const request=JSON.parse(pending) as FoodInventoryImportRequest;
+        if(request.buildId===buildId) receiveImport(new CustomEvent(FOOD_INVENTORY_IMPORT,{detail:request}));
+      }catch {setNotice('Could not recover the pending food import. Choose the file again.');}
+    }
+    return ()=>{
+      window.removeEventListener(FOOD_INVENTORY_IMPORT,receiveImport);
+      window.removeEventListener(FOOD_INVENTORY_EXPORT_REQUEST,receiveExport);
+    };
+    // Intentional: the import handler only reads state setters and a static build ID.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  },[buildId,plan.foods]);
   function commitImport(){
     if(!importPreview)return;
     try {
@@ -8947,10 +9179,6 @@ export default function FoodInventorySection({plan,onChange,forecast,days,format
           <div className="mt-3 flex flex-wrap items-center gap-2">
             <button type="button" className={btn} onClick={()=>setBatchPasteOpen(v=>!v)}><Plus className="h-3.5 w-3.5"/> Batch add</button>
             <button type="button" className={btn} disabled={!libraryReady} onClick={()=>setLibraryOpen(v=>!v)}><Library className="h-3.5 w-3.5"/> Food library ({library.foods.length}){cloudDirty?' · Unsaved':''} <ChevronDown className="h-3 w-3"/></button>
-            <button type="button" className={btn} onClick={()=>inventoryFile.current?.click()}><FileUp className="h-3.5 w-3.5"/> Import</button>
-            <button type="button" className={btn} disabled={!plan.foods.length} onClick={()=>downloadText(exportFoodInventoryJSON(plan.foods),'trailpicker-food-inventory.json','application/json')}><Download className="h-3.5 w-3.5"/> Export JSON</button>
-            <button type="button" className={btn} disabled={!plan.foods.length} onClick={()=>downloadText(exportFoodInventoryCSVSafe(plan.foods),'trailpicker-food-inventory.csv','text/csv;charset=utf-8')} >Export CSV</button>
-            <input ref={inventoryFile} type="file" accept=".json,.csv,application/json,text/csv" className="hidden" aria-label="Import food inventory CSV or JSON" onChange={event=>{void importInventory(event.target.files?.[0]);}}/>
           </div>
           {batchPasteOpen && <div className="mt-3 space-y-2 rounded-lg border border-gray-200 bg-gray-50 p-3">
             <p className="text-xs font-semibold text-gray-800">Add multiple foods</p>
@@ -8961,12 +9189,14 @@ export default function FoodInventorySection({plan,onChange,forecast,days,format
           {importPreview && <div className="mt-4 space-y-3 rounded-xl border border-green-200 bg-green-50/30 p-4" role="region" aria-label="Food import preview">
             <div className="flex flex-wrap items-start justify-between gap-2"><div><h4 className="text-sm font-bold text-gray-900">Review imported foods</h4><p className="mt-1 text-xs text-gray-600">{importPreview.name} · {importPreview.items.length} {importPreview.source} entries. No changes are applied until you confirm.</p></div><button type="button" className={btn} onClick={()=>setImportPreview(null)}>Cancel import</button></div>
             <div className="flex flex-wrap items-end gap-3">
-              <label className={`${label} min-w-[12rem]`}>When a food already exists
-                <select className={input} value={importStrategy} onChange={e=>setImportStrategy(e.target.value as ImportConflictStrategy)}>
-                  <option value="skip">Keep existing, skip duplicate</option><option value="add-quantity">Add imported quantities</option>
-                  <option value="replace">Replace details, keep existing ID</option><option value="keep-both">Keep both (rename imported copy)</option>
-                </select>
-              </label>
+              <div className="min-w-[15rem] flex-1 sm:max-w-sm">
+                <StopSelectPicker label="When a food already exists" value={importStrategy} onChange={value=>setImportStrategy(value as ImportConflictStrategy)} options={[
+                  {value:'skip',label:'Keep existing, skip duplicate'},
+                  {value:'add-quantity',label:'Add imported quantities'},
+                  {value:'replace',label:'Replace details, keep existing ID'},
+                  {value:'keep-both',label:'Keep both (rename imported copy)'},
+                ]}/>
+              </div>
               <button type="button" className={btn} onClick={()=>setImportSelection(importPreview.items.map((_,i)=>i))}>Select all</button>
               <button type="button" className={btn} onClick={()=>setImportSelection([])}>Select none</button>
             </div>
@@ -8991,7 +9221,6 @@ export default function FoodInventorySection({plan,onChange,forecast,days,format
           </div>
           {notice && <div role="status" className="mt-3 flex items-start justify-between gap-2 rounded-lg border border-gray-200 bg-gray-50 px-3 py-2 text-xs text-gray-700"><span>{notice}</span><button type="button" aria-label="Dismiss inventory notice" onClick={()=>setNotice('')} className="font-semibold text-green-800">Dismiss</button></div>}
           {undo && <div className="mt-3 flex items-center justify-between rounded-lg border border-amber-200 bg-amber-50 px-3 py-2 text-xs text-amber-900"><span>Food removed. Changes are not saved yet.</span><button type="button" className={`${btn} !border-amber-300`} onClick={()=>{onChange(undo);setUndo(null);setNotice('Deletion undone.');}}><RotateCcw className="h-3.5 w-3.5"/> Undo deletion</button></div>}
-          {legacyExcluded>0 && <div className="mt-3 flex flex-wrap items-center justify-between gap-2 rounded-lg border border-amber-200 bg-amber-50 px-3 py-3 text-xs text-amber-900"><span>{legacyExcluded} older food {legacyExcluded===1?'entry is':'entries are'} excluded from pack weight. This setting has not been changed automatically.</span><button type="button" className={btn} onClick={()=>commit({...plan,foods:plan.foods.map(f=>({...f,countInPack:true}))},'All food now contributes to consumable weight.')}>Count all food</button></div>}
           {potentialDoubleCounts.length>0 && <div className="mt-3 rounded-lg border border-amber-200 bg-amber-50 px-3 py-3 text-xs text-amber-900" role="alert">
             <div className="flex items-center gap-2 font-semibold"><ShieldAlert className="h-4 w-4"/> Potential double-counting with Builder</div>
             <p className="mt-1">These Builder consumables may represent food already counted here: {potentialDoubleCounts.map(line=>line.name).join(', ')}. Check their quantities in Builder. TrailPicker does not automatically delete gear or change its weight classification.</p>
@@ -8999,8 +9228,8 @@ export default function FoodInventorySection({plan,onChange,forecast,days,format
           {unknownCount>0 && <p className="mt-2 text-xs text-amber-800">{unknownCount} packed {unknownCount===1?'food has':'foods have'} unknown weight. Weight totals are incomplete.</p>}
           <div className="mt-4 flex flex-wrap items-center gap-2">
             <div className="relative min-w-[11rem] flex-[2_1_12rem]"><Search className="pointer-events-none absolute left-2.5 top-1/2 h-4 w-4 -translate-y-1/2 text-gray-400" aria-hidden="true"/><input value={search} onChange={e=>setSearch(e.target.value)} className={`${input} pl-8`} placeholder="Search food or notes" aria-label="Search inventory" /></div>
-            <select className={`${input} !w-auto max-w-full`} aria-label="Filter food category" value={category} onChange={e=>setCategory(e.target.value as FoodCategory|'all')}><option value="all">All categories</option>{FOOD_CATEGORIES.map(cat=><option key={cat} value={cat}>{FOOD_CATEGORY_LABELS[cat]}</option>)}</select>
-            <select className={`${input} !w-auto max-w-full`} aria-label="Sort food inventory" value={sort} onChange={e=>setSort(e.target.value as typeof sort)}><option value="manual">Original order</option><option value="name">Name A–Z</option><option value="weight">Heaviest first</option><option value="packed">Highest packed qty</option><option value="unassigned">Most unassigned</option></select>
+            <div className="min-w-[10rem] flex-1 sm:max-w-[12rem]"><StopSelectPicker label="Filter food category" hideLabel value={category} onChange={value=>setCategory(value as FoodCategory|'all')} options={[{value:'all',label:'All categories'},...FOOD_CATEGORIES.map(cat=>({value:cat,label:FOOD_CATEGORY_LABELS[cat]}))]}/></div>
+            <div className="min-w-[10rem] flex-1 sm:max-w-[12rem]"><StopSelectPicker label="Sort food inventory" hideLabel value={sort} onChange={value=>setSort(value as typeof sort)} options={[{value:'manual',label:'Original order'},{value:'name',label:'Name A–Z'},{value:'weight',label:'Heaviest first'},{value:'packed',label:'Highest packed qty'},{value:'unassigned',label:'Most unassigned'}]}/></div>
             <label className="flex items-center gap-1.5 text-xs text-gray-600"><input type="checkbox" checked={attentionOnly} onChange={e=>setAttentionOnly(e.target.checked)} className="accent-green-800"/>Needs attention</label>
             <button type="button" className={`${btn} ${selectionMode?'!border-green-700 !bg-green-50':''}`} onClick={()=>{setSelectionMode(v=>!v);setSelected([]);setBatchOpen(false);}}><SlidersHorizontal className="h-3.5 w-3.5"/> Batch edit</button>
           </div>
@@ -9013,8 +9242,8 @@ export default function FoodInventorySection({plan,onChange,forecast,days,format
             <button type="button" className={`${btn} !text-red-700`} disabled={!selectedSet.size} onClick={()=>setConfirmation('selected')}>Archive selected</button>
             {confirmation==='selected' && <div className="w-full space-y-2 rounded-lg border border-red-200 bg-red-50 p-3"><p className="font-semibold text-red-800">Delete {selectedSet.size} foods? Linked meals and food resupply records will be preserved in the trip trash.</p><div className="flex gap-2"><button type="button" className={btn} onClick={()=>deleteFoods([...selectedSet])}>Archive food</button><button type="button" className={btn} onClick={()=>setConfirmation(null)}>Cancel</button></div></div>}
             {batchOpen && <div className="grid w-full gap-3 border-t border-gray-200 pt-3 sm:grid-cols-3">
-              <label className={label}>Category<select className={input} value={batchCategory} onChange={e=>setBatchCategory(e.target.value as FoodCategory|'unchanged')}><option value="unchanged">Keep categories</option>{FOOD_CATEGORIES.map(c=><option value={c} key={c}>{FOOD_CATEGORY_LABELS[c]}</option>)}</select></label>
-              <label className={label}>Packed quantity<select className={input} value={batchQuantityMode} onChange={e=>setBatchQuantityMode(e.target.value as typeof batchQuantityMode)}><option value="none">Keep quantities</option><option value="add">Increase by</option><option value="set">Set to</option></select>{batchQuantityMode!=='none' && <input className={`${input} mt-2`} aria-label="Batch quantity" type="number" step="0.25" value={batchQuantity} onChange={e=>setBatchQuantity(e.target.value)} />}</label>
+              <div><StopSelectPicker label="Category" value={batchCategory} onChange={value=>setBatchCategory(value as FoodCategory|'unchanged')} options={[{value:'unchanged',label:'Keep categories'},...FOOD_CATEGORIES.map(c=>({value:c,label:FOOD_CATEGORY_LABELS[c]}))]}/></div>
+              <div><StopSelectPicker label="Packed quantity" value={batchQuantityMode} onChange={value=>setBatchQuantityMode(value as typeof batchQuantityMode)} options={[{value:'none',label:'Keep quantities'},{value:'add',label:'Increase by'},{value:'set',label:'Set to'}]}/>{batchQuantityMode!=='none' && <input className={`${input} mt-2`} aria-label="Batch quantity" type="number" step="0.25" value={batchQuantity} onChange={e=>setBatchQuantity(e.target.value)} />}</div>
               <label className={label}><span><input type="checkbox" className="mr-1 accent-green-800" checked={batchWeightEnabled} onChange={e=>setBatchWeightEnabled(e.target.checked)}/>Set content weight per unit</span><input className={input} aria-label="Batch unit weight grams" type="number" min="0" max="100000" step="0.1" placeholder="Blank = unknown" disabled={!batchWeightEnabled} value={batchWeight} onChange={e=>setBatchWeight(e.target.value)}/></label>
               <div className="sm:col-span-3"><button type="button" className={btn} onClick={applyBatch}>Apply to {selectedSet.size} selected foods</button><span className="ml-2 text-xs text-gray-500">Bulk gram unit weights stay at 1 g.</span></div>
             </div>}
@@ -9032,7 +9261,6 @@ export default function FoodInventorySection({plan,onChange,forecast,days,format
                 const open=editing===food.id;
                 const isBulk=food.unitType==='g';
                 const linkedMeals=plan.meals.filter(m=>m.foodId===food.id).length;
-                const linkedResupplies=plan.resupplies.filter(r=>r.foodId===food.id).length;
                 const linkedDisposals=plan.packagingDisposals?.filter(d=>d.foodId===food.id)??[];
                 const step=isBulk?25:1;
                 const firstShort=shortDay.get(food.id);
@@ -9044,36 +9272,72 @@ export default function FoodInventorySection({plan,onChange,forecast,days,format
                     <td className="px-2 py-3 text-xs tabular-nums">{foodQuantityLabel(food,b.scheduled)}</td>
                     <td className="px-2 py-3 text-xs tabular-nums">{b.shortfall>0?<span className="font-semibold text-amber-800">Short {foodQuantityLabel(food,b.shortfall)}</span>:foodQuantityLabel(food,b.unassigned)}{b.restock>0 && <p className="mt-1 text-[11px] text-gray-500">Incl. {foodQuantityLabel(food,b.restock)} resupply</p>}{firstShort!==undefined && <p className="mt-1 text-[11px] font-semibold text-amber-800">Short on day {firstShort}</p>}{b.supplyUncertain&&<p className="mt-1 text-[11px] font-semibold text-amber-800">Pickup quantity uncertain</p>}</td>
                     <td className="px-2 py-3 text-xs tabular-nums">{format(b.knownWeightGrams)}{b.weightUnknown?' + ?':''}{b.packagingWeightGrams>0 && <p className="mt-1 text-[11px] text-gray-500">Incl. {format(b.packagingWeightGrams)} packaging</p>}</td>
-                    <td className="px-2 py-3 text-right"><button type="button" className={`${btn} !min-h-8`} aria-expanded={open} aria-controls={`food-details-${food.id}`} onClick={()=>{setEditing(open?null:food.id);setConfirmation(null);}}>{open?'Close':'Edit'}<ChevronDown className={`h-3.5 w-3.5 ${open?'rotate-180':''}`}/></button></td>
+                    <td className="px-2 py-3 text-right"><button type="button" className={`${btn} !min-h-8`} aria-expanded={open} aria-controls={`food-details-${food.id}`} onClick={()=>{setEditing(open?null:food.id);setConfirmation(null);setAdvancedFood(null);setDisposalDraftFood(null);}}>{open?'Close':'Edit'}<ChevronDown className={`h-3.5 w-3.5 ${open?'rotate-180':''}`}/></button></td>
                   </tr>
-                  {open && <tr id={`food-details-${food.id}`}><td colSpan={selectionMode?7:6} className="px-2 pb-4"><div className="space-y-4 rounded-lg border border-gray-200 bg-gray-50/70 p-4 sm:p-5">
-                    <div className="flex flex-wrap items-center justify-between gap-2"><div><h4 className="text-sm font-bold text-gray-950">Food details</h4><p className="mt-1 text-xs text-gray-500">Optional settings. Food name and inventory quantities remain the only essentials.</p></div><div className="flex flex-wrap gap-2"><button type="button" className={btn} disabled={!libraryReady} onClick={()=>saveToLibrary([food])}><Library className="h-3.5 w-3.5"/> Save to library</button><button type="button" className={btn} onClick={()=>duplicateFood(food)}><Copy className="h-3.5 w-3.5"/> Duplicate</button><button type="button" className={btn} onClick={()=>setEditing(null)}>Done</button></div></div>
-                    <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-                      <label className={`${label} sm:col-span-2`}>Food name<input className={input} maxLength={120} value={food.name} onChange={e=>updateFood(food.id,{name:e.target.value})} onBlur={()=>{if(!food.name.trim())updateFood(food.id,{name:'Unnamed food'});}}/></label>
-                      <label className={label}>Measurement<select className={input} value={food.unitType??'item'} onChange={e=>changeUnit(food,e.target.value as FoodUnitType)}>{FOOD_UNIT_TYPES.map(unit=><option key={unit} value={unit}>{FOOD_UNIT_OPTION_LABELS[unit]}</option>)}</select></label>
-                      <label className={label}>{isBulk?'Packed bulk (g)':'Packed quantity'}<input className={input} type="number" min="0" max="10000" step={isBulk?'1':'0.25'} value={food.startingUnits} onChange={e=>updateFood(food.id,{startingUnits:clamp(e.target.value)})}/></label>
-                      {food.unitType==='custom' && <label className={label}>Custom unit (singular)<input className={input} maxLength={32} value={food.customUnit??''} placeholder="e.g. tortilla" onChange={e=>setCustomUnit(food,e.target.value)} onBlur={()=>{if(!(food.customUnit??'').trim())setCustomUnit(food,'portion');}}/></label>}
-                      {food.unitType==='custom' && <label className={label}>Plural label<input className={input} maxLength={32} value={food.customUnitPlural??''} placeholder={`${food.customUnit??'portion'}s`} onChange={e=>updateFood(food.id,{customUnitPlural:e.target.value||undefined})}/></label>}
-                      {!isBulk && <label className={label}>Content grams per unit<input className={input} type="number" min="0" max="100000" step="0.1" value={food.gramsPerUnit??''} placeholder="Unknown" onChange={e=>updateFood(food.id,{gramsPerUnit:e.target.value===''?null:clamp(e.target.value,100000)})}/></label>}
-                      <label className={label}>Packaging (g) {isBulk?'per supply batch':'per unit'}<input className={input} type="number" min="0" max="10000" step="0.1" value={food.packageGrams??''} placeholder="Optional, separate from food" onChange={e=>updateFood(food.id,{packageGrams:e.target.value===''?undefined:clamp(e.target.value)})}/></label>
-                      <label className={label}>Category (optional)<select className={input} value={food.category??''} onChange={e=>updateFood(food.id,{category:(e.target.value||undefined) as FoodCategory|undefined})}><option value="">Uncategorized</option>{FOOD_CATEGORIES.map(cat=><option key={cat} value={cat}>{FOOD_CATEGORY_LABELS[cat]}</option>)}</select></label>
-                      <label className={`${label} sm:col-span-2`}>Notes<input className={input} maxLength={300} placeholder="Preparation, storage or anything useful" value={food.notes??''} onChange={e=>updateFood(food.id,{notes:e.target.value})}/></label>
+                  {open && <tr id={`food-details-${food.id}`}><td colSpan={selectionMode?7:6} className="px-2 pb-4">
+                    <div className="space-y-4 rounded-xl border border-gray-200 bg-gray-50/70 p-4 sm:p-5">
+                      <div className="flex flex-wrap items-center justify-between gap-3">
+                        <div><h4 className="text-sm font-bold text-gray-950">Food details</h4><p className="mt-1 text-xs text-gray-500">Edit the essentials. Extra accounting stays out of the way.</p></div>
+                        <div className="flex items-center gap-2">
+                          <div className="w-36">
+                            <StopSelectPicker label="Food actions" hideLabel placeholder="Actions" value="" options={[
+                              ...(libraryReady?[{value:'library',label:'Save to library',icon:<Library className="h-4 w-4"/>}]:[]),
+                              {value:'duplicate',label:'Duplicate food',icon:<Copy className="h-4 w-4"/>},
+                              {value:'archive',label:'Archive food',icon:<Trash2 className="h-4 w-4"/>},
+                            ]} onChange={action=>{
+                              if(action==='library' && libraryReady)saveToLibrary([food]);
+                              if(action==='duplicate')duplicateFood(food);
+                              if(action==='archive')setConfirmation(food.id);
+                            }}/>
+                          </div>
+                          <button type="button" className={btn} onClick={()=>{setEditing(null);setAdvancedFood(null);}}>Done</button>
+                        </div>
+                      </div>
+                      <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+                        <label className={`${label} sm:col-span-2`}>Food name<input className={input} maxLength={120} value={food.name} onChange={e=>updateFood(food.id,{name:e.target.value})} onBlur={()=>{if(!food.name.trim())updateFood(food.id,{name:'Unnamed food'});}}/></label>
+                        <label className={label}>{isBulk?'Packed bulk (g)':'Packed quantity'}<input className={input} type="number" min="0" max="10000" step={isBulk?'1':'0.25'} value={food.startingUnits} onChange={e=>updateFood(food.id,{startingUnits:clamp(e.target.value)})}/></label>
+                        <div><StopSelectPicker label="Measurement" value={food.unitType??'item'} onChange={value=>changeUnit(food,value as FoodUnitType)} options={FOOD_UNIT_TYPES.map(unit=>({value:unit,label:FOOD_UNIT_OPTION_LABELS[unit]}))}/></div>
+                        {!isBulk && <label className={label}>Content weight per unit (g)<input className={input} type="number" min="0" max="100000" step="0.1" value={food.gramsPerUnit??''} placeholder="Unknown" onChange={e=>updateFood(food.id,{gramsPerUnit:e.target.value===''?null:clamp(e.target.value,100000)})}/></label>}
+                        <div><StopSelectPicker label="Category (optional)" value={food.category??''} onChange={value=>updateFood(food.id,{category:(value||undefined) as FoodCategory|undefined})} options={[{value:'',label:'Uncategorized'},...FOOD_CATEGORIES.map(cat=>({value:cat,label:FOOD_CATEGORY_LABELS[cat]}))]}/></div>
+                        <label className={`${label} sm:col-span-2`}>Notes (optional)<input className={input} maxLength={300} placeholder="Preparation or storage notes" value={food.notes??''} onChange={e=>updateFood(food.id,{notes:e.target.value})}/></label>
+                        {food.unitType==='custom' && <label className={label}>Custom unit (singular)<input className={input} maxLength={32} value={food.customUnit??''} placeholder="e.g. tortilla" onChange={e=>setCustomUnit(food,e.target.value)} onBlur={()=>{if(!(food.customUnit??'').trim())setCustomUnit(food,'portion');}}/></label>}
+                        {food.unitType==='custom' && <label className={label}>Plural label<input className={input} maxLength={32} value={food.customUnitPlural??''} placeholder={`${food.customUnit??'portion'}s`} onChange={e=>updateFood(food.id,{customUnitPlural:e.target.value||undefined})}/></label>}
+                      </div>
+                      <div className="border-t border-gray-200 pt-3">
+                        <button type="button" aria-expanded={advancedFood===food.id} onClick={()=>setAdvancedFood(current=>current===food.id?null:food.id)} className="flex w-full items-center justify-between rounded-lg py-1 text-left text-xs font-semibold text-gray-800 hover:text-green-900 focus-visible:outline-2 focus-visible:outline-green-700">
+                          <span className="flex items-center gap-2"><Settings2 className="h-4 w-4 text-gray-500"/>Advanced details{(linkedDisposals.length>0||food.packageGrams!==undefined||Boolean(food.customFields?.length))&&<span className="font-normal text-gray-500">· Configured</span>}</span>
+                          <ChevronDown className={`h-4 w-4 text-gray-500 transition-transform ${advancedFood===food.id?'rotate-180':''}`}/>
+                        </button>
+                        {advancedFood===food.id && <div className="mt-3 space-y-4 rounded-lg border border-gray-200 bg-white p-4">
+                          <div className="grid gap-3 sm:grid-cols-[minmax(0,1fr)_minmax(0,2fr)] sm:items-end">
+                            <label className={label}>Packaging weight (g) {isBulk?'per supply batch':'per unit'}<input className={input} type="number" min="0" max="10000" step="0.1" value={food.packageGrams??''} placeholder="Optional" onChange={e=>updateFood(food.id,{packageGrams:e.target.value===''?undefined:clamp(e.target.value)})}/></label>
+                            <p className="flex items-start gap-2 text-xs leading-5 text-gray-500"><Info className="mt-0.5 h-3.5 w-3.5 shrink-0"/>Packaging weight is counted separately until you log its disposal. Avoid adding packaging already recorded in Gear.</p>
+                          </div>
+                          <div className="space-y-3 border-t border-gray-100 pt-3">
+                            <div className="flex flex-wrap items-center justify-between gap-2"><div><h5 className="text-xs font-semibold text-gray-900">Packaging disposal</h5><p className="mt-1 text-xs text-gray-500">Record discarded packaging on a trip day.</p></div>
+                              <button type="button" className={btn} disabled={!days.length||!food.packageGrams} onClick={()=>{setDisposalDraftFood(food.id);setDisposalDraftDay(days[0]?.id??'');}}><Plus className="h-3.5 w-3.5"/>Log disposal</button>
+                            </div>
+                            {disposalDraftFood===food.id && <div className="flex flex-wrap items-end gap-2 rounded-lg border border-gray-200 bg-gray-50 p-3">
+                              <div className="w-44"><StopSelectPicker label="Discard on day" value={disposalDraftDay} onChange={setDisposalDraftDay} options={days.map((day,i)=>({value:day.id,label:`Day ${i+1}`}))}/></div>
+                              <button type="button" className="inline-flex min-h-9 items-center rounded-lg bg-green-800 px-3 text-xs font-semibold text-white hover:bg-green-900 disabled:opacity-40" disabled={!disposalDraftDay} onClick={()=>addPackagingDisposal(food,disposalDraftDay)}>Add event</button>
+                              <button type="button" className={btn} onClick={()=>setDisposalDraftFood(null)}>Cancel</button>
+                            </div>}
+                            {linkedDisposals.map(d=><div key={d.id} className="flex flex-wrap items-end gap-2">
+                              <div className="w-40"><StopSelectPicker label="Disposal day" value={d.dayId} onChange={value=>commit({...plan,packagingDisposals:plan.packagingDisposals?.map(row=>row.id===d.id?{...row,dayId:value}:row)})} options={days.map((day,i)=>({value:day.id,label:`Day ${i+1}`}))}/></div>
+                              <label className={`${label} w-36`}>Discarded (g)<input className={input} type="number" min="0.01" max="100000" step="0.1" value={d.grams} onChange={e=>commit({...plan,packagingDisposals:plan.packagingDisposals?.map(row=>row.id===d.id?{...row,grams:Math.max(0.01,clamp(e.target.value,100000))}:row)})}/></label>
+                              <button type="button" className={btn} aria-label="Remove packaging disposal" onClick={()=>removeDisposal(d.id)}><Trash2 className="h-3.5 w-3.5"/></button>
+                            </div>)}
+                            {forecast.days.some(d=>d.packagingDisposalShortfallGrams>0) && <p className="text-xs font-semibold text-amber-800">A disposal exceeds available packaging on its day. Review the forecast.</p>}
+                          </div>
+                          {(food.customFields?.length??0)>0 && <div className="space-y-2 border-t border-gray-100 pt-3"><h5 className="text-xs font-semibold text-gray-900">Existing custom details</h5>
+                            {(food.customFields??[]).map((field,i)=><div key={i} className="flex flex-wrap gap-2"><input className={`${input} max-w-[12rem]`} aria-label={`Custom field ${i+1} label`} maxLength={40} value={field.label} onChange={e=>updateCustomField(food,i,{label:e.target.value})}/><input className={`${input} flex-1`} aria-label={`Custom field ${i+1} value`} maxLength={120} value={field.value} onChange={e=>updateCustomField(food,i,{value:e.target.value})}/><button type="button" aria-label={`Remove custom field ${i+1}`} className={btn} onClick={()=>updateFood(food.id,{customFields:food.customFields?.filter((_,n)=>n!==i)})}><X className="h-3.5 w-3.5"/></button></div>)}
+                          </div>}
+                        </div>}
+                      </div>
+                      {(linkedMeals>0||linkedResupplies>0||linkedDisposals.length>0) && <p className="border-t border-gray-200 pt-3 text-xs text-gray-500">{linkedMeals} meal assignments · {linkedResupplies} resupplies · {linkedDisposals.length} packaging disposals</p>}
+                      {confirmation===food.id && <div className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-xs text-red-800"><span>Archive food and linked assignments to trip trash?</span><div className="flex gap-2"><button type="button" className={`${btn} !border-red-300 !text-red-700`} onClick={()=>deleteFoods([food.id])}>Archive food</button><button type="button" className={btn} onClick={()=>setConfirmation(null)}>Cancel</button></div></div>}
                     </div>
-                    <p className="text-xs leading-5 text-gray-500">Content weight excludes optional packaging. If your measured unit weight already includes packaging, leave packaging blank or adjust the content weight. Packaging remains carried until a disposal is logged; wrappers can be discarded after their food is eaten, while bulk packaging can be discarded after the supply is emptied. Empty water bottles, food bags recorded as gear, and cooking equipment still belong in Builder: don't enter the same packaging twice.</p>
-                    <div className="space-y-2 border-t border-gray-200 pt-3"><div className="flex flex-wrap items-center justify-between gap-2"><h5 className="text-xs font-semibold text-gray-900">Custom details</h5><button type="button" className={btn} disabled={(food.customFields?.length??0)>=8} onClick={()=>addCustomField(food)}><Plus className="h-3.5 w-3.5"/> Add field</button></div>
-                      {(food.customFields??[]).map((field,i)=><div key={i} className="flex flex-wrap gap-2"><input className={`${input} max-w-[12rem]`} aria-label={`Custom field ${i+1} label`} maxLength={40} value={field.label} onChange={e=>updateCustomField(food,i,{label:e.target.value})}/><input className={`${input} flex-1`} aria-label={`Custom field ${i+1} value`} maxLength={120} value={field.value} onChange={e=>updateCustomField(food,i,{value:e.target.value})}/><button type="button" aria-label={`Remove custom field ${i+1}`} className={btn} onClick={()=>updateFood(food.id,{customFields:food.customFields?.filter((_,n)=>n!==i)})}><X className="h-3.5 w-3.5"/></button></div>)}
-                      <p className="text-xs text-gray-500">Up to eight optional fields (for example: storage location or preparation notes).</p>
-                    </div>
-                    <div className="space-y-2 border-t border-gray-200 pt-3"><div className="flex flex-wrap items-center justify-between gap-2"><h5 className="text-xs font-semibold text-gray-900">Packaging disposal (optional)</h5><button type="button" className={btn} disabled={!days.length||!food.packageGrams} onClick={()=>addPackagingDisposal(food)}><Plus className="h-3.5 w-3.5"/> Log disposal</button></div>
-                      <p className="text-xs text-gray-500">Disposal reduces carried waste at the end of the selected day. Only packaging from food already eaten can be discarded; the forecast flags premature disposal.</p>
-                      {days.length>0 && <label className={`${label} max-w-[15rem]`}>Default disposal day<select className={input} value={newDisposalDay||days[0].id} onChange={e=>setNewDisposalDay(e.target.value)}>{days.map((d,i)=><option key={d.id} value={d.id}>Day {i+1}</option>)}</select></label>}
-                      {linkedDisposals.map(d=><div key={d.id} className="flex flex-wrap items-center gap-2"><select className={`${input} !w-auto`} aria-label="Disposal day" value={d.dayId} onChange={e=>commit({...plan,packagingDisposals:plan.packagingDisposals?.map(row=>row.id===d.id?{...row,dayId:e.target.value}:row)})}>{days.map((day,i)=><option key={day.id} value={day.id}>Day {i+1}</option>)}</select><input className={`${input} !w-28`} type="number" aria-label="Packaging grams discarded" min="0.01" max="100000" step="0.1" value={d.grams} onChange={e=>commit({...plan,packagingDisposals:plan.packagingDisposals?.map(row=>row.id===d.id?{...row,grams:Math.max(0.01,clamp(e.target.value,100000))}:row)})}/><span className="text-xs text-gray-500">g discarded</span><button type="button" className={btn} aria-label="Remove packaging disposal" onClick={()=>removeDisposal(d.id)}><Trash2 className="h-3.5 w-3.5"/></button></div>)}
-                      {forecast.days.some(d=>d.packagingDisposalShortfallGrams>0) && <p className="text-xs font-semibold text-amber-800">At least one disposal exceeds the available packaging on its day. Review the forecast.</p>}
-                    </div>
-                    <div className="flex flex-wrap items-center justify-between gap-3 border-t border-gray-200 pt-3"><span className="text-xs text-gray-500">{linkedMeals} meal assignments · {linkedResupplies} resupplies · {linkedDisposals.length} packaging disposals</span>
-                      {confirmation===food.id?<div className="flex flex-wrap items-center gap-2"><span className="text-xs font-semibold text-red-700">Moves linked assignments to trip trash.</span><button type="button" className={`${btn} !border-red-300 !text-red-700`} onClick={()=>deleteFoods([food.id])}>Archive food</button><button type="button" className={btn} onClick={()=>setConfirmation(null)}>Cancel</button></div>:<button type="button" className={`${btn} !text-red-700`} onClick={()=>setConfirmation(food.id)}><Trash2 className="h-3.5 w-3.5"/> Archive food</button>}
-                    </div>
-                  </div></td></tr>}
+                  </td></tr>}
                 </tbody>;
               })}
               </table>
@@ -9082,10 +9346,10 @@ export default function FoodInventorySection({plan,onChange,forecast,days,format
         </div>
       </section>
       {(plan.foodTrash?.length??0)>0 && <section className="space-y-3" aria-labelledby="food-trash-heading">
-        <div><h3 id="food-trash-heading" className="text-base font-bold text-gray-950">Recently removed food</h3><p className="mt-1 text-sm text-gray-500">Archived with this trip, including linked meals and resupplies. Restore later even after saving or reloading.</p></div>
+        <div><h3 id="food-trash-heading" className="text-base font-bold text-gray-950">Recently removed food</h3><p className="mt-1 text-sm text-gray-500">Archived with this trip, including linked meals and packaging disposals. Restore later even after saving or reloading.</p></div>
         <div className="divide-y divide-gray-100 rounded-xl border border-gray-200 bg-white px-4 sm:px-5">
           {(plan.foodTrash??[]).slice().reverse().map(entry=><div key={entry.id} className="flex flex-wrap items-center justify-between gap-3 py-3">
-            <div><p className="text-sm font-semibold text-gray-900">{entry.food.name}</p><p className="text-xs text-gray-500">{entry.meals.length} meal assignments · {entry.resupplies.length} food resupplies · {entry.packagingDisposals.length} disposal records</p></div>
+            <div><p className="text-sm font-semibold text-gray-900">{entry.food.name}</p><p className="text-xs text-gray-500">{entry.meals.length} meal assignments · {entry.packagingDisposals.length} disposal records</p></div>
             <div className="flex flex-wrap gap-2"><button type="button" className={btn} onClick={()=>restoreFood(entry.id)} disabled={plan.foods.length>=150}><ArchiveRestore className="h-4 w-4"/> Restore food</button>
               {confirmation===`purge-${entry.id}`?<><span className="self-center text-xs font-medium text-red-700">Permanent?</span><button type="button" className={`${btn} !text-red-700`} onClick={()=>permanentlyDeleteArchive(entry.id)}>Confirm</button><button type="button" className={btn} onClick={()=>setConfirmation(null)}>Cancel</button></>:<button type="button" className={btn} onClick={()=>setConfirmation(`purge-${entry.id}`)}><Trash2 className="h-3.5 w-3.5"/> Delete permanently</button>}</div>
           </div>)}
@@ -9123,7 +9387,7 @@ export default function FoodInventorySection({plan,onChange,forecast,days,format
                   <label className={label}>Default packed amount<input className={input} type="number" min="0" max="10000" step="0.25" value={f.startingUnits} onChange={e=>editSavedFood(index,{startingUnits:clamp(e.target.value)})}/></label>
                   <label className={label}>Food content weight (g/unit)<input className={input} type="number" min="0" max="100000" step="0.1" disabled={f.unitType==='g'} value={f.gramsPerUnit??''} placeholder="Unknown" onChange={e=>editSavedFood(index,{gramsPerUnit:f.unitType==='g'?1:e.target.value===''?null:clamp(e.target.value,100000)})}/></label>
                   <label className={label}>Additional packaging (g)<input className={input} type="number" min="0" max="10000" step="0.1" value={f.packageGrams??''} placeholder="Optional" onChange={e=>editSavedFood(index,{packageGrams:e.target.value===''?undefined:clamp(e.target.value)})}/></label>
-                  <label className={label}>Category<select className={input} value={f.category??''} onChange={e=>editSavedFood(index,{category:(e.target.value||undefined) as FoodCategory|undefined})}><option value="">Uncategorized</option>{FOOD_CATEGORIES.map(category=><option key={category} value={category}>{FOOD_CATEGORY_LABELS[category]}</option>)}</select></label>
+                  <div><StopSelectPicker label="Category" value={f.category??''} onChange={value=>editSavedFood(index,{category:(value||undefined) as FoodCategory|undefined})} options={[{value:'',label:'Uncategorized'},...FOOD_CATEGORIES.map(category=>({value:category,label:FOOD_CATEGORY_LABELS[category]}))]}/></div>
                   <label className={label}>Notes<input className={input} maxLength={300} value={f.notes??''} onChange={e=>editSavedFood(index,{notes:e.target.value})}/></label>
                 </div>}
               </div>;
@@ -9134,7 +9398,7 @@ export default function FoodInventorySection({plan,onChange,forecast,days,format
                 <label className={label}>Bundle name<input className={input} maxLength={80} value={bundle.name} onChange={e=>editBundle(bundle.id,{name:e.target.value.slice(0,80)})}/></label>
                 <p className="text-xs text-gray-500">Edit the item quantities in this reusable kit without changing existing trip inventories.</p>
                 {bundle.items.map((food,i)=><div key={`${i}-${food.name}`} className="flex flex-wrap items-center justify-between gap-2 rounded-lg bg-gray-50 px-3 py-2"><span className="flex-1 text-xs font-semibold text-gray-800">{food.name} · {food.unitType??'item'}</span><input className={`${input} !w-28`} aria-label={`Bundle quantity for ${food.name}`} type="number" min="0" max="10000" step="0.25" value={food.startingUnits} onChange={e=>editBundle(bundle.id,{items:bundle.items.map((f,j)=>j===i?{...f,startingUnits:clamp(e.target.value)}:f)})}/><button type="button" className={btn} aria-label={`Remove ${food.name} from bundle`} onClick={()=>editBundle(bundle.id,{items:bundle.items.filter((_,j)=>j!==i)})}><X className="h-3.5 w-3.5"/></button></div>)}
-                <div className="flex flex-wrap gap-2"><select className={`${input} !w-auto`} aria-label="Choose food to add to bundle" id={`bundle-food-${bundle.id}`} defaultValue=""><option value="">Add inventory food…</option>{plan.foods.map(f=><option key={f.id} value={f.id}>{f.name}</option>)}</select><button type="button" className={btn} disabled={bundle.items.length>=40} onClick={()=>{const picker=document.getElementById(`bundle-food-${bundle.id}`) as HTMLSelectElement|null;const food=plan.foods.find(f=>f.id===picker?.value);if(food && bundle.items.length<40)editBundle(bundle.id,{items:[...bundle.items,snapshot(food)]});if(picker)picker.value='';}}>Add selected food</button></div>
+                <div className="flex flex-wrap items-end gap-2"><div className="min-w-[12rem] flex-1"><StopSelectPicker label="Choose food to add to bundle" hideLabel value={bundleFoodSelections[bundle.id]??''} onChange={value=>setBundleFoodSelections(current=>({...current,[bundle.id]:value}))} options={[{value:'',label:'Add inventory food…'},...plan.foods.map(f=>({value:f.id,label:f.name}))]}/></div><button type="button" className={btn} disabled={bundle.items.length>=40||!bundleFoodSelections[bundle.id]} onClick={()=>{const food=plan.foods.find(f=>f.id===bundleFoodSelections[bundle.id]);if(food && bundle.items.length<40)editBundle(bundle.id,{items:[...bundle.items,snapshot(food)]});setBundleFoodSelections(current=>({...current,[bundle.id]:''}));}}>Add selected food</button></div>
               </div>}
             </div>)}
           </div>
@@ -9144,6 +9408,7 @@ export default function FoodInventorySection({plan,onChange,forecast,days,format
     </>
   );
 }
+
 
 
 ```
@@ -10263,7 +10528,7 @@ export default function ItemCategoryToggle({
 'use client';
 
 import {useEffect,useMemo,useRef,useState,type DragEvent} from 'react';
-import {AlertTriangle,ChevronDown,Copy,Download,FileUp,Flame,Plus,Save,Trash2,RefreshCw,GripVertical,Library,CheckCircle2,ArrowRightLeft,UtensilsCrossed} from 'lucide-react';
+import {AlertTriangle,ChevronDown,Copy,Flame,Plus,Save,Trash2,RefreshCw,GripVertical,Library,CheckCircle2,ArrowRightLeft,UtensilsCrossed} from 'lucide-react';
 import {
  DEFAULT_MEAL_SCENARIO,MEAL_REQUIREMENTS,MEAL_SLOTS,mealScenarioId,scheduledMeals,
  type FoodPlan,type MealEvent,type MealSlot,type PlannedMeal,type MealRequirement,
@@ -10278,6 +10543,7 @@ import {
 } from '@/lib/meal-planning';
 import {foodQuantityLabel} from '@/lib/food-inventory';
 import {getRemoteMealLibrary,putRemoteMealLibrary} from '@/lib/meal-template-actions';
+import {MEAL_TEMPLATE_IMPORT,MEAL_TEMPLATE_EXPORT_REQUEST,MEAL_TEMPLATE_PENDING_PREFIX,type MealTemplateImportRequest,type MealTemplateExportRequest} from '@/lib/meal-template-toolbar-events';
 import type {PackLine} from '@/lib/pack-analysis';
 
 const input='w-full min-w-0 rounded-lg border border-gray-200 bg-white px-3 py-2 text-sm text-gray-900 outline-none hover:border-gray-300 focus:border-green-700 focus:ring-2 focus:ring-green-700/10';
@@ -10289,14 +10555,9 @@ const count=(raw:string,minimum=0.01,maximum=10000)=>{
 };
 const LOCAL_KEY='trailpicker:meal-templates:v112';
 const labelDate=(date:Date)=>{const d=new Date(date);return Number.isFinite(+d)?d.toLocaleDateString('en-CA',{month:'short',day:'numeric',timeZone:'UTC'}):'';};
-const exportFile=(content:string,fileName:string)=>{
- const url=URL.createObjectURL(new Blob([content],{type:'application/json'}));
- try{const a=document.createElement('a');a.href=url;a.download=fileName;document.body.appendChild(a);a.click();a.remove();}
- finally{window.setTimeout(()=>URL.revokeObjectURL(url),1000);}
-};
 
-export default function MealPlanningSection({plan,onChange,days,route,gear,people}: {
- plan:FoodPlan;onChange:(next:FoodPlan)=>void;days:{id:string;date:Date}[]; people:number;
+export default function MealPlanningSection({buildId,plan,onChange,days,route,gear,people}: {
+ buildId:string;plan:FoodPlan;onChange:(next:FoodPlan)=>void;days:{id:string;date:Date}[]; people:number;
  route:{id:string;kind:string;dayId?:string|null;time?:string|null}[];gear:PackLine[];
 }){
  const scenario=mealScenarioId(plan);
@@ -10322,7 +10583,7 @@ export default function MealPlanningSection({plan,onChange,days,route,gear,peopl
  const [personDrafts,setPersonDrafts]=useState<Record<string,string>>({});
  const [repeatEditor,setRepeatEditor]=useState<string|null>(null);
  const [repeatDraft,setRepeatDraft]=useState<RepeatOptions|null>(null);
- const fileRef=useRef<HTMLInputElement|null>(null);
+ const pendingImport=useRef<MealTemplateImportRequest|null>(null);
  const mutations=useRef(0);
  const sorted=useMemo(()=>[...days].sort((a,b)=>+new Date(a.date)-+new Date(b.date)),[days]);
  const selected=useMemo(()=>scheduledMeals(plan,scenario),[plan,scenario]);
@@ -10429,16 +10690,48 @@ export default function MealPlanningSection({plan,onChange,days,route,gear,peopl
   commit(next,createdFoods.length?`Meal added. New inventory foods (${createdFoods.join(', ')}) have zero packed stock. Set their quantities before your trip.`:'Meal template added with your existing inventory foods.');
   const newEvent=next.mealEvents?.[next.mealEvents.length-1];if(newEvent)setExpanded(p=>[...p,newEvent.id]);
  });
- const importRecipes=async(file?:File)=>{
-  if(!file)return;
-  try{if(file.size>300000)throw Error('File exceeds 300 KB.');
-   const imported=validateMealLibrary(JSON.parse(await file.text()));
+ const importRecipes=(request:MealTemplateImportRequest)=>{
+  try{
+   if(request.text.length>300000)throw Error('File exceeds 300 KB.');
+   const imported=validateMealLibrary(JSON.parse(request.text));
    const known=new Set(mealLibrary.recipes.map(r=>r.id));const merged=[...mealLibrary.recipes];
-   for(const r of imported.recipes)if(!known.has(r.id)&&merged.length<80){merged.push(r);known.add(r.id);}
-   changeLibrary({version:1,recipes:merged});setNotice('Recipes imported. Same-ID entries were preserved, not overwritten.');
+   let added=0;
+   for(const r of imported.recipes)if(!known.has(r.id)&&merged.length<80){merged.push(r);known.add(r.id);added++;}
+   changeLibrary({version:1,recipes:merged});
+   setShowLibrary(true);
+   setNotice(`${added} meal ${added===1?'template':'templates'} imported. Existing matching IDs were preserved.${libraryMode==='account'?' Save templates to sync your account library.':''}`);
   }catch(e){setNotice(e instanceof Error?e.message:'Meal template import failed.');}
-  if(fileRef.current)fileRef.current.value='';
  };
+ useEffect(()=>{
+  const receiveImport=(event:Event)=>{
+   const request=(event as CustomEvent<MealTemplateImportRequest>).detail;
+   if(!request||typeof request.text!=='string'||typeof request.fileName!=='string')return;
+   if(libraryMode==='loading'){pendingImport.current=request;return;}
+   importRecipes(request);
+  };
+  const receiveExport=(event:Event)=>{
+   const request=(event as CustomEvent<MealTemplateExportRequest>).detail;
+   if(libraryMode!=='loading'&&request&&typeof request.respond==='function')request.respond(mealLibrary);
+  };
+  window.addEventListener(MEAL_TEMPLATE_IMPORT,receiveImport);
+  window.addEventListener(MEAL_TEMPLATE_EXPORT_REQUEST,receiveExport);
+  return()=>{window.removeEventListener(MEAL_TEMPLATE_IMPORT,receiveImport);window.removeEventListener(MEAL_TEMPLATE_EXPORT_REQUEST,receiveExport);};
+ },[libraryMode,mealLibrary]);
+ useEffect(()=>{
+  if(libraryMode==='loading')return;
+  const key=`${MEAL_TEMPLATE_PENDING_PREFIX}${buildId}`;
+  const pending=pendingImport.current;
+  if(pending){pendingImport.current=null;importRecipes(pending);return;}
+  const raw=sessionStorage.getItem(key);
+  if(!raw)return;
+  sessionStorage.removeItem(key);
+  try{
+   const request=JSON.parse(raw) as MealTemplateImportRequest;
+   if(!request||typeof request.text!=='string'||typeof request.fileName!=='string')throw Error('Invalid pending meal templates.');
+   importRecipes(request);
+  }catch(e){setNotice(e instanceof Error?e.message:'Could not import meal templates.');}
+ // eslint-disable-next-line react-hooks/exhaustive-deps
+ },[libraryMode,buildId]);
  const mealWindow=(dayId:string)=>plan.mealDayWindows?.find(w=>w.dayId===dayId)??{dayId,firstSlot:'breakfast' as MealSlot,lastSlot:'snacks' as MealSlot,overnight:false};
  const setWindow=(dayId:string,patch:Partial<ReturnType<typeof mealWindow>>)=>{
   const current=mealWindow(dayId);const next={...current,...patch};
@@ -10475,7 +10768,7 @@ export default function MealPlanningSection({plan,onChange,days,route,gear,peopl
   return {scheduled:r3(sch),short:r3(short),ingredients:scheduledMeals(plan,s).length};
  };
 
- return <section className="min-w-0 space-y-3" aria-labelledby="manual-meals-heading">
+ return <section id="meal-planning" className="min-w-0 space-y-3" aria-labelledby="manual-meals-heading">
   <div className="flex flex-wrap items-start justify-between gap-3">
    <div><h3 id="manual-meals-heading" className="text-base font-bold text-gray-950">Meal planning</h3>
     <p className="mt-1 text-sm text-gray-500">Build meals from the shared food inventory. Unscheduled supplies stay available.</p></div>
@@ -10640,9 +10933,7 @@ export default function MealPlanningSection({plan,onChange,days,route,gear,peopl
    <div className="flex flex-wrap items-center justify-between gap-3"><div><h4 className="text-sm font-semibold">Reusable meal templates</h4><p className="mt-1 text-xs text-gray-500">Recipes reference food names and units; applying one reuses matching inventory entries.</p></div>
     <button className={btn} type="button" onClick={()=>setShowLibrary(v=>!v)}><Library className="h-3.5 w-3.5"/> {mealLibrary.recipes.length} templates <ChevronDown className="h-3.5 w-3.5"/></button></div>
    {showLibrary&&<div className="space-y-3 border-t border-gray-100 pt-3">
-    <div className="flex flex-wrap gap-2"><input ref={fileRef} type="file" accept=".json,application/json" className="hidden" onChange={e=>{void importRecipes(e.target.files?.[0]);}}/>
-     <button className={btn} type="button" onClick={()=>fileRef.current?.click()}><FileUp className="h-3.5 w-3.5"/> Import JSON</button>
-     <button className={btn} type="button" onClick={()=>exportFile(JSON.stringify(mealLibrary,null,2),'trailpicker-meal-templates.json')}><Download className="h-3.5 w-3.5"/> Export JSON</button>
+    <div className="flex flex-wrap gap-2">
      {libraryMode==='account'&&<><button className={btn} type="button" disabled={!cloudDirty||cloudBusy} onClick={()=>void saveLibrary()}><Save className="h-3.5 w-3.5"/>{cloudBusy?'Syncing...':'Save templates to account'}{cloudDirty?' · Unsaved':''}</button>
       <button className={btn} type="button" onClick={()=>void mergeCloud()}>Merge latest cloud</button></>}
      <span className="self-center text-xs text-gray-500">{libraryMode==='account'?'Account library':libraryMode==='loading'?'Loading...':libraryMode==='guest'?'Browser library':'Offline browser library'}</span>
@@ -10678,6 +10969,7 @@ export default function MealPlanningSection({plan,onChange,days,route,gear,peopl
   <p className="text-xs text-gray-500">Shared meals can use total or per-person quantities. Only the selected menu allocates Food Inventory and affects carried weight. Resupplies are available from the beginning of their assigned day, not at an exact stop time.</p>
  </section>;
 }
+
 
 
 ```
@@ -11424,10 +11716,10 @@ export default function ResupplyPlanningSection({plan,onChange,days,stops,foods,
   const dayIds=useMemo(()=>days.map(d=>d.id),[days]);
   const events=useMemo(()=>orderedResupplyEvents(current,dayIds),[current,dayIds]);
   const issues=useMemo(()=>resupplyPlanIssues(current,dayIds,stops,foods.map(f=>f.id),participants.map(p=>p.id)),[current,dayIds,stops,foods,participants]);
-  const foodConflicts=useMemo(()=>linkedFoodConflicts(current,foods,foodPlan.resupplies),[current,foods,foodPlan.resupplies]);
+  const foodConflicts=useMemo(()=>linkedFoodConflicts(current,foods),[current,foods]);
   const linked=useMemo(()=>linkedFoodArrivals(current),[current]);
   const integrated=useMemo(()=>materializeResupplyLedgers(current,foodPlan.water,foodPlan.fuelPlan,dayIds,stops),[current,foodPlan.water,foodPlan.fuelPlan,dayIds,stops]);
-  const waterForecast=useMemo(()=>integrated.water?.mode==='events'?projectWaterPlan(integrated.water,dayIds,stops):null,[integrated,dayIds,stops]);
+  const waterForecast=useMemo(()=>integrated.water?projectWaterPlan(integrated.water,dayIds,stops):null,[integrated,dayIds,stops]);
   const fuelForecast=useMemo(()=>integrated.fuel?projectFuelPlan(integrated.fuel,dayIds):null,[integrated,dayIds]);
   const forecastRoute=useMemo(()=>stops.map(point=>({...point,kind:point.kind??'waypoint'})),[stops]);
   const audit=useMemo(()=>auditResupplyPlan({...foodPlan,resupplyPlan:current},dayIds,forecastRoute,participants.map(p=>p.id),gear.map(g=>g.id)),
@@ -11441,7 +11733,7 @@ export default function ResupplyPlanningSection({plan,onChange,days,stops,foods,
   const fuelByLine=new Map(integrated.receipts.map(r=>[r.lineId,r]));
   const linkWarningsByEvent=new Map<string,string[]>();
   for(const issue of integrated.issues){const previous=linkWarningsByEvent.get(issue.eventId)??[];previous.push(issue.message);linkWarningsByEvent.set(issue.eventId,previous);}
-  const waterContainers=foodPlan.water?.mode==='events'?foodPlan.water.containers??[]:[];
+  const waterContainers=foodPlan.water?.containers??[];
   const trace=forecast.foodPickupTrace??[];
   const issuesByEvent=new Map<string,typeof issues>();
   for(const issue of issues){const list=issuesByEvent.get(issue.eventId)??[];list.push(issue);issuesByEvent.set(issue.eventId,list);}
@@ -11723,7 +12015,7 @@ export default function ResupplyPlanningSection({plan,onChange,days,stops,foods,
           <label className="inline-flex items-center gap-2 text-sm font-semibold text-gray-900">
             <input type="checkbox" className="accent-green-800" checked={e.foodInventoryLinked??false} onChange={ev=>{
               const trial={...current,events:current.events.map(x=>x.id===e.id?{...x,foodInventoryLinked:ev.target.checked}:x)};
-              const conflicts=ev.target.checked?linkedFoodConflicts(trial,foods,foodPlan.resupplies):[];
+              const conflicts=ev.target.checked?linkedFoodConflicts(trial,foods):[];
               if(conflicts.length){setLinkNotice(conflicts[0]);return;}
               setLinkNotice('');onChange(trial);
             }}/>
@@ -11761,7 +12053,7 @@ export default function ResupplyPlanningSection({plan,onChange,days,stops,foods,
               Link water to existing containers
             </label>
             <p className="text-xs text-gray-600">Requires detailed Water Planning, a target container, source classification and exact event position. Water received after consumption cannot satisfy it retroactively.</p>
-            {foodPlan.water?.mode!=="events"&&<p className="text-xs font-medium text-amber-800">Enable Water event mode in the Water section first.</p>}
+            {!foodPlan.water&&<p className="text-xs font-medium text-amber-800">Add a water container in the Water section before linking refills.</p>}
             {e.waterInventoryLinked&&<p className="text-xs text-gray-700">End-of-day group water: {waterForecast?.days.find(d=>d.dayId===e.dayId)?.endLiters??'unknown'} L{integrated.waterQuantityUncertain?' · some pickup quantities unknown':''}</p>}
           </div>
           <div className="space-y-2 rounded-lg border border-orange-200 bg-orange-50/50 p-3">
@@ -11907,6 +12199,7 @@ export default function ResupplyPlanningSection({plan,onChange,days,stops,foods,
     <p className="text-xs leading-5 text-gray-500">Daily order is controlled by the Earlier/Later buttons. Times and route-stop positions are checked for conflicts, but don't silently reorder your entries. This plan is saved privately with your consumables data.</p>
   </div>;
 }
+
 
 ```
 
@@ -18393,7 +18686,7 @@ import {useDisplayPreferences} from '@/components/settings/DisplayPreferencesPro
 
 type Day={id:string;date:Date|string};
 const labels:Record<MassComponent,string>={
- 'builder-base':'Builder base gear','builder-consumables':'Builder consumable gear / legacy deductions',
+ 'builder-base':'Builder base gear','builder-consumables':'Builder consumable gear',
  'food-contents':'Food contents','food-packaging':'Food packaging (retained)',
  'water-contents':'Water contents','fuel-contents':'Fuel contents','fuel-containers':'Fuel container tare',
  'other-contents':'Other supply contents','other-packaging':'Other containers / packaging','other-waste':'Retained waste',
@@ -18531,6 +18824,7 @@ export default function UnifiedCarriedWeight({plan,days,route,pack}:{plan:FoodPl
     </div>}
   </section>;
 }
+
 
 ```
 
@@ -19112,6 +19406,59 @@ export function useIgnoredFindings(buildId: string, findings: readonly Finding[]
 
 ```
 
+### `components/builder/WaterForecastSection.tsx`
+
+```typescript
+"use client";
+
+import { useMemo } from "react";
+import { AlertTriangle } from "lucide-react";
+import type { WaterPlan } from "@/lib/water-system";
+import { projectWaterPlan } from "@/lib/water-system";
+import type { Waypoint } from "@/lib/trip-planner";
+import type { MealParticipant } from "@/lib/food-plan";
+
+const fmt = (n: number) => `${Number(n.toFixed(3))} L`;
+
+/** Read-only results moved out of Plan. Never invents demand for unknown hiking time. */
+export default function WaterForecastSection({ water, dayIds, points, participants }: {
+  water: WaterPlan | undefined; dayIds: readonly string[]; points: readonly Waypoint[]; participants: readonly MealParticipant[];
+}) {
+  const report = useMemo(() => projectWaterPlan(water,dayIds,points),[water,dayIds,points]);
+  if (!water?.containers.length) return <p className="text-xs text-gray-500">Add a water container in Plan to see a detailed daily water balance.</p>;
+  return <div className="space-y-4">
+    <div>
+      <h4 className="text-sm font-bold text-gray-950">Daily water balance</h4>
+      <p className="mt-1 text-xs text-gray-500">Recorded events only. Estimates of drinking and cooking needs are not automatically deducted.</p>
+      <div className="mt-3 overflow-x-auto rounded-lg border border-gray-200">
+        <table className="w-full text-left text-xs"><thead className="bg-gray-50 text-gray-600"><tr>
+          {['Day','Start','Refilled','Used','Clean end','Untreated end','Warnings'].map(heading=><th key={heading} className="px-3 py-2">{heading}</th>)}
+        </tr></thead><tbody className="divide-y divide-gray-100">
+          {report.days.map((day,i)=><tr key={day.dayId}>
+            <th className="whitespace-nowrap px-3 py-2">Day {i+1}</th>
+            <td className="px-3 py-2">{fmt(day.startLiters)}</td><td className="px-3 py-2">{fmt(day.refilledLiters)}</td>
+            <td className="px-3 py-2">{fmt(day.usedLiters)}</td><td className="px-3 py-2">{fmt(day.cleanEndLiters)}</td>
+            <td className="px-3 py-2">{fmt(day.untreatedEndLiters)}</td>
+            <td className="px-3 py-2">{day.warnings.length?<span className="font-semibold text-amber-800">{day.warnings.length} warning(s)</span>:"None"}</td>
+          </tr>)}
+        </tbody></table>
+      </div>
+    </div>
+    {report.consumedByParticipant!==undefined&&<div>
+      <h4 className="text-sm font-bold text-gray-950">Consumption by participant</h4>
+      <p className="mt-1 text-xs text-gray-500">Only fulfilled, explicitly assigned use events appear here.</p>
+      <div className="mt-2 flex flex-wrap gap-2">
+        {report.consumedByParticipant.map(p=><span key={p.participantId} className="rounded-lg bg-gray-50 px-3 py-2 text-xs text-gray-800">{participants.find(x=>x.id===p.participantId)?.name??"Removed participant"}: <strong>{fmt(p.liters)}</strong></span>)}
+        <span className="rounded-lg bg-gray-50 px-3 py-2 text-xs text-gray-800">Shared / unassigned: <strong>{fmt(report.unattributedConsumptionLiters??0)}</strong></span>
+      </div>
+    </div>}
+    {report.days.flatMap((day,i)=>day.warnings.map((warning,j)=><p key={`${day.dayId}:${j}`} className="flex items-start gap-2 text-xs text-amber-800"><AlertTriangle className="h-3.5 w-3.5 shrink-0"/>Day {i+1}: {warning}</p>))}
+    {report.warnings.map((warning,i)=><p key={i} className="text-xs text-amber-800">{warning}</p>)}
+  </div>;
+}
+
+```
+
 ### `components/builder/WaterPlanningSection.tsx`
 
 ```typescript
@@ -19134,9 +19481,9 @@ import {
 
 const input = "w-full rounded-lg border border-gray-200 bg-white px-3 py-2 text-sm text-gray-900 focus:border-green-700 focus:outline-none";
 
-export default function WaterPlanningSection({ buildId, routePoints, logistics, detailedWater, tripDayIds, participantCount }: {
+export default function WaterPlanningSection({ buildId, routePoints, logistics, detailedWater, tripDayIds, participantCount, readOnly=false }: {
   buildId: string; routePoints: Waypoint[]; logistics: unknown; detailedWater?: WaterPlan;
-  tripDayIds: readonly string[]; participantCount: number;
+  tripDayIds: readonly string[]; participantCount: number; readOnly?:boolean;
 }) {
   const router = useRouter();
   const saved = readPrivateResources(logistics).settings;
@@ -19167,7 +19514,7 @@ export default function WaterPlanningSection({ buildId, routePoints, logistics, 
     return () => window.removeEventListener(ROUTE_WATER_POINTS_CHANGED, update);
   }, [buildId]);
   const points = source?.buildId === buildId ? source.points : routePoints;
-  const usingDetailed = detailedWater?.mode === "events";
+  const usingDetailed = !!detailedWater;
   const effectiveSettings = useMemo(() => usingDetailed ? {
     ...settings,
     capacityL: (detailedWater?.containers ?? []).reduce((sum,c)=>sum+c.capacityL,0),
@@ -19208,7 +19555,7 @@ export default function WaterPlanningSection({ buildId, routePoints, logistics, 
   const refills = points.filter(p => p.kind === "water" && p.resource?.refillConfirmed && p.resource?.waterReliability !== "unavailable").length;
   const waterStops = points.filter(p=>p.kind==="water");
   const scheduledRefills = new Map<string,{events:number;liters:number}>();
-  for(const event of detailedWater?.mode==="events" ? detailedWater.events??[] : []){
+  for(const event of detailedWater?.events??[]){
     if(event.kind!=="refill"||!event.waypointId)continue;
     const previous=scheduledRefills.get(event.waypointId)??{events:0,liters:0};
     scheduledRefills.set(event.waypointId,{events:previous.events+1,liters:previous.liters+event.liters});
@@ -19239,11 +19586,11 @@ export default function WaterPlanningSection({ buildId, routePoints, logistics, 
       <div><h3 className="flex items-center gap-2 text-base font-bold text-gray-950"><Droplets className="h-4 w-4 text-blue-700"/>Water planning</h3>
         <p className="mt-1 text-xs text-gray-500">Carry estimates based on your mapped route and selected refill stops.</p></div>
       <div className="flex flex-wrap items-center gap-2">
-        {dirty && <><span className="text-xs font-medium text-amber-800">Unsaved settings</span>
+        {!readOnly&&dirty && <><span className="text-xs font-medium text-amber-800">Unsaved settings</span>
           <button type="button" onClick={save} disabled={saving}
             className="inline-flex items-center gap-1 rounded-lg bg-green-900 px-3 py-2 text-xs font-semibold text-white disabled:opacity-40"><Save className="h-3.5 w-3.5"/>{saving ? "Saving…" : "Save water"}</button></>}
-        <button type="button" className="inline-flex items-center gap-1.5 rounded-lg border border-gray-200 px-3 py-2 text-xs font-semibold text-gray-700 hover:bg-gray-50"
-          onClick={() => setOpen(value => !value)} aria-expanded={open}><ChevronDown className={`h-4 w-4 transition-transform ${open ? "rotate-180" : ""}`}/>Water settings</button>
+        {!readOnly&&<button type="button" className="inline-flex items-center gap-1.5 rounded-lg border border-gray-200 px-3 py-2 text-xs font-semibold text-gray-700 hover:bg-gray-50"
+          onClick={() => setOpen(value => !value)} aria-expanded={open}><ChevronDown className={`h-4 w-4 transition-transform ${open ? "rotate-180" : ""}`}/>Water settings</button>}
       </div>
     </div>
     <div className="mt-3 flex flex-wrap gap-x-5 gap-y-1 text-xs text-gray-700">
@@ -19252,7 +19599,7 @@ export default function WaterPlanningSection({ buildId, routePoints, logistics, 
       <span>Potential refill stops: <strong>{refills}</strong></span>
       {usingDetailed&&<span>Scheduled in events: <strong>{scheduledWaterStops}</strong></span>}
     </div>
-    {open && <div className="mt-4 grid gap-3 border-t border-gray-100 pt-3 sm:grid-cols-3">
+    {!readOnly&&open && <div className="mt-4 grid gap-3 border-t border-gray-100 pt-3 sm:grid-cols-3">
       {([ ["rateLph", "Usage assumption (L/hour)", 0.1, 2, 0.1],
           ...(!usingDetailed ? [["reserveL", "Reserve (L)", 0, 5, 0.25],
           ["capacityL", "Carry capacity (L)", 0.25, 20, 0.25]] as const : []) ] as const).map(([key, label, min, max, step]) =>
@@ -19279,7 +19626,7 @@ export default function WaterPlanningSection({ buildId, routePoints, logistics, 
         const ready=stop.resource?.refillConfirmed&&reliability!=="unavailable";
         return <tr key={stop.id}><th className="px-3 py-2 font-medium">{stop.name}</th><td className={`px-3 py-2 ${!ready?"text-amber-800":"text-gray-700"}`}>{reliability}{stop.resource?.refillConfirmed?" · manually confirmed":" · unconfirmed"}</td><td className="px-3 py-2">{scheduled?`${scheduled.events} event(s), ${Number(scheduled.liters.toFixed(3))} L requested`:"No refill event"}{scheduled&&!ready&&<span className="block font-semibold text-amber-800">Scheduled at an unconfirmed or unavailable source</span>}</td><td className="px-3 py-2">{stopBalance.get(stop.id)?<><span className="block">{stopBalance.get(stop.id)!.cleanAfterLiters} L clean</span><span className="block text-gray-500">{stopBalance.get(stop.id)!.untreatedAfterLiters} L untreated</span></>:<span className="text-gray-500">No linked events</span>}</td></tr>;
       })}</tbody></table></div>}
-      {!!stopAudit.reorderedCount&&<p className="text-xs font-semibold text-amber-800">{stopAudit.reorderedCount} water event position(s) disagree with the route order. Align linked events in Food &amp; Consumables to make these balances reflect stop sequence.</p>}
+      {!!stopAudit.reorderedCount&&<p className="text-xs font-semibold text-amber-800">{stopAudit.reorderedCount} water event position(s) disagree with the route order. Linked water events are aligned automatically in Water Schedule.</p>}
       <p className="text-xs text-gray-500">The balances shown are after the last water event linked to each stop, using the saved event order. Unlinked consumption cannot be placed on the map; these are not predictions of actual water availability at the source.</p>
       {refills>scheduledWaterStops&&<p className="text-xs text-amber-800">Some potential refill stops have no scheduled refill event. Do not treat those stops as replenishing the actual water inventory.</p>}
       <div className="border-t border-gray-100 pt-4 space-y-2" aria-label="Scheduled refill route assessment">
@@ -19333,6 +19680,68 @@ export default function WaterPlanningSection({ buildId, routePoints, logistics, 
 }
 
 
+
+```
+
+### `components/builder/WaterRateSettings.tsx`
+
+```typescript
+"use client";
+
+import { useEffect, useState } from "react";
+import { useRouter } from "next/navigation";
+import { Check, Save } from "lucide-react";
+import { readPrivateResources } from "@/lib/trip-resources";
+import { saveTripWaterSettings } from "@/lib/tracked-build-actions";
+
+/** The route's water-rate setting is stored with route resources, not in FoodPlan.water. */
+export default function WaterRateSettings({ buildId, logistics }: { buildId: string; logistics: unknown }) {
+  const router = useRouter();
+  const stored = readPrivateResources(logistics).settings;
+  const signature = JSON.stringify(stored);
+  const [settings, setSettings] = useState(stored);
+  const [dirty, setDirty] = useState(false);
+  const [saving, setSaving] = useState(false);
+  const [error, setError] = useState("");
+  useEffect(() => { if (!dirty) setSettings(readPrivateResources(logistics).settings);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [signature]);
+
+  async function save() {
+    if (!dirty || saving) return;
+    setSaving(true); setError("");
+    try {
+      const form = new FormData();
+      form.set("buildId", buildId);
+      form.set("waterSettings", JSON.stringify(settings));
+      await saveTripWaterSettings(form);
+      setDirty(false);
+      router.refresh();
+    } catch (cause) {
+      setError(cause instanceof Error ? cause.message : "Couldn't save water usage settings.");
+    } finally { setSaving(false); }
+  }
+  return <div className="rounded-lg border border-gray-200 bg-gray-50/60 p-3 sm:p-4">
+    <div className="flex flex-wrap items-end justify-between gap-3">
+      <label className="block max-w-xs flex-1 space-y-1 text-xs font-semibold text-gray-800">
+        Hiking water estimate (L/hour/person)
+        <input type="number" min="0.1" max="2" step="0.1" inputMode="decimal"
+          className="w-full rounded-lg border border-gray-200 bg-white px-3 py-2 text-sm text-gray-900 focus:border-green-700 focus:outline-none"
+          value={settings.rateLph} onChange={event=>{
+            const value=Number(event.target.value);
+            if (!event.target.value.trim() || !Number.isFinite(value)) return;
+            setSettings(s=>({...s,rateLph:Math.max(0.1,Math.min(2,value))}));
+            setDirty(true);setError("");
+          }}/>
+      </label>
+      {dirty?<button type="button" disabled={saving} onClick={save} className="inline-flex min-h-9 items-center gap-2 rounded-lg bg-green-900 px-3 py-2 text-xs font-semibold text-white hover:bg-green-800 disabled:opacity-50"><Save className="h-3.5 w-3.5"/>{saving?"Saving…":"Save route rate"}</button>:
+        <span className="inline-flex items-center gap-1 text-xs text-gray-500"><Check className="h-3.5 w-3.5"/>Route setting saved</span>}
+    </div>
+    <p className="mt-2 text-xs text-gray-500">Used with hiking duration and the trip's participant count. This route setting saves separately from the Consumables plan.</p>
+    {error&&<p role="alert" className="mt-2 text-xs text-amber-800">{error}</p>}
+  </div>;
+}
+
 ```
 
 ### `components/builder/WaterSystemSection.tsx`
@@ -19340,7 +19749,7 @@ export default function WaterPlanningSection({ buildId, routePoints, logistics, 
 ```typescript
 "use client";
 
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState, type ReactNode } from "react";
 import { AlertTriangle, ArrowDownUp, Droplets, Plus, Trash2 } from "lucide-react";
 import type { PackLine } from "@/lib/pack-analysis";
 import type { Waypoint, PlannerDay } from "@/lib/trip-planner";
@@ -19349,7 +19758,7 @@ import { summarizeMealWater, scheduleUnallocatedMealWater } from "@/lib/water-me
 import { auditWaterItinerary, alignWaterEventsToItinerary } from "@/lib/water-itinerary";
 import { estimateWaterDemand } from "@/lib/water-demand";
 import {
-  convertLegacyWaterPlan, projectWaterPlan, type WaterPlan, type WaterContainer,
+  projectWaterPlan, type WaterPlan, type WaterContainer,
   type WaterEvent, type WaterEventKind, type WaterKind, type WaterSourceQuality, type WaterTreatmentMethod, type WaterTreatmentSupply, type WaterFilter,
 } from "@/lib/water-system";
 import { reviewTreatmentGear } from "@/lib/water-advisory";
@@ -19365,18 +19774,18 @@ const safeNum = (raw: string, maximum = 100, minimum = 0) => {
 const newId = () => crypto.randomUUID();
 const kinds:WaterEventKind[]=["refill","consume","treat","transfer","discard"];
 const purposes=["drinking","cooking","hot-drink","cleaning","other"] as const;
-const blank = ():WaterPlan => ({startingLiters:0,countInPack:true,days:[]});
+const blank = ():WaterPlan => ({startingLiters:0,countInPack:true,reserveLiters:0,containers:[],events:[]});
 
-export default function WaterSystemSection({water,onChange,days,points,gear,participants,partyCount,rateLph,foodPlan}: {
-  water:WaterPlan|undefined;onChange:(next:WaterPlan)=>void;days:readonly PlannerDay[];
+export default function WaterSystemSection({water,onChange,days,points,gear,participants,partyCount,rateLph,foodPlan,routeRateEditor}: {
+  water:WaterPlan|undefined;onChange:(next:WaterPlan)=>void;days:readonly PlannerDay[];routeRateEditor?:ReactNode;
   points:readonly Waypoint[];gear:readonly PackLine[];participants:readonly MealParticipant[];partyCount:number;rateLph:number;foodPlan:FoodPlan;
 }) {
   const plan=water??blank();
-  const eventMode=plan.mode==="events";
+  const dayIds=useMemo(()=>days.map(d=>d.id),[days]);
+  const commit=(next:WaterPlan)=>onChange(alignWaterEventsToItinerary(next,dayIds,points));
   const [editing,setEditing]=useState<string|null>(null);
   const [mealWaterNotice,setMealWaterNotice]=useState("");
   const [newDay,setNewDay]=useState("");
-  const dayIds=useMemo(()=>days.map(d=>d.id),[days]);
   const report=useMemo(()=>projectWaterPlan(plan,dayIds,points),[plan,dayIds,points]);
   const demand=plan.demand??{campLPerPersonDay:0,cookingLPerPersonDay:0};
   const groupSize=participants.length||Math.max(1,Math.min(100,partyCount||1));
@@ -19384,6 +19793,9 @@ export default function WaterSystemSection({water,onChange,days,points,gear,part
   const mealDayQuantities=useMemo(()=>new Map(mealWater.days.filter(d=>d.quantifiedMeals>0).map(d=>[d.dayId,d.plannedLiters])),[mealWater]);
   const demandReport=useMemo(()=>estimateWaterDemand(days,plan,report,groupSize,rateLph,mealDayQuantities),[days,plan,report,groupSize,rateLph,mealDayQuantities]);
   const itineraryAudit=useMemo(()=>auditWaterItinerary(plan,dayIds,points),[plan,dayIds,points]);
+  useEffect(()=>{
+    if(itineraryAudit.reorderedCount>0)onChange(alignWaterEventsToItinerary(plan,dayIds,points));
+  },[itineraryAudit.reorderedCount,plan,dayIds,points,onChange]);
   const balances=new Map((report.eventBalances??[]).map(e=>[e.id,e]));
   const containers=plan.containers??[];
   const events=plan.events??[];
@@ -19392,18 +19804,21 @@ export default function WaterSystemSection({water,onChange,days,points,gear,part
   const filters=plan.filters??[];
   const filterBalances=new Map((report.filterBalances??[]).map(f=>[f.id,f]));
   const gearIssues=useMemo(()=>reviewTreatmentGear(plan,gear),[plan,gear]);
-  const applyFilters=(updated:WaterFilter[])=>onChange({...plan,filters:updated});
+  const applyFilters=(updated:WaterFilter[])=>commit({...plan,filters:updated});
   const updateFilter=(id:string,patch:Partial<WaterFilter>)=>applyFilters(filters.map(f=>f.id===id?{...f,...patch}:f));
-  const applySupplies=(updated:WaterTreatmentSupply[])=>onChange({...plan,treatmentSupplies:updated});
+  const applySupplies=(updated:WaterTreatmentSupply[])=>commit({...plan,treatmentSupplies:updated});
   const updateSupply=(id:string,patch:Partial<WaterTreatmentSupply>)=>applySupplies(treatmentSupplies.map(s=>s.id===id?{...s,...patch}:s));
   const dayNames=new Map(days.map((d,i)=>[d.id,`Day ${i+1}`]));
   const waterStops=points.filter(p=>p.kind==="water" && p.dayId && dayNames.has(p.dayId));
   const capacity=report.capacityLiters;
   const starting=plan.startingLiters;
   const displayDay=newDay && dayNames.has(newDay)?newDay:days[0]?.id??"";
+  const scheduledRefillStops=new Set(events.filter(e=>e.kind==="refill"&&!!e.waypointId).map(e=>e.waypointId));
+  const knownDemand=demandReport.days.filter(d=>d.estimatedLiters!==null);
+  const totalKnownDemand=knownDemand.reduce((sum,d)=>sum+(d.estimatedLiters??0),0);
   const sortedEvents=[...events].sort((a,b)=>(dayIds.indexOf(a.dayId)-dayIds.indexOf(b.dayId)) || a.position-b.position || a.id.localeCompare(b.id));
   const active=events.find(e=>e.id===editing);
-  const changeDemand=(patch:Partial<NonNullable<WaterPlan["demand"]>>)=>onChange({...plan,demand:{...demand,...patch}});
+  const changeDemand=(patch:Partial<NonNullable<WaterPlan["demand"]>>)=>commit({...plan,demand:{...demand,...patch}});
   function moveEvent(id:string,direction:-1|1){
     const target=events.find(e=>e.id===id);
     if(!target)return;
@@ -19412,28 +19827,30 @@ export default function WaterSystemSection({water,onChange,days,points,gear,part
     if(from<0||to<0||to>=ordered.length)return;
     [ordered[from],ordered[to]]=[ordered[to],ordered[from]];
     const positions=new Map(ordered.map((e,i)=>[e.id,i+1]));
-    onChange({...plan,events:events.map(e=>positions.has(e.id)?{...e,position:positions.get(e.id)!}:e)});
+    commit({...plan,events:events.map(e=>positions.has(e.id)?{...e,position:positions.get(e.id)!}:e)});
   }
-  const applyContainers=(updated:WaterContainer[])=>onChange({...plan,containers:updated,startingLiters:Number(updated.reduce((n,c)=>n+c.startingLiters,0).toFixed(3))});
+  const applyContainers=(updated:WaterContainer[])=>commit({...plan,containers:updated,startingLiters:Number(updated.reduce((n,c)=>n+c.startingLiters,0).toFixed(3))});
   const updateContainer=(id:string,patch:Partial<WaterContainer>)=>{
     const next=containers.map(c=>c.id===id?{...c,...patch}:c);
     applyContainers(next.map(c=>c.startingLiters>c.capacityL?{...c,startingLiters:c.capacityL}:c));
   };
-  const updateEvent=(id:string,patch:Partial<WaterEvent>)=>onChange({...plan,events:events.map(e=>e.id===id?{...e,...patch}:e)});
-  function createEvent(kind:WaterEventKind){
-    if(!displayDay||!containers.length||events.length>=2000)return;
+  const updateEvent=(id:string,patch:Partial<WaterEvent>)=>commit({...plan,events:events.map(e=>e.id===id?{...e,...patch}:e)});
+  function createEvent(kind:WaterEventKind, at?:{dayId:string;waypointId:string}){
+    const targetDay=at?.dayId??displayDay;
+    if(!targetDay||!dayNames.has(targetDay)||!containers.length||events.length>=2000)return;
     const clean=containers.find(c=>c.kind==="clean");
     const dirty=containers.find(c=>c.kind==="untreated");
+    if(kind==="consume"&&!clean)return;
     const source=(kind==="treat"?dirty:kind==="consume"?clean:containers[0])??containers[0];
     const target=(kind==="treat"?clean:containers.find(c=>c.id!==source.id&&c.kind===source.kind));
     if((kind==="treat"||kind==="transfer")&&!target)return;
-    const nextPosition=Math.min(9999,Math.max(0,...events.filter(e=>e.dayId===displayDay).map(e=>e.position))+10);
-    const item:WaterEvent={id:newId(),dayId:displayDay,position:nextPosition,kind,liters:0.25,containerId:source.id,
+    const nextPosition=Math.min(9999,Math.max(0,...events.filter(e=>e.dayId===targetDay).map(e=>e.position))+10);
+    const item:WaterEvent={id:newId(),dayId:targetDay,position:nextPosition,kind,liters:0.25,containerId:source.id,
       ...(target&&(kind==="treat"||kind==="transfer")?{targetContainerId:target.id}:{}),
       ...(kind==="consume"?{purpose:"drinking" as const}:{}),
       ...(kind==="refill"?{sourceQuality:source.kind==="clean"?"unknown" as const:"untreated" as const}:{}),
     };
-    onChange({...plan,events:[...events,item]});setEditing(item.id);
+    commit({...plan,events:[...events,{...item,...(at?{waypointId:at.waypointId}:{})}]});setNewDay(targetDay);setEditing(item.id);
   }
   function changeKind(event:WaterEvent,kind:WaterEventKind){
     const clean=containers.find(c=>c.kind==="clean");
@@ -19447,45 +19864,29 @@ export default function WaterSystemSection({water,onChange,days,points,gear,part
       ...(kind==="consume"?{purpose:"drinking"}:{}),
       ...(kind==="refill"?{sourceQuality:from.kind==="clean"?"unknown":"untreated"}:{}),
     };
-    onChange({...plan,events:events.map(e=>e.id===event.id?replacement:e)});
+    commit({...plan,events:events.map(e=>e.id===event.id?replacement:e)});
   }
   const availableTargets=(event:WaterEvent)=>{
     const from=containers.find(c=>c.id===event.containerId);
     return containers.filter(c=>c.id!==event.containerId&&(event.kind==="treat"?from?.kind==="untreated"&&c.kind==="clean":c.kind===from?.kind));
   };
   const card="rounded-lg border border-gray-200 bg-gray-50/60 p-3 sm:p-4";
-  return <div className="space-y-5" aria-label="Water inventory and chronological planning">
-    <div className="grid gap-3 sm:grid-cols-3">
-      <div className={card}><p className="text-xs font-medium text-gray-500">Starting water</p><p className="mt-1 text-xl font-semibold tabular-nums text-gray-950">{format(starting)}</p></div>
-      <div className={card}><p className="text-xs font-medium text-gray-500">Total capacity</p><p className="mt-1 text-xl font-semibold tabular-nums text-gray-950">{capacity===null?"Not configured":format(capacity)}</p></div>
-      <div className={card}><p className="text-xs font-medium text-gray-500">Planned shortfall</p><p className={`mt-1 text-xl font-semibold tabular-nums ${report.totalShortfallLiters>0?"text-amber-800":"text-gray-950"}`}>{format(report.totalShortfallLiters)}</p></div>
-    </div>
-    <label className="flex items-center gap-2 text-xs text-gray-700">
-      <input type="checkbox" checked={plan.countInPack} onChange={e=>onChange({...plan,countInPack:e.target.checked})} className="accent-green-800"/>
-      Include water contents in pack mass (turn off if already counted as a Builder consumable)
-    </label>
-    {!eventMode ? <div className="space-y-4">
-      <div className="grid gap-3 sm:grid-cols-2">
-        <label className={label}>Starting water, group total (L)
-          <input className={input} type="number" min="0" max="1000" step="0.25" value={plan.startingLiters} onChange={e=>onChange({...plan,startingLiters:safeNum(e.target.value,1000)})}/>
-        </label>
+  return <div className="space-y-4" aria-label="Water planning">
+    <section aria-labelledby="water-overview-title" className="rounded-xl border border-gray-200 bg-white p-4 sm:p-5">
+      <div className="mb-3"><h4 id="water-overview-title" className="text-base font-bold text-gray-950">Overview</h4><p className="mt-1 text-xs text-gray-500">Your current loadout and estimated water needs.</p></div>
+      <div className="grid gap-3 sm:grid-cols-3">
+        <div className={card}><p className="text-xs font-medium text-gray-500">Starting water</p><p className="mt-1 text-xl font-semibold tabular-nums text-gray-950">{format(starting)}</p></div>
+        <div className={card}><p className="text-xs font-medium text-gray-500">Total capacity</p><p className="mt-1 text-xl font-semibold tabular-nums text-gray-950">{capacity===null?"Not configured":format(capacity)}</p></div>
+        <div className={card}><p className="text-xs font-medium text-gray-500">Estimated trip demand</p><p className="mt-1 text-xl font-semibold tabular-nums text-gray-950">{!knownDemand.length?"Not estimated":format(totalKnownDemand)}</p></div>
       </div>
-      <div className="overflow-x-auto rounded-lg border border-gray-200"><table className="w-full text-left text-xs"><thead className="bg-gray-50 text-gray-600"><tr><th className="px-3 py-2">Day</th><th className="px-3 py-2">Used (L)</th><th className="px-3 py-2">Refilled (L)</th><th className="px-3 py-2">End (L)</th></tr></thead><tbody className="divide-y divide-gray-100">
-        {days.map((day,i)=>{
-          const record=plan.days.find(d=>d.dayId===day.id)??{dayId:day.id,usedLiters:0,refilledLiters:0};
-          const update=(key:"usedLiters"|"refilledLiters",n:number)=>onChange({...plan,days:[...plan.days.filter(d=>d.dayId!==day.id),{...record,[key]:n}]});
-          return <tr key={day.id}><th className="px-3 py-2 font-semibold">Day {i+1}</th><td className="px-3 py-2"><input aria-label={`Day ${i+1} use`} className={`${input} w-28`} type="number" min="0" max="1000" step="0.25" value={record.usedLiters} onChange={e=>update("usedLiters",safeNum(e.target.value,1000))}/></td><td className="px-3 py-2"><input aria-label={`Day ${i+1} refill`} className={`${input} w-28`} type="number" min="0" max="1000" step="0.25" value={record.refilledLiters} onChange={e=>update("refilledLiters",safeNum(e.target.value,1000))}/></td><td className="px-3 py-2">{format(report.days[i]?.endLiters??0)}</td></tr>;
-        })}
-      </tbody></table></div>
-      <p className="text-xs text-gray-500">Legacy daily totals assume refills before daily use. They have no container capacity or source-status checks.</p>
-      <div className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-gray-200 p-3">
-        <div><p className="text-sm font-semibold text-gray-900">Enable detailed water events</p><p className="mt-1 max-w-xl text-xs text-gray-500">Convert the current day totals into editable refill and consumption events. This does not delete the rest of the consumables plan.</p></div>
-        <button type="button" className={button} disabled={plan.startingLiters>100 || plan.days.some(d=>d.usedLiters>100||d.refilledLiters>100)} onClick={()=>onChange(convertLegacyWaterPlan(plan,dayIds,newId))}>Enable event planning</button>
-      </div>
-      {(plan.startingLiters>100||plan.days.some(d=>d.usedLiters>100||d.refilledLiters>100))&&<p className="text-xs text-amber-800">Reduce unusually large daily quantities before converting (100 L per event/container limit).</p>}
-    </div> : <>
+      {demandReport.unknownDays>0&&<p role="status" className="mt-3 text-xs text-amber-800">Water demand cannot be fully estimated: {demandReport.unknownDays} day(s) have no usable hiking duration.</p>}
+      <p className="mt-2 text-xs text-gray-500">Estimated demand is separate from recorded usage. A zero recorded-event shortfall does not mean the route is covered.</p>
+    </section>
+    <section aria-labelledby="water-carry-heading" className="rounded-xl border border-gray-200 bg-white p-4 sm:p-5 space-y-4">
+      <div><h4 id="water-carry-heading" className="text-base font-bold text-gray-950">Carrying &amp; treatment</h4><p className="mt-1 text-xs text-gray-500">Add bottles and bladders; treatment equipment is optional.</p></div>
+      <div className="space-y-3">
       <div className="flex flex-wrap items-center justify-between gap-3 border-b border-gray-100 pb-3">
-        <div><h4 className="text-sm font-bold text-gray-950">Water containers</h4><p className="mt-1 text-xs text-gray-500">Clean and untreated water are tracked separately. Containers may reference existing Builder gear; their empty weight remains in Builder.</p></div>
+        <div><h4 className="text-sm font-bold text-gray-950">Containers</h4><p className="mt-1 text-xs text-gray-500">Clean and untreated water are tracked separately. Containers may reference existing Builder gear; their empty weight remains in Builder.</p></div>
         <button type="button" className={button} disabled={containers.length>=24} onClick={()=>applyContainers([...containers,{id:newId(),name:`Container ${containers.length+1}`,capacityL:1,startingLiters:0,kind:"clean"}])}><Plus className="h-3.5 w-3.5"/>Add container</button>
       </div>
       {!containers.length&&<p className="text-xs text-amber-800">Add at least one container before scheduling water.</p>}
@@ -19512,6 +19913,16 @@ export default function WaterSystemSection({water,onChange,days,points,gear,part
           {events.some(e=>e.containerId===c.id||e.targetContainerId===c.id)&&<p className="mt-2 text-xs text-gray-500">Remove associated events before changing this container type or deleting it.</p>}
         </div>)}
       </div>
+      </div>
+      <div className="grid gap-3 sm:grid-cols-2">
+      <div className="grid gap-3 sm:grid-cols-3">
+        <label className={label}>Clean water reserve (L)<input className={input} type="number" min="0" max="100" step="0.25" value={plan.reserveLiters??0} onChange={e=>commit({...plan,reserveLiters:safeNum(e.target.value)})}/></label>
+        <div className="sm:col-span-2 self-end text-xs text-gray-500">Reserve warnings compare clean water remaining at the end of each day. They are planning alerts, not guarantees about access or safety.</div>
+      </div>
+      </div>
+      <details className="rounded-lg border border-gray-200 bg-gray-50/50 p-3 sm:p-4">
+        <summary className="flex cursor-pointer list-none items-center justify-between gap-3 text-sm font-semibold text-gray-900">Treatment equipment <span className="text-xs font-normal text-gray-500">Optional · {treatmentSupplies.length} chemical supplies · {filters.length} filters</span></summary>
+        <div className="mt-4 space-y-4">
       <div className="border-t border-gray-100 pt-4 space-y-3" aria-label="Chemical treatment supply inventory">
         <div className="flex flex-wrap items-start justify-between gap-3"><div><h4 className="text-sm font-bold text-gray-950">Chemical treatment supplies</h4>
           <p className="mt-1 text-xs text-gray-500">Optional finite tablet inventory for chemical-treatment events. Enter product-specific litres covered per unit from its instructions; do not infer effectiveness from this estimate.</p></div>
@@ -19556,30 +19967,100 @@ export default function WaterSystemSection({water,onChange,days,points,gear,part
         </div>)}</div>
         {!!gearIssues.length&&<div className="space-y-1">{gearIssues.map((issue,i)=><p key={`${issue.eventId}:${i}`} className="flex gap-2 text-xs text-amber-800"><AlertTriangle className="h-3.5 w-3.5 shrink-0"/>Event {issue.eventId.slice(0,8)}: {issue.message}</p>)}</div>}
       </div>
-      <div className="grid gap-3 sm:grid-cols-3">
-        <label className={label}>Clean water reserve (L)<input className={input} type="number" min="0" max="100" step="0.25" value={plan.reserveLiters??0} onChange={e=>onChange({...plan,reserveLiters:safeNum(e.target.value)})}/></label>
-        <div className="sm:col-span-2 self-end text-xs text-gray-500">Reserve warnings compare clean water remaining at the end of each day. They are planning alerts, not guarantees about access or safety.</div>
+        </div>
+      </details>
+      <details className="text-xs text-gray-500"><summary className="cursor-pointer font-medium">Pack weight accounting</summary>
+        <label className="mt-3 flex items-center gap-2 text-xs text-gray-700"><input type="checkbox" checked={plan.countInPack} onChange={e=>commit({...plan,countInPack:e.target.checked})} className="accent-green-800"/>Include water contents in pack mass</label>
+        <p className="mt-1">Leave on unless the water contents are already included as another Builder consumable. Empty containers are counted in Builder separately.</p>
+      </details>
+    </section>
+    <section aria-labelledby="water-requirements-heading" className="rounded-xl border border-gray-200 bg-white p-4 sm:p-5 space-y-4">
+      <div><h4 id="water-requirements-heading" className="text-base font-bold text-gray-950">Water requirements</h4><p className="mt-1 text-xs text-gray-500">Estimate drinking, cooking and camp water before scheduling refills.</p></div>
+      {routeRateEditor}
+      <div className="space-y-3" aria-label="Water demand estimation">
+        <div><h4 className="text-sm font-bold text-gray-950">Expected water needs</h4><p className="mt-1 text-xs text-gray-500">Advisory estimates only. Uses saved route usage setting ({rateLph} L/hour/person), each day's planned hiking duration, and {groupSize} participant(s). These are estimates, not automatic consumption events.</p></div>
+        <div className="grid gap-3 sm:grid-cols-2">
+          <label className={label}>Other camp water / person / day (L)<input type="number" className={input} min="0" max="20" step="0.1" value={demand.campLPerPersonDay} onChange={e=>changeDemand({campLPerPersonDay:safeNum(e.target.value,20)})}/></label>
+          <label className={label}>Cooking water / person / day (L)<input type="number" className={input} min="0" max="20" step="0.1" value={demand.cookingLPerPersonDay} onChange={e=>changeDemand({cookingLPerPersonDay:safeNum(e.target.value,20)})}/></label>
+        </div>
+        <div className="grid gap-2 sm:grid-cols-2">
+          {demandReport.days.map((day,i)=><div key={day.dayId} className="rounded-lg border border-gray-200 bg-gray-50/50 p-3">
+            <div className="flex items-start justify-between gap-2"><p className="text-sm font-semibold text-gray-900">Day {i+1}</p><span className="text-xs text-gray-500">{day.hours===null?"Duration unknown":`${day.hours} h hiking`}</span></div>
+            <div className="mt-2 flex flex-wrap items-center gap-4 text-xs">
+              <span>Expected: <strong>{day.estimatedLiters===null?"Unknown":format(day.estimatedLiters)}</strong></span>
+              <span>Scheduled: <strong>{format(day.scheduledLiters)}</strong></span>
+            </div>
+            {day.differenceLiters!==null&&day.differenceLiters>0&&<p className="mt-2 text-xs text-amber-800">{format(day.differenceLiters)} estimated use not yet scheduled. This is not a recorded supply shortage.</p>}
+            {day.hours===null&&<p className="mt-2 text-xs text-amber-800">Set this day's hiking duration to estimate demand.</p>}
+          </div>)}
+          {!demandReport.days.length&&<p className="text-xs text-gray-500">Add trip days in the itinerary to estimate water use.</p>}
+        </div>
+        <p className="text-xs text-gray-500">Unscheduled demand is not a recorded shortage: quantities depend on your personal requirements, exertion and conditions. A day without duration remains unknown rather than assuming zero demand. Use the route water settings to change the hourly assumption.</p>
       </div>
-      <div className="border-t border-gray-100 pt-4">
-        <div className="flex flex-wrap items-start justify-between gap-3"><div><h4 className="text-sm font-bold text-gray-950">Chronological water events</h4><p className="mt-1 text-xs text-gray-500">Order events within each day. Changes affect shortages and carried mass at each step.</p></div>
+      <details className="rounded-lg border border-gray-200 p-3 space-y-3" aria-label="Meal water reconciliation">
+        <summary className="cursor-pointer text-xs font-semibold text-gray-800">Cooking water breakdown · {format(mealWater.days.reduce((n,d)=>n+d.plannedLiters,0))} from quantified meals</summary>
+        <div className="mt-3 space-y-3">
+        <div className="flex flex-wrap items-start justify-between gap-3"><h4 className="text-sm font-bold text-gray-950">Meal preparation water</h4>
+          <button type="button" className={button} disabled={!containers.some(c=>c.kind==="clean")||!mealWater.days.some(d=>d.unscheduledLiters>=0.001)} onClick={()=>{
+            try { const next=scheduleUnallocatedMealWater(foodPlan,report,dayIds,newId);if(next.water){commit(next.water);setMealWaterNotice("Added scheduled cooking-water events. Review event order and container contents before saving.");} }
+            catch(error){setMealWaterNotice(error instanceof Error?error.message:"Could not schedule meal water.");}
+          }}><Plus className="h-3.5 w-3.5"/>Schedule missing meal water</button></div>
+        {mealWaterNotice&&<p role="status" className="text-xs font-semibold text-green-800">{mealWaterNotice}</p>}<p className="text-xs text-gray-500">Based on the active meal scenario and quantities entered in Meal Planning. Water is deducted only by recorded water-use events with purpose Cooking. Meal quantities replace the general cooking allowance in the daily estimate for days with quantified meals.</p>
+        <div className="overflow-x-auto rounded-lg border border-gray-200"><table className="w-full text-left text-xs"><thead className="bg-gray-50 text-gray-600"><tr>{["Day","Quantified meal need","Cooking water scheduled","Actually fulfilled","Still to schedule","Unquantified meals"].map(h=><th key={h} className="px-3 py-2">{h}</th>)}</tr></thead><tbody className="divide-y divide-gray-100">{mealWater.days.map((d,i)=><tr key={d.dayId}><th className="px-3 py-2">Day {i+1}</th><td className="px-3 py-2">{format(d.plannedLiters)}</td><td className="px-3 py-2">{format(d.scheduledLiters)}</td><td className="px-3 py-2">{format(d.fulfilledLiters)}</td><td className={`px-3 py-2 ${d.unscheduledLiters>0?"font-semibold text-amber-800":""}`}>{format(d.unscheduledLiters)}</td><td className={`px-3 py-2 ${d.unquantifiedMeals>0?"text-amber-800":""}`}>{d.unquantifiedMeals}</td></tr>)}</tbody></table></div>
+        <p className="text-xs text-gray-500">A scheduled but unfulfilled cooking event is not sufficient water. Drinking and treatment remain separate. Unknown meal requirements are never assumed to be zero.</p>
+        </div>
+      </details>
+    </section>
+    <section aria-labelledby="water-schedule-heading" className="rounded-xl border border-gray-200 bg-white p-4 sm:p-5 space-y-4">
+      <div><h4 id="water-schedule-heading" className="text-base font-bold text-gray-950">Water schedule</h4><p className="mt-1 text-xs text-gray-500">Choose a trip day, then add or edit refills and water events.</p></div>
+      <div className="space-y-3">
+        <div className="flex flex-wrap items-start justify-between gap-3"><div><h4 className="text-sm font-bold text-gray-950">Planned water events</h4><p className="mt-1 text-xs text-gray-500">Add refills and usage on the selected day. Linked events follow itinerary order.</p></div>
           <div className="flex flex-wrap items-center gap-2"><select aria-label="New event day" value={displayDay} className={`${input} !w-auto`} disabled={!days.length} onChange={e=>setNewDay(e.target.value)}>{days.map((d,i)=><option key={d.id} value={d.id}>Day {i+1}</option>)}</select>
-            <button type="button" className={button} disabled={!displayDay||!containers.length} onClick={()=>createEvent("consume")}><Plus className="h-3.5 w-3.5"/>Use water</button>
+            <button type="button" className={button} disabled={!displayDay||!containers.some(c=>c.kind==="clean")} onClick={()=>createEvent("consume")}><Plus className="h-3.5 w-3.5"/>Use water</button>
             <button type="button" className={button} disabled={!displayDay||!containers.length} onClick={()=>createEvent("refill")}><Droplets className="h-3.5 w-3.5"/>Refill</button>
           </div>
         </div>
+        <details className="mt-3 rounded-lg border border-gray-200 p-3"><summary className="cursor-pointer text-xs font-semibold text-gray-800">Additional event types</summary>
         <div className="mt-3 flex flex-wrap gap-2">
           <button type="button" className={button} disabled={!containers.some(c=>c.kind==="untreated")||!containers.some(c=>c.kind==="clean")} onClick={()=>createEvent("treat")}>Add treatment transfer</button>
           <button type="button" className={button} disabled={!containers.some(c=>containers.some(d=>d.id!==c.id&&d.kind===c.kind))} onClick={()=>createEvent("transfer")}><ArrowDownUp className="h-3.5 w-3.5"/>Transfer</button>
           <button type="button" className={button} disabled={!containers.length||!displayDay} onClick={()=>createEvent("discard")}>Discard</button>
         </div>
-        <div className="mt-4 overflow-x-auto rounded-lg border border-gray-200"><table className="w-full text-left text-xs"><thead className="bg-gray-50 text-gray-600"><tr><th className="px-3 py-2">Day / order</th><th className="px-3 py-2">Action</th><th className="px-3 py-2">Container</th><th className="px-3 py-2">Requested / fulfilled</th><th className="px-3 py-2">After event</th><th className="px-3 py-2">Order / edit</th></tr></thead><tbody className="divide-y divide-gray-100">
-          {sortedEvents.map(e=><tr key={e.id}><td className="whitespace-nowrap px-3 py-2">{dayNames.get(e.dayId)??"Removed day"} · {e.position}</td><td className="px-3 py-2 capitalize">{e.kind}</td><td className="px-3 py-2">{containers.find(c=>c.id===e.containerId)?.name??"Missing"}</td><td className="px-3 py-2 tabular-nums">{format(e.liters)} / {format(balances.get(e.id)?.fulfilledLiters??0)}{(balances.get(e.id)?.shortfallLiters??0)>0&&<span className="block text-amber-800">Short by {format(balances.get(e.id)?.shortfallLiters??0)}</span>}{(balances.get(e.id)?.overflowLiters??0)>0&&<span className="block text-amber-800">Overflow {format(balances.get(e.id)?.overflowLiters??0)}</span>}{balances.get(e.id)?.treatmentUnitsUsed!==undefined&&<span className="block text-gray-500">{balances.get(e.id)?.treatmentUnitsUsed} treatment unit(s) used</span>}{balances.get(e.id)?.filterLitersUsed!==undefined&&<span className="block text-gray-500">Filtered {format(balances.get(e.id)!.filterLitersUsed!)} · {format(balances.get(e.id)!.filterLitersRemaining??0)} rated capacity left</span>}</td><td className="whitespace-nowrap px-3 py-2 tabular-nums">{format(balances.get(e.id)?.cleanAfterLiters??0)} clean<div className="text-gray-500">{format(balances.get(e.id)?.untreatedAfterLiters??0)} untreated</div></td><td className="whitespace-nowrap px-3 py-2"><button aria-label={`Move ${e.kind} earlier`} type="button" className="mr-2 font-bold text-gray-700 disabled:opacity-30" disabled={sortedEvents.filter(x=>x.dayId===e.dayId)[0]?.id===e.id} onClick={()=>moveEvent(e.id,-1)}>↑</button><button aria-label={`Move ${e.kind} later`} type="button" className="mr-3 font-bold text-gray-700 disabled:opacity-30" disabled={sortedEvents.filter(x=>x.dayId===e.dayId).at(-1)?.id===e.id} onClick={()=>moveEvent(e.id,1)}>↓</button><button type="button" className="text-xs font-semibold text-green-900 underline-offset-2 hover:underline" onClick={()=>setEditing(editing===e.id?null:e.id)}>{editing===e.id?"Close":"Edit"}</button></td></tr>)}
-          {!sortedEvents.length&&<tr><td className="px-3 py-4 text-gray-500" colSpan={6}>No events yet. Add a refill or consumption event to model water over the trip.</td></tr>}
-        </tbody></table></div>
-        {active&&<div className={`mt-3 ${card}`} aria-label="Edit water event">
-          <div className="flex flex-wrap items-center justify-between gap-2"><h5 className="text-xs font-bold text-gray-950">Edit water event</h5><button type="button" className={`${button} text-red-700`} onClick={()=>{onChange({...plan,events:events.filter(e=>e.id!==active.id)});setEditing(null);}}><Trash2 className="h-3.5 w-3.5"/>Remove event</button></div>
+      </details>
+      {waterStops.some(p=>p.dayId===displayDay)&&<div className="rounded-lg border border-gray-200 p-3 space-y-2">
+        <h5 className="text-xs font-bold text-gray-900">Mapped water stops on this day</h5>
+        {waterStops.filter(p=>p.dayId===displayDay).map(stop=><div key={stop.id} className="flex flex-wrap items-center justify-between gap-2 rounded-lg bg-gray-50 px-3 py-2">
+          <div className="min-w-0"><p className="text-xs font-semibold text-gray-900">{stop.name}</p><p className="text-xs text-gray-500">{stop.resource?.waterReliability??"Unknown reliability"} · {stop.resource?.refillConfirmed?"Marked confirmed":"Unconfirmed"}</p></div>
+          {scheduledRefillStops.has(stop.id)?<span className="text-xs font-semibold text-green-800">Refill scheduled</span>:<button type="button" className={button} disabled={!containers.length} onClick={()=>createEvent("refill",{dayId:stop.dayId!,waypointId:stop.id})}><Plus className="h-3.5 w-3.5"/>Plan refill</button>}
+        </div>)}
+        <p className="text-xs text-gray-500">Mapped stops are only possible sources. Planning a refill does not verify water availability or quality.</p>
+      </div>}
+        <div className="mt-4 space-y-2" role="list" aria-label="Scheduled water events on selected day">
+          {sortedEvents.filter(event=>event.dayId===displayDay).map(event=>{
+            const balance=balances.get(event.id);
+            const linkedStop=points.find(stop=>stop.id===event.waypointId);
+            const siblings=sortedEvents.filter(e=>e.dayId===event.dayId);
+            return <div role="listitem" key={event.id} className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-gray-200 bg-gray-50/50 p-3">
+              <div className="min-w-0 flex-1 space-y-1">
+                <p className="text-xs font-semibold capitalize text-gray-950">{event.kind}{event.purpose?` · ${event.purpose}`:""} · {format(event.liters)}</p>
+                <p className="text-xs text-gray-600">{containers.find(c=>c.id===event.containerId)?.name??"Missing container"}{linkedStop?` · ${linkedStop.name}`:""}</p>
+                <p className="text-xs text-gray-500">{format(balance?.fulfilledLiters??0)} fulfilled · {format(balance?.cleanAfterLiters??0)} clean after</p>
+                {(balance?.shortfallLiters??0)>0&&<p className="text-xs font-semibold text-amber-800">{format(balance!.shortfallLiters)} short in the event ledger</p>}
+                {(balance?.overflowLiters??0)>0&&<p className="text-xs font-semibold text-amber-800">{format(balance!.overflowLiters)} overflow</p>}
+              </div>
+              <div className="flex items-center gap-2">
+                <button type="button" className={button} aria-label={`Move ${event.kind} earlier`} disabled={!!event.waypointId||siblings[0]?.id===event.id} onClick={()=>moveEvent(event.id,-1)}>↑</button>
+                <button type="button" className={button} aria-label={`Move ${event.kind} later`} disabled={!!event.waypointId||siblings.at(-1)?.id===event.id} onClick={()=>moveEvent(event.id,1)}>↓</button>
+                <button type="button" className={button} onClick={()=>setEditing(editing===event.id?null:event.id)}>{editing===event.id?"Close":"Edit"}</button>
+              </div>
+            </div>;
+          })}
+          {!sortedEvents.some(event=>event.dayId===displayDay)&&<p className="rounded-lg border border-dashed border-gray-200 px-3 py-4 text-xs text-gray-500">No water events on this day. Add a refill or usage event above.</p>}
+        </div>
+        {active?.dayId===displayDay&&<div className={`mt-3 ${card}`} aria-label="Edit water event">
+          <div className="flex flex-wrap items-center justify-between gap-2"><h5 className="text-xs font-bold text-gray-950">Edit water event</h5><button type="button" className={`${button} text-red-700`} onClick={()=>{commit({...plan,events:events.filter(e=>e.id!==active.id)});setEditing(null);}}><Trash2 className="h-3.5 w-3.5"/>Remove event</button></div>
           <div className="mt-3 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-            <label className={label}>Day<select className={input} value={active.dayId} onChange={e=>updateEvent(active.id,{dayId:e.target.value,waypointId:undefined})}>{days.map((d,i)=><option value={d.id} key={d.id}>Day {i+1}</option>)}</select></label>
+            <label className={label}>Day<select className={input} value={active.dayId} onChange={e=>{setNewDay(e.target.value);updateEvent(active.id,{dayId:e.target.value,waypointId:undefined});}}>{days.map((d,i)=><option value={d.id} key={d.id}>Day {i+1}</option>)}</select></label>
             <label className={label}>Order within day<input className={input} type="number" min="0" max="9999" step="1" value={active.position} onChange={e=>updateEvent(active.id,{position:Math.round(safeNum(e.target.value,9999))})}/></label>
             <label className={label}>Event<select className={input} value={active.kind} onChange={e=>changeKind(active,e.target.value as WaterEventKind)}>{kinds.map(k=><option key={k} value={k}>{k[0].toUpperCase()+k.slice(1)}</option>)}</select></label>
             <label className={label}>Litres<input className={input} type="number" min="0.001" max="100" step="0.05" value={active.liters} onChange={e=>updateEvent(active.id,{liters:safeNum(e.target.value,100,0.001)})}/></label>
@@ -19625,43 +20106,13 @@ export default function WaterSystemSection({water,onChange,days,points,gear,part
           {!!active.treatmentGearItemId&&!gear.some(g=>g.id===active.treatmentGearItemId)&&<p className="mt-2 text-xs font-semibold text-amber-800">Linked treatment equipment is missing from Builder.</p>}
         </div>}
       </div>
-      <div className="border-t border-gray-100 pt-4 space-y-3" aria-label="Itinerary water event alignment">
-        <div className="flex flex-wrap items-center justify-between gap-3"><div><h4 className="text-sm font-bold text-gray-950">Itinerary alignment</h4><p className="mt-1 text-xs text-gray-500">Mapped events can follow saved stop order. Events between stops stay in their current relative positions; no changes occur until you apply them.</p></div>
-          <button type="button" className={button} disabled={!itineraryAudit.reorderedCount} onClick={()=>onChange(alignWaterEventsToItinerary(plan,dayIds,points))}><ArrowDownUp className="h-3.5 w-3.5"/>Align linked event order ({itineraryAudit.reorderedCount})</button></div>
-        {itineraryAudit.warnings.map((issue,i)=><p key={i} className="flex items-start gap-2 text-xs text-amber-800"><AlertTriangle className="mt-0.5 h-3.5 w-3.5 shrink-0"/>{issue}</p>)}
-        {!itineraryAudit.warnings.length&&<p className="text-xs text-gray-500">{itineraryAudit.anchoredEvents} event(s) linked to stops. {itineraryAudit.reorderedCount?"Mapped event positions disagree with route stop order.":"No stop-order conflicts detected."}</p>}
-      </div>
-      <div className="border-t border-gray-100 pt-4 space-y-3" aria-label="Meal water reconciliation">
-        <div className="flex flex-wrap items-start justify-between gap-3"><h4 className="text-sm font-bold text-gray-950">Meal preparation water</h4>
-          <button type="button" className={button} disabled={!containers.some(c=>c.kind==="clean")||!mealWater.days.some(d=>d.unscheduledLiters>=0.001)} onClick={()=>{
-            try { const next=scheduleUnallocatedMealWater(foodPlan,report,dayIds,newId);if(next.water){onChange(next.water);setMealWaterNotice("Added scheduled cooking-water events. Review event order and container contents before saving.");} }
-            catch(error){setMealWaterNotice(error instanceof Error?error.message:"Could not schedule meal water.");}
-          }}><Plus className="h-3.5 w-3.5"/>Schedule missing meal water</button></div>
-        {mealWaterNotice&&<p role="status" className="text-xs font-semibold text-green-800">{mealWaterNotice}</p>}<p className="text-xs text-gray-500">Based on the active meal scenario and quantities entered in Meal Planning. Water is deducted only by recorded water-use events with purpose Cooking. Meal quantities replace the general cooking allowance in the daily estimate for days with quantified meals.</p>
-        <div className="overflow-x-auto rounded-lg border border-gray-200"><table className="w-full text-left text-xs"><thead className="bg-gray-50 text-gray-600"><tr>{["Day","Quantified meal need","Cooking water scheduled","Actually fulfilled","Still to schedule","Unquantified meals"].map(h=><th key={h} className="px-3 py-2">{h}</th>)}</tr></thead><tbody className="divide-y divide-gray-100">{mealWater.days.map((d,i)=><tr key={d.dayId}><th className="px-3 py-2">Day {i+1}</th><td className="px-3 py-2">{format(d.plannedLiters)}</td><td className="px-3 py-2">{format(d.scheduledLiters)}</td><td className="px-3 py-2">{format(d.fulfilledLiters)}</td><td className={`px-3 py-2 ${d.unscheduledLiters>0?"font-semibold text-amber-800":""}`}>{format(d.unscheduledLiters)}</td><td className={`px-3 py-2 ${d.unquantifiedMeals>0?"text-amber-800":""}`}>{d.unquantifiedMeals}</td></tr>)}</tbody></table></div>
-        <p className="text-xs text-gray-500">A scheduled but unfulfilled cooking event is not sufficient water. Drinking and treatment remain separate. Unknown meal requirements are never assumed to be zero.</p>
-      </div>
-      <div className="border-t border-gray-100 pt-4 space-y-3" aria-label="Water demand comparison">
-        <div><h4 className="text-sm font-bold text-gray-950">Demand comparison</h4><p className="mt-1 text-xs text-gray-500">Advisory estimates only. Uses saved route usage setting ({rateLph} L/hour/person), each day's planned hiking duration, and {groupSize} participant(s). Nothing is added to inventory automatically.</p></div>
-        <div className="grid gap-3 sm:grid-cols-2">
-          <label className={label}>Other camp water / person / day (L)<input type="number" className={input} min="0" max="20" step="0.1" value={demand.campLPerPersonDay} onChange={e=>changeDemand({campLPerPersonDay:safeNum(e.target.value,20)})}/></label>
-          <label className={label}>Cooking water / person / day (L)<input type="number" className={input} min="0" max="20" step="0.1" value={demand.cookingLPerPersonDay} onChange={e=>changeDemand({cookingLPerPersonDay:safeNum(e.target.value,20)})}/></label>
-        </div>
-        <div className="overflow-x-auto rounded-lg border border-gray-200"><table className="w-full text-left text-xs"><thead className="bg-gray-50 text-gray-600"><tr>{["Day","Hiking duration","Estimated need","Events scheduled","Actually fulfilled","Unscheduled estimate"].map(h=><th key={h} className="px-3 py-2">{h}</th>)}</tr></thead><tbody className="divide-y divide-gray-100">{demandReport.days.map((d,i)=><tr key={d.dayId}><th className="px-3 py-2">Day {i+1}</th><td className="px-3 py-2">{d.hours===null?"Unknown":`${d.hours} h`}</td><td className="px-3 py-2">{d.estimatedLiters===null?"Not estimated":format(d.estimatedLiters)}</td><td className="px-3 py-2">{format(d.scheduledLiters)}</td><td className="px-3 py-2">{format(d.fulfilledLiters)}</td><td className={`px-3 py-2 ${(d.differenceLiters??0)>0?"font-semibold text-amber-800":"text-gray-700"}`}>{d.differenceLiters===null?"Unknown":format(d.differenceLiters)}</td></tr>)}</tbody></table></div>
-        <p className="text-xs text-gray-500">Estimated need is not an automatic shortage: quantities depend on your personal requirements, exertion and conditions. A day without duration remains unknown rather than assuming zero demand. Use the route water settings to change the hourly assumption.</p>
-      </div>
-      {report.consumedByParticipant!==undefined&&<div className="border-t border-gray-100 pt-4"><h4 className="text-sm font-bold text-gray-950">Consumption attribution</h4><p className="mt-1 text-xs text-gray-500">Actually fulfilled volumes by participant; shared and unassigned consumption is not silently allocated.</p>
-        <div className="mt-2 flex flex-wrap gap-2">{report.consumedByParticipant.map(p=><span key={p.participantId} className="rounded-lg bg-gray-50 px-3 py-2 text-xs text-gray-800">{participants.find(x=>x.id===p.participantId)?.name??"Removed participant"}: <strong>{format(p.liters)}</strong></span>)}
-        <span className="rounded-lg bg-gray-50 px-3 py-2 text-xs text-gray-800">Shared / unassigned: <strong>{format(report.unattributedConsumptionLiters??0)}</strong></span></div></div>}
-      <div className="border-t border-gray-100 pt-4"><h4 className="text-sm font-bold text-gray-950">Daily water balance</h4><p className="mt-1 text-xs text-gray-500">Chronological, capacity-limited estimates including both clean and untreated water.</p>
-        <div className="mt-3 overflow-x-auto rounded-lg border border-gray-200"><table className="w-full text-left text-xs"><thead className="bg-gray-50 text-gray-600"><tr>{["Day","Start","Refilled","Used","Clean end","Untreated end","Warnings"].map(h=><th key={h} className="px-3 py-2 font-semibold">{h}</th>)}</tr></thead><tbody className="divide-y divide-gray-100">
-          {report.days.map((d,i)=><tr key={d.dayId}><th className="whitespace-nowrap px-3 py-2">Day {i+1}</th><td className="px-3 py-2">{format(d.startLiters)}</td><td className="px-3 py-2">{format(d.refilledLiters)}</td><td className="px-3 py-2">{format(d.usedLiters)}</td><td className="px-3 py-2">{format(d.cleanEndLiters)}</td><td className="px-3 py-2">{format(d.untreatedEndLiters)}</td><td className="px-3 py-2">{d.warnings.length?<span className="font-semibold text-amber-800">{d.warnings.length} warning(s)</span>:"None"}</td></tr>)}
-        </tbody></table></div>
-        {report.days.flatMap((d,i)=>d.warnings.map((w,j)=><p key={`${d.dayId}:${j}`} className="mt-2 flex gap-2 text-xs text-amber-800"><AlertTriangle className="h-3.5 w-3.5 shrink-0"/>Day {i+1}: {w}</p>))}
-        {report.warnings.map((w,i)=><p key={i} className="mt-2 text-xs text-amber-800">{w}</p>)}
-      </div>
-    </>}
-    <p className="text-xs leading-5 text-gray-500">Planning model only. Verify every water source, treatment method, container capacity, and personal requirements independently. Water is assumed to weigh approximately 1,000 g per litre; container mass belongs in Builder.</p>
+      {itineraryAudit.warnings.filter(w=>!w.includes("linked event position(s)")).map((warning,i)=><p role="status" key={i} className="text-xs text-amber-800">{warning}</p>)}
+    </section>
+    <div className="rounded-xl border border-gray-200 bg-gray-50 p-3 sm:p-4" aria-label="Water outlook preview">
+      <div className="flex flex-wrap items-center justify-between gap-3"><p className="text-sm font-bold text-gray-950">Water outlook</p><span className="text-xs text-gray-500">Full water analysis is in Forecast</span></div>
+      <p className="mt-2 text-xs text-gray-700">Recorded event shortfall: <strong>{format(report.totalShortfallLiters)}</strong>. {demandReport.unknownDays?`${demandReport.unknownDays} day(s) lack demand estimates.`:"Compare this ledger with estimated needs before relying on it."}</p>
+      {!!report.warnings.length&&<p className="mt-1 text-xs text-amber-800">{report.warnings.length} water planning warning(s) in Forecast.</p>}
+    </div>
   </div>;
 }
 
@@ -33950,6 +34401,29 @@ export function isFindingIgnored(finding: Finding, records: IgnoredFindingRecord
 
 ```
 
+### `lib/food-inventory-toolbar-events.ts`
+
+```typescript
+import type { FoodItem } from "./food-plan";
+
+/** v139: Bridge the Builder toolbar to the live, potentially unsaved food editor. */
+export const FOOD_INVENTORY_IMPORT = "trailpicker:food-inventory-import";
+export const FOOD_INVENTORY_EXPORT_REQUEST = "trailpicker:food-inventory-export-request";
+export const FOOD_INVENTORY_PENDING_PREFIX = "trailpicker:food-inventory-pending:";
+
+export type FoodInventoryImportRequest = {
+  buildId: string;
+  fileName: string;
+  text: string;
+};
+
+export type FoodInventoryExportRequest = {
+  buildId: string;
+  respond: (foods: FoodItem[]) => void;
+};
+
+```
+
 ### `lib/food-inventory.ts`
 
 ```typescript
@@ -34000,12 +34474,11 @@ export type FoodInventoryBalance = {
   supplyUncertain?:boolean;
 };
 /** Trip-wide allocation. Resupply amounts are NOT necessarily available on earlier days. */
-export function foodInventoryBalances(plan: Pick<FoodPlan, 'foods' | 'meals' | 'resupplies' | 'mealEvents' | 'activeMealScenarioId' | 'resupplyPlan'>): FoodInventoryBalance[] {
+export function foodInventoryBalances(plan: Pick<FoodPlan, 'foods' | 'meals' | 'mealEvents' | 'activeMealScenarioId' | 'resupplyPlan'>): FoodInventoryBalance[] {
   const meals = new Map<string, number>();
   const resupply = new Map<string, number>();
   const uncertain=new Set(linkedFoodArrivals(plan.resupplyPlan).filter(a=>a.uncertain).map(a=>a.foodId));
   for (const m of scheduledMeals(plan)) meals.set(m.foodId, (meals.get(m.foodId) ?? 0) + m.units);
-  for (const r of plan.resupplies) if (r.foodId) resupply.set(r.foodId, (resupply.get(r.foodId) ?? 0) + r.units);
   for (const arrival of linkedFoodArrivals(plan.resupplyPlan)) if (arrival.quantity!==null && arrival.quantity>0)
     resupply.set(arrival.foodId, (resupply.get(arrival.foodId)??0)+arrival.quantity);
   return plan.foods.map(food => {
@@ -34054,7 +34527,7 @@ export function convertFoodMeasurement(plan: FoodPlan, id:string, unitType:FoodU
   if(!item || (item.unitType??'item')===unitType) return plan;
   const old=item.unitType??'item';
   if((old==='g')!==(unitType==='g') &&
-    (plan.meals.some(m=>m.foodId===id) || plan.resupplies.some(r=>r.foodId===id) || plan.resupplyPlan?.events.some(e=>e.foodInventoryLinked&&e.lines.some(l=>l.foodId===id)))) {
+    (plan.meals.some(m=>m.foodId===id) || plan.resupplyPlan?.events.some(e=>e.foodInventoryLinked&&e.lines.some(l=>l.foodId===id)))) {
     throw Error('Remove or reassign scheduled meals and resupplies before converting to or from bulk grams.');
   }
   const foods=plan.foods.map(f=>{
@@ -34067,13 +34540,12 @@ export function convertFoodMeasurement(plan: FoodPlan, id:string, unitType:FoodU
   return {...plan,foods};
 }
 
-/** Removing a food does not remove fuel-only resupply quantities or unrelated food. */
+/** Removing a food detaches its meal and current Resupply references. */
 export function removeFoodsAndReferences(plan:FoodPlan, ids:ReadonlySet<string>):FoodPlan {
   return {
     ...plan,
     foods:plan.foods.filter(f=>!ids.has(f.id)),
     meals:plan.meals.filter(m=>!ids.has(m.foodId)),
-    resupplies:plan.resupplies.flatMap(r=>!ids.has(r.foodId)?[r]:r.fuelGrams>0?[{...r,foodId:'',units:0}]:[]),
     resupplyPlan:plan.resupplyPlan?{...plan.resupplyPlan,events:plan.resupplyPlan.events.map(e=>({
       ...e,lines:e.lines.filter(line=>!line.foodId||!ids.has(line.foodId))
     }))}:undefined,
@@ -34081,7 +34553,7 @@ export function removeFoodsAndReferences(plan:FoodPlan, ids:ReadonlySet<string>)
   };
 }
 
-/** Archive is persistent (stored with the trip). Mixed fuel-only resupply survives. */
+/** Archive is persistent and contains only meal and packaging references. */
 export function archiveFoods(plan:FoodPlan, ids:ReadonlySet<string>,deletedAt:string):FoodPlan {
   const toArchive=plan.foods.filter(f=>ids.has(f.id));
   if(!toArchive.length) return plan;
@@ -34089,8 +34561,6 @@ export function archiveFoods(plan:FoodPlan, ids:ReadonlySet<string>,deletedAt:st
   const entries=toArchive.map(food=>({
     id:food.id,deletedAt,food:{...food,...(food.customFields?{customFields:food.customFields.map(f=>({...f}))}:{})},
     meals:plan.meals.filter(m=>m.foodId===food.id).map(m=>({...m})),
-    // Keep fuel in the live resupply when its food portion is archived.
-    resupplies:plan.resupplies.filter(r=>r.foodId===food.id && r.units>0).map(r=>({...r,fuelGrams:0})),
     packagingDisposals:(plan.packagingDisposals??[]).filter(d=>d.foodId===food.id).map(d=>({...d})),
   }));
   const nextTrash=[...trash,...entries];
@@ -34101,28 +34571,26 @@ export function archiveFoods(plan:FoodPlan, ids:ReadonlySet<string>,deletedAt:st
   return {...remaining,...(packagingDisposals?{packagingDisposals}:{}),foodTrash:nextTrash};
 }
 export function restoreArchivedFood(
-  plan:FoodPlan,id:string,dayIds:ReadonlySet<string>,resupplyIds:ReadonlySet<string>,
+  plan:FoodPlan,id:string,dayIds:ReadonlySet<string>,
   newId:()=>string,
-):{plan:FoodPlan;restoredMeals:number;skippedMeals:number;restoredResupplies:number;skippedResupplies:number}{
+):{plan:FoodPlan;restoredMeals:number;skippedMeals:number}{
   const archive=plan.foodTrash?.find(t=>t.id===id);
   if(!archive) throw Error('Archived food was not found.');
   if(plan.foods.length>=150 || plan.foods.some(f=>f.id===id)) throw Error('Cannot restore food: inventory is full or its ID is in use.');
   const events=new Map((plan.mealEvents??[]).map(x=>[x.id,x]));
   const linkedMeals=archive.meals.filter(m=>dayIds.has(m.dayId)&&events.get(m.eventId)?.dayId===m.dayId&&events.get(m.eventId)?.slot===m.slot).slice(0,Math.max(0,3000-plan.meals.length));
-  const linkedResupplies=archive.resupplies.filter(r=>resupplyIds.has(r.waypointId)).slice(0,Math.max(0,200-plan.resupplies.length));
   const linkedDisposals=archive.packagingDisposals.filter(d=>dayIds.has(d.dayId)).slice(0,Math.max(0,1000-(plan.packagingDisposals?.length??0)));
-  const usedIds=new Set([...plan.meals,...plan.resupplies,...(plan.packagingDisposals??[])].map(x=>x.id));
+  const usedIds=new Set([...plan.meals,...(plan.packagingDisposals??[])].map(x=>x.id));
   const unique=(value:string)=>{if(!usedIds.has(value)){usedIds.add(value);return value;}const id=newId();usedIds.add(id);return id;};
   return {
     plan:{...plan,foods:[...plan.foods,archive.food],
       meals:[...plan.meals,...linkedMeals.map(m=>({...m,id:unique(m.id)}))],
-      resupplies:[...plan.resupplies,...linkedResupplies.map(r=>({...r,id:unique(r.id),fuelGrams:0}))],
       packagingDisposals:[...(plan.packagingDisposals??[]),...linkedDisposals.map(d=>({...d,id:unique(d.id)}))],
       foodTrash:plan.foodTrash?.filter(t=>t.id!==id)},
     restoredMeals:linkedMeals.length,skippedMeals:archive.meals.length-linkedMeals.length,
-    restoredResupplies:linkedResupplies.length,skippedResupplies:archive.resupplies.length-linkedResupplies.length,
   };
 }
+
 
 
 ```
@@ -34426,23 +34894,17 @@ import { readResupplyPlan, validateResupplyPlan, type ResupplyPlan } from "./res
 import { assertResupplyLedgerLinks, materializeResupplyLedgers } from "./resupply-ledger";
 import { linkedFoodArrivals, linkedFoodConflicts, foodPositionIndex, type FoodArrival } from "./resupply-food";
 import type { FuelPlan } from "./fuel-system";
-import type { WaterPlan as ManualWaterPlan, WaterDay as ManualWaterDay } from "./water-system";
-export type { WaterPlan as ManualWaterPlan, WaterDay as ManualWaterDay } from "./water-system";
+import type { WaterPlan } from "./water-system";
 type FoodStop = { id: string; kind: string; dayId?: string | null; resource?: {refillConfirmed?: boolean; waterReliability?: string} };
 export const MEAL_SLOTS = ['breakfast', 'lunch', 'dinner', 'snacks'] as const;
 export type MealSlot = typeof MEAL_SLOTS[number];
-/** A food is either a countable serving/package or a bulk quantity measured in grams.
- * Legacy foods have no unitType and are treated as generic items. For bulk food,
- * startingUnits/meal.units/resupply.units represent grams and gramsPerUnit is 1.
- */
+/** Countable packages or bulk food measured in grams; bulk foods have gramsPerUnit = 1. */
 export const FOOD_UNIT_TYPES = ['item', 'bar', 'packet', 'pouch', 'serving', 'piece', 'bag', 'custom', 'g'] as const;
 export const FOOD_CATEGORIES = ['breakfast', 'lunch', 'dinner', 'snack', 'ingredient', 'drink', 'other'] as const;
 export type FoodCategory = typeof FOOD_CATEGORIES[number];
 export type FoodCustomField = { label: string; value: string };
 export type FoodUnitType = typeof FOOD_UNIT_TYPES[number];
-/** gramsPerUnit is edible content mass. packageGrams is additional carried packaging
- * per countable unit or per supply batch for bulk grams. Legacy data has none.
- */
+/** gramsPerUnit is content mass; packageGrams is additional carried packaging. */
 export type FoodItem = {
   id: string; name: string; gramsPerUnit: number | null; startingUnits: number;
   countInPack: boolean; unitType?: FoodUnitType; notes?: string;
@@ -34451,7 +34913,7 @@ export type FoodItem = {
 };
 export type FoodTrashRecord = {
   id: string; deletedAt: string; food: FoodItem; meals: PlannedMeal[];
-  resupplies: FoodResupply[]; packagingDisposals: FoodPackagingDisposal[];
+  packagingDisposals: FoodPackagingDisposal[];
 };
 export type FoodPackagingDisposal = { id: string; dayId: string; foodId: string; grams: number };
 export type PlannedMeal = { id: string; eventId: string; dayId: string; slot: MealSlot; foodId: string; units: number };
@@ -34490,24 +34952,11 @@ export function scheduledMeals(plan:Pick<FoodPlan,'meals'|'mealEvents'|'activeMe
   });
 }
 
-/** A resupply references an actual mapped resupply waypoint; its current day assignment is authoritative. */
-export type FoodResupply = { id: string; waypointId: string; foodId: string; units: number; fuelGrams: number };
-export type FoodSettings = {
-  startingFuelGrams: number;
-  countFuelInPack: boolean;
-  fuelGramsPerHeating: number;
-  fuelAdjustment: number;
-  fuelReservePercent: number;
-  otherDailyUseGrams: number;
-};
-/** Presence of fuelDays opts into manual fuel tracking; absence preserves legacy heating assumptions. */
-export type ManualFuelDay = { dayId: string; gramsUsed: number };
-export type FoodPlan = { foods: FoodItem[]; meals: PlannedMeal[]; resupplies: FoodResupply[]; settings: FoodSettings; quick?: QuickFoodPreferences; water?: ManualWaterPlan; fuelDays?: ManualFuelDay[]; fuelPlan?: FuelPlan; resupplyPlan?: ResupplyPlan; otherConsumables?: OtherConsumablesPlan; packagingDisposals?: FoodPackagingDisposal[]; foodTrash?: FoodTrashRecord[]; mealEvents?: MealEvent[]; mealScenarios?: MealScenario[]; activeMealScenarioId?: string; mealDayWindows?: MealDayWindow[]; mealParticipants?: MealParticipant[]; mealRepeats?: MealRepeatRule[] };
-export const DEFAULT_FOOD_SETTINGS: FoodSettings = {
-  startingFuelGrams: 0, countFuelInPack: true, fuelGramsPerHeating: 12,
-  fuelAdjustment: 1, fuelReservePercent: 20, otherDailyUseGrams: 0,
-};
-export const emptyFoodPlan = (): FoodPlan => ({ foods: [], meals: [], resupplies: [], settings: { ...DEFAULT_FOOD_SETTINGS } });
+/** Trip-specific inventory and schedule. Replenishment belongs exclusively to resupplyPlan.
+ * Water and fuel have a single event-based model; there are no alternative daily ledgers.
+ */
+export type FoodPlan = { foods: FoodItem[]; meals: PlannedMeal[]; quick?: QuickFoodPreferences; water?: WaterPlan; fuelPlan?: FuelPlan; resupplyPlan?: ResupplyPlan; otherConsumables?: OtherConsumablesPlan; packagingDisposals?: FoodPackagingDisposal[]; foodTrash?: FoodTrashRecord[]; mealEvents?: MealEvent[]; mealScenarios?: MealScenario[]; activeMealScenarioId?: string; mealDayWindows?: MealDayWindow[]; mealParticipants?: MealParticipant[]; mealRepeats?: MealRepeatRule[] };
+export const emptyFoodPlan = (): FoodPlan => ({ foods: [], meals: [] });
 const obj = (value: unknown): Record<string, unknown> | null => value && typeof value === 'object' && !Array.isArray(value) ? value as Record<string, unknown> : null;
 const finite = (x: unknown, lo: number, hi: number, integer = false): x is number => typeof x === 'number' && Number.isFinite(x) && x >= lo && x <= hi && (!integer || Number.isSafeInteger(x));
 const str = (x: unknown, max: number): x is string => typeof x === 'string' && x.length <= max;
@@ -34536,18 +34985,15 @@ const unique = (list: { id: string }[], label: string) => {
  */
 function validateFoodTrash(raw:unknown):FoodTrashRecord[]{
   return requireArray(raw,30,'food trash').map(record=>{
-    if(!fields(record,['id','deletedAt','food','meals','resupplies','packagingDisposals']) ||
+    if(!fields(record,['id','deletedAt','food','meals','packagingDisposals']) ||
        !str(record.id,100) || !record.id || !str(record.deletedAt,40) ||
        !Number.isFinite(Date.parse(record.deletedAt)) ||
        !Array.isArray(record.meals) || record.meals.length>3000 ||
-       !Array.isArray(record.resupplies) || record.resupplies.length>200 ||
        !Array.isArray(record.packagingDisposals) || record.packagingDisposals.length>1000)
       fail('Invalid archived food.');
     const meals=record.meals as unknown[];
-    const resupplies=record.resupplies as unknown[];
     const disposals=record.packagingDisposals as unknown[];
     const dayIds=[...new Set([...meals,...disposals].map(r=>obj(r)?.dayId).filter((v):v is string=>str(v,200)&&!!v))];
-    const points=[...new Set(resupplies.map(r=>obj(r)?.waypointId).filter((v):v is string=>str(v,200)&&!!v))].map(id=>({id,kind:'resupply'}));
     const archivedEvents=new Map<string,MealEvent>();
     for(const rawMeal of meals){
       const m=obj(rawMeal);
@@ -34556,25 +35002,17 @@ function validateFoodTrash(raw:unknown):FoodTrashRecord[]{
       const eventId=m.eventId as string;
       if(!archivedEvents.has(eventId)) archivedEvents.set(eventId,{id:eventId,dayId:m.dayId as string,slot:m.slot as MealSlot,label:'Archived meal',notes:'',audience:'group',serves:1,heated:false,requirements:[],scenarioId:DEFAULT_MEAL_SCENARIO});
     }
-    const archive=validateFoodPlan({foods:[record.food],meals,mealEvents:[...archivedEvents.values()],resupplies,packagingDisposals:disposals,settings:DEFAULT_FOOD_SETTINGS},dayIds,points);
+    const archive=validateFoodPlan({foods:[record.food],meals,mealEvents:[...archivedEvents.values()],packagingDisposals:disposals},dayIds,[]);
     const archivedMeals=archive.meals;
     if(archive.foods.length!==1 || archive.foods[0].id!==record.id) fail('Invalid archived food ID.');
     return {id:record.id as string,deletedAt:record.deletedAt as string,food:archive.foods[0],
-      meals:archivedMeals,resupplies:archive.resupplies,packagingDisposals:archive.packagingDisposals??[]};
+      meals:archivedMeals,packagingDisposals:archive.packagingDisposals??[]};
   });
 }
 /** Parse strictly on save/import. Cross references may be absent after an itinerary edit; caller supplies current IDs. */
 export function validateFoodPlan(value: unknown, days: readonly string[], points: readonly Pick<FoodStop, 'id' | 'kind'>[]): FoodPlan {
   const root = obj(value);
-  if (!root || !fields(root, ['foods','meals','resupplies','settings','quick','water','fuelDays','fuelPlan','resupplyPlan','otherConsumables','packagingDisposals','foodTrash','mealEvents','mealScenarios','activeMealScenarioId','mealDayWindows','mealParticipants','mealRepeats'])) throw new Error('Invalid food plan.');
-  const settings = obj(root.settings);
-  if (!settings || !fields(settings, Object.keys(DEFAULT_FOOD_SETTINGS))) throw new Error('Invalid fuel settings.');
-  const ranges: Record<keyof Omit<FoodSettings,'countFuelInPack'>, [number,number]> = {
-    startingFuelGrams: [0,50000], fuelGramsPerHeating: [0,1000], fuelAdjustment: [0.25,4],
-    fuelReservePercent: [0,100], otherDailyUseGrams: [0,100000],
-  };
-  for (const [key,[lo,hi]] of Object.entries(ranges)) if (!finite(settings[key],lo,hi)) fail(`Invalid ${key}; allowed ${lo}–${hi}.`);
-  if (typeof settings.countFuelInPack !== 'boolean') fail('Invalid fuel pack-weight flag.');
+  if (!root || !fields(root, ['foods','meals','quick','water','fuelPlan','resupplyPlan','otherConsumables','packagingDisposals','foodTrash','mealEvents','mealScenarios','activeMealScenarioId','mealDayWindows','mealParticipants','mealRepeats'])) throw new Error('Invalid food plan.');
   const foods = requireArray(root.foods, 150, 'food inventory').map(row => {
     if (!fields(row,['id','name','gramsPerUnit','startingUnits','countInPack','unitType','notes','category','customUnit','customUnitPlural','packageGrams','customFields']) || !str(row.id,100) || !row.id ||
         !str(row.name,120) || !row.name.trim() || !(row.gramsPerUnit === null || finite(row.gramsPerUnit,0,100000)) ||
@@ -34699,34 +35137,13 @@ export function validateFoodPlan(value: unknown, days: readonly string[], points
     if(new Set(mealDayWindows.map(x=>x.dayId)).size!==mealDayWindows.length) fail('Duplicate day meal availability.');
   }
 
-  const stops = new Set(points.filter(point => point.kind === 'resupply').map(point => point.id));
-  const resupplies = requireArray(root.resupplies,200,'resupplies').map(row => {
-    if (!fields(row,['id','waypointId','foodId','units','fuelGrams']) || !str(row.id,100) || !row.id ||
-      !str(row.waypointId,200) || !stops.has(row.waypointId) ||
-      !str(row.foodId,100) || (row.foodId !== '' && !foodIds.has(row.foodId)) ||
-      !finite(row.units,0,10000) || !finite(row.fuelGrams,0,50000) ||
-      (!row.foodId && row.units !== 0) || (row.units === 0 && row.fuelGrams === 0)) fail('Resupply must refer to an existing resupply waypoint and supply food or fuel.');
-    return row as unknown as FoodResupply;
-  });
-  unique(resupplies,'resupply');
-  const water: ManualWaterPlan | undefined = root.water === undefined ? undefined : validateWaterPlan(root.water,days,points,mealParticipants?.map(p=>p.id)??[]);
+  const water: WaterPlan | undefined = root.water === undefined ? undefined : validateWaterPlan(root.water,days,points,mealParticipants?.map(p=>p.id)??[]);
   const fuelPlan = root.fuelPlan === undefined ? undefined : validateFuelPlan(root.fuelPlan, days, points.map(p=>p.id), mealParticipants?.map(p=>p.id), mealEvents?.map(e=>e.id)??[]);
   const resupplyPlan = root.resupplyPlan === undefined ? undefined : validateResupplyPlan(root.resupplyPlan, days, points, foods.map(f=>f.id), (mealParticipants??[]).map(p=>p.id));
   const otherConsumables = root.otherConsumables===undefined ? undefined : validateOtherConsumables(root.otherConsumables, (mealParticipants??[]).map(p=>p.id),days,points.map(p=>p.id));
-  const unifiedFoodIssues=linkedFoodConflicts(resupplyPlan,foods,resupplies);
+  const unifiedFoodIssues=linkedFoodConflicts(resupplyPlan,foods);
   assertResupplyLedgerLinks(resupplyPlan,water,fuelPlan,days,points);
   if(unifiedFoodIssues.length)fail(unifiedFoodIssues[0]);
-  if(fuelPlan && resupplies.some(r=>r.fuelGrams>0)) fail("Fuel supply mode cannot also count legacy fuel resupply.");
-  if(fuelPlan && (settings.startingFuelGrams !== 0 || root.fuelDays !== undefined)) fail("Fuel supply mode cannot also use legacy fuel entries.");
-  let fuelDays: ManualFuelDay[] | undefined;
-  if (root.fuelDays !== undefined) {
-    fuelDays = requireArray(root.fuelDays,366,'manual fuel days').map(row => {
-      if (!fields(row,['dayId','gramsUsed']) || !str(row.dayId,200) || !dayIds.has(row.dayId) ||
-          !finite(row.gramsUsed,0,50000)) fail('Invalid manual fuel day.');
-      return row as unknown as ManualFuelDay;
-    });
-    if (new Set(fuelDays.map(d=>d.dayId)).size!==fuelDays.length) fail('Duplicate fuel day.');
-  }
   let packagingDisposals: FoodPackagingDisposal[] | undefined;
   if (root.packagingDisposals !== undefined) {
     packagingDisposals = requireArray(root.packagingDisposals,1000,'packaging disposals').map(row => {
@@ -34739,11 +35156,11 @@ export function validateFoodPlan(value: unknown, days: readonly string[], points
   }
   const foodTrash=root.foodTrash===undefined?undefined:validateFoodTrash(root.foodTrash);
   if(foodTrash && (new Set(foodTrash.map(r=>r.id)).size!==foodTrash.length || foodTrash.some(r=>foodIds.has(r.id)))) fail('Conflicting archived food ID.');
-  return { foods, meals, resupplies, settings: settings as unknown as FoodSettings,
+  return { foods, meals,
     ...(root.quick === undefined ? {} : {quick: validateQuickFood(root.quick)}),
-    ...(water ? {water} : {}), ...(fuelDays ? {fuelDays} : {}), ...(fuelPlan ? {fuelPlan} : {}), ...(resupplyPlan ? {resupplyPlan} : {}), ...(otherConsumables ? {otherConsumables} : {}), ...(packagingDisposals ? {packagingDisposals} : {}), ...(foodTrash ? {foodTrash} : {}), ...(mealEvents ? {mealEvents} : {}), ...(mealScenarios ? {mealScenarios} : {}), ...(root.activeMealScenarioId!==undefined ? {activeMealScenarioId:root.activeMealScenarioId as string} : {}), ...(mealDayWindows ? {mealDayWindows} : {}), ...(mealParticipants ? {mealParticipants} : {}), ...(mealRepeats ? {mealRepeats} : {}) };
+    ...(water ? {water} : {}), ...(fuelPlan ? {fuelPlan} : {}), ...(resupplyPlan ? {resupplyPlan} : {}), ...(otherConsumables ? {otherConsumables} : {}), ...(packagingDisposals ? {packagingDisposals} : {}), ...(foodTrash ? {foodTrash} : {}), ...(mealEvents ? {mealEvents} : {}), ...(mealScenarios ? {mealScenarios} : {}), ...(root.activeMealScenarioId!==undefined ? {activeMealScenarioId:root.activeMealScenarioId as string} : {}), ...(mealDayWindows ? {mealDayWindows} : {}), ...(mealParticipants ? {mealParticipants} : {}), ...(mealRepeats ? {mealRepeats} : {}) };
 }
-/** Non-throwing read for older saved builds. Invalid entries are ignored, never trusted. */
+/** Non-throwing read for current saved builds. Unsupported fields are not retained. */
 export function readFoodPlan(logistics: unknown): FoodPlan {
   const root = obj(logistics);
   const raw = root ? obj(root.phase7) : null;
@@ -34813,24 +35230,12 @@ export function readFoodPlan(logistics: unknown): FoodPlan {
     str(x.dayId,200)&&MEAL_SLOTS.includes(x.firstSlot as MealSlot)&&MEAL_SLOTS.includes(x.lastSlot as MealSlot)&&
     MEAL_SLOTS.indexOf(x.firstSlot as MealSlot)<=MEAL_SLOTS.indexOf(x.lastSlot as MealSlot)&&typeof x.overnight==='boolean'
       ? [x as unknown as MealDayWindow]:[]):undefined;
-  const resupplies = Array.isArray(raw.resupplies) ? raw.resupplies.slice(0,200).filter(obj).flatMap(x =>
-    str(x.id,100) && x.id && str(x.waypointId,200) && str(x.foodId,100) && (!x.foodId || validFoods.has(x.foodId)) && finite(x.units,0,10000) && finite(x.fuelGrams,0,50000) ? [x as unknown as FoodResupply] : []) : [];
-  const s = obj(raw.settings);
-  const settings = { ...DEFAULT_FOOD_SETTINGS };
-  if (s) {
-    const limits: Record<string, [number,number]> = { startingFuelGrams:[0,50000],fuelGramsPerHeating:[0,1000],fuelAdjustment:[0.25,4],fuelReservePercent:[0,100],otherDailyUseGrams:[0,100000] };
-    for (const [key,[lo,hi]] of Object.entries(limits)) if (finite(s[key],lo,hi)) (settings as unknown as Record<string,unknown>)[key] = s[key];
-    if (typeof s.countFuelInPack === 'boolean') settings.countFuelInPack=s.countFuelInPack;
-  }
   let quick: QuickFoodPreferences | undefined;
   try { if (raw.quick !== undefined) quick = validateQuickFood(raw.quick); } catch { quick = { ...DEFAULT_QUICK_FOOD }; }
   const water = readWaterPlan(raw.water);
   const fuelPlan = readFuelPlan(raw.fuelPlan);
   const resupplyPlan = readResupplyPlan(raw.resupplyPlan);
   const otherConsumables = readOtherConsumables(raw.otherConsumables);
-  const fuelDays = Array.isArray(raw.fuelDays) ? raw.fuelDays.slice(0,366).filter(obj).flatMap(row =>
-    str(row.dayId,200) && row.dayId && finite(row.gramsUsed,0,50000)
-      ? [{dayId:row.dayId,gramsUsed:row.gramsUsed} as ManualFuelDay] : []) : undefined;
   const packagingDisposals = Array.isArray(raw.packagingDisposals) ? raw.packagingDisposals.slice(0,1000).filter(obj).flatMap(x =>
     str(x.id,100) && x.id && str(x.dayId,200) && str(x.foodId,100) && validFoods.has(x.foodId) && finite(x.grams,0.01,100000)
       ? [x as unknown as FoodPackagingDisposal] : []) : undefined;
@@ -34842,7 +35247,7 @@ export function readFoodPlan(logistics: unknown): FoodPlan {
     }
     foodTrash=retained;
   }
-  return {foods,meals:validMeals,resupplies,settings,...(quick ? {quick} : {}),...(water ? {water} : {}),...(fuelDays ? {fuelDays} : {}),...(fuelPlan ? {fuelPlan} : {}),...(resupplyPlan ? {resupplyPlan} : {}),...(otherConsumables ? {otherConsumables} : {}),...(packagingDisposals ? {packagingDisposals} : {}),...(foodTrash ? {foodTrash} : {}),...(mealEvents ? {mealEvents:cleanEvents} : {}),...(mealScenarios ? {mealScenarios} : {}),...(mealParticipants ? {mealParticipants} : {}),...(mealRepeats ? {mealRepeats} : {}),...(raw.activeMealScenarioId !== undefined && str(raw.activeMealScenarioId,100) && scenarioIds.has(raw.activeMealScenarioId) ? {activeMealScenarioId} : {}),...(mealDayWindows ? {mealDayWindows} : {})};
+  return {foods,meals:validMeals,...(quick ? {quick} : {}),...(water ? {water} : {}),...(fuelPlan ? {fuelPlan} : {}),...(resupplyPlan ? {resupplyPlan} : {}),...(otherConsumables ? {otherConsumables} : {}),...(packagingDisposals ? {packagingDisposals} : {}),...(foodTrash ? {foodTrash} : {}),...(mealEvents ? {mealEvents:cleanEvents} : {}),...(mealScenarios ? {mealScenarios} : {}),...(mealParticipants ? {mealParticipants} : {}),...(mealRepeats ? {mealRepeats} : {}),...(raw.activeMealScenarioId !== undefined && str(raw.activeMealScenarioId,100) && scenarioIds.has(raw.activeMealScenarioId) ? {activeMealScenarioId} : {}),...(mealDayWindows ? {mealDayWindows} : {})};
 }
 
 export type FoodForecastDay = {
@@ -34861,15 +35266,9 @@ export type FoodPickupTrace = {eventId:string;lineId:string;dayId:string;foodId:
 export type FoodForecast = {
   days: FoodForecastDay[]; startingFoodKnownGrams: number; missingFoodWeights: boolean;
   initialCarriedKnownGrams: number; fuelNeededGrams: number; fuelTargetWithReserveGrams: number;
-  totalFuelSuppliedGrams: number; fuelUncertain?: boolean; orphanedResupplies: number; orphanedMeals: number; startingPackagingGrams: number;
+  totalFuelSuppliedGrams: number; fuelUncertain?: boolean; orphanedMeals: number; startingPackagingGrams: number;
   foodPickupTrace?: FoodPickupTrace[]; otherStartingKnownGrams?:number; otherHasUnknownMass?:boolean;
 };
-function heatingSessions(meals:readonly PlannedMeal[],events:readonly MealEvent[],dayIndex:ReadonlyMap<string,number>):number {
-  const map=new Map(events.map(x=>[x.id,x]));
-  const seen=new Set<string>();
-  for(const meal of meals) if(dayIndex.has(meal.dayId) && map.get(meal.eventId)?.heated) seen.add(meal.eventId);
-  return seen.size;
-}
 /** All quantities are user-provided planning assumptions. Never imply adequate diet or fuel availability. */
 export function projectFoodPlan(plan: FoodPlan, dayIds: readonly string[], route: readonly FoodStop[], baseGrams: number, builderConsumablesGrams: number): FoodForecast {
   const otherMass=projectOtherStartingMass(plan.otherConsumables);
@@ -34916,14 +35315,6 @@ export function projectFoodPlan(plan: FoodPlan, dayIds: readonly string[], route
   const startingPackagingGrams=packagingMass();
   const items = new Map(plan.foods.map(f=>[f.id,f]));
   const index = new Map(dayIds.map((id,i)=>[id,i]));
-  const waypointDays = new Map(route.filter(p=>p.kind==='resupply').map(p=>[p.id,p.dayId]));
-  const byDay = new Map<number,FoodResupply[]>();
-  let orphanedResupplies=0;
-  for (const r of plan.resupplies) {
-    const day=index.get(waypointDays.get(r.waypointId) || '');
-    if (day===undefined) {orphanedResupplies++;continue;}
-    byDay.set(day,[...(byDay.get(day)||[]),r]);
-  }
   const mealsByDay = new Map<number,PlannedMeal[]>();
   let orphanedMeals=0;
   for (const meal of scheduledMeals(plan)) {
@@ -34937,50 +35328,29 @@ export function projectFoodPlan(plan: FoodPlan, dayIds: readonly string[], route
   const arrivalByDay=new Map<string,FoodArrival[]>();
   for(const arrival of activeArrivals) arrivalByDay.set(arrival.dayId,[...(arrivalByDay.get(arrival.dayId)??[]),arrival]);
   const foodPickupTrace:FoodPickupTrace[]=[];
-  const missingFoodWeights = included.some(f=>f.gramsPerUnit===null && f.startingUnits>0) || plan.resupplies.some(r=>r.foodId && items.get(r.foodId)?.countInPack && items.get(r.foodId)?.gramsPerUnit===null) || activeArrivals.some(a=>items.get(a.foodId)?.countInPack && items.get(a.foodId)?.gramsPerUnit===null);
+  const missingFoodWeights = included.some(f=>f.gramsPerUnit===null && f.startingUnits>0) || activeArrivals.some(a=>items.get(a.foodId)?.countInPack && items.get(a.foodId)?.gramsPerUnit===null);
   const foodMass = (): number => included.reduce((sum,f)=>sum+(quantities.get(f.id)||0)*(f.gramsPerUnit??0),0) + packagingMass();
   const startingFoodKnownGrams = foodMass();
   const integrated=materializeResupplyLedgers(plan.resupplyPlan,plan.water,plan.fuelPlan,dayIds,route);
   const detailedFuel=integrated.fuel ? projectFuelPlan(integrated.fuel, dayIds) : null;
-  let fuel=plan.settings.startingFuelGrams;
+  let fuel=0;
   let water=plan.water?.startingLiters ?? 0;
-  const waterDays=new Map(plan.water?.days.map(d=>[d.dayId,d])??[]);
-  const advancedWater=integrated.water?.mode==="events"?projectWaterPlan(integrated.water,dayIds,route):null;
-  const manualFuelDays=new Map(plan.fuelDays?.map(d=>[d.dayId,d.gramsUsed])??[]);
-  let other=builderConsumablesGrams;
-  const fuelUnit=plan.settings.fuelGramsPerHeating*plan.settings.fuelAdjustment;
-  const fuelNeededGrams=detailedFuel ? detailedFuel.totalRequestedKnownGrams : plan.fuelDays===undefined
-    ? heatingSessions(scheduledMeals(plan),plan.mealEvents??[],index)*fuelUnit
-    : dayIds.reduce((sum,id)=>sum+(manualFuelDays.get(id)??0),0);
-  const totalFuelSuppliedGrams=detailedFuel ? detailedFuel.totalSuppliedKnownGrams :
-    plan.settings.startingFuelGrams+plan.resupplies.reduce((sum,r)=>sum+(index.has(waypointDays.get(r.waypointId)||'')?r.fuelGrams:0),0);
+  const advancedWater=integrated.water?projectWaterPlan(integrated.water,dayIds,route):null;
+  const fuelNeededGrams=detailedFuel?.totalRequestedKnownGrams??0;
+  const totalFuelSuppliedGrams=detailedFuel?.totalSuppliedKnownGrams??0;
+  const other=builderConsumablesGrams;
   const fuelWeight = (day:number, phase:'start'|'end') => {
-    if(!detailedFuel) return plan.settings.countFuelInPack ? fuel : 0;
-    const row=detailedFuel.days[day];
+    const row=detailedFuel?.days[day];
     if(!row) return 0;
-    return (detailedFuel.countContentsInPack ? (phase==='start'?row.knownStartGrams:row.knownEndGrams) : 0)
+    return (detailedFuel?.countContentsInPack ? (phase==='start'?row.knownStartGrams:row.knownEndGrams) : 0)
       + (phase==='start'?row.tareMassStartGrams:row.tareMassEndGrams);
   };
   const days:FoodForecastDay[]=[];
   let foodInventoryUncertain=false;
   for (let i=0;i<dayIds.length;i++) {
     let foodAddedGrams=0,fuelAddedGrams=0;
-    for (const r of byDay.get(i)||[]) {
-      if (r.foodId) {
-        quantities.set(r.foodId,(quantities.get(r.foodId)||0)+r.units);
-        const item=items.get(r.foodId);
-        if (item?.countInPack) {
-          const packAdded=packageMassFor(item,r.units);
-          addLot(item,r.units);
-          foodAddedGrams+=r.units*(item.gramsPerUnit??0)+packAdded;
-        }
-      }
-      if(!detailedFuel) {fuel+=r.fuelGrams;fuelAddedGrams+=r.fuelGrams;}
-    }
-    const waterDay=waterDays.get(dayIds[i]);
-    const waterRefilledLiters=advancedWater?.days[i]?.refilledLiters??waterDay?.refilledLiters??0;
-    if(advancedWater)water=advancedWater.days[i]?.startLiters??water;
-    else water+=waterRefilledLiters;
+    const waterRefilledLiters=advancedWater?.days[i]?.refilledLiters??0;
+    water=advancedWater?.days[i]?.startLiters??water;
     const waterStartLiters=water;
     const fuelRow=detailedFuel?.days[i];
     if(fuelRow)fuelAddedGrams=fuelRow.addedKnownGrams;
@@ -35037,36 +35407,24 @@ export function projectFoodPlan(plan: FoodPlan, dayIds: readonly string[], route
       const heated=!!plan.mealEvents?.find(e=>e.id===meal.eventId)?.heated;
       if (heated && !heatedEvents.has(meal.eventId)) {
         heatedEvents.add(meal.eventId);
-        if (!detailedFuel && plan.fuelDays===undefined) {
-        const used=Math.min(fuel,fuelUnit);
-        fuel-=used;fuelConsumedGrams+=used;
-        fuelShortfallGrams+=fuelUnit-used;
-        }
       }
     }
     // Apply any pickup positions after the final meal (including a day with no meals).
     for(let p=currentPhase+1;p<=6;p++)if(p>=0&&p%2===0)processPhase(p);
-    if (!detailedFuel && plan.fuelDays!==undefined) {
-      const requested=manualFuelDays.get(dayIds[i])??0;
-      const used=Math.min(fuel,requested);
-      fuel-=used;fuelConsumedGrams+=used;fuelShortfallGrams+=requested-used;
-    }
     if(fuelRow){
       fuel=fuelRow.knownEndGrams;
       fuelConsumedGrams=fuelRow.fulfilledGrams;
       fuelShortfallGrams=fuelRow.shortfallGrams??0;
     }
-    const requestedWater=waterDay?.usedLiters??0;
-    const waterUsedLiters=advancedWater?.days[i]?.usedLiters??Math.min(water,requestedWater);
-    const waterShortfallLiters=advancedWater?.days[i]?.shortfallLiters??requestedWater-waterUsedLiters;
-    water=advancedWater?.days[i]?.endLiters??water-waterUsedLiters;
+    const waterUsedLiters=advancedWater?.days[i]?.usedLiters??0;
+    const waterShortfallLiters=advancedWater?.days[i]?.shortfallLiters??0;
+    water=advancedWater?.days[i]?.endLiters??water;
     let packagingDisposedGrams=0,packagingDisposalShortfallGrams=0;
     for (const disposal of plan.packagingDisposals?.filter(p=>p.dayId===dayIds[i])??[]) {
       const used=discardWaste(disposal.foodId,disposal.grams);
       packagingDisposedGrams+=used;
       packagingDisposalShortfallGrams+=Math.max(0,disposal.grams-used);
     }
-    other=Math.max(0,other-plan.settings.otherDailyUseGrams);
     foodInventoryUncertain=foodResupplyUncertain;
     days.push({dayId:dayIds[i],day:i+1,otherStartKnownGrams:otherStartKnown,otherEndKnownGrams:otherEndKnown,otherPeakKnownGrams:otherDay?.peakKnownGrams??otherStartKnown,otherUnknown:otherDay?.unknownDuringDay??otherMass.hasUnknownMass,otherUsedKnownGrams:otherDay?.consumedKnownGrams??0,otherReplenishedKnownGrams:otherDay?.replenishedKnownGrams??0,otherDiscardedKnownGrams:otherDay?.discardedKnownGrams??0,foodAddedGrams,fuelAddedGrams,foodConsumedGrams,fuelConsumedGrams,
       foodStartGrams:missingFoodWeights?null:foodStart,foodEndGrams:missingFoodWeights?null:foodMass(),
@@ -35092,13 +35450,13 @@ export function projectFoodPlan(plan: FoodPlan, dayIds: readonly string[], route
       } : {})});
   }
   return { days, startingFoodKnownGrams, missingFoodWeights, initialCarriedKnownGrams:baseGrams+builderConsumablesGrams+otherMass.knownGrams+startingFoodKnownGrams+
-      (detailedFuel ? ((detailedFuel.countContentsInPack?detailedFuel.initialKnownGrams:0)+detailedFuel.initialTareKnownGrams) : (plan.settings.countFuelInPack?plan.settings.startingFuelGrams:0))+(plan.water?.countInPack?(plan.water.mode==='events'
-        ? (plan.water.containers??[]).reduce((n,c)=>n+c.startingLiters,0)
-        : plan.water.startingLiters)*1000:0),
-    fuelNeededGrams,fuelTargetWithReserveGrams:detailedFuel?fuelNeededGrams+plan.fuelPlan!.reserveGrams:fuelNeededGrams*(1+plan.settings.fuelReservePercent/100),totalFuelSuppliedGrams,
-    ...(detailedFuel ? {fuelUncertain:detailedFuel.hasUnknownStartingFuel||detailedFuel.hasUnknownDemand} : {}),orphanedResupplies,orphanedMeals,startingPackagingGrams,otherStartingKnownGrams:otherMass.knownGrams,otherHasUnknownMass:otherMass.hasUnknownMass||otherForecast.days.some(d=>d.unknownDuringDay),
+      (detailedFuel ? ((detailedFuel.countContentsInPack?detailedFuel.initialKnownGrams:0)+detailedFuel.initialTareKnownGrams) : 0)+
+      (plan.water?.countInPack?(plan.water.containers??[]).reduce((n,c)=>n+c.startingLiters,0)*1000:0),
+    fuelNeededGrams,fuelTargetWithReserveGrams:fuelNeededGrams+(plan.fuelPlan?.reserveGrams??0),totalFuelSuppliedGrams,
+    ...(detailedFuel ? {fuelUncertain:detailedFuel.hasUnknownStartingFuel||detailedFuel.hasUnknownDemand} : {}),orphanedMeals,startingPackagingGrams,otherStartingKnownGrams:otherMass.knownGrams,otherHasUnknownMass:otherMass.hasUnknownMass||otherForecast.days.some(d=>d.unknownDuringDay),
     ...(foodPickupTrace.length?{foodPickupTrace}:{} ) };
 }
+
 
 
 ```
@@ -37450,6 +37808,7 @@ import {
  type FoodItem, type MealRequirement, type MealParticipant, type MealRepeatRule,
 } from './food-plan';
 import {normalizeFoodName} from './food-inventory';
+import {linkedFoodArrivals} from './resupply-food';
 
 export const mealSlotTitle:Record<MealSlot,string>={breakfast:'Breakfast',lunch:'Lunch',dinner:'Dinner',snacks:'Snacks'};
 export const r3=(x:number)=>Number(x.toFixed(3));
@@ -37472,34 +37831,22 @@ export function mealBalances(plan:FoodPlan,scenario=mealScenarioId(plan)):MealBa
  for(const meal of scheduledMeals(plan,scenario))amounts.set(meal.foodId,(amounts.get(meal.foodId)??0)+meal.units);
  for(const food of plan.foods){if(!amounts.has(food.id))amounts.set(food.id,0);}
  return plan.foods.map(food=>{
-  const available=r3(food.startingUnits+plan.resupplies.filter(r=>r.foodId===food.id).reduce((a,r)=>a+r.units,0));
+  const available=r3(food.startingUnits+linkedFoodArrivals(plan.resupplyPlan).filter(a=>a.foodId===food.id).reduce((n,a)=>n+(a.quantity??0),0));
   const scheduled=r3(amounts.get(food.id)??0);
   return {foodId:food.id,available,scheduled,unassigned:r3(Math.max(0,available-scheduled)),shortfall:r3(Math.max(0,scheduled-available))};
  });
 }
-/** Resupplies are conservatively available at the START of the itinerary day.
- * Never treat food picked up on Day 3 as available on Day 1. */
+/** Use the authoritative forecast so meal shortages respect resupply position. */
 export function mealShortages(plan:FoodPlan,dayIds:readonly string[],route:readonly MealWaypoint[],scenario=mealScenarioId(plan)):MealShortage[]{
- const supply=new Map(plan.foods.map(f=>[f.id,f.startingUnits]));
- const resupplyDays=new Map(route.filter(w=>w.kind==='resupply').map(w=>[w.id,w.dayId]));
- const out:MealShortage[]=[];
- const active=scheduledMeals(plan,scenario);
- const totals=new Map(mealBalances(plan,scenario).map(x=>[x.foodId,x]));
- for(let i=0;i<dayIds.length;i++){
-  const dayId=dayIds[i];
-  for(const r of plan.resupplies)if(r.foodId && resupplyDays.get(r.waypointId)===dayId)
-   supply.set(r.foodId,(supply.get(r.foodId)??0)+r.units);
-  // Stable order: grouped meals in breakfast→snacks order. No mandatory times.
-  const today=active.filter(m=>m.dayId===dayId).sort((a,b)=>MEAL_SLOTS.indexOf(a.slot)-MEAL_SLOTS.indexOf(b.slot));
-  for(const m of today){
-   const have=supply.get(m.foodId)??0;
-   if(m.units>have+1e-8){const t=totals.get(m.foodId);
-    out.push({foodId:m.foodId,dayId,dayIndex:i,missing:r3(m.units-have),required:m.units,available:r3(have),cause:t && t.shortfall>0?'insufficient-total':'before-resupply'});
-   }
-   supply.set(m.foodId,Math.max(0,have-m.units));
-  }
- }
- return out;
+  const evaluated={...plan,activeMealScenarioId:scenario};
+  const projected=projectFoodPlan(evaluated,dayIds,route,0,0);
+  const totals=new Map(mealBalances(plan,scenario).map(row=>[row.foodId,row]));
+  const meals=scheduledMeals(plan,scenario);
+  return projected.days.flatMap((day,i)=>day.shortfalls.map(short=>{
+    const required=r3(meals.filter(m=>m.dayId===day.dayId&&m.foodId===short.foodId).reduce((n,m)=>n+m.units,0));
+    return {foodId:short.foodId,dayId:day.dayId,dayIndex:i,missing:short.missingUnits,required,
+      available:r3(Math.max(0,required-short.missingUnits)),cause:totals.get(short.foodId)?.shortfall?'insufficient-total' as const:'before-resupply' as const};
+  }));
 }
 export function addMealEvent(plan:FoodPlan,dayId:string,slot:MealSlot,newId:()=>string,scenario=mealScenarioId(plan),groupSize=1):FoodPlan{
  if((plan.mealEvents?.length??0)>=1500)throw Error('Meal event limit reached (1,500).');
@@ -37776,6 +38123,7 @@ export function compareMealScenarios(plan:FoodPlan,dayIds:readonly string[],rout
 }
 
 
+
 ```
 
 ### `lib/meal-template-actions.ts`
@@ -37806,6 +38154,21 @@ export async function putRemoteMealLibrary(json:string,expectedRevision:number):
  if(updated.count!==1)throw Error('Meal templates changed on another device. Export a backup, then reload or merge.');
  return {library,revision:expectedRevision+1};
 }
+
+```
+
+### `lib/meal-template-toolbar-events.ts`
+
+```typescript
+import type { MealLibrary } from "./meal-planning";
+
+/** v140: Toolbar access to the reusable meal library without duplicating storage. */
+export const MEAL_TEMPLATE_IMPORT = "trailpicker:meal-template-import";
+export const MEAL_TEMPLATE_EXPORT_REQUEST = "trailpicker:meal-template-export-request";
+export const MEAL_TEMPLATE_PENDING_PREFIX = "trailpicker:meal-template-pending:";
+
+export type MealTemplateImportRequest = { fileName: string; text: string };
+export type MealTemplateExportRequest = { respond: (library: MealLibrary) => void };
 
 ```
 
@@ -37967,7 +38330,7 @@ export function buildORSRequest(
 
 ```typescript
 /** Other Consumables (v132): per-supply chronological ledger and retained mass.
- * This is independent from the legacy Builder consumables daily deduction.
+ * Tracked supplies contribute to the shared consumables forecast.
  */
 export const OTHER_UNITS = ['piece', 'g', 'kg', 'mL', 'L', 'use', 'custom'] as const;
 export type OtherUnit = (typeof OTHER_UNITS)[number];
@@ -38406,6 +38769,7 @@ export function remapOtherConsumableDays(plan:OtherConsumablesPlan|undefined,ids
   if(!plan)return undefined;
   return {...plan,...(plan.events?{events:plan.events.map(e=>({...e,dayId:ids.get(e.dayId)??e.dayId}))}:{})};
 }
+
 
 ```
 
@@ -38969,7 +39333,7 @@ export function auditResupplyPlan(
   for(const issue of resupplyPlanIssues(plan,dayIds,route,foodPlan.foods.map(f=>f.id),participantIds)){
     add(blocking.has(issue.code)?'error':'warning',issue.code,issue.message,issue.eventId);
   }
-  for(const message of linkedFoodConflicts(plan,foodPlan.foods,foodPlan.resupplies)){
+  for(const message of linkedFoodConflicts(plan,foodPlan.foods)){
     add('error','food-inventory-link',message);
   }
   const gear=gearIds?new Set(gearIds):null;
@@ -39040,6 +39404,7 @@ export function repairResupplyMetadata(plan:ResupplyPlan,route:readonly Resupply
     ...(plan.scenarios?{scenarios:plan.scenarios.filter(s=>!s.eventId||eventIds.has(s.eventId))}:{})};
 }
 
+
 ```
 
 ### `lib/resupply-food.ts`
@@ -39049,7 +39414,7 @@ export function repairResupplyMetadata(plan:ResupplyPlan,route:readonly Resupply
  * Planning-only v125 pickups never affect food stock until explicitly linked.
  * No stock is credited merely because a pickup is marked Collected.
  */
-import type {FoodItem, FoodResupply} from './food-plan';
+import type {FoodItem} from './food-plan';
 import type {ResupplyEvent,ResupplyLine,ResupplyPlan} from './resupply-plan';
 
 export const FOOD_POSITIONS = ['before-breakfast','after-breakfast','after-lunch','after-dinner'] as const;
@@ -39074,8 +39439,8 @@ export function linkedFoodArrivals(plan:ResupplyPlan|undefined):FoodArrival[]{
         position:event.foodPosition??'after-dinner',status:event.status,uncertain};
     }));
 }
-/** Unit integrity and legacy duplicate protection: the same waypoint/food cannot have two active pickup records. */
-export function linkedFoodConflicts(plan:ResupplyPlan|undefined,foods:readonly FoodItem[],legacy:readonly FoodResupply[]):string[]{
+/** Verify linked food references and quantities in the current Resupply model. */
+export function linkedFoodConflicts(plan:ResupplyPlan|undefined,foods:readonly FoodItem[]):string[]{
   if(!plan)return [];
   const known=new Map(foods.map(f=>[f.id,f]));
   const issues:string[]=[];
@@ -39090,12 +39455,11 @@ export function linkedFoodConflicts(plan:ResupplyPlan|undefined,foods:readonly F
       if(line.unit!==(food.unitType==='g'?'g':'units')) issues.push(`Pickup ${event.name} has an incompatible unit for ${food.name}.`);
       if(seen.has(line.foodId)) issues.push(`Pickup ${event.name} repeats ${food.name}. Combine into one line.`);
       seen.add(line.foodId);
-      if(event.waypointId && legacy.some(r=>r.waypointId===event.waypointId&&r.foodId===line.foodId))
-        issues.push(`Pickup ${event.name} duplicates an existing food pickup at the same itinerary stop. Remove the older entry before linking.`);
     }
   }
   return issues;
 }
+
 
 ```
 
@@ -39166,14 +39530,13 @@ export function analyzeResupplyForecast(plan:FoodPlan,dayIds:readonly string[],r
   }
   const inventory=projectFoodPlan(plan,dayIds,route,baseGrams,builderConsumablesGrams);
   const linked=materializeResupplyLedgers(plan.resupplyPlan,plan.water,plan.fuelPlan,dayIds,route);
-  const water=linked.water?.mode==='events'?projectWaterPlan(linked.water,dayIds,route):null;
+  const water=linked.water?projectWaterPlan(linked.water,dayIds,route):null;
   const fuel=linked.fuel?projectFuelPlan(linked.fuel,dayIds):null;
   const knownTareMissing=linked.fuel?.supplies.some(x=>x.countContainerInPack&&x.tareGrams===null)??false;
   const hasUnknownFuelStarting=fuel?.hasUnknownStartingFuel??false;
   const warnings=unique([
     ...linked.issues.map(i=>`${i.category}: ${i.message}`),
     ...(!dayIds.length?['Add itinerary days to see resupply forecasts.']:[]),
-    ...(plan.resupplies.length?['Legacy food/fuel resupplies retain their day-level timing; they are not reordered by unified pickups.']:[]),
     ...(active.some(e=>!e.foodInventoryLinked&&!e.waterInventoryLinked&&!e.fuelInventoryLinked)
       ?['Some scheduled pickups are logistics-only and do not change inventory.']:[]),
     ...(unknownPackMass?['Some Builder gear weights are unknown; total carried-weight bounds are unavailable.']:[]),
@@ -39259,7 +39622,7 @@ export function simulateResupplyScenario(plan:ResupplyPlan,scenario:ResupplyScen
         name:`Upfront: ${e.name}`,order:nextOrder--,foodInventoryLinked:true,
         waterInventoryLinked:false,fuelInventoryLinked:false,foodPosition:'before-breakfast',lines:move});
     }
-    warnings.push('Only explicitly linked unified FOOD lines move to Day 1; water, fuel and legacy food pickups remain unchanged.');
+    warnings.push('Only explicitly linked unified FOOD lines move to Day 1; water and fuel arrivals remain unchanged.');
     warnings.push('This is an inventory/weight comparison, not proof the food could be transported or acquired before departure.');
     return {plan:{...plan,events:newEvents},warnings};
   }
@@ -39283,7 +39646,7 @@ export function simulateResupplyScenario(plan:ResupplyPlan,scenario:ResupplyScen
   if(!target){warnings.push('Delayed pickup falls after the trip and is treated as missed.');
     return {plan:{...plan,events:plan.events.map(e=>e.id===found.id?{...e,status:'missed'}:e)},warnings};}
   const other=plan.events.filter(e=>e.id!==found.id&&e.dayId===target);
-  let waterOrder=Math.max(-1,...(waterPlan?.mode==='events'?waterPlan.events??[]:[]).filter(e=>e.dayId===target).map(e=>e.position),
+  let waterOrder=Math.max(-1,...(waterPlan?.events??[]).filter(e=>e.dayId===target).map(e=>e.position),
     ...other.flatMap(e=>e.waterInventoryLinked?e.lines.flatMap(l=>l.waterPosition===undefined?[]:[l.waterPosition]):[]));
   let fuelOrder=Math.max(-1,...(fuelPlan?.events??[]).filter(e=>e.dayId===target).map(e=>e.order),
     ...other.flatMap(e=>e.fuelInventoryLinked?e.lines.flatMap(l=>l.fuelOrder===undefined?[]:[l.fuelOrder]):[]));
@@ -39312,6 +39675,7 @@ export function compareResupplyScenario(foodPlan:FoodPlan,scenario:ResupplyScena
   return {scenario,baseline,alternative,comparisonValid,
     maxMassDifferenceGrams:!comparisonValid||a===null||b===null?null:round(a-b),warnings};
 }
+
 
 ```
 
@@ -39356,7 +39720,7 @@ export function unifiedFuelIds(lineId:string):{supplyId:string;eventId:string}{
 }
 export function unifiedWaterId(lineId:string):string{return `rwe-${lineId.slice(0,74)}-${hash(lineId)}`;}
 /** Returns a NEW projection. Invalid linked lines generate explicit issues, not phantom inventory.
- * Validate with assertResupplyLedgerLinks before saving. Older unlinked pickup records are inert.
+ * Validate with assertResupplyLedgerLinks before saving. Unlinked pickup lines are logistics-only.
  */
 export function materializeResupplyLedgers(plan:ResupplyPlan|undefined,water:WaterPlan|undefined,
   fuel:FuelPlan|undefined,dayIds:readonly string[],stops:readonly ResupplyLedgerStop[]=[]):UnifiedLedgers{
@@ -39365,8 +39729,8 @@ export function materializeResupplyLedgers(plan:ResupplyPlan|undefined,water:Wat
   const waterEvents:WaterEvent[]=[];const fuelEvents:FuelEvent[]=[];const fuelSupplies:FuelSupply[]=[];
   let waterQuantityUncertain=false;
   const daySet=new Set(dayIds),stopSet=new Set(stops.map(s=>s.id));
-  const containerMap=new Map((water?.mode==='events'?water.containers:[])?.map(c=>[c.id,c])??[]);
-  const waterOrders=new Set((water?.mode==='events'?water.events:[])?.map(e=>`${e.dayId}:${e.position}`)??[]);
+  const containerMap=new Map((water?.containers??[])?.map(c=>[c.id,c])??[]);
+  const waterOrders=new Set((water?.events??[])?.map(e=>`${e.dayId}:${e.position}`)??[]);
   const fuelOrders=new Set((fuel?.events??[]).map(e=>`${e.dayId}:${e.order}`));
   const existingWaterIds=new Set(water?.events?.map(e=>e.id)??[]);
   const existingFuelIds=new Set(fuel?.events?.map(e=>e.id)??[]);
@@ -39379,7 +39743,7 @@ export function materializeResupplyLedgers(plan:ResupplyPlan|undefined,water:Wat
         if(!statusActive(e)||resupplyReceipt(e,l)===0){
           receipts.push({eventId:e.id,lineId:l.id,category:'water',requested:0,credited:0,fulfilled:0,remaining:null,warnings:[]});continue;
         }
-        if(water?.mode!=='events'){warn(e,l,'water-mode','Enable detailed Water Planning before linking water pickups.');continue;}
+        if(!water){warn(e,l,'water-inventory','Create a water inventory before linking water pickups.');continue;}
         const target=containerMap.get(l.waterContainerId??'');
         if(!target){warn(e,l,'water-container','Select an existing water container.');continue;}
         if(l.waterPosition===undefined){warn(e,l,'water-order','Set an explicit position in the water event timeline.');continue;}
@@ -39395,7 +39759,7 @@ export function materializeResupplyLedgers(plan:ResupplyPlan|undefined,water:Wat
         const id=unifiedWaterId(l.id);
         if(existingWaterIds.has(id)){warn(e,l,'water-duplicate','A water event already uses the unified transaction ID. Remove the duplicate.');continue;}
         if(e.waypointId&&(water.events??[]).some(x=>x.kind==='refill'&&x.dayId===e.dayId&&x.waypointId===e.waypointId&&x.containerId===target.id)){
-          warn(e,l,'water-legacy-duplicate','An existing water refill already targets this container at this stop. Remove the duplicate before linking.');continue;
+          warn(e,l,'water-refill-duplicate','An existing water refill already targets this container at this stop. Remove the duplicate before linking.');continue;
         }
         const requested=resupplyReceipt(e,l);
         if(requested===null){waterQuantityUncertain=true;warn(e,l,'water-quantity-unknown','Water receipt is unknown; no volume was credited. Water forecast is incomplete.');
@@ -39449,10 +39813,10 @@ export function materializeResupplyLedgers(plan:ResupplyPlan|undefined,water:Wat
       }
     }
   }
-  const newWater=water?.mode==='events'?{...water,events:[...(water.events??[]),...waterEvents]}:water;
+  const newWater=water?{...water,events:[...water.events,...waterEvents]}:undefined;
   const newFuel=fuel?{...fuel,supplies:[...fuel.supplies,...fuelSupplies],events:[...(fuel.events??[]),...fuelEvents]}:fuel;
   // Trace actual fulfillment, not only requested additions; detect container overflow.
-  if(newWater?.mode==='events'&&waterEvents.length){
+  if(newWater&&waterEvents.length){
     const projected=projectWaterPlan(newWater,dayIds,stops);
     const balances=new Map((projected.eventBalances??[]).map(b=>[b.id,b]));
     for(const r of receipts.filter(r=>r.category==='water'&&r.requested!==null&&r.requested>0)){
@@ -39480,9 +39844,10 @@ export function assertResupplyLedgerLinks(plan:ResupplyPlan|undefined,water:Wate
     throw Error(`Invalid linked resupply: ${first.message}`);
   }
   // Derived events must still satisfy the existing strict validators.
-  if(resolved.water?.mode==='events')validateWaterPlan(resolved.water,dayIds,stops);
+  if(resolved.water)validateWaterPlan(resolved.water,dayIds,stops);
   if(resolved.fuel)validateFuelPlan(resolved.fuel,dayIds,stops.map(s=>s.id));
 }
+
 
 ```
 
@@ -41765,7 +42130,7 @@ export async function saveTripDetails(f: FormData) {
         const food = data.phase7;
         if (food && typeof food === "object" && !Array.isArray(food)) {
           const phase7 = food as Record<string, unknown>;
-          if (Array.isArray(phase7.meals) || Array.isArray(phase7.mealEvents) || Array.isArray(phase7.mealDayWindows) || Array.isArray(phase7.mealRepeats) || phase7.resupplyPlan !== undefined || Array.isArray(phase7.fuelDays) || Array.isArray(phase7.packagingDisposals) ||
+          if (Array.isArray(phase7.meals) || Array.isArray(phase7.mealEvents) || Array.isArray(phase7.mealDayWindows) || Array.isArray(phase7.mealRepeats) || phase7.resupplyPlan !== undefined || Array.isArray(phase7.packagingDisposals) ||
               (phase7.water && typeof phase7.water === "object" && !Array.isArray(phase7.water)) ||
               (phase7.fuelPlan && typeof phase7.fuelPlan === "object" && !Array.isArray(phase7.fuelPlan))) {
             const keepDay = (row: unknown) => !!row && typeof row === "object" &&
@@ -41808,13 +42173,11 @@ export async function saveTripDetails(f: FormData) {
                 ...(Array.isArray(phase7.mealEvents) ? {mealEvents:cleanEvents} : {}),
                 ...(Array.isArray(phase7.mealRepeats) ? {mealRepeats:keptRepeatRules} : {}),
                 ...(Array.isArray(phase7.mealDayWindows) ? {mealDayWindows:phase7.mealDayWindows.filter(keepDay)} : {}),
-                ...(Array.isArray(phase7.fuelDays) ? {fuelDays:phase7.fuelDays.filter(keepDay)} : {}),
                 ...(prunedFuel ? {fuelPlan:prunedFuel} : {}),
                 ...(prunedOther ? {otherConsumables:prunedOther} : {}),
                 ...(oldResupply ? {resupplyPlan:pruneResupplyPlanDays(oldResupply,removedIds)} : {}),
                 ...(Array.isArray(phase7.packagingDisposals) ? {packagingDisposals:phase7.packagingDisposals.filter(keepDay)} : {}),
-                ...(oldWater && Array.isArray(oldWater.days) ? {water:{...oldWater,days:oldWater.days.filter(keepDay),
-                  ...(Array.isArray(oldWater.events)?{events:oldWater.events.filter(keepDay)}:{})}} : {}),
+                ...(oldWater && Array.isArray(oldWater.events) ? {water:{...oldWater,events:oldWater.events.filter(keepDay)}} : {}),
               },
             }))}});
           }
@@ -42135,6 +42498,7 @@ export async function addBookingCampsiteStop(f: FormData) {
 }
 
 
+
 ```
 
 ### `lib/trip-planner.ts`
@@ -42324,7 +42688,7 @@ export function exportWaterPlanCsv({foodPlan,days,points}:TripExport,includePriv
   const report=projectWaterPlan(water,ordered.map(d=>d.id),points);
   const names=new Map(ordered.map((d,i)=>[d.id,`Day ${i+1}`]));
   for(const day of report.days)rows.push(["Daily balance",names.get(day.dayId)??"Removed","Water total","",day.startLiters,day.usedLiters,day.cleanEndLiters,day.untreatedEndLiters,day.warnings.length?`${day.warnings.length} warning(s)`:""]);
-  if(includePrivate&&water.mode==="events"){
+  if(includePrivate){
     const balances=new Map((report.eventBalances??[]).map(b=>[b.id,b]));
     const containers=new Map((water.containers??[]).map(c=>[c.id,c.name]));
     const stops=new Map(points.map(p=>[p.id,p.name]));
@@ -42344,15 +42708,7 @@ export function exportFuelPlanCsv({foodPlan,days,points}:TripExport,includePriva
   const ordered=[...days].sort((a,b)=>+new Date(a.date)-+new Date(b.date));
   const dayNames=new Map(ordered.map((d,i)=>[d.id,`Day ${i+1}`]));
   const fuel=materializeResupplyLedgers(foodPlan?.resupplyPlan,foodPlan?.water,foodPlan?.fuelPlan,ordered.map(d=>d.id),points).fuel;
-  if(!fuel){
-    // Legacy daily totals do not provide supply-level timing or reliable event balances.
-    rows.push(["Legacy fuel plan","","Unconverted legacy mode","",null,null,null,null,null,null,null,
-      "Convert to Fuel supplies for audited chronological balances."]);
-    const manual=new Map(foodPlan?.fuelDays?.map(d=>[d.dayId,d.gramsUsed])??[]);
-    for(const day of ordered)rows.push(["Legacy daily use",dayNames.get(day.id)??"","Fuel usage","",manual.get(day.id)??null,null,null,null,null,null,null,
-      manual.has(day.id)?"Recorded manual daily usage":"Daily usage not separately recorded"]);
-    return csvTable(rows);
-  }
+  if(!fuel)return csvTable(rows);
   const forecast=projectFuelPlan(fuel,ordered.map(d=>d.id));
   for(const d of forecast.days)rows.push([
     "Daily balance",dayNames.get(d.dayId)??"Removed","Fuel total","",
@@ -42427,9 +42783,6 @@ export function exportPackCsv({ packLines, foodPlan }: TripExport): string {
         "base; container not linked in Builder",""
       ]);
     }
-  }else if(foodPlan?.settings.countFuelInPack&&foodPlan.settings.startingFuelGrams){
-    plannedFuel.push(["Planned fuel","Cooking",1,foodPlan.settings.startingFuelGrams,
-      foodPlan.settings.startingFuelGrams,"consumable (legacy)",""]);
   }
   const plannedOther:(string|number|null)[][]=[];
   for(const supply of foodPlan?.otherConsumables?.supplies??[]){
@@ -42506,10 +42859,10 @@ export function printableTripHtml(data: TripExport, includePrivate = false, sect
     const nameById=new Map(data.points.map(p=>[p.id,p.name]));
     const containerById=new Map((ownerWater.containers??[]).map(c=>[c.id,c.name]));
     const summaries=report.days.map((d,i)=>`<li>Day ${i+1}: ${h(d.cleanEndLiters)} L clean, ${h(d.untreatedEndLiters)} L untreated remaining; ${h(d.usedLiters)} L consumed${d.shortfallLiters?` · ${h(d.shortfallLiters)} L shortfall`:""}</li>`).join("");
-    const events=ownerWater.mode==="events" ? [...(ownerWater.events??[])].sort((a,b)=>data.days.findIndex(d=>d.id===a.dayId)-data.days.findIndex(d=>d.id===b.dayId)||a.position-b.position||a.id.localeCompare(b.id)).map(e=>{
+    const events=[...ownerWater.events].sort((a,b)=>data.days.findIndex(d=>d.id===a.dayId)-data.days.findIndex(d=>d.id===b.dayId)||a.position-b.position||a.id.localeCompare(b.id)).map(e=>{
       const i=data.days.findIndex(d=>d.id===e.dayId);const point=e.waypointId?nameById.get(e.waypointId):undefined;
       return `<li>Day ${h(i+1)} · ${h(e.kind)} · ${h(e.liters)} L · ${h(containerById.get(e.containerId)??"Unknown container")}${point?` · ${h(point)}`:""}${e.note?` · ${h(e.note)}`:""}</li>`;
-    }).join("") : "";
+    }).join("");
     return `<section><h2>Personal water plan</h2><p>Planned inventory and refill assumptions; source availability and treatment safety are not verified.</p><ul>${summaries}</ul>${events?`<h3>Ordered water events</h3><ol>${events}</ol>`:""}</section>`;
   })() : "";
   const ownerFuel=unified.fuel;
@@ -42580,10 +42933,11 @@ export function printableTripHtml(data: TripExport, includePrivate = false, sect
       const mass=s.gramsPerUnit!==null&&s.startingQuantity!==null?s.gramsPerUnit*s.startingQuantity:null;
       return `<li><span class="check">☐</span> ${h(s.name)} · ${h(s.category)} · ${s.startingQuantity===null?'unknown quantity':`${h(s.startingQuantity)} ${h(s.unit==='custom'?s.customUnit??'units':s.unit)}`} · ${mass===null?'contents mass unknown':`${h(mass)} g contents`}${s.countTareInPack&&!s.linkedGearItemId?` · ${s.tareGrams===null?'tare unknown':`${h(s.tareGrams)} g container`}`:''}${s.linkedGearItemId?' · container counted in Builder':''}</li>`;
     }).join('') : '';
-  const packingHtml = !show.packing ? "" : `<section><h2>Packing checklist</h2><ul>${packHtml}${foodHtml}${fuelPackingHtml}${otherPackingHtml}${!data.foodPlan?.fuelPlan && data.foodPlan?.settings.countFuelInPack && data.foodPlan.settings.startingFuelGrams ? `<li><span class="check">☐</span> Planned fuel (${h(data.foodPlan.settings.startingFuelGrams)} g)</li>` : ""}</ul></section>${mealHtml ? `<section><h2>Food &amp; meals</h2><ul>${mealHtml}</ul></section>` : ""}`;
+  const packingHtml = !show.packing ? "" : `<section><h2>Packing checklist</h2><ul>${packHtml}${foodHtml}${fuelPackingHtml}${otherPackingHtml}</ul></section>${mealHtml ? `<section><h2>Food &amp; meals</h2><ul>${mealHtml}</ul></section>` : ""}`;
 
   return `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${h(data.name)} · TrailPicker trip plan</title><style>body{font:14px/1.6 system-ui,sans-serif;max-width:800px;margin:36px auto;color:#172018;padding:0 18px}h1{font-size:26px;margin-bottom:4px}h2{font-size:18px;border-bottom:1px solid #ddd;margin-top:24px}h3{font-size:14px}section{break-inside:avoid;padding:3px 0}ul,ol{padding-left:24px}.check{font-size:19px}small{color:#555}.notes{white-space:pre-wrap}@page{margin:17mm}@media print{body{margin:0;max-width:none}a{color:inherit}}</style></head><body><h1>${h(data.name)}</h1>${data.people ? `<p>${h(data.people)} participant${data.people===1?"":"s"}</p>` : ""}<small>TrailPicker trip document · Verify routes, water availability and campsite rules before departure.</small>${byDay}${resourcesHtml}${waterHtml}${fuelHtml}${resupplyHtml}${bookingHtml}${logisticsHtml}${arrangementsHtml}${packingHtml}</body></html>`;
 }
+
 
 
 ```
@@ -42935,7 +43289,7 @@ export function projectUnifiedCarriedMass(plan:FoodPlan,dayIds:readonly string[]
   }
   const untrackedSystemNotes:string[]=[];
   if(!plan.water)untrackedSystemNotes.push('Water has no recorded plan; actual carried water is not known.');
-  if(!plan.fuelPlan&&!plan.fuelDays)untrackedSystemNotes.push('Legacy fuel estimates may not represent all real cooking sessions.');
+  if(!plan.fuelPlan)untrackedSystemNotes.push('Fuel has no recorded plan; cooking demand is not known.');
   for(const s of [...(plan.otherConsumables?.supplies??[]),...(fuel?.supplies??[])]){
     const id='linkedGearItemId' in s?s.linkedGearItemId:undefined;
     if(id&&!gear.has(id))issues.push({code:'unmatched-builder-link',itemId:s.id,message:`${s.name} links to Builder gear not currently counted as carried. Independent container mass remains included if enabled.`});
@@ -42945,11 +43299,10 @@ export function projectUnifiedCarriedMass(plan:FoodPlan,dayIds:readonly string[]
   const massSnapshot=(i:number,phase:'start'|'end',sourceKnown:number,extraReasons:string[]=[]):MassSnapshot=>{
     const fd=whole.days[i],od=other.days[i],fr=fuelReport?.days[i],s=emptyComponents();
     s['builder-base']=pack.baseGrams;
-    s['builder-consumables']=safe(pack.consumableGrams-Math.min(pack.consumableGrams,plan.settings.otherDailyUseGrams*(i+(phase==='end'?1:0))));
+    s['builder-consumables']=safe(pack.consumableGrams);
     const foodSource=phase==='start'?fd.foodStartGrams:fd.foodEndGrams;
     const packag=phase==='start'?fd.packagingStartGrams:fd.packagingEndGrams;
-    const fuelContents=fr?(fuel?.countContentsInPack?(phase==='start'?fr.knownStartGrams:fr.knownEndGrams):0):
-      (plan.settings.countFuelInPack?(phase==='start'?fd.fuelStartGrams:fd.fuelEndGrams):0);
+    const fuelContents=fr&&fuel?.countContentsInPack?(phase==='start'?fr.knownStartGrams:fr.knownEndGrams):0;
     const fuelTare=fr?(phase==='start'?fr.tareMassStartGrams:fr.tareMassEndGrams):0;
     const otherMass=phase==='start'?(od?.knownStartGrams??0):(od?.knownEndGrams??0);
     const waterMass=plan.water?.countInPack?(phase==='start'?fd.waterStartLiters:fd.waterEndLiters)*1000:0;
@@ -42967,7 +43320,7 @@ export function projectUnifiedCarriedMass(plan:FoodPlan,dayIds:readonly string[]
     for(const key of ['food','water','fuel'] as const){
       const firstUnknown=unknownFrom.get(key);
       if(firstUnknown!==undefined && (i>firstUnknown || (i===firstUnknown && phase==='end')) &&
-        (key==='food'||key==='water'&&!!plan.water?.countInPack||key==='fuel'&&(fuel?.countContentsInPack??plan.settings.countFuelInPack)))
+        (key==='food'||key==='water'&&!!plan.water?.countInPack||key==='fuel'&&!!fuel?.countContentsInPack))
         reasons.push(`Earlier ${key} transaction has unknown quantity; carried contents may differ from the known subtotal.`);
     }
     if(whole.missingFoodWeights)reasons.push('Food has unknown contents weight; known food subtotal only.');
@@ -42992,7 +43345,7 @@ export function projectUnifiedCarriedMass(plan:FoodPlan,dayIds:readonly string[]
     return {components:s,knownGrams:total,incomplete:reasons.length>0,missingReasons:unique(reasons),completeGrams:reasons.length?null:total,
       sourceDifferenceGrams:difference};
   };
-  // Initial inventory is measured BEFORE Day 1's legacy morning pickups.
+  // Initial inventory is measured before Day 1 events.
   // Rebuild its categories from the same starting mass snapshots the source forecast uses.
   const first=whole.days[0];
   const initialComponents=emptyComponents(),otherInitial=projectOtherStartingMass(plan.otherConsumables);
@@ -43000,10 +43353,8 @@ export function projectUnifiedCarriedMass(plan:FoodPlan,dayIds:readonly string[]
   initialComponents['builder-consumables']=pack.consumableGrams;
   initialComponents['food-packaging']=whole.startingPackagingGrams;
   initialComponents['food-contents']=safe(whole.startingFoodKnownGrams-whole.startingPackagingGrams);
-  initialComponents['water-contents']=plan.water?.countInPack?round((plan.water.mode==='events'
-    ? (plan.water.containers??[]).reduce((n,c)=>n+c.startingLiters,0):plan.water.startingLiters)*1000):0;
-  initialComponents['fuel-contents']=fuelReport?(fuel?.countContentsInPack?fuelReport.initialKnownGrams:0)
-    :(plan.settings.countFuelInPack?plan.settings.startingFuelGrams:0);
+  initialComponents['water-contents']=plan.water?.countInPack?round(plan.water.containers.reduce((n,c)=>n+c.startingLiters,0)*1000):0;
+  initialComponents['fuel-contents']=fuelReport&&fuel?.countContentsInPack?fuelReport.initialKnownGrams:0;
   initialComponents['fuel-containers']=fuelReport?.initialTareKnownGrams??0;
   initialComponents['other-contents']=otherInitial.contentsKnownGrams;
   initialComponents['other-packaging']=otherInitial.tareKnownGrams;
@@ -43051,7 +43402,7 @@ export function projectUnifiedCarriedMass(plan:FoodPlan,dayIds:readonly string[]
     }else if(e.category==='fuel'){
       component='fuel-contents';
       if(e.delta===null&&fuel?.countContentsInPack){unknown=true;reason='Fuel amount or use is unknown.';}
-      else {delta=round((fuel?fuel.countContentsInPack:plan.settings.countFuelInPack)?(e.delta??0):0);
+      else {delta=round(!!fuel?.countContentsInPack?(e.delta??0):0);
         reason='Recorded fuel contents change.';}
       const supply=fuelIndex.get(e.itemId??'');
       if(supply?.countContainerInPack&&supply.tareGrams!==null&&(e.kind==='add'||e.kind==='discard')){
@@ -43096,11 +43447,6 @@ export function projectUnifiedCarriedMass(plan:FoodPlan,dayIds:readonly string[]
       sourceId:(plan.packagingDisposals??[]).filter(p=>p.dayId===day.dayId).map(p=>p.id).join(','),
       source:'food-packaging-disposals',label:'Food packaging discarded',component:'food-packaging',
       knownDeltaGrams:-day.packagingDisposedGrams,incomplete:false,reason:'Only packaging eligible for disposal is removed; source food-lot ledger sets the actual amount.'});
-    const prevBuilder=safe(pack.consumableGrams-Math.min(pack.consumableGrams,plan.settings.otherDailyUseGrams*i));
-    const nextBuilder=safe(pack.consumableGrams-Math.min(pack.consumableGrams,plan.settings.otherDailyUseGrams*(i+1)));
-    if(nextBuilder!==prevBuilder)changes.push({id:`mass:legacy-builder-use:${day.dayId}`,dayId:day.dayId,sourceId:day.dayId,
-      source:'legacy-builder-consumables',label:'Legacy Builder consumable deduction',component:'builder-consumables',
-      knownDeltaGrams:round(nextBuilder-prevBuilder),incomplete:false,reason:'Separate legacy weight-only deduction; not an item-based Other Consumables transaction.'});
     const explained=round(changes.reduce((n,c)=>n+c.knownDeltaGrams,0));
     const netKnown=round(end.knownGrams-previous.knownGrams);
     const gap=round(netKnown-explained);
@@ -43124,6 +43470,7 @@ export function projectUnifiedCarriedMass(plan:FoodPlan,dayIds:readonly string[]
   return {version:1,days,initial,issues,builderKnownGrams:pack.baseGrams+pack.consumableGrams,
     builderUnknownItems,untrackedSystemNotes};
 }
+
 
 ```
 
@@ -43191,8 +43538,6 @@ export function normalizeConsumablesTimeline(plan:FoodPlan,dayIds:readonly strin
   const source=(category:UnifiedCategory,origin:string,sourceId:string)=>`${category}:${origin}:${sourceId}`;
   const evidencePickup=(status:string):UnifiedEvidence=>['collected','partially-collected'].includes(status)?'recorded':'planned';
 
-  // Legacy food pickups are intentionally start-of-day credits, exactly like projectFoodPlan.
-  const stopDays=new Map(route.filter(s=>s.kind==='resupply').map(s=>[s.id,s.dayId]));
   const foods=new Map(plan.foods.map(f=>[f.id,f]));
   const foodStock=new Map(plan.foods.map(f=>[f.id,f.startingUnits as number|null]));
   const linkedPickupIndex=new Map((plan.resupplyPlan?.events??[]).map(e=>[e.id,e]));
@@ -43218,16 +43563,12 @@ export function normalizeConsumablesTimeline(plan:FoodPlan,dayIds:readonly strin
     }
     push({id,sourceId:id.split(':').slice(2).join(':'),category:'food',origin,dayId,label:food.name,kind,
       itemId:foodId,...(pickupId?{pickupId}:{}),...(waypointId?{waypointId}:{}),unit:food.unitType==='g'?'g':'units',
-      requested,fulfilled,delta,balanceAfter,balanceScope:'item',timing:origin==='legacy-pickup'?'day-start':'meal-slot',
+      requested,fulfilled,delta,balanceAfter,balanceScope:'item',timing:'meal-slot',
       localPosition:position,evidence:requested===null?'unknown':evidence,warnings:currentWarnings});
   };
   for(const dayId of dayIds){
     type FoodTask={pos:number;secondary:number;id:string;run:()=>void};
     const tasks:FoodTask[]=[];
-    for(const old of plan.resupplies){
-      if(stopDays.get(old.waypointId)!==dayId||!old.foodId)continue;
-      tasks.push({pos:-3,secondary:0,id:old.id,run:()=>foodAction(dayId,source('food','legacy-pickup',old.id),'legacy-pickup','add',old.foodId,old.units,-3,'planned',undefined,old.waypointId)});
-    }
     for(const arrival of foodArrivals.filter(a=>a.dayId===dayId)){
       const pickup=linkedPickupIndex.get(arrival.eventId);
       const pos=foodPositionIndex(arrival.position);
@@ -43244,8 +43585,6 @@ export function normalizeConsumablesTimeline(plan:FoodPlan,dayIds:readonly strin
     tasks.sort((a,b)=>a.pos-b.pos||a.secondary-b.secondary||a.id.localeCompare(b.id));
     tasks.forEach(t=>t.run());
   }
-  for(const old of plan.resupplies){if(!stopDays.has(old.waypointId)||!knownDays.has(stopDays.get(old.waypointId)??''))
-    issue('orphaned-legacy-pickup',`Legacy food pickup ${old.id} has no valid scheduled resupply waypoint.`);}
   for(const meal of scheduled)if(!knownDays.has(meal.dayId))issue('orphaned-meal',`Meal ingredient ${meal.id} refers to a removed day.`);
 
   // Reuse specialized, status-aware Water/Fuel ledger projections (never add independent credits).
@@ -43260,7 +43599,6 @@ export function normalizeConsumablesTimeline(plan:FoodPlan,dayIds:readonly strin
   const water=linked.water??plan.water;
   if(water){
     const projection=projectWaterPlan(water,dayIds,route);
-    if(water.mode==='events'){
       const byId=new Map((projection.eventBalances??[]).map(b=>[b.id,b]));
       for(const item of water.events??[]){
         const b=byId.get(item.id);if(!b)continue;
@@ -43276,22 +43614,8 @@ export function normalizeConsumablesTimeline(plan:FoodPlan,dayIds:readonly strin
           timing:'local-order',localPosition:item.position,
           evidence:virtual?evidencePickup(linkedPickupIndex.get(virtual.pickupId)?.status??'planned'):'planned',warnings:[...b.warnings]});
       }
-    }else{
-      for(const day of projection.days){
-        const raw=water.days.find(d=>d.dayId===day.dayId);
-        if(!raw)continue;
-        if(raw.refilledLiters>0)push({id:source('water','daily-refill',day.dayId),sourceId:day.dayId,
-          category:'water',origin:'manual-water',dayId:day.dayId,label:'Daily refill',kind:'add',unit:'L',
-          requested:raw.refilledLiters,fulfilled:raw.refilledLiters,delta:raw.refilledLiters,balanceAfter:day.startLiters,balanceScope:'category',
-          timing:'day-start',localPosition:-1,evidence:'planned',warnings:[]});
-        if(raw.usedLiters>0)push({id:source('water','daily-use',day.dayId),sourceId:day.dayId,
-          category:'water',origin:'manual-water',dayId:day.dayId,label:'Daily water use',kind:'consume',unit:'L',
-          requested:raw.usedLiters,fulfilled:day.usedLiters,delta:-day.usedLiters,balanceAfter:day.endLiters,balanceScope:'category',
-          timing:'day-only',localPosition:9999,evidence:'planned',warnings:[...day.warnings]});
-      }
-    }
   }
-  for(const receipt of linked.receipts.filter(r=>r.category==='water'&&r.requested===null)){
+  for(const receipt of linked.receipts.filter(r=>r.category='water'&&r.requested===null)){
     const pickup=linkedPickupIndex.get(receipt.eventId);if(!pickup)continue;
     push({id:source('water','unconfirmed-line',receipt.lineId),sourceId:receipt.lineId,category:'water',origin:'unconfirmed-receipt',
       dayId:pickup.dayId,label:'Unconfirmed water receipt',kind:'unknown',unit:'L',requested:null,fulfilled:null,
@@ -43341,24 +43665,6 @@ export function normalizeConsumablesTimeline(plan:FoodPlan,dayIds:readonly strin
         requested,fulfilled:day.shortfallGrams===null?null:day.fulfilledGrams,
         delta:day.shortfallGrams===null?null:-day.fulfilledGrams,balanceAfter:day.endGrams,balanceScope:'category',
         timing:'day-only',localPosition:9999,evidence:requested===null?'unknown':'planned',warnings:[...day.warnings]});
-    }
-  }else{
-    // Pre-fuel-ledger mode: only explicit manual daily entries are reliably normalized.
-    if(plan.fuelDays){
-      let remaining=plan.settings.startingFuelGrams;
-      for(const dayId of dayIds){
-        const incoming=plan.resupplies.filter(p=>stopDays.get(p.waypointId)===dayId).reduce((n,p)=>n+p.fuelGrams,0);
-        if(incoming>0){remaining+=incoming;push({id:source('fuel','legacy-arrival',dayId),sourceId:dayId,category:'fuel',origin:'legacy-fuel',
-          dayId,label:'Legacy fuel pickup',kind:'add',unit:'g',requested:incoming,fulfilled:incoming,delta:incoming,
-          balanceAfter:r(remaining),balanceScope:'category',timing:'day-start',localPosition:-1,evidence:'planned',warnings:[]});}
-        const use=plan.fuelDays.find(d=>d.dayId===dayId);
-        if(use){const fulfilled=Math.min(remaining,use.gramsUsed);remaining=r(remaining-fulfilled);
-          push({id:source('fuel','legacy-use',dayId),sourceId:dayId,category:'fuel',origin:'legacy-fuel',
-            dayId,label:'Legacy daily fuel use',kind:'consume',unit:'g',requested:use.gramsUsed,fulfilled,delta:-fulfilled,
-            balanceAfter:remaining,balanceScope:'category',timing:'day-only',localPosition:9999,evidence:'planned',warnings:fulfilled<use.gramsUsed?['Fuel shortage.']:[]});}
-      }
-    }else if(dayIds.length){
-      issue('legacy-fuel-estimate','Legacy heating-session fuel consumption is not an event ledger. Enable Fuel Supplies or manual daily tracking for an exact fuel timeline.',undefined,undefined,'info');
     }
   }
   for(const receipt of linked.receipts.filter(r=>r.category==='fuel'&&r.requested===null)){
@@ -43423,6 +43729,7 @@ export function normalizeConsumablesTimeline(plan:FoodPlan,dayIds:readonly strin
   return {version:1,days,events:all,issues,eventCount:all.length,
     unknownCount:all.filter(e=>e.delta===null||e.evidence==='unknown').length,sourceCounts};
 }
+
 
 ```
 
@@ -43580,7 +43887,7 @@ export function explainUnifiedForecast(plan:FoodPlan,mass:UnifiedMassReport,time
     if(Math.abs(day.unattributedKnownDeltaGrams)>0.05){
       emit(diagnostic('mass-mismatch','warning','Weight change is not fully attributed',
         `The known weight changed by ${day.netKnownChangeGrams} g, but source-linked changes total ${round(day.netKnownChangeGrams-day.unattributedKnownDeltaGrams)} g; residual ${day.unattributedKnownDeltaGrams} g is not assigned to a fabricated event.`,
-        'Inspect legacy daily adjustments, packaging and source-ledger warnings; verify the original forecast.',day.dayId));
+        'Inspect packaging changes and source-ledger warnings.',day.dayId));
     }
     const components=MASS_COMPONENTS.map((component):ExplainedComponent=>{
       const matching=contributions.filter(c=>c.component===component&&c.knownDeltaGrams!==0);
@@ -43618,6 +43925,7 @@ export function explainUnifiedForecast(plan:FoodPlan,mass:UnifiedMassReport,time
     shortageCount:issues.filter(x=>x.status==='shortage').length,
     unknownDays:days.filter(d=>!d.complete).length,initialMissingReasons:[...mass.initial.missingReasons]};
 }
+
 
 ```
 
@@ -43776,18 +44084,12 @@ export function previewUnifiedScenario(plan:FoodPlan,scenario:UnifiedScenario,da
       if(m.units*multiple>10000)return {plan,affectedInputCount:0,valid:false,warnings:['Scaled meal quantity would exceed Food Inventory limits.']};
       if(m.units>0&&scenario.percent!==100){m.units=scale(m.units);changes++;}
     }
-    if(next.resupplies.length)warnings.push('Legacy Food resupplies retain their recorded quantities and day-level timing.');
   }
   if(enabled('water')&&next.water){
-    if(next.water.mode==='events'){
       for(const e of next.water.events??[])if(e.kind==='consume'&&dayIds.includes(e.dayId)){
         if(e.liters*multiple>1000)return {plan,affectedInputCount:0,valid:false,warnings:['Scaled water event exceeds accepted input limits.']};
         if(e.liters>0&&scenario.percent!==100){e.liters=scale(e.liters);changes++;}
       }
-    }else for(const d of next.water.days)if(dayIds.includes(d.dayId)){
-      if(d.usedLiters*multiple>1000)return {plan,affectedInputCount:0,valid:false,warnings:['Scaled daily water use exceeds accepted input limits.']};
-      if(d.usedLiters>0&&scenario.percent!==100){d.usedLiters=scale(d.usedLiters);changes++;}
-    }
     warnings.push('Water treatment, capacity and source availability are unchanged; only recorded consumption is scaled.');
   }
   if(enabled('fuel')){
@@ -43804,9 +44106,7 @@ export function previewUnifiedScenario(plan:FoodPlan,scenario:UnifiedScenario,da
           if(d.gramsUsed>0&&scenario.percent!==100){d.gramsUsed=scale(d.gramsUsed);changes++;}
         }else warnings.push('Unknown daily fuel usage is unchanged.');
       }
-    }else if(next.fuelDays){for(const d of next.fuelDays)if(dayIds.includes(d.dayId)){
-      if(d.gramsUsed>0&&scenario.percent!==100){d.gramsUsed=scale(d.gramsUsed);changes++;}
-    }}else warnings.push('No fuel consumption ledger is recorded. Demand cannot be estimated from an absent plan.');
+    }else warnings.push('No fuel consumption ledger is recorded. Demand cannot be estimated from an absent plan.');
     warnings.push('Unscheduled meal-based stove estimates are not debited; only recorded fuel consumption changes.');
   }
   if(enabled('other')&&next.otherConsumables){
@@ -43874,6 +44174,7 @@ export function compareUnifiedConsumablesScenario(plan:FoodPlan,scenario:Unified
     resolvedBlocking:baseline.readiness.top.filter(d=>d.severity==='blocking'&&!altKeys.has(d.id)),
     warnings:validityWarnings};
 }
+
 
 ```
 
@@ -43956,7 +44257,7 @@ export function createUnifiedVisualAnalysis(mass:UnifiedMassReport,explanation:E
     };
     // Main event order is the normalized source display order. No mixed-system time assertion.
     const events=(normalized?.events??[]).map(e=>make(e,contributions.get(e.id),e.displayOrder));
-    // Synthetic mass-only adjustments (e.g., legacy Builder daily deductions) must remain visible.
+    // Mass-only adjustments must remain visible to explain totals.
     for(const c of explain?.contributions??[])if(!eventById.has(c.id))
       events.push(make(undefined,c,Number.MAX_SAFE_INTEGER));
     const ownership=new Map<string,{grams:number;count:number}>();
@@ -43984,6 +44285,7 @@ export function createUnifiedVisualAnalysis(mass:UnifiedMassReport,explanation:E
     ambiguousDayCount:days.filter(d=>d.partialOrder).length,
     pickupMarkerCount:all.filter(e=>e.isPickupMarker).length};
 }
+
 
 ```
 
@@ -44228,14 +44530,14 @@ export function adviseCleanContainerFill(containers:readonly WaterContainer[],ta
 export type WaterWhatIf={ missedSourceId?:string; demandMultiplier:1|1.25|1.5 };
 /** A scenario is a deep-enough independent plan for read-only simulation; stored event objects are never mutated. */
 export function simulateMissedRefill(plan:WaterPlan|undefined,missedSourceId?:string):WaterPlan|undefined{
-  if(!plan||plan.mode!=="events"||!missedSourceId)return plan;
+  if(!plan||!missedSourceId)return plan;
   return {...plan, events:(plan.events??[]).filter(e=>e.kind!=="refill"||e.waypointId!==missedSourceId)};
 }
 export type WaterGearLine={id:string;name:string;quantity:number;category?:string};
 export type TreatmentGearIssue={eventId:string;message:string};
 /** Cross-check explicit link integrity only. Gear naming alone cannot verify equipment suitability. */
 export function reviewTreatmentGear(plan:WaterPlan|undefined,gear:readonly WaterGearLine[]):TreatmentGearIssue[]{
-  if(plan?.mode!=="events")return [];
+  if(!plan)return [];
   const results:TreatmentGearIssue[]=[];
   const gearById=new Map(gear.map(g=>[g.id,g]));
   const filters=new Map((plan.filters??[]).map(f=>[f.id,f]));
@@ -44262,6 +44564,7 @@ export function scenarioScheduledEvents(plan:WaterPlan|undefined,options:WaterWh
   return simulateMissedRefill(plan,options.missedSourceId)?.events??[];
 }
 
+
 ```
 
 ### `lib/water-demand.ts`
@@ -44287,9 +44590,9 @@ export function estimateWaterDemand(
 ): WaterDemandReport {
   const people=Number.isSafeInteger(participantCount)&&participantCount>=1&&participantCount<=100?participantCount:1;
   const rate=Number.isFinite(rateLphPerPerson)&&rateLphPerPerson>=0.1&&rateLphPerPerson<=2?rateLphPerPerson:0.6;
-  const camp=plan?.mode==="events"?plan.demand?.campLPerPersonDay??0:0;
-  const cooking=plan?.mode==="events"?plan.demand?.cookingLPerPersonDay??0:0;
-  const events=plan?.mode==="events"?plan.events??[]:[];
+  const camp=plan?.demand?.campLPerPersonDay??0;
+  const cooking=plan?.demand?.cookingLPerPersonDay??0;
+  const events=plan?.events??[];
   const balances=new Map((projection.eventBalances??[]).map(e=>[e.id,e]));
   const rows:WaterDemandDay[]=days.map(day=>{
     const duration=day.durationMinutes;
@@ -44305,6 +44608,7 @@ export function estimateWaterDemand(
   return {days:rows,unknownDays:rows.filter(d=>d.estimatedLiters===null).length,
     shortageDays:rows.filter(d=>d.differenceLiters!==null&&d.differenceLiters>0).length};
 }
+
 
 ```
 
@@ -44330,7 +44634,7 @@ function alignOne(entries:WaterEvent[],dayId:string,stops:readonly RouteAnchor[]
   return result;
 }
 export function auditWaterItinerary(plan:WaterPlan|undefined,days:readonly string[],stops:readonly RouteAnchor[]):ItineraryAudit {
-  if(plan?.mode!=='events')return {anchoredEvents:0,reorderedCount:0,warnings:[]};
+  if(!plan)return {anchoredEvents:0,reorderedCount:0,warnings:[]};
   const warnings:string[]=[];
   const stopsById=new Map(stops.map(s=>[s.id,s]));
   let anchoredEvents=0,reorderedCount=0;
@@ -44351,7 +44655,7 @@ export function auditWaterItinerary(plan:WaterPlan|undefined,days:readonly strin
 }
 /** The caller must explicitly commit the result. Unknown/mismatched anchors are left untouched. */
 export function alignWaterEventsToItinerary(plan:WaterPlan,days:readonly string[],stops:readonly RouteAnchor[]):WaterPlan{
-  if(plan.mode!=='events')return plan;
+  if(!plan)return plan;
   const positions=new Map<string,number>();
   for(const dayId of days){
     const before=ordered(plan,dayId),after=alignOne(before,dayId,stops);
@@ -44368,7 +44672,7 @@ export type WaterStopBalance={stopId:string;dayId:string;eventCount:number;clean
  * continuous route-time forecast, and missing/zero-fulfillment events stay visible.
  */
 export function summarizeWaterStopBalances(plan:WaterPlan|undefined,projection:{eventBalances?:readonly {id:string;cleanAfterLiters:number;untreatedAfterLiters:number}[]}):WaterStopBalance[]{
- if(plan?.mode!=='events')return [];
+ if(!plan)return [];
  const events=new Map((plan.events??[]).map(e=>[e.id,e]));
  const byStop=new Map<string,WaterStopBalance>();
  for(const balance of projection.eventBalances??[]){
@@ -44381,6 +44685,7 @@ export function summarizeWaterStopBalances(plan:WaterPlan|undefined,projection:{
  }
  return [...byStop.values()];
 }
+
 
 ```
 
@@ -44411,7 +44716,7 @@ export function summarizeMealWater(plan:FoodPlan, projection:WaterProjection, da
   const scenarioId=plan.activeMealScenarioId??'default';
   const meals=(plan.mealEvents??[]).filter(e=>e.scenarioId===scenarioId);
   const balances=new Map((projection.eventBalances??[]).map(e=>[e.id,e]));
-  const events=plan.water?.mode==='events' ? (plan.water.events??[]) : [];
+  const events=plan.water?.events??[];
   const days=dayIds.map(dayId=>{
     const today=meals.filter(m=>m.dayId===dayId);
     const quantified=today.filter(m=>m.waterLiters!==undefined);
@@ -44435,7 +44740,7 @@ export function scheduleUnallocatedMealWater(
  plan:FoodPlan,projection:WaterProjection,dayIds:readonly string[],newId:()=>string,
 ):FoodPlan {
  const water=plan.water;
- if(water?.mode!=='events')throw Error('Switch to chronological water events first.');
+ if(!water)throw Error('Create a water inventory before scheduling meal water.');
  const clean=water.containers?.find(c=>c.kind==='clean');
  if(!clean)throw Error('Add a clean-water container before scheduling cooking water.');
  const report=summarizeMealWater(plan,projection,dayIds);
@@ -44456,6 +44761,7 @@ export function scheduleUnallocatedMealWater(
  }
  return count?{...plan,water:{...water,events}}:plan;
 }
+
 
 ```
 
@@ -44496,7 +44802,7 @@ export function analyzeScheduledWaterRoute(
   projection: WaterProjection, participants: number, rateLphPerPerson: number,
 ): WaterRouteReport {
   const none:WaterRouteReport={intervals:[],unmatchedRefillEvents:0,unknownIntervals:0,overCapacityIntervals:0};
-  if (plan?.mode!=="events" || stops.length<2 || !steps.length) return none;
+  if (!plan || stops.length<2 || !steps.length) return none;
   const people=Number.isSafeInteger(participants)&&participants>=1&&participants<=100?participants:1;
   const rate=Number.isFinite(rateLphPerPerson)&&rateLphPerPerson>=.1&&rateLphPerPerson<=3?rateLphPerPerson:.6;
   const byId=new Map(stops.map(s=>[s.id,s]));
@@ -44557,15 +44863,13 @@ export function analyzeScheduledWaterRoute(
     overCapacityIntervals:intervals.filter(i=>(i.capacityGapLiters??0)>0).length};
 }
 
+
 ```
 
 ### `lib/water-system.ts`
 
 ```typescript
-/** System 3: chronological water planning. Pure, private data; no source is assumed potable.
- * The legacy daily water log remains readable and is converted only with user action.
- */
-export type WaterDay = { dayId: string; usedLiters: number; refilledLiters: number };
+/** Chronological, container-based water planning. */
 export type WaterKind = "clean" | "untreated";
 export type WaterContainer = {
   id: string; name: string; capacityL: number; startingLiters: number; kind: WaterKind;
@@ -44606,8 +44910,7 @@ export type WaterEvent = {
   treatmentWaitMinutes?: number; treatmentSupplyId?: string; filterId?: string;
 };
 export type WaterPlan = {
-  startingLiters: number; countInPack: boolean; days: WaterDay[];
-  mode?: "events"; reserveLiters?: number; containers?: WaterContainer[]; events?: WaterEvent[]; demand?: WaterDemandSettings; treatmentSupplies?: WaterTreatmentSupply[]; filters?: WaterFilter[];
+  startingLiters: number; countInPack: boolean; reserveLiters: number; containers: WaterContainer[]; events: WaterEvent[]; demand?: WaterDemandSettings; treatmentSupplies?: WaterTreatmentSupply[]; filters?: WaterFilter[];
 };
 export type WaterProjectionDay = {
   dayId: string; startLiters: number; endLiters: number; cleanEndLiters: number;
@@ -44622,7 +44925,6 @@ export type WaterProjection = {
   consumedByParticipant?: { participantId: string; liters: number }[];
   unattributedConsumptionLiters?: number; treatmentSupplyBalances?: WaterSupplyBalance[]; filterBalances?: WaterFilterBalance[];
 };
-export const isWaterEventMode = (plan: WaterPlan | undefined): boolean => plan?.mode === "events";
 const round = (n: number) => Math.round((n + Number.EPSILON) * 1000) / 1000;
 const isObject = (value: unknown): value is Record<string, unknown> => !!value && typeof value === "object" && !Array.isArray(value);
 const isNumber = (v: unknown, min: number, max: number): v is number => typeof v === "number" && Number.isFinite(v) && v >= min && v <= max;
@@ -44635,22 +44937,12 @@ function arr(value: unknown, maximum: number, label: string): Record<string, unk
 function unique(list: { id: string }[], label: string) {
   if (new Set(list.map(x => x.id)).size !== list.length) throw new Error(`Duplicate ${label} identifier.`);
 }
-/** Validate strict save/import data. Older three-field water objects remain byte-for-byte compatible. */
+/** Validate the single container-and-event water model. */
 export function validateWaterPlan(value: unknown, days: readonly string[], points: readonly {id: string; kind: string; dayId?: string | null}[] = [], participantIds: readonly string[] = []): WaterPlan {
-  if (!isObject(value) || !only(value,["startingLiters","countInPack","days","mode","reserveLiters","containers","events","demand","treatmentSupplies","filters"]) ||
-      !isNumber(value.startingLiters,0,1000) || typeof value.countInPack !== "boolean") throw new Error("Invalid manual water plan.");
+  if (!isObject(value) || !only(value,["startingLiters","countInPack","reserveLiters","containers","events","demand","treatmentSupplies","filters"]) ||
+      !isNumber(value.startingLiters,0,1000) || typeof value.countInPack !== "boolean" ||
+      !isNumber(value.reserveLiters,0,100)) throw new Error("Invalid water plan.");
   const validDays = new Set(days);
-  const recorded = arr(value.days,366,"water days").map(row => {
-    if (!only(row,["dayId","usedLiters","refilledLiters"]) || !string(row.dayId,200) || !validDays.has(row.dayId) ||
-        !isNumber(row.usedLiters,0,1000) || !isNumber(row.refilledLiters,0,1000)) throw new Error("Invalid manual water day.");
-    return {dayId: row.dayId, usedLiters:row.usedLiters,refilledLiters:row.refilledLiters};
-  });
-  if (new Set(recorded.map(r=>r.dayId)).size !== recorded.length) throw new Error("Duplicate water day.");
-  if (value.mode === undefined) {
-    if (value.reserveLiters !== undefined || value.containers !== undefined || value.events !== undefined || value.demand !== undefined || value.treatmentSupplies !== undefined || value.filters !== undefined) throw new Error("Water events require event mode.");
-    return {startingLiters:value.startingLiters,countInPack:value.countInPack,days:recorded};
-  }
-  if (value.mode !== "events" || !isNumber(value.reserveLiters,0,100) || recorded.length) throw new Error("Invalid water event settings.");
   let demand:WaterDemandSettings|undefined;
   if (value.demand !== undefined) {
     if (!isObject(value.demand) || !only(value.demand,["campLPerPersonDay","cookingLPerPersonDay"]) ||
@@ -44752,58 +45044,27 @@ export function validateWaterPlan(value: unknown, days: readonly string[], point
   });
   unique(events,"water event");
   if (Math.abs(round(containers.reduce((n,c)=>n+c.startingLiters,0))-value.startingLiters)>0.001) throw new Error("Water starting quantity must match container contents.");
-  return {startingLiters:value.startingLiters,countInPack:value.countInPack,days:recorded,mode:"events",
+  return {startingLiters:value.startingLiters,countInPack:value.countInPack,
     reserveLiters:value.reserveLiters,containers,events,...(demand?{demand}:{}),
     ...(supplies?{treatmentSupplies:supplies}:{}),...(filters?{filters}:{})};
 }
-/** Legacy plans are returned unchanged; invalid event data is dropped rather than breaking the page. */
+/** Non-throwing read of the current event model; invalid data is omitted. */
 export function readWaterPlan(value: unknown): WaterPlan | undefined {
-  if (!isObject(value) || !isNumber(value.startingLiters,0,1000) || typeof value.countInPack!=="boolean" || !Array.isArray(value.days)) return undefined;
-  const safeDays = value.days.slice(0,366).filter(isObject).flatMap(row=>
-    string(row.dayId,200) && !!row.dayId && isNumber(row.usedLiters,0,1000) && isNumber(row.refilledLiters,0,1000)
-      ? [{dayId:row.dayId,usedLiters:row.usedLiters,refilledLiters:row.refilledLiters}]:[]);
-  const legacy: WaterPlan={startingLiters:value.startingLiters,countInPack:value.countInPack,days:safeDays};
-  if (value.mode!=="events") return legacy;
+  if (!isObject(value) || !Array.isArray(value.events) || !Array.isArray(value.containers)) return undefined;
   try {
-    // Reading can't assume the itinerary still has the same days or route points.
-    // Basic schema validation uses discovered references without inventing replacements.
-    const events=Array.isArray(value.events)?value.events.filter(isObject):[];
-    const days=[...new Set([...safeDays.map(d=>d.dayId),...events.map(e=>e.dayId).filter((id):id is string=>typeof id==="string")])];
+    const events=value.events.filter(isObject);
+    const days=[...new Set(events.map(e=>e.dayId).filter((id):id is string=>typeof id==="string"))];
     const stops=events.flatMap(e=>typeof e.waypointId==="string"?[{id:e.waypointId,kind:e.kind==="refill"?"water":"waypoint",dayId:e.dayId as string}]:[]);
     const people=events.flatMap(e=>typeof e.participantId==="string"?[e.participantId]:[]);
-    return validateWaterPlan({...value,days:[]},days,stops,people);
-  } catch { return legacy; }
-}
-/** One-way, explicit migration. Legacy refill happens before daily use. */
-export function convertLegacyWaterPlan(water: WaterPlan, dayIds: readonly string[], makeId: () => string): WaterPlan {
-  if (water.mode==="events") return water;
-  const container:WaterContainer={id:makeId(),name:"Main water container",kind:"clean",capacityL:Math.max(0.5,round(water.startingLiters)),startingLiters:water.startingLiters};
-  const events:WaterEvent[]=[];
-  for(const dayId of dayIds) {
-    const row=water.days.find(d=>d.dayId===dayId);
-    if(row?.refilledLiters) {
-      container.capacityL=Math.min(100,Math.max(container.capacityL,round(water.startingLiters+water.days.reduce((n,d)=>n+d.refilledLiters,0))));
-      events.push({id:makeId(),dayId,position:10,kind:"refill",liters:row.refilledLiters,containerId:container.id,sourceQuality:"unknown",note:"Imported daily refill; source and treatment are unverified."});
-    }
-    if(row?.usedLiters) events.push({id:makeId(),dayId,position:20,kind:"consume",purpose:"drinking",liters:row.usedLiters,containerId:container.id,note:"Imported daily total; adjust purpose and event order."});
-  }
-  return {startingLiters:water.startingLiters,countInPack:water.countInPack,days:[],mode:"events",reserveLiters:0,containers:[container],events};
+    return validateWaterPlan(value,days,stops,people);
+  } catch { return undefined; }
 }
 /** Deterministic capacity-aware simulation. Unknown/refill source reliability is never auto-confirmed. */
 export function projectWaterPlan(plan: WaterPlan | undefined, dayIds: readonly string[], points: readonly {id:string; resource?:{refillConfirmed?:boolean;waterReliability?:string}}[] = []): WaterProjection {
   const days:WaterProjectionDay[]=[];
   const initial=plan?.startingLiters??0;
-  if (!plan || plan.mode!=="events") {
-    let current=initial;
-    for(const dayId of dayIds){
-      const row=plan?.days.find(d=>d.dayId===dayId);
-      const add=row?.refilledLiters??0,requested=row?.usedLiters??0;
-      current+=add; const start=current; const used=Math.min(requested,current);current=round(Math.max(0,current-used));
-      days.push({dayId,startLiters:round(start),endLiters:current,cleanEndLiters:current,untreatedEndLiters:0,usedLiters:used,refilledLiters:add,treatedLiters:0,discardedLiters:0,shortfallLiters:round(requested-used),overflowLiters:0,reserveGapLiters:0,warnings:requested>used?["Recorded use exceeds available water."]:[]});
-    }
-    return {days,initialLiters:initial,capacityLiters:null,totalShortfallLiters:round(days.reduce((n,d)=>n+d.shortfallLiters,0)),totalOverflowLiters:0,warnings:[]};
-  }
-  const containers=plan.containers??[];
+  if (!plan) return {days:dayIds.map(dayId=>({dayId,startLiters:0,endLiters:0,cleanEndLiters:0,untreatedEndLiters:0,usedLiters:0,refilledLiters:0,treatedLiters:0,discardedLiters:0,shortfallLiters:0,overflowLiters:0,reserveGapLiters:0,warnings:[]})),initialLiters:0,capacityLiters:null,totalShortfallLiters:0,totalOverflowLiters:0,warnings:[]};
+  const containers=plan.containers;
   const stock=new Map(containers.map(c=>[c.id,c.startingLiters]));
   const byId=new Map(containers.map(c=>[c.id,c]));
   const total=()=>round([...stock.values()].reduce((a,b)=>a+b,0));
@@ -44917,6 +45178,7 @@ export function projectWaterPlan(plan: WaterPlan | undefined, dayIds: readonly s
       remainingLiters:filterStock.get(f.id)??f.remainingCapacityLiters,
       usedLiters:round(f.remainingCapacityLiters-(filterStock.get(f.id)??f.remainingCapacityLiters))}))};
 }
+
 
 ```
 
@@ -46031,8 +46293,8 @@ declare module "tz-lookup" {
 ```typescript
 /// <reference types="next" />
 /// <reference types="next/image-types/global" />
-import "./.next/dev/types/routes.d.ts";
-import "./.next/dev/types/root-params.d.ts";
+import "./.next/types/routes.d.ts";
+import "./.next/types/root-params.d.ts";
 
 // NOTE: This file should not be edited
 // see https://nextjs.org/docs/app/api-reference/config/typescript for more information.
@@ -46068,7 +46330,7 @@ export default nextConfig;
   "private": true,
   "scripts": {
     "dev": "next dev",
-    "build": "next build",
+    "build": "prisma generate && next build",
     "start": "next start",
     "lint": "eslint",
     "docs": "tsx tools/generate-docs.ts",
@@ -47581,6 +47843,70 @@ test('water-only settings update rejects invalid input without writes', async ()
 
 ```
 
+### `tests/combined-plan-v141.test.cjs`
+
+```typescript
+const { test } = require('node:test');
+const assert = require('node:assert/strict');
+const { readFileSync } = require('node:fs');
+const { join } = require('node:path');
+const ts = require('typescript');
+const root = join(__dirname, '..');
+const text = (path) => readFileSync(join(root,path),'utf8');
+const file = 'components/builder/FoodConsumablesPlanner.tsx';
+const src = text(file);
+
+test('v141 Plan editor is valid TSX', () => {
+  const result = ts.transpileModule(src, {
+    fileName:file, reportDiagnostics:true,
+    compilerOptions:{module:ts.ModuleKind.ESNext,target:ts.ScriptTarget.ES2020,jsx:ts.JsxEmit.ReactJSX},
+  });
+  assert.deepEqual((result.diagnostics||[]).filter(d=>d.category===ts.DiagnosticCategory.Error),[]);
+});
+
+test('Plan has exactly one resource selector and resupply is a cross-resource action', () => {
+  assert.match(src,/id="consumables-plan-heading"/);
+  for(const name of ['Food & meals','Water','Fuel','Other']) assert.match(src,new RegExp(`label: "${name}"`));
+  assert.equal((src.match(/role="tablist"/g)||[]).length,1);
+  assert.match(src,/aria-label="Supply type"/);
+  assert.match(src,/aria-controls="consumables-resupply-editor"/);
+  assert.match(src,/onResourceKeyDown/);
+  assert.doesNotMatch(src,/id: "resupply", label:/);
+  assert.doesNotMatch(src,/accordionHeader\(/);
+});
+
+test('Food and meals remain mounted when Water, Fuel, Other, or Resupply is selected',()=>{
+  assert.match(src,/hidden=\{resource!=="food"\}/);
+  assert.match(src,/FoodInventorySection buildId=\{trip\.id\}/);
+  assert.match(src,/MealPlanningSection buildId=\{trip\.id\}/);
+  assert.match(src,/hidden=\{resupplyOpen\}/);
+  assert.match(src,/hidden=\{!resupplyOpen\}/);
+  assert.match(src,/window\.addEventListener\(FOOD_INVENTORY_IMPORT,revealFood\)/);
+  assert.match(src,/window\.addEventListener\(MEAL_TEMPLATE_IMPORT,revealFood\)/);
+});
+
+test('Shared editors preserve resource and resupply state management',()=>{
+  for(const component of ['WaterSystemSection','WaterPlanningSection','FuelPlanningSection','OtherConsumablesSection','ResupplyPlanningSection']) {
+    assert.match(src,new RegExp(`<${component}\\b`));
+  }
+  for(const expression of ['updateWater','updatePlan({...plan,fuelPlan})','updatePlan({...plan,otherConsumables})','updatePlan({...plan,resupplyPlan})']) {
+    assert.ok(src.includes(expression),expression);
+  }
+  assert.doesNotMatch(src,/StopSelectPicker label="Pickup waypoint"/);
+  assert.doesNotMatch(src,/function addResupply\(/); // no duplicate pickup editor
+});
+
+test('Forecast remains based on the original ledger and includes timeline',()=>{
+  assert.match(src,/projectFoodPlan\(plan, dayIds, route, pack\.baseGrams, pack\.consumableGrams\)/);
+  assert.match(src,/materializeResupplyLedgers\(plan\.resupplyPlan,plan\.water,plan\.fuelPlan,dayIds,route\)/);
+  const forecastIndex=src.indexOf('id="consumable-forecast-heading"');
+  const timelineIndex=src.indexOf('<UnifiedConsumptionTimeline ');
+  assert.ok(timelineIndex>forecastIndex);
+  for(const component of ['UnifiedVisualAnalysis','UnifiedForecastScenarios','UnifiedCarriedWeight']) assert.match(src,new RegExp(`<${component}\\b`));
+});
+
+```
+
 ### `tests/compatibility.test.mjs`
 
 ```typescript
@@ -47923,6 +48249,92 @@ test('v108 UI parses and transpiles without TSX syntax errors', () => {
   assert.equal(tree.parseDiagnostics.length,0,tree.parseDiagnostics.map(d=>ts.flattenDiagnosticMessageText(d.messageText,' ')).join('\n'));
   const result=ts.transpileModule(ui,{fileName:file, compilerOptions:{jsx:ts.JsxEmit.ReactJSX,target:ts.ScriptTarget.ES2020,module:ts.ModuleKind.ESNext},reportDiagnostics:true});
   assert.equal(result.diagnostics?.filter(d=>d.category===ts.DiagnosticCategory.Error).length??0,0);
+});
+
+```
+
+### `tests/consumables-v142.test.mjs`
+
+```typescript
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {emptyFoodPlan,validateFoodPlan,readFoodPlan,projectFoodPlan} from '../lib/food-plan.ts';
+import {validateWaterPlan,readWaterPlan,projectWaterPlan} from '../lib/water-system.ts';
+import {normalizeConsumablesTimeline} from '../lib/unified-consumables.ts';
+import {projectUnifiedCarriedMass} from '../lib/unified-consumables-mass.ts';
+import {archiveFoods,restoreArchivedFood} from '../lib/food-inventory.ts';
+import {materializeResupplyLedgers} from '../lib/resupply-ledger.ts';
+
+const days=['d1','d2'];
+const stops=[{id:'town',kind:'resupply',dayId:'d2'}];
+const food={id:'oat',name:'Oatmeal',startingUnits:1,gramsPerUnit:100,countInPack:true,unitType:'pouch',packageGrams:10};
+const mealEvent={id:'breakfast',dayId:'d1',slot:'breakfast',label:'Breakfast',notes:'',audience:'group',serves:1,heated:false,requirements:[],scenarioId:'default'};
+const meal={id:'ingredient',eventId:'breakfast',dayId:'d1',slot:'breakfast',foodId:'oat',units:1};
+const currentWater=()=>({startingLiters:1,countInPack:true,reserveLiters:0,containers:[{id:'bottle',name:'Bottle',kind:'clean',capacityL:2,startingLiters:1}],events:[{id:'drink',dayId:'d1',kind:'consume',position:10,liters:.5,containerId:'bottle'}]});
+const pickup={id:'p1',dayId:'d2',waypointId:'town',name:'Town pickup',status:'planned',order:1,notes:'',foodInventoryLinked:true,foodPosition:'before-breakfast',waterInventoryLinked:false,fuelInventoryLinked:false,lines:[{id:'l1',category:'food',description:'Oatmeal',unit:'units',foodId:'oat',quantity:2}]};
+const plan=()=>({...emptyFoodPlan(),foods:[{...food}],mealEvents:[{...mealEvent}],meals:[{...meal}],water:currentWater(),resupplyPlan:{version:1,events:[structuredClone(pickup)]}});
+
+test('v142 current plan round-trips through strict validation',()=>{
+ const p=plan();
+ const valid=validateFoodPlan(p,days,stops);
+ assert.deepEqual(valid,p);
+ assert.deepEqual(readFoodPlan({phase7:p}),p);
+});
+
+test('v142 retired root fields are rejected rather than migrated',()=>{
+ for(const field of ['resupplies','settings','fuelDays']){
+  const p={...plan(),[field]:field==='settings'?{}:[]};
+  assert.throws(()=>validateFoodPlan(p,days,stops),/Invalid|field|plan/i,field);
+  assert.equal(Object.hasOwn(readFoodPlan({phase7:p}),field),false);
+ }
+});
+
+test('v142 water accepts one event-based model and rejects alternate ledgers',()=>{
+ const valid=validateWaterPlan(currentWater(),days,stops);
+ assert.deepEqual(readWaterPlan(valid),valid);
+ const projected=projectWaterPlan(valid,days,stops);
+ assert.equal(projected.days[0].endLiters,.5);
+ for(const extra of [{days:[]},{mode:'events'}]){
+  const invalid={...valid,...extra};
+  assert.throws(()=>validateWaterPlan(invalid,days,stops),/Invalid water plan/);
+  assert.equal(readWaterPlan(invalid),undefined);
+ }
+});
+
+test('v142 current resupply adds food exactly once on its assigned day',()=>{
+ const p=plan();
+ const forecast=projectFoodPlan(p,days,stops,500,25);
+ assert.equal(forecast.days[0].foodConsumedGrams,100);
+ assert.equal(forecast.days[0].foodAddedGrams,0);
+ assert.equal(forecast.days[1].foodAddedGrams,220);
+ const timeline=normalizeConsumablesTimeline(p,days,stops);
+ const arrivals=timeline.events.filter(e=>e.category==='food'&&e.kind==='add');
+ assert.equal(arrivals.length,1);
+ assert.equal(arrivals[0].origin,'unified-line');
+ const links=materializeResupplyLedgers(p.resupplyPlan,p.water,p.fuelPlan,days,stops);
+ assert.equal(links.issues.length,0);
+});
+
+test('v142 Builder consumable gear remains a fixed included quantity; usage is tracked in dedicated ledgers',()=>{
+ const p=plan();
+ const pack={baseGrams:100,consumableGrams:40,lines:[]};
+ const report=projectUnifiedCarriedMass(p,days,stops,pack);
+ assert.equal(report.initial.components['builder-consumables'],40);
+ assert.equal(report.days[0].end.components['builder-consumables'],40);
+ assert.equal(report.days[1].end.components['builder-consumables'],40);
+ assert.equal(report.days.flatMap(d=>d.changes).some(c=>c.source.includes('legacy')),false);
+});
+
+test('v142 archived food restores meal assignments without deleted pickup transfer logic',()=>{
+ const p=plan();
+ const archived=archiveFoods(p,new Set(['oat']),new Date('2026-11-20T00:00:00Z').toISOString());
+ assert.equal(archived.foodTrash?.[0].meals.length,1);
+ assert.equal(Object.hasOwn(archived.foodTrash[0],'resupplies'),false);
+ const result=restoreArchivedFood(archived,'oat',new Set(days),()=> 'newid');
+ assert.equal(result.restoredMeals,1);
+ assert.equal(result.plan.foods.length,1);
+ assert.equal(result.plan.meals.length,1);
+ assert.deepEqual(result.plan.resupplyPlan,archived.resupplyPlan);
 });
 
 ```
@@ -50221,43 +50633,149 @@ test('v111 archive capacity refuses to erase older data silently',()=>{
 
 ```
 
+### `tests/food-inventory-v139.test.cjs`
+
+```typescript
+const { test } = require('node:test');
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const path = require('node:path');
+const ts = require('typescript');
+const root = path.resolve(__dirname, '..');
+const read = rel => fs.readFileSync(path.join(root, rel), 'utf8');
+
+// Compile touched TSX with the same React JSX transform as the project.
+test('v139 changed files parse as valid TypeScript / TSX', () => {
+  for (const rel of [
+    'components/builder/BuildDataTools.tsx',
+    'components/builder/FoodInventorySection.tsx',
+    'components/builder/FoodConsumablesPlanner.tsx',
+    'lib/food-inventory-toolbar-events.ts',
+  ]) {
+    const result = ts.transpileModule(read(rel), {
+      fileName: rel,
+      reportDiagnostics: true,
+      compilerOptions: { jsx: ts.JsxEmit.ReactJSX, module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2020 },
+    });
+    assert.equal((result.diagnostics ?? []).filter(d => d.category === ts.DiagnosticCategory.Error).length, 0, rel);
+  }
+});
+
+test('v139 moves food import/export out of Inventory to existing Builder menus', () => {
+  const toolbar = read('components/builder/BuildDataTools.tsx');
+  const inventory = read('components/builder/FoodInventorySection.tsx');
+  assert.match(toolbar, /Food inventory/);
+  assert.match(toolbar, /startFoodImport\(\)/);
+  assert.match(toolbar, /runFoodExport\(\)/);
+  assert.match(toolbar, /csvKind === "food" \? exportFoodInventoryCSVSafe/);
+  assert.match(toolbar, /getTripExportData\(buildId\)/);
+  assert.match(toolbar, /FOOD_INVENTORY_EXPORT_REQUEST/);
+  assert.match(toolbar, /FOOD_INVENTORY_PENDING_PREFIX/);
+  assert.doesNotMatch(inventory, /Export JSON<\/button>|Export CSV<\/button>|> Import<\/button>/);
+  assert.match(inventory, /Review imported foods/);
+  assert.match(inventory, /applyFoodImport/);
+  assert.match(inventory, /FOOD_INVENTORY_IMPORT/);
+  assert.match(inventory, /request\.respond\(plan\.foods\)/);
+  assert.match(read('components/builder/FoodConsumablesPlanner.tsx'), /FoodInventorySection buildId=\{trip\.id\}/);
+});
+
+test('v139 Food Details matches Route custom selects and keeps essential actions', () => {
+  const ui = read('components/builder/FoodInventorySection.tsx');
+  assert.match(ui, /TripPlanner\/StopSelectPicker/);
+  assert.match(ui, /<StopSelectPicker label="Measurement"/);
+  assert.match(ui, /<StopSelectPicker label="Category \(optional\)"/);
+  assert.match(ui, /<StopSelectPicker label="Disposal day"/);
+  assert.match(ui, /<StopSelectPicker label="When a food already exists"/);
+  assert.doesNotMatch(ui, /<select\b/);
+  assert.match(ui, /Advanced details/);
+  assert.match(ui, /Packaging weight/);
+  assert.match(ui, /Save to library/);
+  assert.match(ui, /Duplicate food/);
+  assert.match(ui, /Archive food/);
+  assert.match(ui, /Existing custom details/);
+  assert.doesNotMatch(ui, />Custom details<|>Add field<|Default disposal day/);
+  assert.match(ui, /reviewImportedInventory/);
+});
+
+// Run genuine business-logic roundtrips with a scoped TS module loader, without
+// requiring Next.js or DB access. Loader caches modules before evaluating to
+// mirror CommonJS cyclic import behavior.
+const cache = new Map();
+function load(rel) {
+  const full = path.resolve(root, rel);
+  if (cache.has(full)) return cache.get(full).exports;
+  const mod = { exports: {} };
+  cache.set(full, mod);
+  const source = fs.readFileSync(full, 'utf8');
+  const compiled = ts.transpileModule(source, {
+    fileName: full,
+    compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2020 },
+  }).outputText;
+  new Function('require', 'module', 'exports', compiled)((id) => {
+    if (!id.startsWith('.')) return require(id);
+    const target = path.resolve(path.dirname(full), id);
+    for (const suffix of ['.ts', '.tsx', '.js']) {
+      if (fs.existsSync(target + suffix)) return load(path.relative(root, target + suffix));
+    }
+    throw Error(`Unresolved import from ${rel}: ${id}`);
+  }, mod, mod.exports);
+  return mod.exports;
+}
+
+test('v139 retains JSON/CSV inventory roundtrip and conflict semantics', () => {
+  const library = load('lib/food-library.ts');
+  const food = { id: 'existing-123', name: 'Trail mix', startingUnits: 2, unitType: 'packet',
+    gramsPerUnit: 100, packageGrams: 5, category: 'snack', notes: 'Shared', countInPack: true };
+  const json = library.exportFoodInventoryJSON([food]);
+  const parsed = library.readFoodInventoryJSON(json);
+  assert.equal(parsed[0].name, 'Trail mix');
+  assert.equal(parsed[0].packageGrams, 5);
+  const csv = library.exportFoodInventoryCSVSafe([food]);
+  assert.equal(library.parseFoodInventoryCSV(csv)[0].gramsPerUnit, 100);
+  const incoming = [{ ...parsed[0], startingUnits: 3 }];
+  const preview = library.applyFoodImport([food], incoming, new Set([0]), 'add-quantity', () => 'new-123');
+  assert.equal(preview.foods[0].id, 'existing-123');
+  assert.equal(preview.foods[0].startingUnits, 5);
+  assert.equal(food.startingUnits, 2);
+});
+
+```
+
 ### `tests/food-plan-integration.test.mjs`
 
 ```typescript
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { emptyFoodPlan } from '../lib/food-plan.ts';
-import { parseLogistics } from '../lib/build-validation.ts';
-import { exportPackCsv, printableTripHtml } from '../lib/trip-resources-export.ts';
-import { emptyLogistics } from '../lib/trip-planner.ts';
+import {emptyFoodPlan} from '../lib/food-plan.ts';
+import {parseLogistics} from '../lib/build-validation.ts';
+import {exportPackCsv,printableTripHtml} from '../lib/trip-resources-export.ts';
+import {emptyLogistics} from '../lib/trip-planner.ts';
 
-const plan = { ...emptyFoodPlan(), foods: [{id:'f',name:'=Sensitive name',gramsPerUnit:180,startingUnits:2,countInPack:true}],
+const plan={...emptyFoodPlan(),foods:[{id:'f',name:'=Sensitive name',gramsPerUnit:180,startingUnits:2,countInPack:true}],
   meals:[{id:'ingredient',eventId:'m',dayId:'d',slot:'dinner',foodId:'f',units:1}],
   mealEvents:[{id:'m',dayId:'d',slot:'dinner',label:'Dinner',notes:'',audience:'group',serves:1,heated:false,requirements:['no-cook'],scenarioId:'default'}],
-  resupplies:[{id:'r',waypointId:'rs',foodId:'f',units:2,fuelGrams:0}],
-};
-test('phase7 survives logistics import validation with mapped route/day references',()=>{
-  const parsed=parseLogistics({...emptyLogistics,phase7:plan},['d'],[],['rs']);
-  assert.deepEqual(parsed?.phase7,plan);
-  assert.equal(parsed?.phase6,undefined);
-  assert.throws(()=>parseLogistics({...emptyLogistics,phase7:plan},['d'],[],[]),/Resupply/);
+  resupplyPlan:{version:1,events:[{id:'r',dayId:'d',name:'Pickup',status:'planned',order:0,notes:'',waypointId:'rs',foodInventoryLinked:true,foodPosition:'before-breakfast',lines:[{id:'line1',category:'food',description:'Meal supply',foodId:'f',unit:'units',quantity:2}]}]}};
+
+test('current consumables plan survives logistics import validation with route/day references',()=>{
+ const parsed=parseLogistics({...emptyLogistics,phase7:plan},['d'],[{id:'rs',kind:'resupply',dayId:'d'}],['rs']);
+ assert.deepEqual(parsed?.phase7,plan);
+ assert.equal(parsed?.phase6,undefined);
+ assert.throws(()=>parseLogistics({...emptyLogistics,phase7:plan},['d'],[],[]),/Resupply|Invalid/);
 });
 test('packing CSV and print view show planned food without raw formula execution',()=>{
-  const payload={name:'Test',packLines:[],days:[{id:'d',date:new Date('2026-06-01T12:00:00Z'),startLocation:null,endLocation:null,notes:null}],
-    points:[],logistics:emptyLogistics,bookings:[],foodPlan:plan};
-  const csv=exportPackCsv(payload);
-  assert.match(csv, /'=(Sensitive name|Sensitive name)/);
-  assert.match(csv, /Planned food/);
-  const html=printableTripHtml(payload);
-  assert.match(html,/Food &amp; meals/);
-  assert.match(html,/Day 1 · dinner/);
-  assert.match(html,/=Sensitive name/);
+ const payload={name:'Test',packLines:[],days:[{id:'d',date:new Date('2026-06-01T12:00:00Z'),startLocation:null,endLocation:null,notes:null}],
+  points:[],logistics:emptyLogistics,bookings:[],foodPlan:plan};
+ const csv=exportPackCsv(payload);
+ assert.match(csv,/'=Sensitive name/);
+ const html=printableTripHtml(payload);
+ assert.match(html,/Food &amp; meals/);
+ assert.match(html,/Day 1 · dinner/);
+ assert.match(html,/=Sensitive name/);
 });
-test('private plans are optional to Phase 6 exports',()=>{
-  const csv=exportPackCsv({packLines:[]});
-  assert.match(csv,/Item/);
+test('private plans are optional to logistics exports',()=>{
+ const csv=exportPackCsv({packLines:[]});
+ assert.match(csv,/Item/);
 });
-
 
 ```
 
@@ -50407,13 +50925,14 @@ test('quick preferences persist without affecting preexisting detailed inventory
   assert.deepEqual(saved.foods, original.foods);
 });
 
-test('invalid quick preferences are rejected, legacy records still import', () => {
+test('invalid quick preferences are rejected, existing preferences still import', () => {
   const original = emptyFoodPlan();
   assert.deepEqual(validateFoodPlan(original, [], []), original);
   assert.throws(() => validateFoodPlan({ ...original, quick: { ...DEFAULT_QUICK_FOOD, hotServingsPerPerson: -1 } }, [], []), /Invalid quick food preferences/);
   assert.throws(() => validateFoodPlan({ ...original, quick: { ...DEFAULT_QUICK_FOOD, extraField: true } }, [], []), /Invalid quick food preferences/);
   assert.deepEqual(readFoodPlan({ phase7: { ...original, quick: { extraField: true } } }).quick, DEFAULT_QUICK_FOOD);
 });
+
 
 ```
 
@@ -50423,7 +50942,6 @@ test('invalid quick preferences are rejected, legacy records still import', () =
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {validateFuelPlan,readFuelPlan,projectFuelPlan,fuelQuantityToGrams} from '../lib/fuel-system.ts';
-import {activateFuelSupplies} from '../lib/fuel-migration.ts';
 import {emptyFoodPlan,readFoodPlan,validateFoodPlan,projectFoodPlan} from '../lib/food-plan.ts';
 
 const days=['day1','day2','day3'];
@@ -50495,60 +51013,13 @@ test('unit conversion requires density for volume and never guesses',()=>{
  assert.equal(fuelQuantityToGrams(1,'fl-oz',0.8),23.659);
  assert.equal(fuelQuantityToGrams(-5,'g'),null);
 });
-
-test('explicit migration moves legacy fuel and resupply, keeps food pickup, and converts days',()=>{
- const plan=emptyFoodPlan();plan.settings={...plan.settings,startingFuelGrams:230};
- plan.foods=[{id:'rice',name:'Rice',gramsPerUnit:1,startingUnits:100,countInPack:true}];
- plan.resupplies=[{id:'r1',waypointId:'stop',foodId:'rice',units:40,fuelGrams:100},
-    {id:'r2',waypointId:'stop',foodId:'',units:0,fuelGrams:20}];
- plan.fuelDays=[{dayId:'day1',gramsUsed:30},{dayId:'day2',gramsUsed:0}];
- let seq=0;const route=[{id:'stop',name:'Town',kind:'resupply',dayId:'day2'}];
- const migrated=activateFuelSupplies(plan,days,route,()=>`fuel_${++seq}`);
- assert.equal(migrated.fuelPlan.supplies.length,3);
- assert.equal(migrated.fuelPlan.supplies[1].availableDayId,'day2');
- assert.equal(migrated.fuelPlan.days[0].gramsUsed,30);assert.equal(migrated.fuelPlan.days[1].gramsUsed,0);
- assert.equal(migrated.fuelPlan.days[2].gramsUsed,null);
- assert.equal(migrated.settings.startingFuelGrams,0);assert.equal(migrated.fuelDays,undefined);
- assert.deepEqual(migrated.resupplies,[{id:'r1',waypointId:'stop',foodId:'rice',units:40,fuelGrams:0}]);
- assert.strictEqual(activateFuelSupplies(migrated,days,route,()=>`bad_${++seq}`),migrated);
- assert.deepEqual(validateFoodPlan(migrated,days,route),migrated);
- const read=readFoodPlan({phase7:JSON.parse(JSON.stringify(migrated))});
- assert.deepEqual(read,migrated);
- assert.equal(plan.settings.startingFuelGrams,230); // no mutation
-});
-test('migration refuses orphaned old fuel resupply rather than losing it',()=>{
- const plan=emptyFoodPlan();plan.resupplies=[{id:'r',waypointId:'gone',foodId:'',units:0,fuelGrams:80}];
- assert.throws(()=>activateFuelSupplies(plan,days,[],()=> 'new'),/Assign existing/);
-});
-test('detailed supply forecast integrates with food pack mass without duplicate legacy fuel',()=>{
- const plan=emptyFoodPlan();plan.settings={...plan.settings,startingFuelGrams:0,countFuelInPack:false};
- plan.fuelPlan=fuel([supply('A',200,{tareGrams:100}),supply('B',100,{tareGrams:60,availableDayId:'day2'})],
-   [{dayId:'day1',gramsUsed:150},{dayId:'day2',gramsUsed:120},{dayId:'day3',gramsUsed:0}]);
- const forecast=projectFoodPlan(plan,days,[],1000,0);
- assert.equal(forecast.initialCarriedKnownGrams,1300); // 1000 base, 200 fuel, 100 tare
- assert.equal(forecast.days[0].fuelStartGrams,200);assert.equal(forecast.days[0].fuelEndGrams,50);
- assert.equal(forecast.days[0].packEndKnownGrams,1150);
- assert.equal(forecast.days[1].packStartKnownGrams,1310); // 1000 + 150 contents + 160 tare
- assert.equal(forecast.days[1].fuelShortfallGrams,0);
- assert.equal(forecast.days[1].fuelEndGrams,30);
- assert.equal(forecast.days[1].packEndKnownGrams,1190);
- assert.equal(forecast.totalFuelSuppliedGrams,300);
- assert.equal(forecast.fuelNeededGrams,270);
-});
 test('fuel contents pack flag excludes only contents, not separately counted canister tare',()=>{
  const plan=emptyFoodPlan();plan.fuelPlan=fuel([supply('A',200,{tareGrams:95,countContainerInPack:true})],[{dayId:'day1',gramsUsed:100}]);
  plan.fuelPlan.countContentsInPack=false;
  const f=projectFoodPlan(plan,['day1'],[],1000,0);
  assert.equal(f.initialCarriedKnownGrams,1095);assert.equal(f.days[0].packEndKnownGrams,1095);
 });
-test('validation rejects simultaneous legacy and detailed fuel accounting',()=>{
- const plan=emptyFoodPlan();plan.fuelPlan=fuel();plan.settings.startingFuelGrams=10;
- assert.throws(()=>validateFoodPlan(plan,days,[]),/cannot also use legacy fuel/);
- plan.settings.startingFuelGrams=0;plan.fuelDays=[];
- assert.throws(()=>validateFoodPlan(plan,days,[]),/cannot also use legacy fuel/);
- delete plan.fuelDays;plan.resupplies=[{id:'x',waypointId:'x',foodId:'',units:0,fuelGrams:20}];
- assert.throws(()=>validateFoodPlan(plan,days,[{id:'x',kind:'resupply'}]),/cannot also count legacy fuel resupply/);
-});
+
 
 ```
 
@@ -50892,7 +51363,7 @@ test('no-cook meals with positive fuel and unheated meals with heating flag are 
  const r=projectFuelMeals(p,f,ids,gear).rows[0];
  assert.match(r.warnings.join(' '),/unheated/);assert.match(r.warnings.join(' '),/no-cook/);
 });
-test('legacy fuel forecast and meal estimates never double count contents or tare mass',()=>{
+test('fuel forecast and meal estimates never double count contents or tare mass',()=>{
  const p=food();p.fuelPlan=baseFuel();p.fuelPlan.mealBudgets=[budget()];
  const before=projectFoodPlan(p,ids,[],1000,0);
  const after=projectFoodPlan({...p,fuelPlan:{...p.fuelPlan,mealBudgets:[{...budget(),manualGrams:80}]}},ids,[],1000,0);
@@ -50918,6 +51389,7 @@ test('stove fuel compatibility appears in meal-linked consumption warning',()=>{
  f.events=[{id:'burn',dayId:'d1',kind:'consume',supplyId:'liquid',order:10,grams:7.2,mealEventId:'breakfast',stoveId:'st1'}];
  assert.match(projectFuelMeals(food(),f,ids,gear).rows[0].warnings.join(' '),/not in the stove/);
 });
+
 
 ```
 
@@ -51034,7 +51506,7 @@ test('missing container tare makes carried-mass result unknown, not zero',()=>{
  assert.equal(result.days[0].peakFuelCarriedGrams,null);
  assert.equal(result.days[0].endGrams,95);
 });
-test('legacy daily-only known plan reports a useful peak after morning resupply',()=>{
+test('daily-use only known plan reports a useful peak after morning resupply',()=>{
  const f=fuel();f.events=[];f.mealBudgets=[];f.days=[{dayId:'d1',gramsUsed:15},{dayId:'d2',gramsUsed:0}];
  const original=projectFuelPlan(f,days);
  assert.equal(original.days[0].peakCarriedFuelMassGrams,190);
@@ -51078,6 +51550,7 @@ test('mid-day arrival of unknown fuel never reports an exact peak carried mass',
  assert.equal(summary.days[0].endGrams,null);
 });
 
+
 ```
 
 ### `tests/fuel-system-v123.test.mjs`
@@ -51120,7 +51593,7 @@ test('starting fuel overrides and reserves affect preview without changing the s
  assert.equal(compareFuelScenario(f,sc,dayIds).scenarioFinalGrams,60);
  assert.deepEqual(f,unchanged);
 });
-test('demand multiplier applies to consumption events and legacy daily totals once',()=>{
+test('demand multiplier applies to consumption events and daily usage totals once',()=>{
  const f=base();const sc=scenario({consumptionPercent:150});
  const copy=previewFuelScenario(f,sc);
  assert.deepEqual(copy.events.filter(e=>e.kind==='consume').map(e=>e.grams),[30,45]);
@@ -51253,6 +51726,7 @@ test('packing optimizer is deterministic, bounded, and does not mutate candidate
  assert.ok(a.alternatives.length<=5);assert.match(a.warnings.join(' '),/first 10/);
 });
 
+
 ```
 
 ### `tests/fuel-system-v124.test.mjs`
@@ -51370,14 +51844,6 @@ test('fuel supplies arriving later are not listed as departure packing contents'
   const csv=exportPackCsv(exportData(p));assert.doesNotMatch(csv,/LATER-FUEL/);
   const privateCsv=exportFuelPlanCsv(exportData(p),true);assert.match(privateCsv,/LATER-FUEL/);
 });
-test('legacy fuel plan receives an honest export and does not masquerade as a detailed fuel ledger',()=>{
-  const data=exportData();delete data.foodPlan.fuelPlan;
-  data.foodPlan.settings.startingFuelGrams=200;
-  data.foodPlan.fuelDays=[{dayId:'d1',gramsUsed:40}];
-  const csv=exportFuelPlanCsv(data);assert.match(csv,/Legacy fuel plan/);assert.match(csv,/"40"/);
-  assert.doesNotMatch(csv,/"Daily balance"/);
-  assert.match(exportPackCsv(data),/Planned fuel/);
-});
 test('document export still escapes water and other content after fuel addition',()=>{
   const data=exportData();data.name='<script>bad</script>';
   assert.doesNotMatch(printableTripHtml(data,true),/<script>bad<\/script>/);
@@ -51397,6 +51863,7 @@ test('audit does not invent meal-day mismatch when meal roster was not supplied'
   const c=context();delete c.meals;
   assert.ok(!codes(p,c).includes('meal-day-mismatch'));
 });
+
 
 ```
 
@@ -51792,6 +52259,99 @@ test('route/day times share slope model and preserve incomplete day boundaries',
   assert.equal(r.dayMetrics[0].estimatedMinutes,null);
   assert.ok(r.dayMetrics[0].routedEstimateMinutes>0);
   assert.equal(r.dayMetrics[0].unresolvedLinks,1);
+});
+
+```
+
+### `tests/import-export-v140.test.cjs`
+
+```typescript
+const { test } = require('node:test');
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const path = require('node:path');
+const ts = require('typescript');
+const root = path.resolve(__dirname, '..');
+const read = rel => fs.readFileSync(path.join(root, rel), 'utf8');
+
+// Check the actual files used by the installable update, not a disconnected mockup.
+test('v140 touched TSX/TS files compile syntactically', () => {
+  for (const file of ['components/builder/BuildDataTools.tsx', 'components/builder/MealPlanningSection.tsx',
+    'components/builder/FoodConsumablesPlanner.tsx', 'lib/meal-template-toolbar-events.ts']) {
+    const result = ts.transpileModule(read(file), {
+      fileName: file, reportDiagnostics: true,
+      compilerOptions: { module: ts.ModuleKind.ESNext, target: ts.ScriptTarget.ES2020, jsx: ts.JsxEmit.ReactJSX },
+    });
+    assert.deepEqual((result.diagnostics ?? []).filter(d => d.category === ts.DiagnosticCategory.Error), [], file);
+  }
+});
+
+test('v140 Food Inventory export matches GPX card pattern and offers JSON only', () => {
+  const src = read('components/builder/BuildDataTools.tsx');
+  const card = src.slice(src.indexOf('{tool === "food-export"'), src.indexOf('{tool === "meal-export"'));
+  assert.match(card, /rounded-xl border border-gray-200 p-5/);
+  assert.match(card, /Download JSON/);
+  assert.match(card, /runFoodExport\(\)/);
+  assert.doesNotMatch(card, /runFoodExport\("csv"\)|Download CSV|sm:grid-cols-2/);
+});
+
+test('v140 CSV hub includes full food inventory using the existing CSV serializer', () => {
+  const src = read('components/builder/BuildDataTools.tsx');
+  assert.match(src, /type CsvKind = .*"food"/);
+  assert.match(src, /\["food", "Food inventory", "Individual foods, quantities, weights and packaging"\]/);
+  assert.match(src, /csvKind === "food" \? exportFoodInventoryCSVSafe\(await currentFoods\(\)\)/);
+  assert.match(src, /csvKind !== "packing" && csvKind !== "food"/);
+  assert.match(src, /FOOD_INVENTORY_EXPORT_REQUEST/);
+  assert.doesNotMatch(read('components/builder/FoodInventorySection.tsx'), /Export JSON<\/button>|Export CSV<\/button>/);
+});
+
+test('v140 meal templates appear in both toolbar menus, not in Meal Planning', () => {
+  const toolbar = read('components/builder/BuildDataTools.tsx');
+  const meal = read('components/builder/MealPlanningSection.tsx');
+  assert.match(toolbar, /action === "import" \? startMealImport\(\) : open\("meal-export"\)/);
+  assert.match(toolbar, /validateMealLibrary\(JSON\.parse\(contents\)\)/);
+  assert.match(toolbar, /getRemoteMealLibrary\(\)/);
+  assert.match(toolbar, /MEAL_TEMPLATE_EXPORT_REQUEST/);
+  assert.match(toolbar, /MEAL_TEMPLATE_PENDING_PREFIX/);
+  assert.match(meal, /window\.addEventListener\(MEAL_TEMPLATE_IMPORT/);
+  assert.match(meal, /window\.addEventListener\(MEAL_TEMPLATE_EXPORT_REQUEST/);
+  assert.match(meal, /importRecipes\(request\)/);
+  assert.match(meal, /Save templates to sync your account library/);
+  assert.doesNotMatch(meal, /> Import JSON<\/button>|> Export JSON<\/button>/);
+  assert.match(read('components/builder/FoodConsumablesPlanner.tsx'), /MealPlanningSection buildId=\{trip\.id\}/);
+});
+
+// Exercise the existing engine, including the versioned reimport schema.
+const cache = new Map();
+function load(rel) {
+  const filename = path.resolve(root, rel);
+  if (cache.has(filename)) return cache.get(filename).exports;
+  const mod = { exports: {} };
+  cache.set(filename, mod);
+  const compiled = ts.transpileModule(read(rel), {
+    fileName: filename, compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2020 },
+  }).outputText;
+  new Function('require', 'module', 'exports', compiled)(id => {
+    if (!id.startsWith('.')) return require(id);
+    const base = path.resolve(path.dirname(filename), id);
+    for (const suffix of ['.ts','.tsx','.js']) {
+      if (fs.existsSync(base+suffix)) return load(path.relative(root,base+suffix));
+    }
+    throw Error(`Missing dependency: ${id} from ${rel}`);
+  }, mod, mod.exports);
+  return mod.exports;
+}
+
+test('v140 keeps valid reusable meal JSON and rejects malformed backups', () => {
+  const meals = load('lib/meal-planning.ts');
+  const empty = meals.emptyMealLibrary();
+  const parsed = meals.validateMealLibrary(JSON.parse(JSON.stringify(empty)));
+  assert.deepEqual(parsed, {version:1,recipes:[]});
+  assert.throws(() => meals.validateMealLibrary({version:2,recipes:[]}), /Unsupported/);
+  assert.throws(() => meals.validateMealLibrary({version:1,recipes:[{id:'invalid'}]}), /Invalid/);
+  // Legacy import behaviour: same-ID recipes cannot overwrite existing recipes.
+  const existing = { version:1, recipes: [] };
+  assert.equal(meals.validateMealLibrary(existing).recipes.length, 0);
 });
 
 ```
@@ -52907,7 +53467,7 @@ const root=path.resolve(__dirname,'..');function load(file,deps={}){
 const estimate=load('lib/food-planning-estimate.ts');const model=load('lib/food-plan.ts',{'./food-planning-estimate':estimate});const inventory=load('lib/food-inventory.ts',{'./food-plan':model});const meals=load('lib/meal-planning.ts',{'./food-plan':model,'./food-inventory':inventory});
 let counter=0;const uid=()=>`v113-${++counter}`;
 const days=['a','b','c','d','e','f','g'].map((id,i)=>({id,date:new Date(Date.UTC(2026,10,15+i))}));const dayIds=days.map(d=>d.id);
-function base(){return {...model.emptyFoodPlan(),foods:[{id:'rice',name:'Rice',unitType:'g',startingUnits:500,gramsPerUnit:1,countInPack:true,packageGrams:5},{id:'oats',name:'Oats',unitType:'packet',startingUnits:30,gramsPerUnit:80,countInPack:true},{id:'mystery',name:'Mystery',unitType:'item',startingUnits:20,gramsPerUnit:null,countInPack:true}],settings:{...model.DEFAULT_FOOD_SETTINGS,startingFuelGrams:1000}};}
+function base(){return {...model.emptyFoodPlan(),foods:[{id:'rice',name:'Rice',unitType:'g',startingUnits:500,gramsPerUnit:1,countInPack:true,packageGrams:5},{id:'oats',name:'Oats',unitType:'packet',startingUnits:30,gramsPerUnit:80,countInPack:true},{id:'mystery',name:'Mystery',unitType:'item',startingUnits:20,gramsPerUnit:null,countInPack:true}]};}
 function event(plan,food='rice',quantity=75){let p=meals.addMealEvent(plan,'a','dinner',uid,model.DEFAULT_MEAL_SCENARIO,3);p=meals.addMealIngredient(p,p.mealEvents.at(-1).id,food,quantity,uid);return p;}
 test('three hikers at 75g per hiker consume 225g from inventory and forecast',()=>{const p=event(base());assert.equal(p.mealEvents[0].portionMode,'per-person');assert.equal(model.scheduledMeals(p)[0].units,225);assert.equal(meals.mealBalances(p)[0].unassigned,275);assert.equal(inventory.foodInventoryBalances(p)[0].unassigned,275);const result=model.projectFoodPlan(p,dayIds,[],0,0);assert.equal(result.days[0].foodConsumedGrams,225);assert.equal(model.validateFoodPlan(p,dayIds,[]).meals[0].units,75);});
 test('total portions never multiply with changing group size',()=>{let p=event(base());p=meals.updateMealEvent(p,p.mealEvents[0].id,{portionMode:'total',serves:5});assert.equal(model.scheduledMeals(p)[0].units,75);});
@@ -52937,6 +53497,7 @@ test('no-cook and heated requirements produce a conflict warning',()=>{assert.ok
 test('scenario comparison reports pack mass with actual planned supply',()=>{const p=event(base(),'rice',100),compare=meals.compareMealScenarios(p,dayIds,[],[])[0];assert.ok(compare.peakKnownPackGrams>=compare.knownFoodGrams);assert.equal(compare.knownFoodGrams,300);assert.equal(compare.endKnownPackGrams,model.projectFoodPlan(p,dayIds,[],0,0).days.at(-1).packEndKnownGrams);});
 test('day deletion and duplication handlers process repeat bounds',()=>{const content=fs.readFileSync(path.join(root,'lib/trip-planner-actions.ts'),'utf8'),duplicator=fs.readFileSync(path.join(root,'app/build/actions.ts'),'utf8');for(const token of ['keptRepeatRules','skipDayIds','firstDayId','lastDayId'])assert.ok(content.includes(token));for(const token of ['phase7.mealRepeats','skipDayIds: rule.skipDayIds.map','sourceToNewDay.get(rule.firstDayId)'])assert.ok(duplicator.includes(token));});
 test('UI includes named participants, repeat exceptions, templates, warnings and comparisons',()=>{const ui=fs.readFileSync(path.join(root,'components/builder/MealPlanningSection.tsx'),'utf8');for(const token of ['Trip participants','participantIds','Per hiker','Repeat this meal','Skip specific days','Compare alternatives','Peak consumable pack mass','Preparation requirements','Add ingredient from inventory','Use route-based suggestion'])assert.ok(ui.includes(token),token);});
+
 
 ```
 
@@ -53238,25 +53799,17 @@ test('v131 other supply mass appears once in starting and each daily forecast',(
  assert.equal(result.days[0].packEndKnownGrams,1209);
  assert.equal(result.days[1].packStartKnownGrams,1209);
 });
-test('v131 other inventory does not reuse the legacy daily Builder use deduction',()=>{
- const p=fp(plan(supply()));p.settings.otherDailyUseGrams=10;
- const result=projectFoodPlan(p,days,[],1000,100);
- assert.equal(result.days[0].packStartKnownGrams,1209);
- assert.equal(result.days[0].packEndKnownGrams,1199);
- assert.equal(result.days[1].packEndKnownGrams,1189);
- assert.equal(result.otherStartingKnownGrams,109);
-});
 test('v131 unknown Other mass carries incomplete flag without inventing an estimate',()=>{
  const result=forecast(plan(supply({gramsPerUnit:null,startingQuantity:null})));
  assert.equal(result.otherHasUnknownMass,true);
  assert.equal(result.otherStartingKnownGrams,25);
  assert.equal(result.initialCarriedKnownGrams,1125);
 });
-test('v131 UI provides a dedicated section and distinguishes older Builder controls',()=>{
+test('v131 UI provides the current Other supplies resource editor',()=>{
  const ui=fs.readFileSync(new URL('../components/builder/FoodConsumablesPlanner.tsx',import.meta.url),'utf8');
- assert.match(ui,/accordionHeader\("other", "Other consumables"/);
+ assert.match(ui,/resource === "other"/);
  assert.match(ui,/OtherConsumablesSection value=\{plan.otherConsumables\}/);
- assert.match(ui,/Legacy Builder consumable mass used per day/);
+ assert.doesNotMatch(ui,/Legacy Builder consumable mass used per day/);
  assert.match(ui,/otherMass.hasUnknownMass/);
 });
 test('v131 import and duplication clear obsolete Builder references',()=>{
@@ -53264,6 +53817,7 @@ test('v131 import and duplication clear obsolete Builder references',()=>{
  assert.match(action,/phase7.otherConsumables \? \{otherConsumables:detachOtherGearLinks/);
  assert.match(action,/otherConsumables:detachOtherGearLinks\(remapOtherConsumableDays\(other,duplicateDayIds\)\)/);
 });
+
 
 ```
 
@@ -53287,10 +53841,10 @@ const projected=(plan,pickups=[])=>projectOtherConsumables(plan,days,pickups);
 const food=(plan)=>{const fp=emptyFoodPlan();fp.otherConsumables=plan;return fp;};
 
 test('v132 existing v131 inventories read and project unchanged',()=>{
-  const legacy={version:1,supplies:[supply()]};
-  assert.deepEqual(validateOtherConsumables(legacy),legacy);
-  assert.deepEqual(readOtherConsumables(legacy),legacy);
-  assert.equal(projected(legacy).days[0].knownEndGrams,109);
+  const existing={version:1,supplies:[supply()]};
+  assert.deepEqual(validateOtherConsumables(existing),existing);
+  assert.deepEqual(readOtherConsumables(existing),existing);
+  assert.equal(projected(existing).days[0].knownEndGrams,109);
 });
 test('v132 consumption decreases contents but retains packaging',()=>{
   const result=projected(other([event()]));
@@ -53462,12 +54016,6 @@ test('v132 retained-waste mode leaves weight unchanged until disposal in pack fo
   assert.equal(r.days[0].packEndKnownGrams,1109);
   assert.equal(r.days[1].packEndKnownGrams,1097);
 });
-test('v132 legacy Builder daily usage still separate from other inventory usage',()=>{
-  const p=food(other([event({quantity:10})]));p.settings.otherDailyUseGrams=10;
-  const r=projectFoodPlan(p,days,[],1000,100);
-  assert.equal(r.days[0].packStartKnownGrams,1209);
-  assert.equal(r.days[0].packEndKnownGrams,1187);
-});
 test('v132 UI has chronological editing and shows day-level forecasts',()=>{
   const ui=fs.readFileSync(new URL('../components/builder/OtherConsumablesSection.tsx',import.meta.url),'utf8');
   assert.match(ui,/projectOtherConsumables/);
@@ -53483,6 +54031,7 @@ test('v132 lifecycle maps imported or duplicate day IDs and prunes removed day e
   assert.match(actions,/remapOtherConsumableDays\(other,duplicateDayIds\)/);
   assert.match(lifecycle,/pruneOtherConsumableDays\(activeOther,removedIds\)/);
 });
+
 
 ```
 
@@ -53506,7 +54055,7 @@ const plan=()=>({version:1,supplies:[supply()],events:[]});
 const newId=()=>{let i=0;return()=>`created-${++i}`;};
 const trip=(other=plan())=>{const foodPlan=emptyFoodPlan();foodPlan.otherConsumables=other;return {name:'Other consumable trip',days:days.map((id,i)=>({id,date:new Date(Date.UTC(2026,7,2+i))})),points:[],bookings:[],logistics:{},packLines:[],foodPlan};};
 
-test('v133 legacy v132 plans validate unchanged',()=>{
+test('v133 existing v132 plans validate unchanged',()=>{
   const p=plan(); assert.deepEqual(validateOtherConsumables(p,[],days),p);
   assert.deepEqual(readOtherConsumables(p),p);
 });
@@ -53688,6 +54237,7 @@ test('v133 packing CSV includes only separately counted Other contents and tare'
   p.supplies[0].countContentsInPack=false;
   assert.doesNotMatch(exportPackCsv(trip(p)),/Other contents/);
 });
+
 
 ```
 
@@ -54208,11 +54758,6 @@ test('linked item unit must match Food Inventory measurement',()=>{
  const p=setup({...pickup(),lines:[line(3,{unit:'g'})]});
  assert.throws(()=>validateFoodPlan(p,days,stops),/incompatible unit/);
 });
-test('legacy and unified pickup at same waypoint for same food cannot double-credit',()=>{
- const p=setup();p.resupplies=[{id:'legacy',waypointId:'town',foodId:'pouch',units:2,fuelGrams:0}];
- assert.equal(linkedFoodConflicts(p.resupplyPlan,p.foods,p.resupplies).length,1);
- assert.throws(()=>validateFoodPlan(p,days,stops),/duplicates an existing food pickup/);
-});
 test('two distinct foods in one pickup are valid and separately tracked',()=>{
  const p=setup();p.foods.push({...food,id:'bar',name:'Bar',startingUnits:0,gramsPerUnit:20});
  p.resupplyPlan.events[0].lines.push({id:'other',category:'food',description:'Bar',foodId:'bar',unit:'units',quantity:3});
@@ -54266,6 +54811,7 @@ test('uncertainty from unknown food receipts follows later itinerary days',()=>{
  assert.equal(foodInventoryBalances(p)[0].supplyUncertain,true);
 });
 
+
 ```
 
 ### `tests/resupply-forecast-v129.test.mjs`
@@ -54291,7 +54837,7 @@ const waterLine={id:'waterline',category:'water',description:'Clean water',unit:
 const fuelLine={id:'fuelline',category:'fuel',description:'Full canister',unit:'g',quantity:100,
   fuelType:'isobutane-mix',fuelContainerType:'canister',fuelCapacityGrams:100,fuelTareGrams:50,
   fuelCountContainerInPack:true,fuelOrder:10};
-const water=()=>({mode:'events',startingLiters:1,countInPack:true,days:[],reserveLiters:0,
+const water=()=>({startingLiters:1,countInPack:true,reserveLiters:0,
   containers:[{id:'clean',name:'Clean water',kind:'clean',capacityL:3,startingLiters:1}],
   events:[{id:'drink',dayId:'d3',position:2,kind:'consume',containerId:'clean',liters:1.5}]});
 const fuel=()=>({mode:'supplies',version:1,supplies:[{id:'starter',name:'Starter',fuelType:'isobutane-mix',containerType:'canister',capacityGrams:5,startingGrams:5,tareGrams:10,countContainerInPack:true}],
@@ -54522,6 +55068,7 @@ test('v129 frontloading nothing never mints food when no arrivals are linked',()
  assert.deepEqual(fp,before);
 });
 
+
 ```
 
 ### `tests/resupply-ledger-v127.test.mjs`
@@ -54536,7 +55083,7 @@ import {projectFuelPlan,validateFuelPlan} from '../lib/fuel-system.ts';
 import {emptyFoodPlan,validateFoodPlan,readFoodPlan,projectFoodPlan} from '../lib/food-plan.ts';
 const days=['d1','d2','d3'];
 const stops=[{id:'town',kind:'resupply',dayId:'d2',name:'Town stop'}, {id:'lake',kind:'water',dayId:'d2',name:'Lake',resource:{refillConfirmed:true}}];
-const water=()=>({mode:'events',startingLiters:1,countInPack:true,days:[],reserveLiters:0,containers:[{id:'clean',name:'Clean',kind:'clean',capacityL:3,startingLiters:1},{id:'raw',name:'Untreated',kind:'untreated',capacityL:2,startingLiters:0}],events:[]});
+const water=()=>({startingLiters:1,countInPack:true,reserveLiters:0,containers:[{id:'clean',name:'Clean',kind:'clean',capacityL:3,startingLiters:1},{id:'raw',name:'Untreated',kind:'untreated',capacityL:2,startingLiters:0}],events:[]});
 const fuel=()=>({mode:'supplies',version:1,supplies:[{id:'old',name:'Old canister',fuelType:'isobutane-mix',containerType:'canister',capacityGrams:100,startingGrams:15,tareGrams:40,countContainerInPack:true}],days:[{dayId:'d1',gramsUsed:0},{dayId:'d2',gramsUsed:null},{dayId:'d3',gramsUsed:0}],countContentsInPack:true,reserveGrams:0,events:[]});
 const wl=(p={})=>({id:'wl',category:'water',description:'Water delivery',unit:'L',quantity:2,waterContainerId:'clean',waterSourceQuality:'verified-potable',waterPosition:20,...p});
 const fl=(p={})=>({id:'fl',category:'fuel',description:'New canister',unit:'g',quantity:100,fuelType:'isobutane-mix',fuelContainerType:'canister',fuelOrder:20,fuelCapacityGrams:230,fuelTareGrams:70,fuelCountContainerInPack:true,...p});
@@ -54663,7 +55210,7 @@ test('Water and fuel order collisions do not insert duplicate timeline positions
 test('Prevent duplicate water pickup at same waypoint and container in a separate event',()=>{
  const s=state(evt({fuelInventoryLinked:undefined,lines:[wl()]}));
  s.water.events=[{id:'old',dayId:'d2',kind:'refill',position:3,liters:1,containerId:'clean',sourceQuality:'verified-potable',waypointId:'town'}];
- assert.ok(derive(s).issues.some(i=>i.code==='water-legacy-duplicate'));
+ assert.ok(derive(s).issues.some(i=>i.code==='water-refill-duplicate'));
 });
 test('Resupply line edits and deletion recalculate without leaving orphaned virtual transactions',()=>{
  const s=state();const original=structuredClone(s);
@@ -54684,7 +55231,7 @@ test('Strict schema round-trip supports Phase 3 water/fuel linkage and receipts'
 });
 test('Strict save validation refuses linked pickup lacking a container or fuel mode',()=>{
  const food=prep();delete food.water;
- assert.throws(()=>validateFoodPlan(food,days,stops),/Enable detailed Water Planning/);
+ assert.throws(()=>validateFoodPlan(food,days,stops),/Create a water inventory/);
  food.water=water();delete food.fuelPlan;
  assert.throws(()=>validateFoodPlan(food,days,stops),/Enable Fuel Supplies/);
 });
@@ -54769,6 +55316,7 @@ test('printable trip only shows virtual resupply water/fuel names with private o
  assert.match(privateHtml,/New canister/);
  assert.match(privateHtml,/Unified resupply: Town pickup/);
 });
+
 
 ```
 
@@ -58716,7 +59264,7 @@ const mealEvent=(id,slot)=>({id,dayId:'day1',slot,label:'Test meal',notes:'',aud
 const foodMeal=(id,slot,units)=>({id:`ingredient-${id}`,eventId:id,dayId:'day1',slot,foodId:'rice',units});
 const pickup=(patch={})=>({id:'pickup1',dayId:'day1',name:'Town delivery',status:'planned',order:10,notes:'',foodInventoryLinked:true,foodPosition:'after-lunch',lines:[{id:'food-line',category:'food',description:'Rice pouch',foodId:'rice',quantity:4,unit:'units'}],...patch});
 const foodPlan=()=>{const p=basic();p.foods=[food()];p.mealEvents=[mealEvent('lunch','lunch'),mealEvent('dinner','dinner')];p.meals=[foodMeal('lunch','lunch',1),foodMeal('dinner','dinner',1)];p.resupplyPlan={version:1,events:[pickup()]};return p;};
-const water=()=>({startingLiters:1,countInPack:true,days:[],mode:'events',reserveLiters:0,
+const water=()=>({startingLiters:1,countInPack:true,reserveLiters:0,
  containers:[{id:'bottle',name:'Water bottle',capacityL:3,startingLiters:1,kind:'clean'}],events:[]});
 const fuel=()=>({mode:'supplies',version:1,countContentsInPack:true,reserveGrams:0,
  supplies:[{id:'can',name:'Fuel canister',fuelType:'isobutane-mix',containerType:'canister',startingGrams:100,capacityGrams:230,tareGrams:90,countContainerInPack:true}],
@@ -58761,15 +59309,6 @@ test('v134 untouched scheduling-only pickups do not credit food inventory',()=>{
  const p=foodPlan();p.resupplyPlan.events[0].foodInventoryLinked=false;
  const r=go(p);assert.equal(events(r,'food').find(e=>e.origin==='unified-line').fulfilled,0);
 });
-test('v134 legacy food resupplies remain day-start credits, not added again as unified',()=>{
- const p=basic();p.foods=[food({startingUnits:0})];p.resupplies=[{id:'old1',waypointId:'stop',foodId:'rice',units:5,fuelGrams:0}];
- const r=go(p,[{id:'stop',kind:'resupply',dayId:'day2'}]);const f=events(r,'food');
- assert.equal(f.length,1);assert.equal(f[0].dayId,'day2');assert.equal(f[0].balanceAfter,5);assert.equal(f[0].origin,'legacy-pickup');
-});
-test('v134 missing legacy waypoint is reported, not credited',()=>{
- const p=basic();p.foods=[food()];p.resupplies=[{id:'old',waypointId:'deleted',foodId:'rice',units:2,fuelGrams:0}];
- const r=go(p);assert.equal(events(r,'food').length,0);assert.ok(r.issues.some(x=>x.code==='orphaned-legacy-pickup'));
-});
 test('v134 normalizer preserves source IDs through day changes',()=>{
  const p=foodPlan();const original=go(p).events.find(x=>x.origin==='unified-line');
  p.resupplyPlan.events[0].dayId='day2';
@@ -58795,10 +59334,6 @@ test('v134 water treatment is not a second water addition',()=>{
  const p=basic();p.water={...water(),containers:[{id:'dirty',name:'Raw bottle',kind:'untreated',startingLiters:1,capacityL:2},{id:'clean',name:'Clean bottle',kind:'clean',startingLiters:0,capacityL:2}],events:[
  {id:'filter',dayId:'day1',position:1,kind:'treat',liters:1,containerId:'dirty',targetContainerId:'clean',treatmentMethod:'filter'}]};
  const r=go(p);assert.equal(events(r,'water')[0].delta,0);assert.equal(events(r,'water')[0].balanceAfter,1);
-});
-test('v134 legacy daily water is represented as separate refill and consumption',()=>{
- const p=basic();p.water={startingLiters:1,countInPack:true,days:[{dayId:'day1',usedLiters:1.5,refilledLiters:1}]};
- const r=go(p);assert.deepEqual(events(r,'water').map(e=>e.delta),[1,-1.5]);
 });
 test('v134 one unified water pickup is a single credited event with provenance',()=>{
  const p=foodPlan();p.water=water();p.resupplyPlan.events[0].foodInventoryLinked=false;p.resupplyPlan.events[0].waterInventoryLinked=true;
@@ -58906,6 +59441,7 @@ test('v134 source-reference metadata tells individual versus category balances a
  const r=go(p);assert.equal(events(r,'food')[0].balanceScope,'item');assert.equal(events(r,'water')[0].balanceScope,'category');
 });
 
+
 ```
 
 ### `tests/unified-forecast-explain-v136.test.mjs`
@@ -58924,7 +59460,7 @@ const food=(props={})=>({id:'oats',name:'Oats',gramsPerUnit:100,startingUnits:1,
 const meal=(id,slot,dayId='d1')=>({id,dayId,slot,label:'Meal',notes:'',audience:'person',serves:1,heated:false,requirements:['no-cook'],scenarioId:'default'});
 const ingredient=(id,slot,units=1,dayId='d1')=>({id:`ing-${id}`,eventId:id,dayId,slot,foodId:'oats',units});
 const pickup=(props={})=>({id:'resupply',dayId:'d1',name:'Hut pickup',status:'planned',order:3,notes:'',foodInventoryLinked:true,foodPosition:'after-lunch',lines:[{id:'line1',category:'food',foodId:'oats',description:'Oats',unit:'units',quantity:4}],...props});
-const water=(liters=1)=>({mode:'events',countInPack:true,startingLiters:0,reserveLiters:0,days:[],containers:[{id:'b',name:'Bottle',startingLiters:liters,capacityL:3,kind:'clean'}],events:[]});
+const water=(liters=1)=>({countInPack:true,startingLiters:0,reserveLiters:0,days:[],containers:[{id:'b',name:'Bottle',startingLiters:liters,capacityL:3,kind:'clean'}],events:[]});
 const fuel=()=>({version:1,mode:'supplies',reserveGrams:0,countContentsInPack:true,supplies:[{id:'fuel',name:'Mixed gas',fuelType:'isobutane-mix',containerType:'canister',startingGrams:100,capacityGrams:230,tareGrams:90,countContainerInPack:true}],days:D.map(dayId=>({dayId,gramsUsed:0})),events:[]});
 const other=()=>({version:1,supplies:[{id:'sun',name:'Sunscreen',category:'Sun protection',unit:'mL',startingQuantity:70,capacity:100,gramsPerUnit:1.2,tareGrams:25,countContentsInPack:true,countTareInPack:true}],events:[]});
 const inspect=(plan=emptyFoodPlan(),pack=PACK,route=[])=>{
@@ -58947,13 +59483,6 @@ test('v136 food ingredient explanation has stable source ID and measured formula
  const c=inspect(p).days[0].contributions.find(x=>x.sourceSystem==='meal-ingredient');
  assert.equal(c.itemId,'oats');assert.equal(c.itemName,'Oats');assert.equal(c.sourceId,'ing-lunch');
  assert.equal(c.knownDeltaGrams,-100);assert.match(c.calculation,/100 g/);
-});
-test('v136 opening weights differ from day start when morning pickup occurs',()=>{
- const p=emptyFoodPlan();p.foods=[food({startingUnits:0})];
- p.resupplies=[{id:'legacy',waypointId:'stop',foodId:'oats',units:2,fuelGrams:0}];
- const d=inspect(p,PACK,[{id:'stop',kind:'resupply',dayId:'d1'}]).days[0];
- assert.equal(d.knownOpeningGrams,0);assert.equal(d.openingToStartKnownGrams,230);
- assert.equal(d.netKnownDeltaGrams,230);assert.equal(d.startToEndKnownGrams,0);
 });
 test('v136 after-lunch pickup never rescues an earlier shortage',()=>{
  const p=emptyFoodPlan();p.foods=[food({startingUnits:0})];p.mealEvents=[meal('lunch','lunch')];
@@ -58978,12 +59507,6 @@ test('v136 food pickup retains original line, item, and pickup references',()=>{
 test('v136 food residual is zero when source matches all events',()=>{
  const p=emptyFoodPlan();p.foods=[food()];p.mealEvents=[meal('lunch','lunch')];p.meals=[ingredient('lunch','lunch')];
  const d=inspect(p).days[0];assert.equal(d.netKnownDeltaGrams,-100);assert.equal(d.unattributedKnownDeltaGrams,0);
-});
-test('v136 component starts use previous end, not day-start after arrivals',()=>{
- const p=emptyFoodPlan();p.foods=[food({startingUnits:0})];p.resupplies=[{id:'legacy',waypointId:'stop',foodId:'oats',units:2,fuelGrams:0}];
- const d=inspect(p,PACK,[{id:'stop',kind:'resupply',dayId:'d1'}]).days[0];
- assert.equal(d.components.find(c=>c.component==='food-contents').openingKnownGrams,0);
- assert.equal(d.components.find(c=>c.component==='food-contents').closingKnownGrams,200);
 });
 test('v136 multi-component pickup is not incorrectly assigned to food contents alone',()=>{
  const p=emptyFoodPlan();p.foods=[food({startingUnits:0})];p.resupplyPlan={version:1,events:[pickup()]};
@@ -59107,6 +59630,7 @@ test('v136 diagnostic IDs remain unique after repeated warnings',()=>{
  const ids=inspect(p).diagnostics.map(x=>x.id);assert.equal(new Set(ids).size,ids.length);
 });
 
+
 ```
 
 ### `tests/unified-forecast-scenarios-v138.test.mjs`
@@ -59129,7 +59653,7 @@ const meal=(id,dayId,slot='lunch')=>({id,dayId,slot,label:id,notes:'',audience:'
 const ingredient=(id,dayId,units=1)=>({id:`ing-${id}`,eventId:id,foodId:'pouch',dayId,slot:'lunch',units});
 const pickup=(p={})=>({id:'pick1',dayId:'day1',name:'Town pickup',status:'planned',order:2,notes:'',foodInventoryLinked:true,
  foodPosition:'after-lunch',waypointId:'town',lines:[{id:'food1',category:'food',foodId:'pouch',unit:'units',quantity:4,description:'Pouch'}],...p});
-const water=(liters=2)=>({startingLiters:liters,countInPack:true,days:[],mode:'events',reserveLiters:0,
+const water=(liters=2)=>({startingLiters:liters,countInPack:true,reserveLiters:0,
  containers:[{id:'bottle',name:'Bottle',kind:'clean',startingLiters:liters,capacityL:5}],events:[]});
 const fuel=(g=100)=>({version:1,mode:'supplies',reserveGrams:0,countContentsInPack:true,
  supplies:[{id:'can',name:'Canister',fuelType:'isobutane-mix',containerType:'canister',startingGrams:g,capacityGrams:230,tareGrams:90,countContainerInPack:true}],
@@ -59234,11 +59758,6 @@ test('v138 water event-mode consume volume scales and source refill remains unch
  assert.equal(r.plan.water.events[0].liters,1);assert.equal(r.plan.water.events[1].liters,1.5);
  assert.equal(p.water.events[1].liters,1);
 });
-test('v138 legacy manual daily water scales use but not refill',()=>{
- const p=emptyFoodPlan();p.water={startingLiters:1,countInPack:true,days:[{dayId:'day1',usedLiters:1,refilledLiters:2}]};
- const r=previewUnifiedScenario(p,demand('water',150),D);
- assert.equal(r.plan.water.days[0].usedLiters,1.5);assert.equal(r.plan.water.days[0].refilledLiters,2);
-});
 test('v138 water consumption above available reports source shortage',()=>{
  const p=emptyFoodPlan();p.water=water(1);p.water.events=[{id:'drink',dayId:'day1',position:1,kind:'consume',containerId:'bottle',liters:1}];
  const c=compare(p,demand('water',200));assert.equal(c.baselineKnownShortages,0);
@@ -59282,7 +59801,7 @@ test('v138 empty itinerary has no fabricated mass peak',()=>{
 });
 test('v138 known complete final mass differences use mass projectors, not new weight math',()=>{
  const p=emptyFoodPlan();p.foods=[food(3)];p.mealEvents=[meal('lunch','day1')];p.meals=[ingredient('lunch','day1')];
- p.water={startingLiters:0,countInPack:true,days:[]};
+ p.water=water(0);
  p.fuelPlan=fuel(0); // Fully measured zero fuel and explicit known daily usage
  const c=compare(p,demand('food',150));
  assert.equal(c.days[0].endDifferenceGrams,-50);
@@ -59357,6 +59876,7 @@ test('v138 saved Fuel scenario refuses contents above the measured canister capa
  const result=previewUnifiedScenario(p,s,D);assert.equal(result.valid,false);assert.equal(result.plan,p);
 });
 
+
 ```
 
 ### `tests/unified-mass-v135.test.mjs`
@@ -59374,7 +59894,7 @@ const food=(patch={})=>({id:'oat',name:'Oatmeal',gramsPerUnit:100,startingUnits:
 const meal=(id,slot,dayId='d1')=>({id,dayId,slot,label:'Food',notes:'',audience:'person',serves:1,heated:false,requirements:['no-cook'],scenarioId:'default'});
 const ingredient=(id,slot,units=1,dayId='d1')=>({id:'ing-'+id,eventId:id,dayId,slot,foodId:'oat',units});
 const pickup=(patch={})=>({id:'pickup',dayId:'d1',name:'Package',status:'planned',order:5,notes:'',foodInventoryLinked:true,foodPosition:'after-lunch',lines:[{id:'foodline',category:'food',description:'Oats',foodId:'oat',quantity:4,unit:'units'}],...patch});
-const water=(liters=1)=>({mode:'events',startingLiters:0,countInPack:true,days:[],reserveLiters:0,
+const water=(liters=1)=>({startingLiters:0,countInPack:true,days:[],reserveLiters:0,
  containers:[{id:'b',name:'Bottle',capacityL:3,startingLiters:liters,kind:'clean'}],events:[]});
 const fuel=()=>({mode:'supplies',version:1,countContentsInPack:true,reserveGrams:0,
  supplies:[{id:'f1',name:'Canister',fuelType:'isobutane-mix',containerType:'canister',startingGrams:100,capacityGrams:230,tareGrams:90,countContainerInPack:true}],
@@ -59509,13 +60029,6 @@ test('v135 packaging removal affects only separately counted packaging',()=>{
  assert.equal(r.days[0].end.components['other-packaging'],0);
  assert.equal(r.days[0].changes.find(c=>c.sourceId==='discard').knownDeltaGrams,-25);
 });
-test('v135 legacy builder consumption is a separate, source-labelled mass deduction',()=>{
- const p=basic();p.settings.otherDailyUseGrams=50;
- const r=go(p,pack(1000,120));assert.equal(r.initial.knownGrams,1120);
- assert.equal(r.days[0].end.components['builder-consumables'],70);
- assert.equal(r.days[2].end.components['builder-consumables'],0);
- assert.equal(r.days[0].changes.find(c=>c.source==='legacy-builder-consumables').knownDeltaGrams,-50);
-});
 test('v135 worn gear is excluded from carried weight and does not cover pack tare',()=>{
  const p=basic();p.fuelPlan=fuel();p.fuelPlan.supplies[0].linkedGearItemId='worn';
  const r=go(p,pack(0,0,[{id:'worn',name:'Clothes',quantity:1,weightClass:'worn',gramsEach:90,grams:90}]));
@@ -59556,16 +60069,6 @@ test('v135 invalid discard must not make a Builder-linked fuel tare reappear',()
  assert.equal(r.days[0].end.components['fuel-containers'],0);
  assert.equal(r.days[0].changes.find(x=>x.sourceId==='bad').knownDeltaGrams,0);
 });
-test('v135 legacy morning food pickup is counted at opening, not double-credited to initial stock',()=>{
- const p=basic();p.foods=[food({startingUnits:0})];
- p.resupplies=[{id:'legacy',waypointId:'stop',foodId:'oat',units:2,fuelGrams:0}];
- const r=go(p,pack(),[{id:'stop',kind:'resupply',dayId:'d1'}]);
- assert.equal(r.initial.knownGrams,0);
- assert.equal(r.days[0].start.knownGrams,230);
- assert.equal(r.days[0].end.knownGrams,230);
- assert.equal(r.days[0].changes.find(x=>x.source==='legacy-pickup').knownDeltaGrams,230);
- assert.equal(r.days[0].unattributedKnownDeltaGrams,0);
-});
 test('v135 deferred fuel supply at day start is included only when available',()=>{
  const p=basic();p.fuelPlan=fuel();p.fuelPlan.supplies[0].availableDayId='d2';
  const r=go(p);
@@ -59579,6 +60082,7 @@ test('v135 participants are referenced rather than multiplying total inventory m
  const r=go(p);
  assert.equal(r.initial.knownGrams,109);assert.equal(r.days[0].end.knownGrams,109);
 });
+
 
 ```
 
@@ -59599,7 +60103,7 @@ const food=(p={})=>({id:'oats',name:'Oat pouches',gramsPerUnit:100,startingUnits
 const meal=(id,slot,dayId='day1')=>({id,dayId,slot,label:'Meal',notes:'',audience:'person',serves:1,heated:false,requirements:['no-cook'],scenarioId:'default'});
 const ingredient=(id,slot,units=1,dayId='day1')=>({id:`ing-${id}`,eventId:id,dayId,slot,foodId:'oats',units});
 const pickup=(p={})=>({id:'pickup',dayId:'day1',name:'Town resupply',status:'planned',order:3,notes:'',foodInventoryLinked:true,foodPosition:'after-lunch',waypointId:'town',lines:[{id:'line1',category:'food',foodId:'oats',description:'Oat pouches',unit:'units',quantity:4}],...p});
-const water=(liters=1)=>({mode:'events',countInPack:true,startingLiters:0,reserveLiters:0,days:[],containers:[{id:'water',name:'Water bottle',startingLiters:liters,capacityL:3,kind:'clean'}],events:[]});
+const water=(liters=1)=>({countInPack:true,startingLiters:0,reserveLiters:0,days:[],containers:[{id:'water',name:'Water bottle',startingLiters:liters,capacityL:3,kind:'clean'}],events:[]});
 const fuel=()=>({version:1,mode:'supplies',reserveGrams:0,countContentsInPack:true,supplies:[{id:'canister',name:'Gas canister',fuelType:'isobutane-mix',containerType:'canister',startingGrams:100,capacityGrams:230,tareGrams:90,countContainerInPack:true}],days:D.map(dayId=>({dayId,gramsUsed:0})),events:[]});
 const other=()=>({version:1,supplies:[{id:'sun',name:'Sunscreen',category:'Sun protection',unit:'mL',startingQuantity:70,capacity:100,gramsPerUnit:1.2,tareGrams:25,countContentsInPack:true,countTareInPack:true}],events:[]});
 const route=[{id:'town',name:'Town store',kind:'resupply',dayId:'day1'}];
@@ -59721,14 +60225,6 @@ test('v137 source events preserve inventory balance scope without independent cr
  const e=visual(p).chart.days[0].events.find(x=>x.sourceId==='drink');
  assert.equal(e.inventoryDelta,-0.5);assert.equal(e.balanceAfter,0.5);
 });
-test('v137 mass-only legacy Builder changes remain visible as source-linked adjustments',()=>{
- const p=emptyFoodPlan();p.settings.otherDailyUseGrams=10;
- const pack={baseGrams:0,consumableGrams:100,lines:[]};
- const mass=projectUnifiedCarriedMass(p,D,route,pack),timeline=normalizeConsumablesTimeline(p,D,route);
- const explanation=explainUnifiedForecast(p,mass,timeline);
- const d=createUnifiedVisualAnalysis(mass,explanation,timeline,route).days[0];
- assert.ok(d.events.some(e=>e.sourceSystem==='legacy-builder' || /legacy/i.test(e.label)));
-});
 test('v137 participants are not given invented total pack weights',()=>{
  const p=emptyFoodPlan();p.water=water();p.water.events=[{id:'drink',dayId:'day1',position:1,kind:'consume',containerId:'water',liters:0.25,participantId:'hiker-1'}];
  const d=visual(p).chart.days[0];assert.equal(d.participantChanges.length,1);
@@ -59751,6 +60247,7 @@ test('v137 chart remains usable without any itinerary days',()=>{
  const result=createUnifiedVisualAnalysis(m,e,t,[]);
  assert.equal(result.days.length,0);assert.equal(result.maxKnownGrams,1);
 });
+
 
 ```
 
@@ -59807,7 +60304,7 @@ import { exportWaterPlanCsv,printableTripHtml } from '../lib/trip-resources-expo
 import { emptyFoodPlan } from '../lib/food-plan.ts';
 const data=()=>{
  const foodPlan=emptyFoodPlan();
- foodPlan.water={startingLiters:1,countInPack:true,days:[],mode:'events',reserveLiters:0,
+ foodPlan.water={startingLiters:1,countInPack:true,reserveLiters:0,
    containers:[{id:'c',name:'Bottle <script>',kind:'clean',startingLiters:1,capacityL:2}],
    events:[{id:'e1',dayId:'d1',position:1,kind:'consume',purpose:'cooking',liters:0.25,containerId:'c',
      waypointId:'s1',note:'=HYPERLINK("http://malicious.example") <img onerror="bad">'}]};
@@ -59834,11 +60331,6 @@ test('printable water plan needs private flag and enabled resources, with escape
  assert.doesNotMatch(privateHtml,/<img onerror=|<script>/);
  assert.doesNotMatch(printableTripHtml(payload,true,{resources:false}),/Personal water plan/);
 });
-test('legacy water CSV and print succeed when there are no event containers',()=>{
- const payload=data();payload.foodPlan.water={startingLiters:2,countInPack:true,days:[{dayId:'d1',usedLiters:1,refilledLiters:0}]};
- assert.match(exportWaterPlanCsv(payload,true),/1/);
- assert.match(printableTripHtml(payload,true),/Personal water plan/);
-});
 
 ```
 
@@ -59848,37 +60340,15 @@ test('legacy water CSV and print succeed when there are no event containers',()=
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {
-  validateWaterPlan, readWaterPlan, convertLegacyWaterPlan, projectWaterPlan,
+  validateWaterPlan, readWaterPlan, projectWaterPlan,
 } from '../lib/water-system.ts';
 
 const days=['d1','d2','d3'];
 const route=[{id:'stream',kind:'water',dayId:'d2'}];
 const container=(id,kind,capacityL,startingLiters=0)=>({id,name:id,kind,capacityL,startingLiters});
-const water=()=>({startingLiters:2,countInPack:true,days:[],mode:'events',reserveLiters:0.5,
+const water=()=>({startingLiters:2,countInPack:true,reserveLiters:0.5,
   containers:[container('bottle','clean',3,2),container('dirty','untreated',2,0)],events:[]});
 const ev=(id,dayId,position,kind,liters,containerId,extra={})=>({id,dayId,position,kind,liters,containerId,...extra});
-
-test('legacy daily water data survives round trip without event fields',()=>{
-  const old={startingLiters:2,countInPack:true,days:[{dayId:'d1',usedLiters:1,refilledLiters:0.5}]};
-  assert.deepEqual(validateWaterPlan(old,days),old);
-  assert.deepEqual(readWaterPlan(old),old);
-  assert.deepEqual(projectWaterPlan(old,days).days[0],{
-    dayId:'d1',startLiters:2.5,endLiters:1.5,cleanEndLiters:1.5,untreatedEndLiters:0,
-    usedLiters:1,refilledLiters:0.5,treatedLiters:0,discardedLiters:0,shortfallLiters:0,
-    overflowLiters:0,reserveGapLiters:0,warnings:[],
-  });
-});
-test('conversion is explicit, deterministic, preserves quantities and does not invent confirmed source safety',()=>{
-  const old={startingLiters:2,countInPack:false,days:[{dayId:'d1',usedLiters:1,refilledLiters:1}]};
-  let i=0;const converted=convertLegacyWaterPlan(old,days,()=>`id${++i}`);
-  assert.equal(converted.mode,'events');assert.equal(converted.countInPack,false);
-  assert.equal(converted.events.length,2);
-  assert.equal(converted.events[0].sourceQuality,'unknown');
-  assert.equal(converted.events[0].position,10);
-  assert.equal(converted.events[1].position,20);
-  assert.equal(projectWaterPlan(converted,days).days[0].endLiters,2);
-  assert.deepEqual(validateWaterPlan(converted,days),converted);
-});
 test('chronological refill, treatment, consumption, transfer and discard track clean and untreated separately',()=>{
   const plan=water();
   plan.events=[
@@ -59945,12 +60415,6 @@ test('strict model rejects duplicate IDs, overfull starts, unknown fields, parti
   assert.equal(validateWaterPlan(p,days,[],['missing']).events[0].participantId,'missing');
   p.events[0].script='bad';assert.throws(()=>validateWaterPlan(p,days,[],['missing']),/Invalid water event/);
 });
-test('corrupted event plans degrade safely to legacy totals on read',()=>{
-  const p=water();p.containers[0].capacityL=-100;
-  const read=readWaterPlan(p);
-  assert.equal(read.mode,undefined);
-  assert.equal(read.startingLiters,2);
-});
 
 test('unavailable and seasonal route sources trigger warnings, even when linked to event',()=>{
   const p=water();p.events=[ev('x','d2',1,'refill',1,'dirty',{sourceQuality:'untreated',waypointId:'stream'})];
@@ -59978,6 +60442,7 @@ test('integration links advanced water to private plan, carried mass, trip day e
   assert.ok(planner.includes('materializeResupplyLedgers'), 'private inventory projects linked resupply');
 });
 
+
 ```
 
 ### `tests/water-system-v115.test.mjs`
@@ -59991,7 +60456,7 @@ import { readFileSync } from 'node:fs';
 
 const days=['d1','d2'];
 const c=(id,kind,capacityL,startingLiters=0)=>({id,name:id,kind,capacityL,startingLiters});
-const make=()=>({startingLiters:1,countInPack:true,days:[],mode:'events',reserveLiters:.5,
+const make=()=>({startingLiters:1,countInPack:true,reserveLiters:.5,
   containers:[c('clean','clean',3,1),c('raw','untreated',3,0)],events:[]});
 const event=(id,dayId,position,kind,liters,containerId,extra={})=>({id,dayId,position,kind,liters,containerId,...extra});
 
@@ -60074,8 +60539,11 @@ test('v115 route and UI present scheduled refills separately from confirmed pote
   assert.ok(water.includes('estimateWaterDemand'));
   assert.ok(water.includes('treatmentMethod'));
   assert.ok(water.includes('moveEvent'));
-  assert.ok(water.includes('Consumed') || water.includes('Consumption attribution'));
+  // v143 moved participant attribution out of Plan and into Forecast.
+  const forecast=src('components/builder/WaterForecastSection.tsx');
+  assert.ok(forecast.includes('Consumption by participant'));
 });
+
 
 ```
 
@@ -60088,7 +60556,7 @@ import { validateWaterPlan, projectWaterPlan, readWaterPlan } from '../lib/water
 import { analyzeScheduledWaterRoute } from '../lib/water-route-plan.ts';
 import { readFileSync } from 'node:fs';
 const days=['d1','d2'];
-const blank=()=>({startingLiters:1,countInPack:true,days:[],mode:'events',reserveLiters:.5,
+const blank=()=>({startingLiters:1,countInPack:true,reserveLiters:.5,
   containers:[{id:'clean',name:'Clean bottle',kind:'clean',capacityL:3,startingLiters:1},
     {id:'dirty',name:'Dirty bottle',kind:'untreated',capacityL:3,startingLiters:0}],events:[]});
 const event=(id,dayId,position,kind,liters,containerId,extras={})=>({id,dayId,position,kind,liters,containerId,...extras});
@@ -60190,9 +60658,10 @@ test('v116 UI wiring keeps previous water and food integration in place',()=>{
   assert.ok(water.includes('treatmentSupplyId'));
   assert.ok(route.includes('analyzeScheduledWaterRoute'));
   assert.ok(route.includes('Scheduled refill route assessment'));
-  assert.ok(planner.includes('tripDayIds={days.map'));
+  assert.ok(planner.includes('tripDayIds={dayIds}'));
   assert.ok(planner.includes('participantCount='));
 });
+
 
 ```
 
@@ -60206,7 +60675,7 @@ import {validateWaterPlan,projectWaterPlan,readWaterPlan} from '../lib/water-sys
 import {analyzeScheduledWaterRoute} from '../lib/water-route-plan.ts';
 import {adviseCleanContainerFill,simulateMissedRefill,reviewTreatmentGear,scenarioScheduledEvents} from '../lib/water-advisory.ts';
 const days=['d1','d2'];
-const mk=()=>({startingLiters:1,countInPack:true,days:[],mode:'events',reserveLiters:.5,
+const mk=()=>({startingLiters:1,countInPack:true,reserveLiters:.5,
  containers:[{id:'a',name:'Clean bottle',kind:'clean',capacityL:3,startingLiters:1},
  {id:'b',name:'Clean pouch',kind:'clean',capacityL:2,startingLiters:0},
  {id:'raw',name:'Dirty bag',kind:'untreated',capacityL:3,startingLiters:0}],events:[]});
@@ -60323,6 +60792,7 @@ test('v117 UI includes filter editing and read-only scenario controls',()=>{
  assert.match(route,/simulateMissedRefill/);
 });
 
+
 ```
 
 ### `tests/water-system-v118.test.mjs`
@@ -60338,7 +60808,7 @@ import {validateFoodPlan,emptyFoodPlan,readFoodPlan} from '../lib/food-plan.ts';
 
 const route=[{id:'a',name:'Start',kind:'trailhead',dayId:'d1'},{id:'b',name:'Creek',kind:'water',dayId:'d1'},
  {id:'c',name:'Camp',kind:'camp',dayId:'d1'},{id:'d',name:'Morning',kind:'camp',dayId:'d2'}];
-const mk=()=>({startingLiters:2,countInPack:true,days:[],mode:'events',reserveLiters:0,
+const mk=()=>({startingLiters:2,countInPack:true,reserveLiters:0,
  containers:[{id:'bottle',name:'Bottle',capacityL:5,startingLiters:2,kind:'clean'}],events:[]});
 const ev=(id,position,waypointId,kind='consume')=>({id,dayId:'d1',position,waypointId,kind,liters:0.5,containerId:'bottle',
  ...(kind==='refill'?{sourceQuality:'verified-potable'}:{purpose:'cooking'})});
@@ -60432,6 +60902,75 @@ test('meal-water scheduling refuses unknown storage and never creates a refill',
  const {scheduleUnallocatedMealWater}=await import('../lib/water-meals.ts');
  const f=food();f.water=mk();f.water.containers[0].kind='untreated';
  assert.throws(()=>scheduleUnallocatedMealWater(f,projectWaterPlan(f.water,['d1']),['d1'],()=>''),/clean-water/);
+});
+
+
+```
+
+### `tests/water-v143-layout.test.mjs`
+
+```typescript
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { readFile } from 'node:fs/promises';
+import { projectWaterPlan } from '../lib/water-system.ts';
+import { estimateWaterDemand } from '../lib/water-demand.ts';
+import { auditWaterItinerary, alignWaterEventsToItinerary } from '../lib/water-itinerary.ts';
+
+const read=async file=>readFile(new URL(`../components/builder/${file}`,import.meta.url),'utf8');
+
+test('v143 Water has four distinct plan groups, not nine loose panels',async()=>{
+  const ui=await read('WaterSystemSection.tsx');
+  for(const name of ['Overview','Carrying &amp; treatment','Water requirements','Water schedule'])
+    assert.ok(ui.includes(name),`Missing ${name}`);
+  for(const name of ['Daily water balance','Consumption attribution','Align linked event order'])
+    assert.ok(!ui.includes(name),`Old panel still in Water editor: ${name}`);
+  assert.ok(ui.includes('Treatment equipment'));
+  assert.ok(ui.includes('Additional event types'));
+  assert.ok(ui.includes('if(kind==="consume"&&!clean)return'));
+  assert.ok(ui.includes('disabled={!displayDay||!containers.some(c=>c.kind==="clean")}'));
+  assert.ok(ui.includes('Scheduled water events on selected day'));
+});
+
+test('v143 daily balances and attribution appear in Forecast, not duplicated in Plan',async()=>{
+  const planner=await read('FoodConsumablesPlanner.tsx');
+  const result=await read('WaterForecastSection.tsx');
+  assert.ok(planner.includes('WaterForecastSection water={unified.water}'));
+  assert.ok(planner.includes('WaterPlanningSection buildId={trip.id}'));
+  assert.ok(planner.indexOf('<WaterForecastSection')>planner.indexOf('Consumption forecast'));
+  assert.ok(result.includes('Daily water balance'));
+  assert.ok(result.includes('Consumption by participant'));
+  assert.ok(!planner.includes('Route carry estimates'));
+});
+
+test('v143 Water Schedule offers mapped stop refill shortcuts and automatic ordering',async()=>{
+  const ui=await read('WaterSystemSection.tsx');
+  assert.ok(ui.includes('Plan refill'));
+  assert.ok(ui.includes('stop.resource?.refillConfirmed'));
+  assert.ok(ui.includes('onChange(alignWaterEventsToItinerary(plan,dayIds,points))'));
+  assert.ok(ui.includes('const commit=(next:WaterPlan)=>onChange(alignWaterEventsToItinerary(next,dayIds,points))'));
+  assert.ok(!ui.includes('Align linked event order ('));
+});
+
+test('water event projection and water demand estimation remain separate and do not claim zero demand for missing route duration',()=>{
+  const plan={startingLiters:1,countInPack:true,reserveLiters:0,containers:[{id:'b',name:'Bottle',kind:'clean',capacityL:2,startingLiters:1}],events:[]};
+  const projected=projectWaterPlan(plan,['d1','d2']);
+  const estimated=estimateWaterDemand([{id:'d1',durationMinutes:null},{id:'d2',durationMinutes:120}],plan,projected,2,0.6);
+  assert.equal(projected.totalShortfallLiters,0);
+  assert.equal(estimated.unknownDays,1);
+  assert.equal(estimated.days[0].estimatedLiters,null);
+  assert.equal(estimated.days[1].estimatedLiters,2.4);
+});
+
+test('automatic itinerary alignment reorders only mapped slots; reapplication is idempotent',()=>{
+  const route=[{id:'a',name:'Start',dayId:'d1',kind:'trailhead'},{id:'b',name:'Creek',dayId:'d1',kind:'water'}];
+  const mk=(id,position,waypointId)=>({id,dayId:'d1',position,kind:'consume',liters:.1,containerId:'bottle',...(waypointId?{waypointId}:{})});
+  const plan={startingLiters:1,countInPack:true,reserveLiters:0,containers:[{id:'bottle',name:'Bottle',kind:'clean',capacityL:2,startingLiters:1}],events:[mk('b',10,'b'),mk('unmapped',20),mk('a',30,'a')]};
+  assert.ok(auditWaterItinerary(plan,['d1'],route).reorderedCount>0);
+  const aligned=alignWaterEventsToItinerary(plan,['d1'],route);
+  assert.deepEqual([...aligned.events].sort((a,b)=>a.position-b.position).map(event=>event.id),['a','unmapped','b']);
+  assert.equal(auditWaterItinerary(aligned,['d1'],route).reorderedCount,0);
+  assert.strictEqual(alignWaterEventsToItinerary(aligned,['d1'],route),aligned);
 });
 
 ```

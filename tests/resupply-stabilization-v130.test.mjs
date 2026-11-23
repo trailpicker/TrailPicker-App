@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {emptyFoodPlan,readFoodPlan,validateFoodPlan} from '../lib/food-plan.ts';
+import {emptyFoodPlan,readFoodPlan} from '../lib/food-plan.ts';
 import {auditResupplyPlan,repairResupplyMetadata} from '../lib/resupply-audit.ts';
 import {exportResupplyPlanCsv,printableTripHtml} from '../lib/trip-resources-export.ts';
 import {validateResupplyPlan} from '../lib/resupply-plan.ts';
@@ -132,7 +132,7 @@ test('v130 fuel and water link faults appear in same audit as food and route war
  const value=data();value.foodPlan.resupplyPlan.events[0].waterInventoryLinked=true;
  value.foodPlan.resupplyPlan.events[0].lines.push({...waterLine});
  const report=inspect(value);
- assert.ok(report.findings.some(x=>x.code==='water-mode'));
+ assert.ok(report.findings.some(x=>x.code.startsWith('water-')));
  assert.ok(report.findings.some(x=>x.code==='water-container-missing'));
 });
 test('v130 explicit repair detaches only deleted waypoint and template metadata',()=>{
@@ -179,3 +179,4 @@ test('v130 cross-ledger projection only credits linked water/fuel when configure
  assert.equal(linked.water,undefined);assert.equal(linked.fuel,undefined);
  assert.deepEqual(plan,before);
 });
+

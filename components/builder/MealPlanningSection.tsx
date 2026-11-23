@@ -1,19 +1,12 @@
 'use client';
 
 import {useEffect,useMemo,useRef,useState,type DragEvent} from 'react';
-import {AlertTriangle,ChevronDown,Copy,Flame,Plus,Save,Trash2,RefreshCw,GripVertical,Library,CheckCircle2,ArrowRightLeft,UtensilsCrossed} from 'lucide-react';
+import { AlertTriangle, ChevronDown, Copy, Flame, Plus, Save, Trash2, RefreshCw, GripVertical, Library, ArrowRightLeft } from 'lucide-react';
 import {
  DEFAULT_MEAL_SCENARIO,MEAL_REQUIREMENTS,MEAL_SLOTS,mealScenarioId,scheduledMeals,
  type FoodPlan,type MealEvent,type MealSlot,type PlannedMeal,type MealRequirement,
 } from '@/lib/food-plan';
-import {
- addMealEvent,addMealIngredient,applyMealRecipe,copyMealEvents,deleteMealEvent,duplicateScenario,
- emptyMealLibrary,mealBalances,mealShortages,mealSlotTitle,moveMealEvent,prepWarnings,recipeFromEvent,
- addMealParticipant,renameMealParticipant,removeMealParticipant,mealServingCount,effectiveMealQuantity,
- configureMealRepeat,removeMealRepeat,detachRepeatedMeal,syncMealRepeatRules,suggestMealWindow,compareMealScenarios,
- removeScenario,repeatMealEveryDay,r3,updateMealEvent,validateMealLibrary,
- type MealLibrary,type MealRecipe,type RepeatOptions,
-} from '@/lib/meal-planning';
+import { addMealEvent, addMealIngredient, applyMealRecipe, copyMealEvents, deleteMealEvent, duplicateScenario, emptyMealLibrary, mealBalances, mealShortages, mealSlotTitle, moveMealEvent, prepWarnings, recipeFromEvent, addMealParticipant, renameMealParticipant, removeMealParticipant, mealServingCount, effectiveMealQuantity, configureMealRepeat, removeMealRepeat, detachRepeatedMeal, syncMealRepeatRules, suggestMealWindow, compareMealScenarios, removeScenario, r3, updateMealEvent, validateMealLibrary, type MealLibrary, type MealRecipe, type RepeatOptions } from '@/lib/meal-planning';
 import {foodQuantityLabel} from '@/lib/food-inventory';
 import {getRemoteMealLibrary,putRemoteMealLibrary} from '@/lib/meal-template-actions';
 import {MEAL_TEMPLATE_IMPORT,MEAL_TEMPLATE_EXPORT_REQUEST,MEAL_TEMPLATE_PENDING_PREFIX,type MealTemplateImportRequest,type MealTemplateExportRequest} from '@/lib/meal-template-toolbar-events';
@@ -58,6 +51,7 @@ export default function MealPlanningSection({buildId,plan,onChange,days,route,ge
  const [repeatDraft,setRepeatDraft]=useState<RepeatOptions|null>(null);
  const pendingImport=useRef<MealTemplateImportRequest|null>(null);
  const mutations=useRef(0);
+ const importRecipesRef=useRef<(request:MealTemplateImportRequest)=>void>(()=>{});
  const sorted=useMemo(()=>[...days].sort((a,b)=>+new Date(a.date)-+new Date(b.date)),[days]);
  const selected=useMemo(()=>scheduledMeals(plan,scenario),[plan,scenario]);
  const activeEvents=useMemo(()=>(plan.mealEvents??[]).filter(e=>e.scenarioId===scenario),[plan.mealEvents,scenario]);
@@ -76,7 +70,7 @@ export default function MealPlanningSection({buildId,plan,onChange,days,route,ge
  useEffect(()=>{
   let alive=true;let local=emptyMealLibrary();
   try{const json=localStorage.getItem(LOCAL_KEY);if(json)local=validateMealLibrary(JSON.parse(json));}
-  catch{if(alive)setNotice('Could not read browser meal templates. Import a JSON backup if you have one.');}
+  catch{queueMicrotask(()=>{if(alive)setNotice('Could not read browser meal templates. Import a JSON backup if you have one.');});}
   void getRemoteMealLibrary().then(remote=>{
    if(!alive)return;
    if(remote){setMealLibrary(remote.library);setLibraryRevision(remote.revision);setLibraryMode('account');}
@@ -90,7 +84,7 @@ export default function MealPlanningSection({buildId,plan,onChange,days,route,ge
  useEffect(()=>{
   if(libraryMode==='loading'||libraryMode==='account')return;
   try{localStorage.setItem(LOCAL_KEY,JSON.stringify(mealLibrary));}
-  catch{setNotice('Could not save templates in this browser. Export a backup.');}
+  catch{queueMicrotask(()=>setNotice('Could not save templates in this browser. Export a backup.'));}
  },[mealLibrary,libraryMode]);
  const commit=(next:FoodPlan,message?:string)=>{onChange(syncMealRepeatRules(next,sorted,newId));if(message)setNotice(message);else setNotice('');};
  // New trip days are included automatically by repeat patterns marked "through trip end".
@@ -98,7 +92,7 @@ export default function MealPlanningSection({buildId,plan,onChange,days,route,ge
   if(!plan.mealRepeats?.length)return;
   try{const updated=syncMealRepeatRules(plan,sorted,newId);
    if(JSON.stringify(updated.mealEvents)!==JSON.stringify(plan.mealEvents)||JSON.stringify(updated.meals)!==JSON.stringify(plan.meals))onChange(updated);
-  }catch(e){setNotice(e instanceof Error?e.message:'Unable to synchronize repeating meals.');}
+  }catch(e){const message=e instanceof Error?e.message:'Unable to synchronize repeating meals.';queueMicrotask(()=>setNotice(message));}
  },[plan,sorted,onChange]);
  const handle=(fn:()=>void)=>{try{fn();}catch(e){setNotice(e instanceof Error?e.message:'Could not update meal plan.');}};
  const changeLibrary=(next:MealLibrary)=>handle(()=>{
@@ -175,12 +169,13 @@ export default function MealPlanningSection({buildId,plan,onChange,days,route,ge
    setNotice(`${added} meal ${added===1?'template':'templates'} imported. Existing matching IDs were preserved.${libraryMode==='account'?' Save templates to sync your account library.':''}`);
   }catch(e){setNotice(e instanceof Error?e.message:'Meal template import failed.');}
  };
+ useEffect(()=>{importRecipesRef.current=importRecipes;});
  useEffect(()=>{
   const receiveImport=(event:Event)=>{
    const request=(event as CustomEvent<MealTemplateImportRequest>).detail;
    if(!request||typeof request.text!=='string'||typeof request.fileName!=='string')return;
    if(libraryMode==='loading'){pendingImport.current=request;return;}
-   importRecipes(request);
+   importRecipesRef.current(request);
   };
   const receiveExport=(event:Event)=>{
    const request=(event as CustomEvent<MealTemplateExportRequest>).detail;
@@ -235,10 +230,6 @@ export default function MealPlanningSection({buildId,plan,onChange,days,route,ge
  const drop=(event:DragEvent<HTMLButtonElement>,target:string)=>{
   event.preventDefault();const id=event.dataTransfer.getData('text/trailpicker-meal');
   if(id&&activeEvents.some(e=>e.id===id))move(id,target);
- };
- const totalsFor=(s:string)=>{
-  const rows=mealBalances(plan,s),sch=rows.reduce((a,b)=>a+b.scheduled,0),short=rows.reduce((a,b)=>a+b.shortfall,0);
-  return {scheduled:r3(sch),short:r3(short),ingredients:scheduledMeals(plan,s).length};
  };
 
  return <section id="meal-planning" className="min-w-0 space-y-3" aria-labelledby="manual-meals-heading">
@@ -442,5 +433,6 @@ export default function MealPlanningSection({buildId,plan,onChange,days,route,ge
   <p className="text-xs text-gray-500">Shared meals can use total or per-person quantities. Only the selected menu allocates Food Inventory and affects carried weight. Resupplies are available from the beginning of their assigned day, not at an exact stop time.</p>
  </section>;
 }
+
 
 

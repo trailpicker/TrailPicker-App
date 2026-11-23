@@ -2,7 +2,6 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {emptyFoodPlan,validateFoodPlan,readFoodPlan,projectFoodPlan} from '../lib/food-plan.ts';
 import {foodInventoryBalances,removeFoodsAndReferences,convertFoodMeasurement} from '../lib/food-inventory.ts';
-import {linkedFoodArrivals,foodPickupQuantity,linkedFoodConflicts} from '../lib/resupply-food.ts';
 import {resupplyPlanIssues,validateResupplyPlan,moveResupplyEvent} from '../lib/resupply-plan.ts';
 const days=['d1','d2','d3'];
 const stops=[{id:'town',dayId:'d3',kind:'resupply'},{id:'camp',dayId:'d3',kind:'camp'}];
@@ -158,4 +157,5 @@ test('uncertainty from unknown food receipts follows later itinerary days',()=>{
  assert.equal(r.days[2].foodResupplyUncertain,true);
  assert.equal(foodInventoryBalances(p)[0].supplyUncertain,true);
 });
+
 

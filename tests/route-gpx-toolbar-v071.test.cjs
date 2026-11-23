@@ -30,7 +30,7 @@ test('Route Workspace handles toolbar GPX requests including live draft export',
   assert.match(route, /window\.addEventListener\(GPX_TOOLBAR_EXPORT, exportRequested\)/);
   assert.match(route, /window\.addEventListener\(GPX_TOOLBAR_PING, ready\)/);
   assert.match(route, /window\.dispatchEvent\(new CustomEvent\(GPX_TOOLBAR_READY/);
-  assert.match(route, /const accepted = replaceFromGpx\(detail\.points\)/);
+  assert.match(route, /const accepted = replaceFromGpxRef\.current\(detail\.points\)/);
   assert.match(route, /if \(readOnly \|\| pending \|\| routing \|\| snappingCount > 0 \|\| outdated\) return false/);
   assert.match(route, /exportGpx\(points, buildName\)/);
   assert.match(route, /detail\.respond\(true\)/);
@@ -43,3 +43,4 @@ test('modified TSX files parse',()=>{
     assert.deepEqual((result.diagnostics||[]).map(d=>ts.flattenDiagnosticMessageText(d.messageText,' ')),[],file);
   }
 });
+

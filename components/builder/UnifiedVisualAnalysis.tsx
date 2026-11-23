@@ -8,7 +8,7 @@ import type {Waypoint} from '@/lib/trip-planner';
 import {normalizeConsumablesTimeline,type UnifiedCategory} from '@/lib/unified-consumables';
 import {projectUnifiedCarriedMass} from '@/lib/unified-consumables-mass';
 import {explainUnifiedForecast} from '@/lib/unified-forecast-explain';
-import {createUnifiedVisualAnalysis,VISUAL_MASS_GROUPS,type VisualEvent,type VisualMassGroup} from '@/lib/unified-visual-analysis';
+import { createUnifiedVisualAnalysis, type VisualMassGroup } from '@/lib/unified-visual-analysis';
 import {weightText} from '@/lib/user-preferences';
 import {useDisplayPreferences} from '@/components/settings/DisplayPreferencesProvider';
 
@@ -125,7 +125,7 @@ export default function UnifiedVisualAnalysis({plan,days,route,pack}:{plan:FoodP
             </div>
           </div>
           {day!.participantChanges.length>0&&<details className="rounded-lg border border-gray-200 p-3"><summary className="flex cursor-pointer items-center gap-2 text-xs font-semibold"><Users className="h-4 w-4"/> Participant-linked changes</summary>
-            <p className="mt-2 text-xs text-gray-600">Changes from events explicitly assigned to participants. This is not a participant's total pack weight; shared and unassigned stock is omitted.</p>
+            <p className="mt-2 text-xs text-gray-600">Changes from events explicitly assigned to participants. This is not a participant&apos;s total pack weight; shared and unassigned stock is omitted.</p>
             {day!.participantChanges.map(p=><div key={p.participantId} className="mt-2 flex justify-between gap-2 text-xs"><span className="truncate">{plan.mealParticipants?.find(x=>x.id===p.participantId)?.name??p.participantId} ({p.count} events)</span><strong className="tabular-nums">{signed(p.grams,format)}</strong></div>)}
           </details>}
           {day!.diagnostics.some(d=>d.severity==='blocking')&&<p className="flex items-start gap-2 rounded-lg bg-red-50 p-3 text-xs text-red-900"><AlertTriangle className="mt-0.5 h-4 w-4 shrink-0"/>{day!.diagnostics.filter(d=>d.severity==='blocking').length} source-linked shortage notice(s). Select the event below for its recorded request and fulfillment.</p>}
@@ -178,3 +178,4 @@ export default function UnifiedVisualAnalysis({plan,days,route,pack}:{plan:FoodP
     </div>}
   </section>;
 }
+

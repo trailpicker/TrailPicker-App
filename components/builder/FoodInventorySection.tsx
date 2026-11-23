@@ -1,10 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useRef, useState } from "react";
-import {
-  AlertTriangle, Check, ChevronDown, Copy, Download, FileUp, Library, Minus,
-  Package, Plus, RotateCcw, Search, SlidersHorizontal, Trash2, X, CloudUpload, ArchiveRestore, ShieldAlert, Settings2, Info,
-} from "lucide-react";
+import { AlertTriangle, ChevronDown, Copy, Download, FileUp, Library, Minus, Package, Plus, RotateCcw, Search, SlidersHorizontal, Trash2, X, CloudUpload, ArchiveRestore, ShieldAlert, Settings2, Info } from "lucide-react";
 import {
   FOOD_CATEGORIES, FOOD_UNIT_TYPES, type FoodCategory, type FoodForecast,
   type FoodItem, type FoodPlan, type FoodUnitType, type FoodPackagingDisposal,
@@ -13,12 +10,7 @@ import {
   applyFoodBatch, archiveFoods, restoreArchivedFood, convertFoodMeasurement, foodInventoryBalances, foodQuantityLabel, FOOD_CATEGORY_LABELS,
   FOOD_UNIT_LABELS, FOOD_UNIT_OPTION_LABELS, normalizeFoodName,
 } from "@/lib/food-inventory";
-import {
-  emptyFoodLibrary, parseFoodInventoryCSV, applyFoodImport, templateKeyForImport,
-  FOOD_LIBRARY_KEY, foodFromTemplate, mergeFoodTemplates, parseBulkFoodLines,
-  readFoodInventoryJSON, readFoodLibraryJSON,
-  type FoodBundle, type FoodLibrary, type FoodTemplate, type ImportConflictStrategy,
-} from "@/lib/food-library";
+import { emptyFoodLibrary, parseFoodInventoryCSV, applyFoodImport, templateKeyForImport, FOOD_LIBRARY_KEY, mergeFoodTemplates, parseBulkFoodLines, readFoodInventoryJSON, readFoodLibraryJSON, type FoodBundle, type FoodLibrary, type FoodTemplate, type ImportConflictStrategy } from "@/lib/food-library";
 import { getRemoteFoodLibrary, putRemoteFoodLibrary } from "@/lib/food-library-actions";
 import type { PackLine } from "@/lib/pack-analysis";
 import StopSelectPicker from "@/components/builder/TripPlanner/StopSelectPicker";
@@ -32,7 +24,7 @@ const btn = "inline-flex min-h-9 items-center justify-center gap-1.5 rounded-lg 
 const label = "block min-w-0 space-y-1.5 text-xs font-semibold text-gray-700";
 const newId = () => crypto.randomUUID();
 const clamp = (text: string, max = 10000) => text.trim() === "" || !Number.isFinite(Number(text)) ? 0 : Math.max(0, Math.min(max, Number(Number(text).toFixed(3))));
-const snapshot = (food: FoodItem):FoodTemplate => { const {id,...rest}=food;return {...rest,customFields:rest.customFields?.map(f=>({...f}))}; };
+const snapshot = (food: FoodItem):FoodTemplate => { const {id,...rest}=food;void id;return {...rest,customFields:rest.customFields?.map(f=>({...f}))}; };
 const templateKey=(f:FoodTemplate) => `${normalizeFoodName(f.name)}\u0000${f.unitType??'item'}\u0000${f.customUnit??''}`;
 
 function downloadText(text: string, fileName: string, mime: string) {
@@ -98,8 +90,8 @@ export default function FoodInventorySection({buildId,plan,onChange,forecast,day
     try {
       const saved=localStorage.getItem(FOOD_LIBRARY_KEY);
       if(saved) local=readFoodLibraryJSON(saved);
-    } catch { if(active) setNotice('The previous local library could not be read. A backup may need importing.'); }
-    setLocalBackup(local);
+    } catch { queueMicrotask(() => { if(active) setNotice('The previous local library could not be read. A backup may need importing.'); }); }
+    queueMicrotask(() => { if(active) setLocalBackup(local); });
     void getRemoteFoodLibrary().then(remote=>{
       if(!active)return;
       if(remote) {
@@ -115,7 +107,7 @@ export default function FoodInventorySection({buildId,plan,onChange,forecast,day
   useEffect(()=>{
     if(libraryMode==='loading'||libraryMode==='account')return;
     try { localStorage.setItem(FOOD_LIBRARY_KEY,JSON.stringify(library)); }
-    catch { setNotice('Could not store the food library in this browser. Export it as a backup.'); }
+    catch { queueMicrotask(() => setNotice('Could not store the food library in this browser. Export it as a backup.')); }
   },[library,libraryMode]);
   function changeLibrary(next:FoodLibrary) {
     try {
@@ -362,14 +354,13 @@ export default function FoodInventorySection({buildId,plan,onChange,forecast,day
       try {
         const request=JSON.parse(pending) as FoodInventoryImportRequest;
         if(request.buildId===buildId) receiveImport(new CustomEvent(FOOD_INVENTORY_IMPORT,{detail:request}));
-      }catch {setNotice('Could not recover the pending food import. Choose the file again.');}
+      }catch {queueMicrotask(() => setNotice('Could not recover the pending food import. Choose the file again.'));}
     }
     return ()=>{
       window.removeEventListener(FOOD_INVENTORY_IMPORT,receiveImport);
       window.removeEventListener(FOOD_INVENTORY_EXPORT_REQUEST,receiveExport);
     };
     // Intentional: the import handler only reads state setters and a static build ID.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   },[buildId,plan.foods]);
   function commitImport(){
     if(!importPreview)return;
@@ -511,6 +502,9 @@ export default function FoodInventorySection({buildId,plan,onChange,forecast,day
                 const open=editing===food.id;
                 const isBulk=food.unitType==='g';
                 const linkedMeals=plan.meals.filter(m=>m.foodId===food.id).length;
+                const linkedResupplies=(plan.resupplyPlan?.events??[]).filter(event=>
+                  event.foodInventoryLinked&&event.lines.some(line=>line.category==='food'&&line.foodId===food.id)
+                ).length;
                 const linkedDisposals=plan.packagingDisposals?.filter(d=>d.foodId===food.id)??[];
                 const step=isBulk?25:1;
                 const firstShort=shortDay.get(food.id);
@@ -652,11 +646,12 @@ export default function FoodInventorySection({buildId,plan,onChange,forecast,day
               </div>}
             </div>)}
           </div>
-          <p className="mt-4 text-xs text-gray-500">Trip inventory uses the Trip Planner's Save changes button. Account libraries use Save library, with conflict detection when another device edits them. Guests can export a backup.</p>
+          <p className="mt-4 text-xs text-gray-500">Trip inventory uses the Trip Planner&apos;s Save changes button. Account libraries use Save library, with conflict detection when another device edits them. Guests can export a backup.</p>
         </div>
       </section>}
     </>
   );
 }
+
 
 

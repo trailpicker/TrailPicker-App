@@ -45,6 +45,7 @@ test('horizontal rules separating day note, forecast, and next day are absent', 
 
 test('section gaps remain balanced and unassigned stops remain separated by whitespace', () => {
   assert.match(daySection, /index === 0 \? "pt-1" : "pt-4"/);
-  assert.match(daySection, /min-w-0 pb-4/);
+  assert.match(daySection, /rounded-lg pb-4/);
   assert.match(component, /<section className="mt-5 rounded-xl border border-amber-200 bg-amber-50\/40 p-4" aria-label="Unassigned route stops"/);
 });
+

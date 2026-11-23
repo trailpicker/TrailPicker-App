@@ -112,7 +112,7 @@ export async function copyPublicBuild(formData: FormData): Promise<void> {
         conditions: source.conditions,
         // Never duplicate private logistics or booking information.
         routeWaypoints: mapped.points == null ? undefined : JSON.parse(JSON.stringify(
-          mapped.points.map(({ note: _note, ...point }) => point),
+          mapped.points.map(({ note: _note, ...point }) => { void _note; return point; }),
         )),
         days: {
           create: copiedDays.map(({ original: day, id: newId }) => ({
@@ -186,4 +186,5 @@ export async function startDestinationPlan(formData: FormData): Promise<void> {
   if (formData.get("seedItinerary") === "1") values.set("seedItinerary", "1");
   await createBuild(values);
 }
+
 

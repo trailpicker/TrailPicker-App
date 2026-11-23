@@ -5,8 +5,8 @@
 import {scheduledMeals, type FoodPlan, type MealSlot} from './food-plan';
 import {linkedFoodArrivals, foodPositionIndex} from './resupply-food';
 import {materializeResupplyLedgers, unifiedFuelIds, unifiedWaterId, type ResupplyLedgerStop} from './resupply-ledger';
-import {projectWaterPlan, type WaterEvent} from './water-system';
-import {projectFuelPlan, type FuelEvent} from './fuel-system';
+import { projectWaterPlan } from './water-system';
+import { projectFuelPlan } from './fuel-system';
 import {projectOtherConsumables} from './other-consumables';
 
 export type UnifiedCategory='food'|'water'|'fuel'|'other'|'resupply';
@@ -136,7 +136,7 @@ export function normalizeConsumablesTimeline(plan:FoodPlan,dayIds:readonly strin
           evidence:virtual?evidencePickup(linkedPickupIndex.get(virtual.pickupId)?.status??'planned'):'planned',warnings:[...b.warnings]});
       }
   }
-  for(const receipt of linked.receipts.filter(r=>r.category='water'&&r.requested===null)){
+  for(const receipt of linked.receipts.filter(r=>r.category==='water'&&r.requested===null)){
     const pickup=linkedPickupIndex.get(receipt.eventId);if(!pickup)continue;
     push({id:source('water','unconfirmed-line',receipt.lineId),sourceId:receipt.lineId,category:'water',origin:'unconfirmed-receipt',
       dayId:pickup.dayId,label:'Unconfirmed water receipt',kind:'unknown',unit:'L',requested:null,fulfilled:null,
@@ -250,4 +250,5 @@ export function normalizeConsumablesTimeline(plan:FoodPlan,dayIds:readonly strin
   return {version:1,days,events:all,issues,eventCount:all.length,
     unknownCount:all.filter(e=>e.delta===null||e.evidence==='unknown').length,sourceCounts};
 }
+
 

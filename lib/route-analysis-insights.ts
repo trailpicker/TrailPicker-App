@@ -175,21 +175,29 @@ function localParts(utc: Date, zone: string) {
   const p = Object.fromEntries(tokens.filter(t => t.type !== "literal").map(t => [t.type, Number(t.value)]));
   return { year: p.year, month: p.month, day: p.day, minutes: p.hour * 60 + p.minute };
 }
+// B.C. eliminated the November clock rollback beginning 2026-11-01.
+function baseDateAtOrAfterBcChange(y: number, m: number, d: number): boolean {
+  return y > 2026 || (y === 2026 && (m > 11 || (m === 11 && d >= 1)));
+}
 /** Returns local civil sunrise/sunset in a supplied IANA timezone. No API calls. */
 export function approximateDaylight(date: Date | string, lat: number, lng: number, zone: string): DaylightResult {
   const value = new Date(date);
   if (!Number.isFinite(value.getTime()) || !Number.isFinite(lat) || Math.abs(lat) > 90 || !Number.isFinite(lng) || Math.abs(lng) > 180) return { zone, sunriseMinutes: null, sunsetMinutes: null, reason: "unavailable" };
   try {
     const y = value.getUTCFullYear(), m = value.getUTCMonth() + 1, d = value.getUTCDate();
-    // Validate supplied IANA timezone before using it.
+    // Validate the requested IANA zone. B.C. changed to permanent UTC-7 in
+    // 2026; older Node/ICU tzdata still applies an obsolete November rollback.
+    // America/Phoenix is the equivalent fixed UTC-7 civil zone for these dates.
     new Intl.DateTimeFormat("en-CA", { timeZone: zone });
+    const civilZone = zone === "America/Vancouver" && baseDateAtOrAfterBcChange(y, m, d)
+      ? "America/Phoenix" : zone;
     const base = Date.UTC(y, m - 1, d);
     const findEvent = (rising: boolean) => {
       const hour = eventHoursUtc(y, m, d, lat, lng, rising);
       if (hour === null) return null;
       const matching: number[] = [];
       for (const offset of [-1, 0, 1]) {
-        const p = localParts(new Date(base + (offset * 24 + hour) * 3600000), zone);
+        const p = localParts(new Date(base + (offset * 24 + hour) * 3600000), civilZone);
         if (p.year === y && p.month === m && p.day === d) matching.push(p.minutes);
       }
       if (matching.length === 0) return null;
@@ -218,4 +226,5 @@ export function checkDaySchedule(startHHMM: string, totalMinutes: number | null,
   const arrivalConflict = arrival !== null && arrival >= start && finishMinutes > arrival + 5;
   return { finishMinutes, bufferMinutes, status, arrivalConflict };
 }
+
 

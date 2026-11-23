@@ -14,12 +14,13 @@ test('daily card does not duplicate the Day forecast heading', () => {
 
 test('location selector is visible, full width and AFTER the weather summary but BEFORE alerts', () => {
   const summary = daily.indexOf('<SkyIcon kind={condition.kind}');
-  const location = daily.indexOf('aria-label="Day forecast location"');
+  const location = daily.indexOf('label="Day forecast location"');
   const alerts = daily.indexOf('{actualAlerts.length > 0 &&');
   assert.ok(summary >= 0 && location > summary && alerts > location);
-  assert.match(daily, /className="min-w-0 w-full cursor-pointer rounded-lg border border-gray-200 bg-white px-3 py-2/);
+  assert.match(daily, /<StopSelectPicker/);
+  assert.match(daily, /hideLabel/);
   assert.match(daily, /value=\{point.id\}/);
-  assert.match(daily, /setSelected\(event.target.value\)/);
+  assert.match(daily, /setSelected\(nextId\)/);
   assert.doesNotMatch(daily, /SlidersHorizontal|locationOpen/);
 });
 
@@ -48,3 +49,4 @@ test('main weather dashboard preserved', () => {
   assert.match(src, /Weather considerations/);
   assert.match(src, /loadDetails\(\)/);
 });
+

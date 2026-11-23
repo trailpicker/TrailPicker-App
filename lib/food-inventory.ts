@@ -103,7 +103,7 @@ export function convertFoodMeasurement(plan: FoodPlan, id:string, unitType:FoodU
   }
   const foods=plan.foods.map(f=>{
     if(f.id!==id) return f;
-    const {customUnit:_custom,customUnitPlural:_plural,...rest}=f;
+    const {customUnit:_custom,customUnitPlural:_plural,...rest}=f;void _custom;void _plural;
     if(unitType==='g') return {...rest,unitType,startingUnits:f.gramsPerUnit===null?0:Math.min(10000,rounded(f.startingUnits*f.gramsPerUnit)),gramsPerUnit:1};
     if(old==='g') return {...rest,unitType,startingUnits:1,gramsPerUnit:null,...(unitType==='custom'?{customUnit:'portion'}:{})};
     return {...rest,unitType,...(unitType==='custom'?{customUnit:'portion'}:{})};
@@ -161,5 +161,6 @@ export function restoreArchivedFood(
     restoredMeals:linkedMeals.length,skippedMeals:archive.meals.length-linkedMeals.length,
   };
 }
+
 
 

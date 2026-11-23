@@ -1,22 +1,10 @@
 const { test } = require('node:test');
 const assert = require('node:assert/strict');
-const fs = require('node:fs');
-const path = require('node:path');
-const { stripTypeScriptTypes } = require('node:module');
-const root = path.resolve(__dirname, '..');
 process.env.AUTH_SECRET = 'ownership-test-secret-not-for-production';
 
 // Execute the actual TS helpers/actions, with Auth.js, Next and Prisma replaced
 // by deterministic boundary mocks. No network or database is needed.
-function load(relative, dependencies = {}) {
-  let js = stripTypeScriptTypes(fs.readFileSync(path.join(root, relative), 'utf8'));
-  const names = [...js.matchAll(/export (?:async )?function (\w+)|export const (\w+)/g)].map(m => m[1] || m[2]);
-  js = js.replace(/import\s+\{([^}]+)\}\s+from\s+["']([^"']+)["'];/g, (_, names, spec) => `const {${names}} = require(${JSON.stringify(spec)});`)
-    .replace(/import ["']server-only["'];/g, '')
-    .replace(/export /g, '');
-  const requireMock = spec => spec in dependencies ? dependencies[spec] : require(spec);
-  return new Function('require', 'process', 'Buffer', js + `\nreturn {${names.join(',')}};`)(requireMock, process, Buffer);
-}
+const {loadSource:load} = require('./helpers/load-source.cjs');
 const token = load('lib/guest-build-token.ts');
 function harness() {
   const state = { email: 'a@test', cookies: new Map(), writes: [], builds: [
@@ -30,6 +18,7 @@ function harness() {
     delete: name => state.cookies.delete(name) };
   const write = type => async args => { state.writes.push({ type, args }); return { id: 'copy', ...args.data }; };
   const prisma = {
+    userSettings: { findUnique: async () => ({ defaultBuildPublic: false }) },
     user: { findUnique: async ({ where }) => where.email ? { id: `user-${where.email[0]}` } : null },
     build: { findFirst: async ({ where }) => state.builds.find(b => matches(b, where)) || null,
       findUnique: async ({ where }) => state.builds.find(b => matches(b, where)) || null,
@@ -46,7 +35,7 @@ function harness() {
   const navigation = { notFound: () => { throw new Error('404'); }, redirect: url => { throw new Error(`REDIRECT:${url}`); } };
   const access = load('lib/build-access.ts', { '@/auth': {auth: async () => state.email ? {user:{email:state.email}} : null},
     '@/lib/prisma': { prisma }, 'next/headers': {cookies:async()=>cookieStore}, 'next/navigation': navigation, '@/lib/guest-build-token': token });
-  const planner = load('lib/trip-planner.ts');
+  const planner = load('lib/trip-planner.ts', {'./route-shaping': load('lib/route-shaping.ts')});
   const history = { lockBuild: async()=>{}, mutateBuildWithRevision: async (buildId,userId,action,summary,mutate)=>mutate(prisma), ensureBuildRevisionBaseline: async () => {}, recordBuildRevision: async () => {}, getBuildSnapshot: async (buildId, userId) => {
     const b = state.builds.find(build => build.id === buildId && build.userId === userId);
     if (!b) throw new Error('Build not found.');
@@ -54,7 +43,7 @@ function harness() {
   } };
   const validation = load('lib/build-validation.ts', {'./trip-planner': planner});
   const itinerary = { validatedRoute: () => null, remapRouteDays: () => ({ points:null, unassignedCount:0 }) };
-  const plannerActions = load('lib/trip-planner-actions.ts', { '@/lib/prisma':{prisma}, '@/lib/build-access':access, 'next/cache':{revalidatePath:()=>{}}, '@/lib/destinations':{getDestination:()=>null}, '@/lib/trip':{getDateRange:()=>[]}, '@/lib/trip-planner':planner, '@/lib/build-history':history, '@/lib/build-validation':validation, '@/lib/itinerary-links':itinerary });
+  const plannerActions = load('lib/trip-planner-actions.ts', { '@/lib/prisma':{prisma}, '@/lib/build-access':access, 'next/cache':{revalidatePath:()=>{}}, '@/lib/destinations':{getDestination:()=>null}, '@/lib/trip':{getDateRange:()=>[]}, '@/lib/trip-planner':planner, '@/lib/build-history':history, '@/lib/build-validation':validation, '@/lib/itinerary-links':itinerary, '@/lib/route-metrics':{computeRouteMetrics:()=>({dayMetrics:[]}),completeDaySummaries:()=>[],DEFAULT_HIKING_PACE_KMH:4} });
   const actions = load('app/build/actions.ts', {'@/lib/prisma':{prisma}, '@/lib/trip-planner-actions':plannerActions, '@/lib/trip-planner':planner, 'next/navigation': navigation,
     'next/headers':{cookies:async()=>cookieStore}, 'next/cache':{revalidatePath:()=>{}}, '@/lib/trip':{getDateRange:()=>[]},
     '@/lib/build-access':access, '@/lib/guest-build-token':token, '@/lib/destinations':{getDestination:()=>null}, '@/lib/build-history':history, '@/lib/build-validation':validation, '@/lib/itinerary-links':itinerary, '@/app/generated/prisma/client':{Prisma:{DbNull:null}} });
@@ -170,3 +159,4 @@ test('claim uses the submitted authorized build even when currentBuild points el
   assert.equal(state.builds[2].userId,'user-a');
   assert.equal(state.builds[1].userId,'user-b');
 });
+

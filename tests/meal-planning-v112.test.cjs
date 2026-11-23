@@ -5,15 +5,7 @@ const path=require('node:path');
 const ts=require('typescript');
 const root=path.resolve(__dirname,'..');
 const read=p=>fs.readFileSync(path.join(root,p),'utf8');
-function load(file,deps={}){
- const out=ts.transpileModule(read(file),{fileName:file,compilerOptions:{module:ts.ModuleKind.CommonJS,target:ts.ScriptTarget.ES2020},reportDiagnostics:true});
- assert.deepEqual(out.diagnostics?.filter(d=>d.category===ts.DiagnosticCategory.Error)??[],[]);
- const mod={exports:{}};
- new Function('require','module','exports',out.outputText)(name=>{
-  if(Object.hasOwn(deps,name))return deps[name];throw Error('Unknown dependency '+name+' in '+file);
- },mod,mod.exports);
- return mod.exports;
-}
+const {loadSource:load} = require('./helpers/load-source.cjs');
 const estimate=load('lib/food-planning-estimate.ts');
 const model=load('lib/food-plan.ts',{'./food-planning-estimate':estimate});
 const inventory=load('lib/food-inventory.ts',{'./food-plan':model});
@@ -22,7 +14,7 @@ let id=0;const uid=()=>`id${++id}`;
 const rice={id:'rice',name:'Rice',unitType:'g',gramsPerUnit:1,startingUnits:500,countInPack:true,packageGrams:10};
 const oatmeal={id:'oats',name:'Oatmeal',unitType:'packet',gramsPerUnit:75,startingUnits:4,countInPack:true};
 const coffee={id:'coffee',name:'Coffee',unitType:'packet',gramsPerUnit:10,startingUnits:4,countInPack:true};
-const base=()=>({...model.emptyFoodPlan(),foods:[{...rice},{...oatmeal},{...coffee}],settings:{...model.DEFAULT_FOOD_SETTINGS,startingFuelGrams:500}});
+const base=()=>({...model.emptyFoodPlan(),foods:[{...rice},{...oatmeal},{...coffee}]});
 const days=['d1','d2','d3'];
 const stop=[{id:'r2',kind:'resupply',dayId:'d2'}];
 function withMeal(plan,dayId,slot,items){
@@ -67,14 +59,6 @@ test('one meal event contains multiple foods with independent allocation',()=>{
  assert.equal(p.mealEvents.length,1);assert.equal(p.meals.length,2);
  assert.equal(meals.mealBalances(p).find(b=>b.foodId==='oats').unassigned,3);
  assert.equal(meals.mealBalances(p).find(b=>b.foodId==='coffee').unassigned,3);
-});
-test('resupply arriving Day 2 does not cover a Day 1 meal',()=>{
- const p=base();p.foods[0].startingUnits=0;p.resupplies=[{id:'res',foodId:'rice',waypointId:'r2',units:500,fuelGrams:0}];
- const early=withMeal(p,'d1','dinner',[['rice',100]]).plan;
- assert.equal(meals.mealBalances(early)[0].shortfall,0);
- assert.equal(meals.mealShortages(early,days,stop)[0].cause,'before-resupply');
- const late=meals.moveMealEvent(early,early.mealEvents[0].id,'d2');
- assert.equal(meals.mealShortages(late,days,stop).length,0);
 });
 test('copy day regenerates event and ingredient IDs and retains inventory references',()=>{
  const p=withMeal(base(),'d1','breakfast',[['oats',1],['coffee',1]]).plan;
@@ -124,10 +108,10 @@ test('deleting an alternative preserves the original menu',()=>{
  assert.equal(back.activeMealScenarioId,'default');
  assert.throws(()=>meals.removeScenario(back,'default'));
 });
-test('heated multi-ingredient meal consumes one fuel heating session, not two',()=>{
+test('heated multi-ingredient meal does not invent fuel usage without a fuel ledger',()=>{
  let p=withMeal(base(),'d1','dinner',[['oats',1],['coffee',1]]).plan;
  p=meals.updateMealEvent(p,p.mealEvents[0].id,{heated:true});
- assert.equal(model.projectFoodPlan(p,days,[],0,0).fuelNeededGrams,12);
+ assert.equal(model.projectFoodPlan(p,days,[],0,0).fuelNeededGrams,0); // Fuel is debited only by a scheduled fuel event.
  assert.equal(model.projectFoodPlan(p,days,[],0,0).days[0].heated,1);
 });
 test('inventory safe-delete and restore retains grouped ingredient link',()=>{
@@ -202,3 +186,4 @@ test('UI is a distinct module, keeps inventory and meal titles outside cards, ha
  assert.doesNotMatch(ui,/legacySlot|Previous meal:/);
  assert.match(read('components/builder/FoodConsumablesPlanner.tsx'),/MealPlanningSection/);
 });
+

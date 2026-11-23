@@ -43,7 +43,6 @@ const resourceTabs = [
   { id: "other", label: "Other", icon: Boxes },
 ] as const;
 type Resource = (typeof resourceTabs)[number]["id"];
-const newId = () => crypto.randomUUID();
 const defaultWater = { startingLiters:0, countInPack:true, reserveLiters:0, containers:[], events:[] };
 
 export default function FoodConsumablesPlanner({ pack, trip }: { pack: PackAnalysis; trip: PlannerBuild }) {
@@ -85,7 +84,12 @@ export default function FoodConsumablesPlanner({ pack, trip }: { pack: PackAnaly
   }, [trip.id]);
 
   useEffect(() => {
-    if (!dirty) setPlanState(readFoodPlan(trip.tripLogistics));
+    let cancelled = false;
+    if (!dirty) queueMicrotask(() => {
+      if (!cancelled) setPlanState(readFoodPlan(JSON.parse(signature)));
+    });
+    return () => { cancelled = true; };
+    // Only server-side logistics changes should resynchronize an unedited draft.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [signature]);
   useEffect(() => {
@@ -287,7 +291,7 @@ export default function FoodConsumablesPlanner({ pack, trip }: { pack: PackAnaly
                 <div><h4 className="text-base font-bold text-gray-950">Other consumables</h4><p className="mt-1 text-sm text-gray-500">Additional supplies and optional usage tracking.</p></div>
                 <div className={sectionCard}>
                   <OtherConsumablesSection value={plan.otherConsumables} onChange={otherConsumables=>updatePlan({...plan,otherConsumables})}
-                    gear={pack.lines} participants={plan.mealParticipants??[]} format={format} days={days} stops={route} resupplies={plan.resupplyPlan}/>
+                    gear={pack.lines} participants={plan.mealParticipants??[]} format={format} days={days.map(day=>({id:day.id,date:day.date.toISOString().slice(0,10)}))} stops={route} resupplies={plan.resupplyPlan}/>
                 </div>
               </div>
             )}
@@ -358,5 +362,6 @@ export default function FoodConsumablesPlanner({ pack, trip }: { pack: PackAnaly
     </section>
   );
 }
+
 
 

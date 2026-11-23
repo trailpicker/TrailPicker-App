@@ -10,12 +10,12 @@ function load(rel, deps = {}) {
   const result = ts.transpileModule(source, {fileName:rel,compilerOptions:{module:ts.ModuleKind.CommonJS,target:ts.ScriptTarget.ES2017},reportDiagnostics:true});
   const errors = (result.diagnostics||[]).filter(d => d.category===ts.DiagnosticCategory.Error);
   assert.equal(errors.length,0,`Syntax errors in ${rel}: ${errors.map(d=>ts.flattenDiagnosticMessageText(d.messageText,' ')).join(', ')}`);
-  const module={exports:{}};
+  const loadedModule={exports:{}};
   new Function('require','module','exports',result.outputText)(name => {
     if (Object.prototype.hasOwnProperty.call(deps,name)) return deps[name];
     throw new Error(`Unexpected require ${name} in ${rel}`);
-  },module,module.exports);
-  return module.exports;
+  },loadedModule,loadedModule.exports);
+  return loadedModule.exports;
 }
 const estimates=load('lib/food-planning-estimate.ts');
 const model=load('lib/food-plan.ts',{'./food-planning-estimate':estimates});
@@ -102,3 +102,4 @@ test('changed TS/TSX modules have valid TypeScript syntax',()=>{
   assert.equal(file.parseDiagnostics.length,0,`${rel}: ${file.parseDiagnostics.map(d=>ts.flattenDiagnosticMessageText(d.messageText,' ')).join(', ')}`);
  }
 });
+

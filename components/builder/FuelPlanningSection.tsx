@@ -87,7 +87,7 @@ export default function FuelPlanningSection({ fuel, projectedFuel, foodPlan, day
       })}
     </section>
     <section className="space-y-3" aria-label="Daily fuel schedule">
-      <div><h4 className="text-sm font-bold text-gray-900">Daily fuel use</h4><p className="text-xs text-gray-500">Blank means unknown, not zero. Day totals are optional; you don't need to record individual cooking events.</p></div>
+      <div><h4 className="text-sm font-bold text-gray-900">Daily fuel use</h4><p className="text-xs text-gray-500">Blank means unknown, not zero. Day totals are optional; you don&apos;t need to record individual cooking events.</p></div>
       {!days.length&&<p className="text-xs text-gray-600">Add itinerary days before entering daily use.</p>}
       <div className="space-y-2">
         {days.map((day,i)=>{
@@ -129,3 +129,4 @@ export default function FuelPlanningSection({ fuel, projectedFuel, foodPlan, day
     <p className="text-xs leading-5 text-gray-500">Fuel estimates do not certify stove compatibility, safe container refilling, or adequate fuel for the trip. Resupply may now activate a new supply at a specific ordered itinerary event. Fuel mass and empty container mass are separate; Builder stays the source of equipment weight.</p>
   </div>;
 }
+

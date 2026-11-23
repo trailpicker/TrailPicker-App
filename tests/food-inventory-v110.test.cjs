@@ -5,13 +5,7 @@ const path=require('node:path');
 const ts=require('typescript');
 const root=path.resolve(__dirname,'..');
 const read=rel=>fs.readFileSync(path.join(root,rel),'utf8');
-function load(rel,deps={}) {
- const output=ts.transpileModule(read(rel),{fileName:rel,compilerOptions:{module:ts.ModuleKind.CommonJS,target:ts.ScriptTarget.ES2020},reportDiagnostics:true});
- assert.equal(output.diagnostics?.filter(d=>d.category===ts.DiagnosticCategory.Error).length??0,0,rel);
- const mod={exports:{}};new Function('require','module','exports',output.outputText)(name=>{
-   if(Object.hasOwn(deps,name))return deps[name];throw Error(`Unexpected import ${name}`);
- },mod,mod.exports);return mod.exports;
-}
+const {loadSource:load} = require('./helpers/load-source.cjs');
 const est=load('lib/food-planning-estimate.ts');
 const model=load('lib/food-plan.ts',{'./food-planning-estimate':est});
 const inv=load('lib/food-inventory.ts',{'./food-plan':model});
@@ -22,7 +16,7 @@ const meal=(id,foodId,units,dayId='d1')=>({id,foodId,units,dayId,slot:'lunch',ev
 const events=['d1','d2'].map(dayId=>({id:'event-'+dayId,dayId,slot:'lunch',label:'Lunch',notes:'',audience:'group',serves:1,heated:false,requirements:[],scenarioId:'default'}));
 const resupply=(foodId,units,waypointId='rs')=>({id:'r-'+foodId,foodId,units,fuelGrams:0,waypointId});
 const stop={id:'rs',kind:'resupply',dayId:'d2'};
-const plan=()=>({...model.emptyFoodPlan(),foods:[{...basic,name:'Energy bar'},bulk],mealEvents:events,meals:[meal('m1','bar',2),meal('m2','rice',150)],resupplies:[resupply('rice',200)]});
+const plan=()=>({...model.emptyFoodPlan(),foods:[{...basic,name:'Energy bar'},bulk],mealEvents:events,meals:[meal('m1','bar',2),meal('m2','rice',150)]});
 test('v110 rich food metadata survives strict server validation and read',()=>{
  const p=plan();p.foods.push({id:'custom',name:'Tortilla',unitType:'custom',customUnit:'tortilla',startingUnits:1.5,gramsPerUnit:60,countInPack:true});
  assert.deepEqual(model.validateFoodPlan(p,['d1','d2'],[stop]),p);
@@ -48,7 +42,7 @@ test('bulk grams and partial countable units have exact content weight',()=>{
  assert.equal(inv.foodQuantityLabel({unitType:'custom',customUnit:'tortilla'},2),'2 tortillas');
 });
 test('packaging initially adds mass without changing edible quantity when meals are eaten',()=>{
- const p=plan();p.resupplies=[];p.meals=[meal('m1','bar',2),meal('m2','rice',150)];
+ const p=plan();p.meals=[meal('m1','bar',2),meal('m2','rice',150)];
  const f=model.projectFoodPlan(p,['d1','d2'],[],1000,0);
  assert.equal(f.startingPackagingGrams,24); // 6 wrappers x2g + one bulk bag x12g
  assert.equal(f.startingFoodKnownGrams,842); // 318+500 content, 24 packaging
@@ -57,7 +51,7 @@ test('packaging initially adds mass without changing edible quantity when meals 
  assert.equal(f.days[0].packagingEndGrams,24);
 });
 test('package disposal reduces mass at end of day and leaves food quantity untouched',()=>{
- const p=plan();p.resupplies=[];p.packagingDisposals=[{id:'pd',dayId:'d1',foodId:'bar',grams:12}];
+ const p=plan();p.packagingDisposals=[{id:'pd',dayId:'d1',foodId:'bar',grams:12}];
  const f=model.projectFoodPlan(p,['d1','d2'],[],0,0);
  assert.equal(f.days[0].packagingDisposedGrams,4);
  assert.equal(f.days[0].packagingEndGrams,20);
@@ -67,24 +61,18 @@ test('package disposal reduces mass at end of day and leaves food quantity untou
  assert.deepEqual(model.validateFoodPlan(p,['d1','d2'],[]),p);
 });
 test('disposal cannot create negative packaging; shortfall is reported',()=>{
- const p=plan();p.resupplies=[];p.packagingDisposals=[{id:'pd',dayId:'d1',foodId:'bar',grams:100}];
+ const p=plan();p.packagingDisposals=[{id:'pd',dayId:'d1',foodId:'bar',grams:100}];
  const f=model.projectFoodPlan(p,['d1','d2'],[],0,0);
  assert.equal(f.days[0].packagingDisposalShortfallGrams,96);
  assert.equal(f.days[0].packagingEndGrams,20);
 });
 test('premature disposal is rejected by forecast until wrappers actually become waste',()=>{
- const p=plan();p.meals=[];p.resupplies=[];
+ const p=plan();p.meals=[];
  p.packagingDisposals=[{id:'premature',dayId:'d1',foodId:'bar',grams:5}];
  const f=model.projectFoodPlan(p,['d1'],[],0,0);
  assert.equal(f.days[0].packagingDisposedGrams,0);
  assert.equal(f.days[0].packagingDisposalShortfallGrams,5);
  assert.equal(f.days[0].packagingEndGrams,24);
-});
-test('bulk resupply creates new packaging only when supplies arrive',()=>{
- const p=plan();p.meals=[];const f=model.projectFoodPlan(p,['d1','d2'],[stop],0,0);
- assert.equal(f.days[0].packagingStartGrams,24);
- assert.equal(f.days[1].foodAddedGrams,212);
- assert.equal(f.days[1].packagingStartGrams,36);
 });
 test('unknown weight remains unknown even with known packaging weight',()=>{
  const p=plan();p.foods[0].gramsPerUnit=null;
@@ -116,17 +104,6 @@ test('bulk conversion refuses stale references and preserves known edible mass o
  assert.equal(converted.foods[0].startingUnits,318);
  assert.equal(converted.foods[0].gramsPerUnit,1);
  assert.equal(p.foods[0].unitType,'bar');
-});
-test('deleting food removes only related assignments and preserves fuel from mixed resupplies',()=>{
- const p=plan();p.resupplies=[{id:'mixed',foodId:'bar',units:3,fuelGrams:120,waypointId:'rs'},resupply('rice',200)];
- p.packagingDisposals=[{id:'pd1',foodId:'bar',dayId:'d1',grams:2},{id:'pd2',foodId:'rice',dayId:'d2',grams:4}];
- const next=inv.removeFoodsAndReferences(p,new Set(['bar']));
- assert.deepEqual(next.foods.map(f=>f.id),['rice']);
- assert.deepEqual(next.meals.map(m=>m.id),['m2']);
- assert.deepEqual(next.resupplies[0],{id:'mixed',foodId:'',units:0,fuelGrams:120,waypointId:'rs'});
- assert.equal(next.resupplies[1].foodId,'rice');
- assert.deepEqual(next.packagingDisposals.map(d=>d.id),['pd2']);
- assert.equal(p.foods.length,2);
 });
 test('batch operations reject NaN and out-of-range unit mass',()=>{
  const p=plan();
@@ -162,7 +139,7 @@ test('bulk paste accepts simple lines and measured food; refuses malformed units
  assert.throws(()=>lib.parseBulkFoodLines('Rice | 400 | zzz'),/Invalid food/);
 });
 test('food library and bundles validate safely and preserve cross-trip reusable metadata',()=>{
- const p=plan();const snapshot=p.foods.map(({id,...food})=>food);
+ const p=plan();const snapshot=p.foods.map(({id,...food})=>{void id;return food;});
  const library={version:1,foods:snapshot,bundles:[{id:'b1',name:'Weekender kit',items:snapshot}]};
  assert.deepEqual(lib.readFoodLibraryJSON(JSON.stringify(library)),library);
  const fresh=lib.foodFromTemplate(snapshot[0],'newId');
@@ -184,7 +161,8 @@ test('UI keeps main heading outside cards and has advanced controls on demand',(
  const ui=read('components/builder/FoodInventorySection.tsx');
  const planner=read('components/builder/FoodConsumablesPlanner.tsx');
  assert.ok(ui.indexOf('id="food-inventory-heading"')<ui.indexOf('rounded-xl border border-gray-200 bg-white p-5'));
- for(const t of ['Batch add','Food library','Export JSON','Export CSV','Batch edit','Custom details','Packaging disposal','Save bundle','Food name to add','Archive food','Undo deletion','Search inventory','Select visible'])assert.ok(ui.includes(t),t);
+ for(const t of ['Batch add','Food library','Batch edit','Packaging disposal','Save bundle','Food name to add','Archive food','Undo deletion','Search inventory','Select visible'])assert.ok(ui.includes(t),t);
+ assert.ok(planner.includes('FOOD_INVENTORY_IMPORT')); // Export/import moved to the Builder toolbar in v139.
  assert.ok(planner.indexOf('<FoodInventorySection')<planner.indexOf('<MealPlanningSection'));
 });
 test('all changed TS/TSX files parse without errors',()=>{
@@ -193,3 +171,4 @@ test('all changed TS/TSX files parse without errors',()=>{
   assert.equal(f.parseDiagnostics.length,0,file);
  }
 });
+

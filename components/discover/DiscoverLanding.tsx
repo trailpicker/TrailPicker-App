@@ -2,7 +2,7 @@
 
 import { useFormStatus } from "react-dom";
 import Link from "next/link";
-import { useEffect, useRef, useState, type ReactNode } from "react";
+import { useRef, useState, type ReactNode } from "react";
 import {
   ArrowRight, Backpack, Bookmark, CalendarDays, Check, Compass, Copy, LayoutGrid, Map as MapIcon,
   FilterX, Footprints, MapPin, Mountain, Search, SlidersHorizontal, ChevronRight, Waves, Tent, Sparkles, ExternalLink, Route,
@@ -227,10 +227,15 @@ export default function DiscoverLanding({entries, destinations, mapDestinations 
   const [category, setCategory] = useState(filters.category);
   const searchRef = useRef<HTMLInputElement>(null);
   const [copiedLink, setCopiedLink] = useState(false);
-  useEffect(() => {
+  const filtersKey = JSON.stringify([filters.q, filters.location, filters.sort, filters.region, filters.difficulty, filters.category]);
+  const [previousFiltersKey, setPreviousFiltersKey] = useState(filtersKey);
+  // React permits conditional state synchronization during render for prop changes;
+  // the component immediately re-renders with the new values before showing the UI.
+  if (previousFiltersKey !== filtersKey) {
+    setPreviousFiltersKey(filtersKey);
     setQ(filters.q); setLocation(filters.location); setSort(filters.sort); setRegion(filters.region);
     setDifficulty(filters.difficulty); setCategory(filters.category);
-  }, [filters.q, filters.location, filters.sort, filters.region, filters.difficulty, filters.category]);
+  }
   const isDestinationView = filters.view === "destinations";
   const isMapView = isDestinationView && filters.display === "map";
   const defaultSort = isDestinationView ? "popular" : "recent";
@@ -315,4 +320,5 @@ export default function DiscoverLanding({entries, destinations, mapDestinations 
     </div>
   </main>;
 }
+
 

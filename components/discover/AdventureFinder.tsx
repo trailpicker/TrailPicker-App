@@ -38,9 +38,6 @@ function SceneryTile({scene,selected}:{scene:Scenery;selected:boolean}){
 function Field({label,children,hint}:{label:string;children:ReactNode;hint?:string}){
   return <label className="block text-sm font-semibold text-slate-800">{label}{children}{hint&&<span className="mt-1.5 block text-xs font-normal leading-5 text-slate-500">{hint}</span>}</label>;
 }
-function GroupHeading({title,summary}:{title:string;summary:string}){
-  return <header className="mb-5"><h2 className="text-lg font-bold text-slate-900">{title}</h2><p className="mt-0.5 text-xs leading-5 text-slate-500">{summary}</p></header>;
-}
 function ResultVisual({destination}: {destination:Destination}) {
   const photo=getDiscoverPhoto(destination);
   return <div className="relative aspect-[1.5/1] overflow-hidden bg-gradient-to-br from-teal-100 via-emerald-300 to-emerald-950 sm:aspect-auto sm:min-h-[225px]">
@@ -125,3 +122,4 @@ export default function AdventureFinder({preferences,matches,showResults}:{prefe
     </div>
   </main>;
 }
+

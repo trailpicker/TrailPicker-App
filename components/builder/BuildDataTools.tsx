@@ -366,6 +366,8 @@ export default function BuildDataTools({
     };
   }, [menu]);
 
+  const openGpxToolRef = useRef(open);
+  useEffect(() => { openGpxToolRef.current = open; });
   useEffect(() => {
     if (activeTab !== "trip") return;
     const ready = (event: Event) => {
@@ -373,8 +375,8 @@ export default function BuildDataTools({
       const action = sessionStorage.getItem(pendingGpxKey);
       if (action !== "import" && action !== "export") return;
       sessionStorage.removeItem(pendingGpxKey);
-      if (action === "import") open("gpx-import");
-      else open("gpx-export");
+      if (action === "import") openGpxToolRef.current("gpx-import");
+      else openGpxToolRef.current("gpx-export");
     };
     window.addEventListener(GPX_TOOLBAR_READY, ready);
     // Handshake also handles a route workspace which mounted before this toolbar.
@@ -1205,6 +1207,7 @@ export default function BuildDataTools({
     </>
   );
 }
+
 
 
 

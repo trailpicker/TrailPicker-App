@@ -7,22 +7,22 @@ const root = join(__dirname, '..');
 const file = join(root, 'components/builder/FoodConsumablesPlanner.tsx');
 const src = readFileSync(file, 'utf8');
 
-test('v107 consumables follows Trip Logistics section styling', () => {
-  const logistics = readFileSync(join(root,'components/builder/TripPlanner/TripLogistics.tsx'), 'utf8');
-  for (const rule of ['border-y border-gray-200', 'bg-gray-100 text-gray-600', 'sm:pl-[3.75rem]', 'text-sm font-semibold text-gray-950', 'focus-visible:ring-green-700']) {
-    assert.ok(src.includes(rule),`Consumables missing shared visual pattern ${rule}`);
-    assert.ok(logistics.includes(rule),`Logistics reference does not have visual pattern ${rule}`);
-  }
-  assert.doesNotMatch(src, /const panel =|<Tabs|role="tab"/);
+test('current consumables separates Food, Water, Fuel, and Other into accessible resource tabs', () => {
+  assert.match(src, /role="tablist" aria-label="Supply type"/);
+  assert.match(src, /role="tab" aria-controls=/);
+  assert.match(src, /aria-selected=\{resource===tab.id\}/);
+  assert.match(src, /onKeyDown=\{event=>onResourceKeyDown\(event,index\)\}/);
+  for (const id of ['food','water','fuel','other'])
+    assert.ok(src.includes(`consumables-resource-panel-${id}`), `Missing ${id} resource panel`);
 });
 
-test('v107 still shows every saved manual planning capability on one page', () => {
-  for (const text of ['Meal plan', 'Food inventory', 'Water', 'Fuel & other consumables', 'Food & fuel resupply', 'Consumption forecast', '<WaterPlanningSection', 'copyPreviousDay(index)', 'updateWaterDay(day.id', 'updateFuelDay(day.id', 'addResupply()', 'projectFoodPlan(plan', 'await saveTripFoodPlan(form)']) {
-    assert.ok(src.includes(text),`Missing existing manual planning capability: ${text}`);
-  }
-  assert.match(src, /aria-expanded=\{open\}/);
-  assert.match(src, /aria-expanded=\{expanded\[key\]\}/);
-  assert.match(src, /mealIcons\[slot\]/);
+test('current consumables keeps inventory, meals, supply editors, resupply and forecast wired', () => {
+  for (const needle of ['<FoodInventorySection','<MealPlanningSection','<WaterSystemSection','<FuelPlanningSection',
+    '<OtherConsumablesSection','<ResupplyPlanningSection','id="consumables-resupply-editor"',
+    'id="consumable-forecast-heading"', 'saveTripFoodPlan(form)'])
+    assert.ok(src.includes(needle), `Missing current editor or persistence: ${needle}`);
+  assert.match(src, /hidden=\{resource!=="food"\}/);
+  assert.match(src, /hidden=\{resupplyOpen\}/);
 });
 
 test('v107 component parses as TSX and transcompiles without syntax errors', () => {
@@ -31,3 +31,4 @@ test('v107 component parses as TSX and transcompiles without syntax errors', () 
   const result = ts.transpileModule(src, {fileName:file, compilerOptions:{jsx:ts.JsxEmit.ReactJSX,target:ts.ScriptTarget.ES2017,module:ts.ModuleKind.ESNext},reportDiagnostics:true});
   assert.equal(result.diagnostics?.filter(d=>d.category===ts.DiagnosticCategory.Error).length ?? 0,0);
 });
+

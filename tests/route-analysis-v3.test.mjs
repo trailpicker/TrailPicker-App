@@ -68,8 +68,9 @@ test("no grades merge across day assignment boundaries", () => {
 
 test("approximate daylight returns plausible local civil times in Vancouver in winter and summer", () => {
   const winter=approximateDaylight("2026-11-14",49.25,-123.1,"America/Vancouver");
-  assert.ok(winter.sunriseMinutes > 420 && winter.sunriseMinutes < 480, JSON.stringify(winter));
-  assert.ok(winter.sunsetMinutes > 960 && winter.sunsetMinutes < 1030, JSON.stringify(winter));
+  // B.C. stays UTC−7 year-round starting November 2026.
+  assert.ok(winter.sunriseMinutes > 480 && winter.sunriseMinutes < 540, JSON.stringify(winter));
+  assert.ok(winter.sunsetMinutes > 1020 && winter.sunsetMinutes < 1100, JSON.stringify(winter));
   const summer=approximateDaylight("2026-07-14",49.25,-123.1,"America/Vancouver");
   assert.ok(summer.sunriseMinutes < winter.sunriseMinutes);
   assert.ok(summer.sunsetMinutes > winter.sunsetMinutes);
@@ -107,4 +108,5 @@ test("an unassigned cross-day leg even shorter than 10m blocks a fully verified 
   assert.equal(metrics.unassignedDayDistanceM,2);
   assert.ok(metrics.dayMetrics[0].routedEstimateMinutes > 0);
 });
+
 

@@ -15,7 +15,12 @@ export default function WaterRateSettings({ buildId, logistics }: { buildId: str
   const [dirty, setDirty] = useState(false);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState("");
-  useEffect(() => { if (!dirty) setSettings(readPrivateResources(logistics).settings);
+  useEffect(() => {
+    let cancelled = false;
+    if (!dirty) queueMicrotask(() => {
+      if (!cancelled) setSettings(readPrivateResources(logistics).settings);
+    });
+    return () => { cancelled = true; };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [signature]);
 
@@ -49,7 +54,8 @@ export default function WaterRateSettings({ buildId, logistics }: { buildId: str
       {dirty?<button type="button" disabled={saving} onClick={save} className="inline-flex min-h-9 items-center gap-2 rounded-lg bg-green-900 px-3 py-2 text-xs font-semibold text-white hover:bg-green-800 disabled:opacity-50"><Save className="h-3.5 w-3.5"/>{saving?"Saving…":"Save route rate"}</button>:
         <span className="inline-flex items-center gap-1 text-xs text-gray-500"><Check className="h-3.5 w-3.5"/>Route setting saved</span>}
     </div>
-    <p className="mt-2 text-xs text-gray-500">Used with hiking duration and the trip's participant count. This route setting saves separately from the Consumables plan.</p>
+    <p className="mt-2 text-xs text-gray-500">Used with hiking duration and the trip&apos;s participant count. This route setting saves separately from the Consumables plan.</p>
     {error&&<p role="alert" className="mt-2 text-xs text-amber-800">{error}</p>}
   </div>;
 }
+

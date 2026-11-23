@@ -71,8 +71,9 @@ test('time and breaks remain while daily schedules move to itinerary', () => {
   assert.doesNotMatch(panel, /Plan your hiking days/);
   assert.doesNotMatch(panel, /How reliable is this analysis/);
   assert.match(panel, /classicNaismithMinutes/);
-  assert.match(panel, /estimateBreaks/);
+  assert.match(panel, /routeAnalysisScope\(metrics, activeDayId, breaks\)/);
   assert.match(panel, /onBreaksChange/);
 });
+
 
 

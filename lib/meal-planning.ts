@@ -1,9 +1,5 @@
 /** Meal scheduling on shared FoodPlan foods. Pure functions; never duplicate food IDs. */
-import {
- DEFAULT_MEAL_SCENARIO, MEAL_SLOTS, scheduledMeals, mealScenarioId, projectFoodPlan,
- type FoodPlan, type MealEvent, type PlannedMeal, type MealSlot, type MealScenario,
- type FoodItem, type MealRequirement, type MealParticipant, type MealRepeatRule,
-} from './food-plan';
+import { DEFAULT_MEAL_SCENARIO, MEAL_SLOTS, scheduledMeals, mealScenarioId, projectFoodPlan, type FoodPlan, type MealEvent, type MealSlot, type FoodItem, type MealRequirement, type MealRepeatRule } from './food-plan';
 import {normalizeFoodName} from './food-inventory';
 import {linkedFoodArrivals} from './resupply-food';
 
@@ -105,7 +101,7 @@ export function repeatMealEveryDay(plan:FoodPlan,sourceId:string,days:readonly s
   const old=matches.find(e=>e.dayId===dayId);
   const id=old?.id??newId();
   events.push({...source,id,dayId,repeatKey:key});
-  meals.push(...sourceIngredients.map((m,i)=>({...m,id:plan.meals.find(x=>x.eventId===id&&x.foodId===m.foodId)?.id??newId(),eventId:id,dayId})));
+  meals.push(...sourceIngredients.map(m=>({...m,id:plan.meals.find(x=>x.eventId===id&&x.foodId===m.foodId)?.id??newId(),eventId:id,dayId})));
  }
  if(events.length>1500||meals.length>3000)throw Error('Too many repeated meals for this trip.');
  return {...plan,mealEvents:events,meals};
@@ -318,5 +314,6 @@ export function compareMealScenarios(plan:FoodPlan,dayIds:readonly string[],rout
    endKnownPackGrams:r3(forecast.days[forecast.days.length-1]?.packEndKnownGrams??forecast.initialCarriedKnownGrams)};
  });
 }
+
 
 

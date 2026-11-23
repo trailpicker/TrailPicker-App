@@ -95,7 +95,6 @@ export function explainUnifiedForecast(plan:FoodPlan,mass:UnifiedMassReport,time
   const emit=(d:ForecastDiagnostic)=>{
     if(!issues.some(x=>x.id===d.id))issues.push(d);
   };
-  const dayIds=new Set(mass.days.map(d=>d.dayId));
   const getContribution=(day:MassDay,c:MassChange):ExplainedContribution=>{
     const e=eventIndex.get(c.id),name=itemName(plan,e,c);
     return {id:c.id,dayId:day.dayId,eventId:e?.id??c.id,sourceId:c.sourceId,sourceSystem:c.source,
@@ -187,4 +186,5 @@ export function explainUnifiedForecast(plan:FoodPlan,mass:UnifiedMassReport,time
     shortageCount:issues.filter(x=>x.status==='shortage').length,
     unknownDays:days.filter(d=>!d.complete).length,initialMissingReasons:[...mass.initial.missingReasons]};
 }
+
 

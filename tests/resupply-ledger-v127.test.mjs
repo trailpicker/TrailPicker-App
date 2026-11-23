@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { materializeResupplyLedgers,assertResupplyLedgerLinks,unifiedFuelIds,unifiedWaterId,resupplyReceipt } from '../lib/resupply-ledger.ts';
-import { validateResupplyPlan,readResupplyPlan } from '../lib/resupply-plan.ts';
+import {materializeResupplyLedgers,assertResupplyLedgerLinks,unifiedFuelIds,unifiedWaterId} from '../lib/resupply-ledger.ts';
+import {validateResupplyPlan,readResupplyPlan} from '../lib/resupply-plan.ts';
 import {projectWaterPlan,validateWaterPlan} from '../lib/water-system.ts';
 import {projectFuelPlan,validateFuelPlan} from '../lib/fuel-system.ts';
 import {emptyFoodPlan,validateFoodPlan,readFoodPlan,projectFoodPlan} from '../lib/food-plan.ts';
@@ -240,4 +240,5 @@ test('printable trip only shows virtual resupply water/fuel names with private o
  assert.match(privateHtml,/New canister/);
  assert.match(privateHtml,/Unified resupply: Town pickup/);
 });
+
 

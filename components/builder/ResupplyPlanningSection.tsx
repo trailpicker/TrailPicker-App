@@ -3,7 +3,7 @@
 import { useMemo, useState } from "react";
 import { AlertTriangle, ArrowDown, ArrowUp, MapPin, PackagePlus, Plus, Trash2 } from "lucide-react";
 import type { FoodItem, FoodPlan, FoodForecast } from "@/lib/food-plan";
-import { linkedFoodConflicts, linkedFoodArrivals } from "@/lib/resupply-food";
+import { linkedFoodArrivals, linkedFoodConflicts } from "@/lib/resupply-food";
 import {materializeResupplyLedgers} from "@/lib/resupply-ledger";
 import {auditResupplyPlan,repairResupplyMetadata} from "@/lib/resupply-audit";
 import {analyzeResupplyForecast,compareResupplyScenario} from "@/lib/resupply-forecast";
@@ -51,12 +51,12 @@ export default function ResupplyPlanningSection({plan,onChange,days,stops,foods,
   const dayIds=useMemo(()=>days.map(d=>d.id),[days]);
   const events=useMemo(()=>orderedResupplyEvents(current,dayIds),[current,dayIds]);
   const issues=useMemo(()=>resupplyPlanIssues(current,dayIds,stops,foods.map(f=>f.id),participants.map(p=>p.id)),[current,dayIds,stops,foods,participants]);
-  const foodConflicts=useMemo(()=>linkedFoodConflicts(current,foods),[current,foods]);
   const linked=useMemo(()=>linkedFoodArrivals(current),[current]);
-  const integrated=useMemo(()=>materializeResupplyLedgers(current,foodPlan.water,foodPlan.fuelPlan,dayIds,stops),[current,foodPlan.water,foodPlan.fuelPlan,dayIds,stops]);
+  // The unified ledger requires every route stop to have a concrete kind.
+  const forecastRoute=useMemo(()=>stops.map(point=>({...point,kind:point.kind??'waypoint'})),[stops]);
+  const integrated=useMemo(()=>materializeResupplyLedgers(current,foodPlan.water,foodPlan.fuelPlan,dayIds,forecastRoute),[current,foodPlan.water,foodPlan.fuelPlan,dayIds,forecastRoute]);
   const waterForecast=useMemo(()=>integrated.water?projectWaterPlan(integrated.water,dayIds,stops):null,[integrated,dayIds,stops]);
   const fuelForecast=useMemo(()=>integrated.fuel?projectFuelPlan(integrated.fuel,dayIds):null,[integrated,dayIds]);
-  const forecastRoute=useMemo(()=>stops.map(point=>({...point,kind:point.kind??'waypoint'})),[stops]);
   const audit=useMemo(()=>auditResupplyPlan({...foodPlan,resupplyPlan:current},dayIds,forecastRoute,participants.map(p=>p.id),gear.map(g=>g.id)),
     [foodPlan,current,dayIds,forecastRoute,participants,gear]);
   const overview=useMemo(()=>analyzeResupplyForecast(foodPlan,dayIds,forecastRoute,baseGrams,builderConsumablesGrams,unknownPackMass),
@@ -89,7 +89,7 @@ export default function ResupplyPlanningSection({plan,onChange,days,stops,foods,
     try {onChange(saveResupplyPackage(current,event.id,uid(),event.name+' package'));setTemplatesExpanded(true);setLinkNotice('');}
     catch(error){setLinkNotice(error instanceof Error?error.message:'Could not save package.');}
   };
-  const useTemplate=(event:ResupplyEvent,templateId:string)=>{
+  const applyTemplate=(event:ResupplyEvent,templateId:string)=>{
     if(!templateId)return;
     if(event.lines.length&&!window.confirm('Replace the planned contents in this pickup? Existing received amounts and assignments will be cleared.'))return;
     try {onChange(applyResupplyPackage(current,event.id,templateId,uid));setLinkNotice('');}
@@ -304,7 +304,7 @@ export default function ResupplyPlanningSection({plan,onChange,days,stops,foods,
           <div className="flex flex-wrap items-end gap-2">
             <button type="button" className={small} disabled={!e.lines.length} onClick={()=>saveTemplate(e)}>Save contents as reusable package</button>
             {(current.templates?.length??0)>0&&<label className={label}>Use saved package
-              <select className={field} value="" onChange={ev=>useTemplate(e,ev.target.value)}>
+              <select className={field} value="" onChange={ev=>applyTemplate(e,ev.target.value)}>
                 <option value="">Choose to replace planned contents</option>
                 {(current.templates??[]).map(t=><option key={t.id} value={t.id}>{t.name}</option>)}
               </select>
@@ -354,7 +354,7 @@ export default function ResupplyPlanningSection({plan,onChange,days,stops,foods,
               if(conflicts.length){setLinkNotice(conflicts[0]);return;}
               setLinkNotice('');onChange(trial);
             }}/>
-            Link this pickup's food to inventory
+            Link this pickup&apos;s food to inventory
           </label>
           <p className="text-xs leading-5 text-gray-600">Opt-in for each pickup. Linked food is added once when its meal-position anchor is reached. Changing, deleting, or missing the pickup recalculates the stock.</p>
           {e.foodInventoryLinked&&<>
@@ -478,7 +478,7 @@ export default function ResupplyPlanningSection({plan,onChange,days,stops,foods,
               </label>
               <label className="sm:col-span-full flex items-center gap-2 text-xs font-medium text-gray-700">
                 <input type="checkbox" checked={line.fuelCountContainerInPack??false} disabled={!!line.fuelLinkedGearItemId} className="accent-green-800" onChange={ev=>editLine(e.id,line.id,{fuelCountContainerInPack:ev.target.checked})}/>
-                Count the empty container's mass in the carried-weight forecast (leave off if already in Builder)
+                Count the empty container&apos;s mass in the carried-weight forecast (leave off if already in Builder)
               </label>
               <p className="sm:col-span-full text-xs text-gray-500">This creates a new fuel supply, not a refill of an existing disposable canister. Convert any nonzero manual fuel use on this arrival day to ordered consumption events first.</p>
             </div>}
@@ -531,7 +531,8 @@ export default function ResupplyPlanningSection({plan,onChange,days,stops,foods,
     })}</div>}
     <button type="button" className={small} disabled={!days.length||eventCount>=250} onClick={add}><Plus className="h-4 w-4"/> Add resupply pickup</button>
     {!days.length&&<p className="text-xs text-amber-800">Add itinerary days before scheduling a resupply.</p>}
-    <p className="text-xs leading-5 text-gray-500">Daily order is controlled by the Earlier/Later buttons. Times and route-stop positions are checked for conflicts, but don't silently reorder your entries. This plan is saved privately with your consumables data.</p>
+    <p className="text-xs leading-5 text-gray-500">Daily order is controlled by the Earlier/Later buttons. Times and route-stop positions are checked for conflicts, but don&apos;t silently reorder your entries. This plan is saved privately with your consumables data.</p>
   </div>;
 }
+
 

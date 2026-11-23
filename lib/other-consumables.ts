@@ -113,6 +113,7 @@ function validTemplates<T extends {id:string}>(value:unknown,limit:number,valida
 }
 function supplyDefinition(supply:OtherConsumableSupply):OtherSupplyDefinition {
   const {id,linkedGearItemId,participantId,...definition}=supply;
+  void id; void linkedGearItemId; void participantId;
   return {...definition};
 }
 export function saveOtherSupplyTemplate(plan:OtherConsumablesPlan,supplyId:string,id:string):OtherConsumablesPlan {
@@ -438,4 +439,5 @@ export function remapOtherConsumableDays(plan:OtherConsumablesPlan|undefined,ids
   if(!plan)return undefined;
   return {...plan,...(plan.events?{events:plan.events.map(e=>({...e,dayId:ids.get(e.dayId)??e.dayId}))}:{})};
 }
+
 

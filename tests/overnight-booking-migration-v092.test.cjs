@@ -4,12 +4,7 @@ const fs=require('node:fs');
 const path=require('node:path');
 const {stripTypeScriptTypes}=require('node:module');
 const root=path.resolve(__dirname,'..');
-function load(rel,mocks){
- let js=stripTypeScriptTypes(fs.readFileSync(path.join(root,rel),'utf8'));
- const names=[...js.matchAll(/export (?:async )?function (\w+)|export const (\w+)/g)].map(m=>m[1]||m[2]);
- js=js.replace(/import\s+\{([^}]+)\}\s+from\s+["']([^"']+)["'];/g,(_,imports,spec)=>`const {${imports}} = require(${JSON.stringify(spec)});`).replace(/export /g,'');
- return new Function('require',js+`\nreturn {${names.join(',')}};`)(key=>{if(key in mocks)return mocks[key];throw new Error(`Unexpected server dependency ${key}`)});
-}
+const {loadSource:load} = require('./helpers/load-source.cjs');
 const dates=[{id:'day-1',date:new Date('2027-07-15')},{id:'day-2',date:new Date('2027-07-16')}];
 const original={id:'camp-main',dayId:'day-1',name:'Kees and Claire Hut',lat:49.25,lng:-123.15,kind:'camp',elevationM:null};
 const duplicate={...original,id:'camp-duplicate',dayId:'day-2'};
@@ -47,3 +42,4 @@ test('route consolidation redirects campsite bookings that pointed to the remove
  assert.equal(result.payload.data.tripLogistics.phase6.bookings[0].confirmation,'PRIVATE');
  assert.deepEqual(result.payload.data.tripLogistics.phase7,{saved:'food'});
 });
+

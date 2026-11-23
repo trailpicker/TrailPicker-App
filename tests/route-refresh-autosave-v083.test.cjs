@@ -28,7 +28,7 @@ function harness(saveBehavior = async () => {}) {
     get(key) { return this.fields.get(key) ?? null; }
   }
   class FakeObserver {
-    constructor(cb) { this.cb = cb; observer = this; }
+    constructor(cb) { this.cb = cb; observer = { fire: () => this.fire() }; }
     observe() {}
     disconnect() {}
     fire() { this.cb([{type:'attributes'}]); }
@@ -146,3 +146,4 @@ test('TripEditForm marks destination selection as intentional before changing hi
   assert.ok(pos>0);
   assert.ok(pos<source.indexOf('setDestination(next);'));
 });
+

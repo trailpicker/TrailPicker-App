@@ -89,6 +89,21 @@ const RouteMap = dynamic(() => import("./RouteMapInner"), {
   ),
 });
 
+function secondsUntil(until: number): number {
+  return Math.max(0, Math.ceil((until - Date.now()) / 1000));
+}
+function rateLimitDeadline(until: number, response: Response): {until: number; wait: number} {
+  const wait = retryAfterSeconds(response.headers.get("Retry-After"));
+  return {until: Math.max(until, Date.now() + wait * 1000), wait};
+}
+
+function ItineraryContent({render, controls}: {
+  render?: (route: RouteWorkspaceControls) => ReactNode;
+  controls: RouteWorkspaceControls;
+}) {
+  return <>{render?.(controls)}</>;
+}
+
 export default function TripRoute({
   buildId,
   value,
@@ -176,6 +191,7 @@ export default function TripRoute({
   const [routingMessage, setRoutingMessage] = useState("");
   const [retryRouting, setRetryRouting] = useState(0);
   const previousEdits = useRef<Waypoint[][]>([]);
+  const [undoCount, setUndoCount] = useState(0);
   const snapVersion = useRef(0);
   const attemptedRoute = useRef("");
   // Reuse route geometry during this edit session, even after moving a stop away
@@ -203,7 +219,7 @@ export default function TripRoute({
   const metrics = useMemo(() => computeRouteMetrics(points, days, paceKmh), [points, days, paceKmh]);
   const timingPreferences: RouteTimingPreferences = useMemo(() => ({ paceKmh, breaks: breakSettings }), [paceKmh, breakSettings]);
   const timingKey = JSON.stringify(timingPreferences);
-  latestTimingRef.current = timingPreferences;
+  useEffect(() => { latestTimingRef.current = timingPreferences; }, [timingPreferences]);
 
   // A restore/undo can replace the saved preferences. An ordinary server refresh
   // must not overwrite local edits that are waiting to be saved.
@@ -298,6 +314,7 @@ export default function TripRoute({
       setOutdated(false);
       snapVersion.current++;
       previousEdits.current = [];
+      setUndoCount(0);
       attemptedRoute.current = "";
       setRoutingMessage("");
       const saved = readWaypoints(value);
@@ -305,7 +322,7 @@ export default function TripRoute({
     };
     window.addEventListener("trailpicker:build-replaced", onReplaced);
     return () => window.removeEventListener("trailpicker:build-replaced", onReplaced);
-  }, [buildId, committed]);
+  }, [buildId, committed, value]);
 
   useEffect(() => {
     if (lastServerRouteKey.current === serverRouteKey) return;
@@ -335,6 +352,7 @@ export default function TripRoute({
       setOutdated(false);
       snapVersion.current++;
       previousEdits.current = [];
+      setUndoCount(0);
       attemptedRoute.current = "";
       setRoutingMessage("");
       setFollowTrails(nextRoute.length < 2 || !nextRoute.slice(0, -1).every(point => point.manualToNext === true));
@@ -373,12 +391,12 @@ export default function TripRoute({
   }, [canEdit, dirty]);
 
   function rateLimitRemaining() {
-    return Math.max(0, Math.ceil((cooldownUntil.current - Date.now()) / 1000));
+    return secondsUntil(cooldownUntil.current);
   }
   function rememberRateLimit(response: Response) {
-    const wait = retryAfterSeconds(response.headers.get("Retry-After"));
-    cooldownUntil.current = Math.max(cooldownUntil.current, Date.now() + wait * 1000);
-    return wait;
+    const next = rateLimitDeadline(cooldownUntil.current, response);
+    cooldownUntil.current = next.until;
+    return next.wait;
   }
   function rememberRoutedLeg(key: string, segment: TrailSegment) {
     const cache = recentRoutes.current;
@@ -389,6 +407,7 @@ export default function TripRoute({
 
   function rememberEdit() {
     previousEdits.current = [...previousEdits.current.slice(-19), points.map(point => ({ ...point }))];
+    setUndoCount(previousEdits.current.length);
     snapVersion.current++;
     // Previous edits no longer need their pending snap responses.
     for (const controller of snapControllers.current) controller.abort();
@@ -399,6 +418,7 @@ export default function TripRoute({
     if (!canEdit || pending || routing || snappingCount) return;
     const previous = previousEdits.current.pop();
     if (!previous) return;
+    setUndoCount(previousEdits.current.length);
     snapVersion.current++;
     setPoints(previous);
     setSaved(false);
@@ -487,7 +507,9 @@ export default function TripRoute({
   // geometry even when optional elevation metadata was not provided by ORS.
   const topologyKey = points.map(p => `${p.id}:${p.lat}:${p.lng}:${p.manualToNext === true}:${JSON.stringify(p.viaToNext ?? [])}`).join("|");
   useEffect(() => {
-    if (!canEdit || !followTrails || pending || snappingCount > 0) { setRouting(false); return; }
+    if (!canEdit || !followTrails || pending || snappingCount > 0) {
+      queueMicrotask(() => setRouting(false)); return;
+    }
     // Seed the edit-session cache with valid tracks already present in the build.
     for (let i = 0; i < points.length - 1; i++) {
       const from = points[i], to = points[i + 1];
@@ -497,27 +519,28 @@ export default function TripRoute({
       }
     }
     const missing = missingTrailLegs(points);
-    if (!missing.length) { setRouting(false); return; }
+    if (!missing.length) { queueMicrotask(() => setRouting(false)); return; }
     const key = `${topologyKey}|${retryRouting}`;
     if (attemptedRoute.current === key) return;
     attemptedRoute.current = key;
     const remaining = rateLimitRemaining();
     if (remaining) {
-      setRoutingMessage(`Trail routing paused due to rate limits. Try again in about ${remaining}s. Missing links remain approximate.`);
-      setRouting(false);
+      queueMicrotask(() => {
+        setRoutingMessage(`Trail routing paused due to rate limits. Try again in about ${remaining}s. Missing links remain approximate.`);
+        setRouting(false);
+      });
       return;
     }
     let alive = true;
     let completed = false;
     const controller = new AbortController();
-    setRouting(true);
+    queueMicrotask(() => { if (alive) setRouting(true); });
     const timer = window.setTimeout(async () => {
       const updates = new Map<string, TrailSegment>();
       let failures = 0;
       let reason = "";
       let rateLimited = false;
       let serviceUnavailable = false;
-      let attempted = 0;
       for (const { from, to } of missing) {
         if (!alive) return;
         const routeKey = orsCoordinateKey("route", [[from.lat, from.lng], ...(from.viaToNext ?? []), [to.lat, to.lng]]);
@@ -530,7 +553,6 @@ export default function TripRoute({
           }
           recentRoutes.current.delete(routeKey);
         }
-        attempted++;
         try {
           const response = await fetch("/api/trails/route", {
             method: "POST", headers: { "Content-Type": "application/json" },
@@ -767,6 +789,7 @@ export default function TripRoute({
 
     snapVersion.current++;
     previousEdits.current = [];
+    setUndoCount(0);
     setToolsMenuOpen(false);
     setPoints(committed);
     setFollowTrails(committed.length < 2 || !committed.slice(0, -1).every(point => point.manualToNext === true));
@@ -808,6 +831,7 @@ export default function TripRoute({
 
         snapVersion.current++;
         previousEdits.current = [];
+        setUndoCount(0);
         setCommitted(route);
         setPoints(route);
         setSaved(true);
@@ -973,6 +997,7 @@ export default function TripRoute({
     if (readOnly || pending || routing || snappingCount > 0 || outdated) return false;
     snapVersion.current++;
     previousEdits.current = [];
+    setUndoCount(0);
     attemptedRoute.current = "";
     setFollowTrails(true);
     setEditing(true);
@@ -990,11 +1015,13 @@ export default function TripRoute({
 
   // The global Import / Export toolbar communicates with the mounted route
   // editor. Retain draft-aware GPX export without duplicating controls here.
+  const replaceFromGpxRef = useRef(replaceFromGpx);
+  useEffect(() => { replaceFromGpxRef.current = replaceFromGpx; });
   useEffect(() => {
     const importRequested = (event: Event) => {
       const detail = (event as CustomEvent<GpxToolbarImport>).detail;
       if (detail?.buildId !== buildId) return;
-      const accepted = replaceFromGpx(detail.points);
+      const accepted = replaceFromGpxRef.current(detail.points);
       detail.respond(accepted, accepted ? undefined : "Route editing is currently unavailable. Finish saving or routing and try again.");
       if (accepted) document.getElementById("route")?.scrollIntoView({ block: "start", behavior: "smooth" });
     };
@@ -1045,9 +1072,11 @@ export default function TripRoute({
     packLines, foodPlan: readFoodPlan(tripLogistics),
   };
   const liveExportRef = useRef(liveExport);
-  liveExportRef.current = liveExport;
   const routeWaterRef = useRef<RouteWaterPointsChanged>({ buildId, points, draft: dirty });
-  routeWaterRef.current = { buildId, points, draft: dirty };
+  useEffect(() => {
+    liveExportRef.current = liveExport;
+    routeWaterRef.current = { buildId, points, draft: dirty };
+  });
   useEffect(() => {
     if (readOnly) return;
     const onExport = (event: Event) => {
@@ -1106,7 +1135,7 @@ export default function TripRoute({
                   type="button"
                   aria-label="Undo route edit"
                   title="Undo route edit"
-                  disabled={!previousEdits.current.length || pending || routing || snappingCount > 0}
+                  disabled={!undoCount || pending || routing || snappingCount > 0}
                   onClick={undoEdit}
                   className="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-gray-200 bg-white text-gray-700 shadow-sm hover:bg-gray-50 disabled:opacity-40"
                 >
@@ -1299,7 +1328,7 @@ export default function TripRoute({
         </p>
       </footer>
       </div>
-      {renderItinerary?.(routeControls)}
+      <ItineraryContent render={renderItinerary} controls={routeControls} />
       </ResizableRouteLayout>
     </section>
     <RouteAnalysisSection points={points} days={days} working={dirty} readOnly={readOnly}
@@ -1311,6 +1340,7 @@ export default function TripRoute({
     </>
   );
 }
+
 
 
 

@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import Link from "next/link";
 import { ArrowRight, Footprints, MapPin, Mountain, Navigation, Route } from "lucide-react";
 import type { Destination } from "@/lib/destinations";
@@ -35,9 +35,7 @@ export default function DiscoverDestinationMapView({
   unmapped: Unmapped[];
 }) {
   const [selectedId, setSelectedId] = useState<string | null>(null);
-  // In case the user changes server-side filters while staying in map mode.
-  const resultKey = mapped.map(destination => destination.id).join("|");
-  useEffect(() => { setSelectedId(null); }, [resultKey]);
+  // Selection is automatically invalid when filtering removes that destination.
   const selected = mapped.find(destination => destination.id === selectedId) ?? null;
 
   return <section aria-label="Destination map results" className="mt-4">
@@ -83,13 +81,13 @@ export default function DiscoverDestinationMapView({
     </div> : <div className="rounded-2xl border border-dashed border-slate-300 bg-white px-5 py-10 text-center">
       <Navigation size={30} className="mx-auto text-slate-400" aria-hidden="true" />
       <h3 className="mt-3 font-bold text-slate-900">No mapped locations for this search</h3>
-      <p className="mx-auto mt-2 max-w-md text-sm leading-6 text-slate-600">These destinations don't have verified coordinates in the catalog yet. You can still open any destination below or switch back to Grid.</p>
+      <p className="mx-auto mt-2 max-w-md text-sm leading-6 text-slate-600">These destinations don&apos;t have verified coordinates in the catalog yet. You can still open any destination below or switch back to Grid.</p>
     </div>}
     {unmapped.length > 0 && <details className="mt-4 overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
       <summary className="cursor-pointer px-4 py-4 text-sm font-semibold text-slate-800 hover:bg-slate-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-green-900">
         <span className="inline-flex items-center gap-2"><Route size={16} className="text-slate-500" aria-hidden="true" /> {unmapped.length} additional {unmapped.length === 1 ? "destination" : "destinations"} without map coordinates</span>
       </summary>
-      <p className="border-t border-slate-100 px-4 pt-3 text-xs leading-5 text-slate-600">These are real search results, not missing from Discover. Their locations haven't been verified for map pins.</p>
+      <p className="border-t border-slate-100 px-4 pt-3 text-xs leading-5 text-slate-600">These are real search results, not missing from Discover. Their locations haven&apos;t been verified for map pins.</p>
       <ul className="grid max-h-72 grid-cols-1 gap-x-2 overflow-y-auto px-2 pb-3 pt-2 sm:grid-cols-2 xl:grid-cols-3">
         {unmapped.map(destination => <li key={destination.id}>
           <Link href={destinationHref(destination.id)} className="flex min-h-12 items-center justify-between gap-2 rounded-lg px-3 py-2 text-sm hover:bg-slate-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-green-900">
@@ -101,3 +99,4 @@ export default function DiscoverDestinationMapView({
     </details>}
   </section>;
 }
+

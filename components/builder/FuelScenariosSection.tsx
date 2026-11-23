@@ -17,7 +17,7 @@ const blankScenario=():FuelScenario=>({id:crypto.randomUUID(),name:'Alternative 
 export default function FuelScenariosSection({fuel,days,onChange}: {
   fuel:FuelPlan;days:readonly {id:string}[];onChange:(next:FuelPlan)=>void;
 }) {
-  const ids=days.map(day=>day.id);
+  const ids=useMemo(()=>days.map(day=>day.id),[days]);
   const [selectedId,setSelectedId]=useState('');
   const [manualTarget,setManualTarget]=useState('');
   const [fuelType,setFuelType]=useState<FuelType|null>(null);
@@ -29,13 +29,8 @@ export default function FuelScenariosSection({fuel,days,onChange}: {
     onChange({...fuel,scenarios:scenarios.map(s=>s.id===active.id?{...s,...patch}:s)});
   };
   const scheduledResupplies=(fuel.events??[]).filter(e=>e.kind==='resupply');
-  const scenario=useMemo(()=>active?compareFuelScenario(fuel,active,ids):null,
-    // day IDs are serialized to keep the memo stable across harmless parent re-renders.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-    [fuel,active,ids.join('|')]);
-  const ledger=useMemo(()=>projectFuelPlan(fuel,ids),
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-    [fuel,ids.join('|')]);
+  const scenario=useMemo(()=>active?compareFuelScenario(fuel,active,ids):null,[fuel,active,ids]);
+  const ledger=useMemo(()=>projectFuelPlan(fuel,ids),[fuel,ids]);
   const candidateOptions=useMemo(()=>fuelBundleOptions(fuel.supplies),[fuel.supplies]);
   const selectedFuelType=fuelType??candidateOptions[0]?.fuelType??null;
   const target=manualTarget.trim()!==''?numeric(manualTarget,0,100000):
@@ -153,3 +148,4 @@ export default function FuelScenariosSection({fuel,days,onChange}: {
     </div>
   </section>;
 }
+

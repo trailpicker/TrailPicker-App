@@ -234,7 +234,7 @@ export default function SettingsClient({ user, initialPreferences }: {
               </div>
               <div className="flex gap-2.5 border-t border-amber-100 bg-amber-50/60 px-5 py-4 text-xs leading-relaxed text-amber-950 sm:px-6">
                 <CircleAlert className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
-                Privacy settings do not override individual builds you have already shared. Review each build's visibility before sharing trip plans.
+                Privacy settings do not override individual builds you have already shared. Review each build&apos;s visibility before sharing trip plans.
               </div>
             </section>
 
@@ -309,3 +309,4 @@ export default function SettingsClient({ user, initialPreferences }: {
     </div>
   );
 }
+

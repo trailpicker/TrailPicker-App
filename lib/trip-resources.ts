@@ -1,7 +1,7 @@
 /** Private trip logistics and public-safe route resource annotations.
  * Water estimates are planning prompts, not proof of an available or potable water supply.
  */
-import { metersBetween, usableTrailSegment } from "./trail-routing";
+import { usableTrailSegment } from "./trail-routing";
 import type { Waypoint } from "./trip-planner";
 
 export type ResourceKind = "camp" | "water" | "resupply";
@@ -151,3 +151,4 @@ export function calculateWaterLegs(points: readonly Waypoint[], settings: Resour
   }
   return segments;
 }
+

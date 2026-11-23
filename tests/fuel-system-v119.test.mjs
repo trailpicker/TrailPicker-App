@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {validateFuelPlan,readFuelPlan,projectFuelPlan,fuelQuantityToGrams} from '../lib/fuel-system.ts';
-import {emptyFoodPlan,readFoodPlan,validateFoodPlan,projectFoodPlan} from '../lib/food-plan.ts';
+import {emptyFoodPlan,projectFoodPlan} from '../lib/food-plan.ts';
 
 const days=['day1','day2','day3'];
 const supply=(id,grams,options={})=>({id,name:id,fuelType:'isobutane-mix',containerType:'canister',startingGrams:grams,capacityGrams:230,
@@ -78,4 +78,5 @@ test('fuel contents pack flag excludes only contents, not separately counted can
  const f=projectFoodPlan(plan,['day1'],[],1000,0);
  assert.equal(f.initialCarriedKnownGrams,1095);assert.equal(f.days[0].packEndKnownGrams,1095);
 });
+
 

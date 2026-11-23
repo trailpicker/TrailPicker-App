@@ -95,8 +95,9 @@ test('UI places daylight in forecast, pace in shared state, and keeps note/subhe
  const analysis=readFileSync(root+'components/builder/TripPlanner/RouteElevationPanel.tsx','utf8');
  const route=readFileSync(root+'components/builder/TripPlanner/TripRoute.tsx','utf8');
  assert.match(daily,/InlineDaySummary/);assert.match(daily,/DayNote/);
- assert.match(daily,/Day forecast/);assert.match(daily,/Sunrise/);assert.match(daily,/Sunset/);
+ assert.match(daily,/Day forecast/);assert.match(daily,/Sunrise/);const weather=readFileSync(root+'components/builder/TripPlanner/WeatherPanel.tsx','utf8');assert.match(weather,/Sunset/);
  assert.match(daily,/firstInDay \? "Departure time \(optional\)"/);
  assert.doesNotMatch(analysis,/Plan your hiking days|Daily hiking analysis/);
- assert.match(analysis,/Terrain & gradient/);assert.match(route,/breakSettings/);
+ assert.match(analysis,/Notable climbs & descents/);assert.match(route,/breakSettings/);
 });
+
