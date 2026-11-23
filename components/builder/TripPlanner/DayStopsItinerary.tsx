@@ -740,7 +740,7 @@ export default function DayStopsItinerary({
   const itineraryPoints = consolidateOvernightStops(route.points,orderedDays).points;
   const validDays = new Set(orderedDays.map((d) => d.id));
   const unassigned = route.points.filter((stop) => !stop.dayId || !validDays.has(stop.dayId));
-  const inheritedSelection = route.activeDayId && inheritedOvernightForDay(itineraryPoints,orderedDays,route.activeDayId);
+  const inheritedSelection = route.activeDayId ? inheritedOvernightForDay(itineraryPoints,orderedDays,route.activeDayId) : null;
   const selectedDayId = inheritedSelection?.point.id === route.selectedId ? route.activeDayId : (route.points.find((stop) => stop.id === route.selectedId)?.dayId ?? null);
 
   // Native drag preview + FLIP animation for cards changing position on drop.

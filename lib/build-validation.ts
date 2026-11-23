@@ -38,7 +38,7 @@ export function parseBuildDetails(form: FormData) {
   };
 }
 
-export function parseLogistics(value: unknown, validDayIds: string[] = [], validCampIds: string[] = [], validResupplyIds: string[] = []): (Logistics & { phase6?: PrivateTripResources; phase7?: FoodPlan; arrangements?: TripArrangement[] }) | null {
+export function parseLogistics(value: unknown, validDayIds: string[] = [], validCampIds: string[] = [], validResupplyIds: string[] = [], validWaterPoints: readonly {id: string; kind: string; dayId?: string | null}[] = []): (Logistics & { phase6?: PrivateTripResources; phase7?: FoodPlan; arrangements?: TripArrangement[] }) | null {
   if (value == null) return null;
   if (!value || typeof value !== "object" || Array.isArray(value)) throw new Error("Invalid trip logistics.");
   const object = value as Record<string, unknown>;
@@ -55,7 +55,7 @@ export function parseLogistics(value: unknown, validDayIds: string[] = [], valid
   }
   return { ...result,
     ...(object.phase6 === undefined ? {} : { phase6: validatePrivateResources(object.phase6, validDayIds, validCampIds) }),
-    ...(object.phase7 === undefined ? {} : { phase7: validateFoodPlan(object.phase7, validDayIds, validResupplyIds.map(id=>({id,kind:"resupply" as const}))) }),
+    ...(object.phase7 === undefined ? {} : { phase7: validateFoodPlan(object.phase7, validDayIds, [...validResupplyIds.map(id=>({id,kind:"resupply" as const})),...validWaterPoints]) }),
     ...(object.arrangements === undefined ? {} : { arrangements: validateArrangements(object.arrangements, validDayIds.length ? validDayIds : undefined, validCampIds.length ? validCampIds : undefined) }),
   };
 }
@@ -66,5 +66,6 @@ export function combinedQuantity(current: number, incoming: number): number {
   }
   return current + incoming;
 }
+
 
 

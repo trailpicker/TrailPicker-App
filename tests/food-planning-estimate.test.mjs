@@ -47,10 +47,11 @@ test('quick preferences persist without affecting preexisting detailed inventory
   assert.deepEqual(saved.foods, original.foods);
 });
 
-test('invalid quick preferences are rejected, legacy records still import', () => {
+test('invalid quick preferences are rejected, existing preferences still import', () => {
   const original = emptyFoodPlan();
   assert.deepEqual(validateFoodPlan(original, [], []), original);
   assert.throws(() => validateFoodPlan({ ...original, quick: { ...DEFAULT_QUICK_FOOD, hotServingsPerPerson: -1 } }, [], []), /Invalid quick food preferences/);
   assert.throws(() => validateFoodPlan({ ...original, quick: { ...DEFAULT_QUICK_FOOD, extraField: true } }, [], []), /Invalid quick food preferences/);
   assert.deepEqual(readFoodPlan({ phase7: { ...original, quick: { extraField: true } } }).quick, DEFAULT_QUICK_FOOD);
 });
+

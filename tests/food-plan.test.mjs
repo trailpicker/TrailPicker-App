@@ -7,8 +7,12 @@ const make = () => ({
     { id:'rice',name:'Rice packet',gramsPerUnit:100,startingUnits:3,countInPack:true },
     { id:'bars',name:'Snack bar',gramsPerUnit:50,startingUnits:2,countInPack:true },
   ],
-  meals:[{id:'m1',dayId:'d1',slot:'dinner',foodId:'rice',units:1,heated:true},
-    {id:'m2',dayId:'d2',slot:'lunch',foodId:'bars',units:1,heated:false}],
+  meals:[{id:'i1',eventId:'m1',dayId:'d1',slot:'dinner',foodId:'rice',units:1},
+    {id:'i2',eventId:'m2',dayId:'d2',slot:'lunch',foodId:'bars',units:1}],
+  mealEvents:[
+    {id:'m1',dayId:'d1',slot:'dinner',label:'Rice dinner',notes:'',audience:'group',serves:1,heated:true,requirements:['stove'],scenarioId:'default'},
+    {id:'m2',dayId:'d2',slot:'lunch',label:'Snack lunch',notes:'',audience:'group',serves:1,heated:false,requirements:['no-cook'],scenarioId:'default'},
+  ],
   resupplies:[{id:'r1',waypointId:'s1',foodId:'rice',units:2,fuelGrams:60}],
   settings:{...emptyFoodPlan().settings,startingFuelGrams:30,otherDailyUseGrams:10},
 });
@@ -81,3 +85,4 @@ test('read tolerates invalid legacy contents',()=>{
   assert.equal(plan.meals.length,0);
   assert.equal(plan.settings.startingFuelGrams,0);
 });
+

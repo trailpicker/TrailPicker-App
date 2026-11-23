@@ -32,12 +32,12 @@ export function parseFinderPreferences(params:QueryValues):FinderPreferences {
     priority:enumValue(params.priority,["balanced","facilities","distance","featured"],"balanced"),
   };
   // Ignore unknown/invalid extras. Existing links retain their old behavior.
-  if(params.activity!==undefined) preferences.activity=enumValue(params.activity,["any","hiking","backpacking","camping","paddling"],"any");
-  if(params.distance!==undefined) preferences.distance=enumValue(params.distance,["any","5","10","15","25"],"any");
-  if(params.gain!==undefined) preferences.gain=enumValue(params.gain,["any","300","600","1000"],"any");
-  if(params.dogs!==undefined) preferences.dogs=enumValue(params.dogs,["any","yes"],"any");
-  if(params.toilets!==undefined) preferences.toilets=enumValue(params.toilets,["any","yes"],"any");
-  if(params.storage!==undefined) preferences.storage=enumValue(params.storage,["any","yes"],"any");
+  if(params.activity!==undefined) preferences.activity=enumValue<Activity>(params.activity,["any","hiking","backpacking","camping","paddling"],"any");
+  if(params.distance!==undefined) preferences.distance=enumValue<DistancePreference>(params.distance,["any","5","10","15","25"],"any");
+  if(params.gain!==undefined) preferences.gain=enumValue<GainPreference>(params.gain,["any","300","600","1000"],"any");
+  if(params.dogs!==undefined) preferences.dogs=enumValue<ConfirmedPreference>(params.dogs,["any","yes"],"any");
+  if(params.toilets!==undefined) preferences.toilets=enumValue<ConfirmedPreference>(params.toilets,["any","yes"],"any");
+  if(params.storage!==undefined) preferences.storage=enumValue<ConfirmedPreference>(params.storage,["any","yes"],"any");
   return preferences;
 }
 const AREA_REGIONS:Record<Exclude<Area,"any">,readonly string[]> = {

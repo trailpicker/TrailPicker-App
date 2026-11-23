@@ -5,6 +5,7 @@ import type { PlannerDay, Waypoint } from "@/lib/trip-planner";
 import { gradeAtDistance, locationAtDistance, type ExplorerRoute, type ExplorerSample } from "@/lib/route-explorer";
 import { buildTerrainStrokes, preserveProfileExtrema, terrainStrokeColor } from "@/lib/route-profile-visual";
 import { analyzeTerrain } from "@/lib/route-analysis-insights";
+import type { ElevationSample } from "@/lib/route-metrics";
 
 const LEFT = 55;
 const RIGHT = 9;
@@ -13,7 +14,7 @@ const BOTTOM = 8;
 
 const fmtDistance = (meters: number) => `${(meters / 1000).toFixed(2)} km`;
 
-function profilePath(samples: readonly ExplorerSample[], x: (d: number) => number, y: (h: number) => number): string {
+function profilePath(samples: readonly ElevationSample[], x: (d: number) => number, y: (h: number) => number): string {
   return samples.map((p, i) => `${i ? "L" : "M"}${x(p.distanceM).toFixed(1)} ${y(p.elevationM).toFixed(1)}`).join(" ");
 }
 
@@ -182,7 +183,7 @@ export default function RouteProfileDock({
         </g>}
         {route.sections.map((section, i) => {
           const compact = preserveProfileExtrema(section.samples, Math.max(90, Math.floor(550 / route.sections.length)));
-          const line = profilePath(compact as ExplorerSample[], x, y);
+          const line = profilePath(compact, x, y);
           const baseline = TOP + graphHeight;
           const included = !activeDayId || activeDayId === section.dayId;
           return <g key={i} opacity={included ? 1 : 0.16}>

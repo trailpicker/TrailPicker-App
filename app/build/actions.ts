@@ -13,6 +13,7 @@ import { createDiscoverDaySeed, createDiscoverLogistics } from "@/lib/discover-t
 import { Prisma } from "@/app/generated/prisma/client";
 import { randomUUID } from "node:crypto";
 import { remapRouteDays, validatedRoute } from "@/lib/itinerary-links";
+import {detachOtherGearLinks,readOtherConsumables,remapOtherConsumableDays} from "@/lib/other-consumables";
 import { getBuildSnapshot, lockBuild, mutateBuildWithRevision, recordBuildRevision } from "@/lib/build-history";
 import { combinedQuantity, formNumber, formText, parseBuildDetails, parseLogistics, MAX_GEAR_QUANTITY } from "@/lib/build-validation";
 
@@ -135,7 +136,8 @@ export async function importBuildItems(formData: FormData) {
   const importLogistics = mode === "replace" ? parseLogistics(payload.tripLogistics,
     days?.flatMap(day => day.sourceId ? [day.sourceId] : []) ?? [],
     importRoute?.filter(p => p.kind === "camp").map(p => p.id) ?? [],
-    importRoute?.filter(p => p.kind === "resupply").map(p => p.id) ?? []) : null;
+    importRoute?.filter(p => p.kind === "resupply").map(p => p.id) ?? [],
+    importRoute ?? []) : null;
   const requestedGearIds = [...new Set(items.map((item) => item.gearId).filter((id): id is string => Boolean(id)))];
   const existingGear = requestedGearIds.length
     ? await prisma.gear.findMany({ where: { id: { in: requestedGearIds } }, select: { id: true } })
@@ -198,7 +200,49 @@ export async function importBuildItems(formData: FormData) {
               ...(arrangements ? { arrangements: arrangements.map(entry => ({ ...entry, dayId: entry.dayId ? sourceToNewDay.get(entry.dayId) || "" : "" })) } : {}),
               ...(phase7 ? { phase7: { ...phase7, meals: phase7.meals.map(meal => ({
                 ...meal, dayId: sourceToNewDay.get(meal.dayId) || meal.dayId,
-              })) } } : {}),
+              })),
+                ...(phase7.mealEvents ? { mealEvents: phase7.mealEvents.map(entry => ({
+                  ...entry, dayId: sourceToNewDay.get(entry.dayId) || entry.dayId,
+                })) } : {}),
+                ...(phase7.mealDayWindows ? { mealDayWindows: phase7.mealDayWindows.map(entry => ({
+                  ...entry, dayId: sourceToNewDay.get(entry.dayId) || entry.dayId,
+                })) } : {}),
+                ...(phase7.mealRepeats ? { mealRepeats: phase7.mealRepeats.map(rule => ({
+                  ...rule,
+                  firstDayId: sourceToNewDay.get(rule.firstDayId) || rule.firstDayId,
+                  lastDayId: sourceToNewDay.get(rule.lastDayId) || rule.lastDayId,
+                  skipDayIds: rule.skipDayIds.map(id => sourceToNewDay.get(id) || id),
+                })) } : {}),
+                ...(phase7.resupplyPlan ? { resupplyPlan: { ...phase7.resupplyPlan,
+                  events: phase7.resupplyPlan.events.map(entry => ({...entry,
+                    dayId: sourceToNewDay.get(entry.dayId) || entry.dayId,
+                    // Imported BuildItem IDs are not the source build's gear IDs.
+                    lines:entry.lines.map(line=>({...line,fuelLinkedGearItemId:undefined})),
+                  })),
+                } } : {}),
+                ...(phase7.fuelPlan ? { fuelPlan: { ...phase7.fuelPlan,
+                  days: phase7.fuelPlan.days.map(entry => ({
+                    ...entry, dayId: sourceToNewDay.get(entry.dayId) || entry.dayId,
+                  })),
+                  supplies: phase7.fuelPlan.supplies.map(entry => ({
+                    ...entry, linkedGearItemId:undefined,
+                    ...(entry.availableDayId ? {availableDayId:sourceToNewDay.get(entry.availableDayId)||entry.availableDayId} : {}),
+                  })),
+                  ...(phase7.fuelPlan.events ? { events: phase7.fuelPlan.events.map(entry => ({
+                    ...entry, dayId: sourceToNewDay.get(entry.dayId) || entry.dayId,
+                  })) } : {}),
+                  ...(phase7.fuelPlan.stoves ? { stoves: phase7.fuelPlan.stoves.map(stove => ({
+                    ...stove, linkedGearItemId: undefined,
+                  })) } : {}),
+                } } : {}),
+                ...(phase7.otherConsumables ? {otherConsumables:detachOtherGearLinks(remapOtherConsumableDays(phase7.otherConsumables,sourceToNewDay))} : {}),
+                ...(phase7.packagingDisposals ? { packagingDisposals: phase7.packagingDisposals.map(entry => ({
+                  ...entry, dayId: sourceToNewDay.get(entry.dayId) || entry.dayId,
+                })) } : {}),
+                ...(phase7.water ? { water: { ...phase7.water, events: phase7.water.events.map(entry => ({
+                  ...entry, dayId: sourceToNewDay.get(entry.dayId) || entry.dayId,
+                })) } } : {}),
+              } } : {}),
             }));
           })(),
         },
@@ -282,6 +326,45 @@ export async function duplicateBuild(formData: FormData) {
     original.days,
     copiedDays.map((day) => ({ id: day.newId, date: day.date })),
   );
+  // Duplicate fuel day references must point to newly created trip days.
+  // BuildItem rows will also be new, so stale container gear links are cleared.
+  const duplicateDayIds = new Map(copiedDays.map(day => [day.id, day.newId] as const));
+  const copiedLogistics: unknown = (() => {
+    const root = original.tripLogistics;
+    if (!root || typeof root !== "object" || Array.isArray(root)) return root;
+    const obj = root as Record<string, unknown>;
+    const phase7 = obj.phase7;
+    if (!phase7 || typeof phase7 !== "object" || Array.isArray(phase7)) return root;
+    const plan = phase7 as Record<string, unknown>;
+    const resupply = plan.resupplyPlan;
+    const resupplyPlan = resupply && typeof resupply === "object" && !Array.isArray(resupply) &&
+      Array.isArray((resupply as {events?:unknown}).events) ? resupply as {events:Array<{dayId:string}>} : null;
+    const nextResupplyPlan = resupplyPlan ? {...plan,resupplyPlan:{...resupplyPlan,events:resupplyPlan.events.map(e=>({
+      ...e,dayId:duplicateDayIds.get(e.dayId)??e.dayId,
+      lines:(e as {lines?:Array<{fuelLinkedGearItemId?:string}>}).lines?.map(line=>({...line,fuelLinkedGearItemId:undefined})),
+    }))}} : plan;
+    const other = readOtherConsumables(plan.otherConsumables);
+    const nextPlan: Record<string,unknown> = other ? {...nextResupplyPlan,otherConsumables:detachOtherGearLinks(remapOtherConsumableDays(other,duplicateDayIds))} : nextResupplyPlan;
+    const fuel = nextPlan.fuelPlan;
+    if (!fuel || typeof fuel !== "object" || Array.isArray(fuel)) return (resupplyPlan || other) ? {...obj,phase7:nextPlan} : root;
+    const copy = fuel as Record<string, unknown>;
+    if (!Array.isArray(copy.days) || !Array.isArray(copy.supplies)) return root;
+    return { ...obj, phase7: { ...nextPlan, fuelPlan: { ...copy,
+      days: copy.days.map(row => ({ ...(row as object), dayId: duplicateDayIds.get((row as {dayId:string}).dayId) ?? (row as {dayId:string}).dayId })),
+      supplies: copy.supplies.map(row => {
+        const entry = row as {availableDayId?:string;linkedGearItemId?:string};
+        const {linkedGearItemId:_oldGear,...rest} = entry;
+        void _oldGear;
+        return { ...rest, ...(entry.availableDayId ? {availableDayId:duplicateDayIds.get(entry.availableDayId) ?? entry.availableDayId} : {}) };
+      }),
+      ...(Array.isArray(copy.events) ? {events:copy.events.map(row => ({...(row as object),
+        dayId:duplicateDayIds.get((row as {dayId:string}).dayId)??(row as {dayId:string}).dayId}))} : {}),
+      ...(Array.isArray(copy.stoves) ? {stoves:copy.stoves.map(row => {
+        const {linkedGearItemId:_oldGear,...rest}=row as {linkedGearItemId?:string};
+        void _oldGear;return rest;
+      })} : {}),
+    } } };
+  })();
   const copy = await prisma.$transaction(async (tx) => {
     const created = await tx.build.create({
     data: {
@@ -297,7 +380,7 @@ export async function duplicateBuild(formData: FormData) {
       minTemperature: original.minTemperature,
       conditions: original.conditions,
       routeWaypoints: mappedRoute.points == null ? undefined : JSON.parse(JSON.stringify(mappedRoute.points)),
-      tripLogistics: original.tripLogistics ?? undefined,
+      tripLogistics: copiedLogistics == null ? undefined : JSON.parse(JSON.stringify(copiedLogistics)),
       days: { create: copiedDays.map(({ id, newId, buildId, createdAt, updatedAt, ...day }) => {
           // These fields belong to the original day, not the duplicated day.
           void id;
@@ -463,6 +546,5 @@ export async function removeGear(formData: FormData) {
 
 export async function updateTripDetails(formData: FormData) { return saveTripDetails(formData); }
 export async function updateTripDay(formData: FormData) { return saveTripDay(formData); }
-
 
 

@@ -53,7 +53,7 @@ function sorting(sort: PackFilters["sort"]) {
 export async function queryPublicPackIds(filters: PackFilters) {
   const where = whereClause(filters);
   const countRows = await prisma.$queryRaw<{count: bigint}[]>(Prisma.sql`${base} SELECT COUNT(*)::bigint AS "count" FROM pack_metrics p WHERE ${where}`);
-  const total = Number(countRows[0]?.count ?? 0n);
+  const total = Number(countRows[0]?.count ?? 0);
   const totalPages = Math.max(1, Math.ceil(total / PACK_PAGE_SIZE));
   const page = Math.min(filters.page, totalPages);
   if (!total) return {ids: [] as string[], total, totalPages, page};

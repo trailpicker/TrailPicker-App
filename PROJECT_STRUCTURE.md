@@ -16,8 +16,6 @@
 │   │   │   │   └── route.ts
 │   │   │   └── snap/
 │   │   │       └── route.ts
-│   │   ├── trip-resources/
-│   │   │   └── route.ts
 │   │   └── weather/
 │   │       └── route.ts
 │   ├── build/
@@ -106,7 +104,6 @@
 │   │   │   ├── TripLogistics.tsx
 │   │   │   ├── TripPlanner.tsx
 │   │   │   ├── TripPlanningWorkspace.tsx
-│   │   │   ├── TripResourcesSection.tsx
 │   │   │   ├── TripRoute.tsx
 │   │   │   ├── TripSummaryCard.tsx
 │   │   │   ├── WaypointIcon.tsx
@@ -126,16 +123,31 @@
 │   │   ├── ConsumablesTimeline.tsx
 │   │   ├── CostSummary.tsx
 │   │   ├── FoodConsumablesPlanner.tsx
+│   │   ├── FoodInventorySection.tsx
+│   │   ├── FuelAuditSection.tsx
+│   │   ├── FuelEventsSection.tsx
+│   │   ├── FuelForecastSection.tsx
+│   │   ├── FuelMealsSection.tsx
+│   │   ├── FuelPlanningSection.tsx
+│   │   ├── FuelScenariosSection.tsx
 │   │   ├── GearPicker.tsx
 │   │   ├── ItemCategoryToggle.tsx
+│   │   ├── MealPlanningSection.tsx
+│   │   ├── OtherConsumablesSection.tsx
 │   │   ├── PrivateBuildNotice.tsx
 │   │   ├── PublicBuildView.tsx
 │   │   ├── QuantityStepper.tsx
 │   │   ├── RemoveGearButton.tsx
+│   │   ├── ResupplyPlanningSection.tsx
 │   │   ├── ShareBar.tsx
+│   │   ├── UnifiedCarriedWeight.tsx
+│   │   ├── UnifiedConsumptionTimeline.tsx
+│   │   ├── UnifiedForecastScenarios.tsx
+│   │   ├── UnifiedVisualAnalysis.tsx
 │   │   ├── useIgnoredCompatibility.ts
 │   │   ├── useIgnoredFindings.ts
 │   │   ├── WaterPlanningSection.tsx
+│   │   ├── WaterSystemSection.tsx
 │   │   └── WeightSummary.tsx
 │   ├── discover/
 │   │   ├── AdventureFinder.tsx
@@ -230,23 +242,44 @@
 │   ├── discover-trips.ts
 │   ├── discover.ts
 │   ├── finding-dismissals.ts
+│   ├── food-inventory.ts
+│   ├── food-library-actions.ts
+│   ├── food-library.ts
 │   ├── food-plan.ts
+│   ├── food-planning-estimate.ts
+│   ├── fuel-audit.ts
+│   ├── fuel-forecast.ts
+│   ├── fuel-lifecycle.ts
+│   ├── fuel-meals.ts
+│   ├── fuel-migration.ts
+│   ├── fuel-scenarios.ts
+│   ├── fuel-system.ts
 │   ├── gear-comparison.ts
 │   ├── gear-display.ts
 │   ├── gear-selection-actions.ts
+│   ├── gear-spec-display.ts
 │   ├── gpx-route.ts
 │   ├── gpx-toolbar-events.ts
 │   ├── guest-build-token.ts
 │   ├── hiking-time.ts
 │   ├── itinerary-links.ts
 │   ├── itinerary-timing.ts
+│   ├── meal-planning.ts
+│   ├── meal-template-actions.ts
 │   ├── ors-request-control.ts
 │   ├── ors-request.ts
+│   ├── other-consumables.ts
 │   ├── overnight-handoffs.ts
 │   ├── pack-analysis.ts
 │   ├── pack-intelligence.ts
 │   ├── prisma.ts
 │   ├── profile.ts
+│   ├── resupply-audit.ts
+│   ├── resupply-food.ts
+│   ├── resupply-forecast.ts
+│   ├── resupply-ledger.ts
+│   ├── resupply-logistics.ts
+│   ├── resupply-plan.ts
 │   ├── route-analysis-insights.ts
 │   ├── route-analysis-scope.ts
 │   ├── route-explorer.ts
@@ -273,8 +306,19 @@
 │   ├── trip-resources-export.ts
 │   ├── trip-resources.ts
 │   ├── trip.ts
+│   ├── unified-consumables-mass.ts
+│   ├── unified-consumables.ts
+│   ├── unified-forecast-explain.ts
+│   ├── unified-forecast-scenarios.ts
+│   ├── unified-visual-analysis.ts
 │   ├── use-build-autosave.ts
 │   ├── user-preferences.ts
+│   ├── water-advisory.ts
+│   ├── water-demand.ts
+│   ├── water-itinerary.ts
+│   ├── water-meals.ts
+│   ├── water-route-plan.ts
+│   ├── water-system.ts
 │   └── waypoint-map.ts
 ├── prisma/
 │   ├── migrations/
@@ -283,16 +327,13 @@
 │   ├── seed-compatibility-specs.ts
 │   └── seed.ts
 ├── tests/
-│   ├── components/
-│   │   └── builder/
-│   │       └── TripPlanner/
-│   │           └── WeatherPanel.tsx
 │   ├── fixtures/
 │   │   └── weather/
 │   │       ├── alerts.json
 │   │       ├── city.json
 │   │       └── model.json
 │   ├── tests/
+│   │   ├── consumables-style-v108.test.cjs
 │   │   └── day-forecast-compact.test.mjs
 │   ├── add-stop-selector-v064.test.cjs
 │   ├── bc-destination-data-integrity.test.mjs
@@ -302,12 +343,15 @@
 │   ├── campsites-water-retirement-v101.test.cjs
 │   ├── compatibility.test.mjs
 │   ├── consumables-model.test.mjs
+│   ├── consumables-style-v107.test.cjs
+│   ├── consumables-style-v108.test.cjs
 │   ├── daily-itinerary-alignment.test.mjs
 │   ├── daily-itinerary-layout.test.mjs
 │   ├── date-range-position-v096.test.cjs
 │   ├── day-forecast-bottom-location.test.mjs
 │   ├── day-forecast-integrated-v062.test.cjs
 │   ├── day-forecast-location-picker-v063.test.cjs
+│   ├── dependency-security-v105.test.cjs
 │   ├── discover-catalog-expansion.test.mjs
 │   ├── discover-fixes.test.mjs
 │   ├── discover-packs.test.mjs
@@ -324,8 +368,19 @@
 │   ├── discover-trips.test.mjs
 │   ├── discover.test.mjs
 │   ├── export-import-toolbar-v088.test.cjs
+│   ├── food-inventory-v109.test.cjs
+│   ├── food-inventory-v110.test.cjs
+│   ├── food-inventory-v111.test.cjs
 │   ├── food-plan-integration.test.mjs
 │   ├── food-plan.test.mjs
+│   ├── food-planning-estimate.test.mjs
+│   ├── fuel-system-v119.test.mjs
+│   ├── fuel-system-v120.test.mjs
+│   ├── fuel-system-v121.test.mjs
+│   ├── fuel-system-v122.test.mjs
+│   ├── fuel-system-v123.test.mjs
+│   ├── fuel-system-v124.test.mjs
+│   ├── gear-category-specs-v102.test.mjs
 │   ├── gear-comparison.test.mjs
 │   ├── gpx-route.test.mjs
 │   ├── gpx-toolbar-v053.test.cjs
@@ -340,13 +395,25 @@
 │   ├── logistics-permits-v091.test.cjs
 │   ├── logistics-reservation-simplification-v098.test.cjs
 │   ├── logistics-status-cleanup-v100.test.cjs
+│   ├── manual-consumables-v106.test.cjs
+│   ├── meal-planning-v112.test.cjs
+│   ├── meal-planning-v113.test.cjs
 │   ├── ors-optimization-v081.test.cjs
 │   ├── ors-request.test.mjs
+│   ├── other-consumables-v131.test.mjs
+│   ├── other-consumables-v132.test.mjs
+│   ├── other-consumables-v133.test.mjs
 │   ├── overnight-booking-migration-v092.test.cjs
 │   ├── overnight-handoff-v092.test.cjs
 │   ├── overnight-itinerary-ui-v093.test.cjs
 │   ├── pack-analysis.test.mjs
 │   ├── pack-intelligence.test.mjs
+│   ├── resupply-food-v126.test.mjs
+│   ├── resupply-forecast-v129.test.mjs
+│   ├── resupply-ledger-v127.test.mjs
+│   ├── resupply-logistics-v128.test.mjs
+│   ├── resupply-plan-v125.test.mjs
+│   ├── resupply-stabilization-v130.test.mjs
 │   ├── route-analysis-and-unassigned-day-v068.test.cjs
 │   ├── route-analysis-layout-v085.test.cjs
 │   ├── route-analysis-open-layout-v056.test.cjs
@@ -398,7 +465,19 @@
 │   ├── trip-document-sections-v088.test.mjs
 │   ├── trip-planner.test.cjs
 │   ├── trip-resources.test.mjs
+│   ├── typescript-cleanup-v104.test.cjs
+│   ├── unified-consumables-v134.test.mjs
+│   ├── unified-forecast-explain-v136.test.mjs
+│   ├── unified-forecast-scenarios-v138.test.mjs
+│   ├── unified-mass-v135.test.mjs
+│   ├── unified-visual-analysis-v137.test.mjs
 │   ├── user-preferences.test.mjs
+│   ├── water-export-v118.test.mjs
+│   ├── water-system-v114.test.mjs
+│   ├── water-system-v115.test.mjs
+│   ├── water-system-v116.test.mjs
+│   ├── water-system-v117.test.mjs
+│   ├── water-system-v118.test.mjs
 │   ├── weather-client-cache.test.ts
 │   ├── weather-ui.test.ts
 │   └── weather.test.ts
@@ -425,10 +504,9 @@
 - `app/api/auth/[...nextauth]/route.ts` (74 B, 2 lines)
 - `app/api/trails/route/route.ts` (2.2 KB, 43 lines)
 - `app/api/trails/snap/route.ts` (1.4 KB, 30 lines)
-- `app/api/trip-resources/route.ts` (3.2 KB, 43 lines)
 - `app/api/weather/route.ts` (1.2 KB, 36 lines)
-- `app/build/[id]/page.tsx` (12.5 KB, 280 lines)
-- `app/build/actions.ts` (20.7 KB, 469 lines)
+- `app/build/[id]/page.tsx` (13.0 KB, 288 lines)
+- `app/build/actions.ts` (26.7 KB, 555 lines)
 - `app/build/page.tsx` (4.3 KB, 116 lines)
 - `app/community/page.tsx` (207 B, 6 lines)
 - `app/discover/actions.ts` (7.8 KB, 190 lines)
@@ -473,22 +551,32 @@
 - `components/builder/AddGearButton.tsx` (875 B, 50 lines)
 - `components/builder/AnalysisFindingCard.tsx` (3.2 KB, 30 lines)
 - `components/builder/build-data-utils.ts` (3.3 KB, 103 lines)
-- `components/builder/BuildDataTools.tsx` (49.0 KB, 961 lines)
+- `components/builder/BuildDataTools.tsx` (50.4 KB, 971 lines)
 - `components/builder/BuildHeader.tsx` (1.5 KB, 48 lines)
 - `components/builder/BuildRow.tsx` (9.9 KB, 210 lines)
 - `components/builder/BuildSaveStatus.tsx` (1.1 KB, 20 lines)
 - `components/builder/BuildSettings.tsx` (5.8 KB, 118 lines)
-- `components/builder/CompatibilityBar.tsx` (4.5 KB, 81 lines)
+- `components/builder/CompatibilityBar.tsx` (4.5 KB, 82 lines)
 - `components/builder/CompatibilityDetails.tsx` (2.3 KB, 51 lines)
 - `components/builder/ConsumablesTimeline.tsx` (19.7 KB, 454 lines)
 - `components/builder/CostSummary.tsx` (839 B, 23 lines)
-- `components/builder/FoodConsumablesPlanner.tsx` (20.8 KB, 199 lines)
-- `components/builder/GearPicker.tsx` (13.0 KB, 258 lines)
+- `components/builder/FoodConsumablesPlanner.tsx` (33.6 KB, 425 lines)
+- `components/builder/FoodInventorySection.tsx` (64.0 KB, 602 lines)
+- `components/builder/FuelAuditSection.tsx` (2.1 KB, 25 lines)
+- `components/builder/FuelEventsSection.tsx` (15.4 KB, 196 lines)
+- `components/builder/FuelForecastSection.tsx` (8.8 KB, 106 lines)
+- `components/builder/FuelMealsSection.tsx` (13.2 KB, 117 lines)
+- `components/builder/FuelPlanningSection.tsx` (15.2 KB, 132 lines)
+- `components/builder/FuelScenariosSection.tsx` (13.2 KB, 156 lines)
+- `components/builder/GearPicker.tsx` (12.7 KB, 247 lines)
 - `components/builder/ItemCategoryToggle.tsx` (2.6 KB, 90 lines)
+- `components/builder/MealPlanningSection.tsx` (50.8 KB, 420 lines)
+- `components/builder/OtherConsumablesSection.tsx` (29.5 KB, 330 lines)
 - `components/builder/PrivateBuildNotice.tsx` (1008 B, 17 lines)
 - `components/builder/PublicBuildView.tsx` (5.9 KB, 190 lines)
 - `components/builder/QuantityStepper.tsx` (2.4 KB, 88 lines)
 - `components/builder/RemoveGearButton.tsx` (652 B, 36 lines)
+- `components/builder/ResupplyPlanningSection.tsx` (53.1 KB, 537 lines)
 - `components/builder/ShareBar.tsx` (3.2 KB, 87 lines)
 - `components/builder/TripPlanner/DayStopsItinerary.tsx` (48.4 KB, 944 lines)
 - `components/builder/TripPlanner/PermitReservationManager.tsx` (22.5 KB, 266 lines)
@@ -498,22 +586,26 @@
 - `components/builder/TripPlanner/RouteAnalysisSection.tsx` (4.7 KB, 82 lines)
 - `components/builder/TripPlanner/RouteElevationPanel.tsx` (23.4 KB, 305 lines)
 - `components/builder/TripPlanner/RouteMapInner.tsx` (22.6 KB, 442 lines)
-- `components/builder/TripPlanner/RouteProfileDock.tsx` (15.6 KB, 220 lines)
+- `components/builder/TripPlanner/RouteProfileDock.tsx` (15.6 KB, 221 lines)
 - `components/builder/TripPlanner/StopSelectPicker.tsx` (7.7 KB, 167 lines)
 - `components/builder/TripPlanner/StopTimePicker.tsx` (11.4 KB, 216 lines)
 - `components/builder/TripPlanner/TripEditForm.tsx` (14.2 KB, 514 lines)
 - `components/builder/TripPlanner/TripLogistics.tsx` (11.3 KB, 315 lines)
 - `components/builder/TripPlanner/TripPlanner.tsx` (4.6 KB, 154 lines)
 - `components/builder/TripPlanner/TripPlanningWorkspace.tsx` (1.6 KB, 58 lines)
-- `components/builder/TripPlanner/TripResourcesSection.tsx` (20.9 KB, 227 lines)
 - `components/builder/TripPlanner/TripRoute.tsx` (56.7 KB, 1320 lines)
 - `components/builder/TripPlanner/TripSummaryCard.tsx` (6.0 KB, 187 lines)
 - `components/builder/TripPlanner/WaypointIcon.tsx` (463 B, 8 lines)
 - `components/builder/TripPlanner/WaypointSearch.tsx` (5.0 KB, 80 lines)
 - `components/builder/TripPlanner/WeatherPanel.tsx` (36.3 KB, 685 lines)
+- `components/builder/UnifiedCarriedWeight.tsx` (16.7 KB, 154 lines)
+- `components/builder/UnifiedConsumptionTimeline.tsx` (10.1 KB, 117 lines)
+- `components/builder/UnifiedForecastScenarios.tsx` (14.5 KB, 144 lines)
+- `components/builder/UnifiedVisualAnalysis.tsx` (18.3 KB, 181 lines)
 - `components/builder/useIgnoredCompatibility.ts` (2.7 KB, 60 lines)
 - `components/builder/useIgnoredFindings.ts` (2.4 KB, 51 lines)
-- `components/builder/WaterPlanningSection.tsx` (7.1 KB, 106 lines)
+- `components/builder/WaterPlanningSection.tsx` (20.4 KB, 218 lines)
+- `components/builder/WaterSystemSection.tsx` (43.4 KB, 327 lines)
 - `components/builder/WeightSummary.tsx` (3.5 KB, 97 lines)
 - `components/discover/AdventureFinder.tsx` (16.3 KB, 128 lines)
 - `components/discover/DestinationDetail.tsx` (16.8 KB, 196 lines)
@@ -549,7 +641,7 @@
 - `components/gear/GearCompareSelection.tsx` (6.0 KB, 114 lines)
 - `components/gear/GearLibraryActions.tsx` (2.3 KB, 25 lines)
 - `components/gear/ProductBuildButton.tsx` (1.1 KB, 12 lines)
-- `components/gear/ProductDetails.tsx` (10.5 KB, 63 lines)
+- `components/gear/ProductDetails.tsx` (9.9 KB, 56 lines)
 - `components/gear/ProductGallery.tsx` (1.9 KB, 23 lines)
 - `components/gear/ReviewEditor.tsx` (3.4 KB, 24 lines)
 - `components/Navbar.tsx` (1.3 KB, 35 lines)
@@ -570,7 +662,7 @@
 - `lib/build-history.ts` (11.6 KB, 303 lines)
 - `lib/build-save-status.ts` (2.9 KB, 55 lines)
 - `lib/build-settings-actions.ts` (991 B, 21 lines)
-- `lib/build-validation.ts` (3.8 KB, 71 lines)
+- `lib/build-validation.ts` (3.9 KB, 72 lines)
 - `lib/build-visibility-actions.ts` (847 B, 18 lines)
 - `lib/build-visibility.ts` (822 B, 21 lines)
 - `lib/calculations.ts` (1.1 KB, 50 lines)
@@ -578,7 +670,7 @@
 - `lib/consumables-model.ts` (1.3 KB, 38 lines)
 - `lib/destination-detail.ts` (5.9 KB, 135 lines)
 - `lib/destinations.ts` (1.6 KB, 65 lines)
-- `lib/discover-finder.ts` (9.3 KB, 128 lines)
+- `lib/discover-finder.ts` (9.4 KB, 128 lines)
 - `lib/discover-navigation.ts` (1.4 KB, 31 lines)
 - `lib/discover-packs-query.ts` (4.0 KB, 63 lines)
 - `lib/discover-packs.ts` (5.3 KB, 106 lines)
@@ -593,23 +685,44 @@
 - `lib/discover-trips.ts` (4.0 KB, 82 lines)
 - `lib/discover.ts` (7.6 KB, 124 lines)
 - `lib/finding-dismissals.ts` (2.6 KB, 65 lines)
-- `lib/food-plan.ts` (12.7 KB, 186 lines)
-- `lib/gear-comparison.ts` (5.6 KB, 106 lines)
+- `lib/food-inventory.ts` (10.2 KB, 172 lines)
+- `lib/food-library-actions.ts` (2.4 KB, 47 lines)
+- `lib/food-library.ts` (13.2 KB, 228 lines)
+- `lib/food-plan.ts` (50.6 KB, 686 lines)
+- `lib/food-planning-estimate.ts` (2.5 KB, 67 lines)
+- `lib/fuel-audit.ts` (7.9 KB, 116 lines)
+- `lib/fuel-forecast.ts` (8.3 KB, 138 lines)
+- `lib/fuel-lifecycle.ts` (3.3 KB, 55 lines)
+- `lib/fuel-meals.ts` (11.7 KB, 154 lines)
+- `lib/fuel-migration.ts` (2.2 KB, 32 lines)
+- `lib/fuel-scenarios.ts` (10.2 KB, 178 lines)
+- `lib/fuel-system.ts` (39.0 KB, 600 lines)
+- `lib/gear-comparison.ts` (6.8 KB, 131 lines)
 - `lib/gear-display.ts` (1.2 KB, 22 lines)
 - `lib/gear-selection-actions.ts` (572 B, 16 lines)
+- `lib/gear-spec-display.ts` (9.8 KB, 174 lines)
 - `lib/gpx-route.ts` (8.9 KB, 134 lines)
 - `lib/gpx-toolbar-events.ts` (654 B, 18 lines)
 - `lib/guest-build-token.ts` (1.6 KB, 37 lines)
 - `lib/hiking-time.ts` (5.6 KB, 110 lines)
 - `lib/itinerary-links.ts` (1.8 KB, 46 lines)
 - `lib/itinerary-timing.ts` (11.5 KB, 219 lines)
+- `lib/meal-planning.ts` (25.6 KB, 333 lines)
+- `lib/meal-template-actions.ts` (1.8 KB, 26 lines)
 - `lib/ors-request-control.ts` (3.8 KB, 103 lines)
 - `lib/ors-request.ts` (1.3 KB, 41 lines)
+- `lib/other-consumables.ts` (30.0 KB, 441 lines)
 - `lib/overnight-handoffs.ts` (3.8 KB, 72 lines)
 - `lib/pack-analysis.ts` (5.8 KB, 160 lines)
 - `lib/pack-intelligence.ts` (16.0 KB, 195 lines)
 - `lib/prisma.ts` (471 B, 20 lines)
 - `lib/profile.ts` (1.5 KB, 44 lines)
+- `lib/resupply-audit.ts` (6.5 KB, 112 lines)
+- `lib/resupply-food.ts` (3.4 KB, 52 lines)
+- `lib/resupply-forecast.ts` (14.1 KB, 211 lines)
+- `lib/resupply-ledger.ts` (12.5 KB, 166 lines)
+- `lib/resupply-logistics.ts` (7.8 KB, 116 lines)
+- `lib/resupply-plan.ts` (27.1 KB, 315 lines)
 - `lib/route-analysis-insights.ts` (12.1 KB, 222 lines)
 - `lib/route-analysis-scope.ts` (4.3 KB, 94 lines)
 - `lib/route-explorer.ts` (4.6 KB, 115 lines)
@@ -631,13 +744,24 @@
 - `lib/trip-arrangements.ts` (4.2 KB, 72 lines)
 - `lib/trip-export-actions.ts` (1.5 KB, 39 lines)
 - `lib/trip-export-events.ts` (454 B, 12 lines)
-- `lib/trip-planner-actions.ts` (24.1 KB, 366 lines)
+- `lib/trip-planner-actions.ts` (28.4 KB, 417 lines)
 - `lib/trip-planner.ts` (5.9 KB, 69 lines)
-- `lib/trip-resources-export.ts` (10.3 KB, 121 lines)
+- `lib/trip-resources-export.ts` (29.5 KB, 372 lines)
 - `lib/trip-resources.ts` (10.3 KB, 154 lines)
 - `lib/trip.ts` (1.9 KB, 65 lines)
+- `lib/unified-consumables-mass.ts` (22.6 KB, 305 lines)
+- `lib/unified-consumables.ts` (21.9 KB, 294 lines)
+- `lib/unified-forecast-explain.ts` (12.9 KB, 190 lines)
+- `lib/unified-forecast-scenarios.ts` (17.8 KB, 251 lines)
+- `lib/unified-visual-analysis.ts` (7.3 KB, 105 lines)
 - `lib/use-build-autosave.ts` (6.3 KB, 125 lines)
-- `lib/user-preferences.ts` (2.3 KB, 59 lines)
+- `lib/user-preferences.ts` (2.5 KB, 65 lines)
+- `lib/water-advisory.ts` (4.6 KB, 72 lines)
+- `lib/water-demand.ts` (2.6 KB, 39 lines)
+- `lib/water-itinerary.ts` (4.1 KB, 71 lines)
+- `lib/water-meals.ts` (3.8 KB, 70 lines)
+- `lib/water-route-plan.ts` (6.0 KB, 95 lines)
+- `lib/water-system.ts` (28.1 KB, 356 lines)
 - `lib/waypoint-map.ts` (8.4 KB, 168 lines)
 - `lib/weather/cache.ts` (1.9 KB, 63 lines)
 - `lib/weather/canada.json` (1.5 MB, unknown lines)
@@ -650,12 +774,12 @@
 - `lib/weather/tz-lookup.d.ts` (101 B, 4 lines)
 - `next-env.d.ts` (296 B, 8 lines)
 - `next.config.ts` (259 B, 15 lines)
-- `package.json` (1.1 KB, 43 lines)
+- `package.json` (1.2 KB, 46 lines)
 - `postcss.config.mjs` (94 B, 8 lines)
 - `prisma/migrations/migration_lock.toml` (128 B, 4 lines)
-- `prisma/schema.prisma` (8.0 KB, 397 lines)
+- `prisma/schema.prisma` (8.6 KB, 419 lines)
 - `prisma/seed-compatibility-specs.ts` (1.8 KB, 43 lines)
-- `prisma/seed.ts` (21.7 KB, 313 lines)
+- `prisma/seed.ts` (23.4 KB, 338 lines)
 - `prisma.config.ts` (283 B, 15 lines)
 - `README.md` (1.4 KB, 37 lines)
 - `tests/add-stop-selector-v064.test.cjs` (1.5 KB, 30 lines)
@@ -665,14 +789,16 @@
 - `tests/builder-ownership.test.cjs` (12.4 KB, 173 lines)
 - `tests/campsites-water-retirement-v101.test.cjs` (5.9 KB, 118 lines)
 - `tests/compatibility.test.mjs` (12.9 KB, 219 lines)
-- `tests/components/builder/TripPlanner/WeatherPanel.tsx` (34.8 KB, 655 lines)
 - `tests/consumables-model.test.mjs` (919 B, 22 lines)
+- `tests/consumables-style-v107.test.cjs` (2.2 KB, 34 lines)
+- `tests/consumables-style-v108.test.cjs` (3.2 KB, 51 lines)
 - `tests/daily-itinerary-alignment.test.mjs` (2.7 KB, 51 lines)
 - `tests/daily-itinerary-layout.test.mjs` (2.4 KB, 47 lines)
 - `tests/date-range-position-v096.test.cjs` (3.8 KB, 93 lines)
 - `tests/day-forecast-bottom-location.test.mjs` (2.4 KB, 51 lines)
 - `tests/day-forecast-integrated-v062.test.cjs` (2.3 KB, 41 lines)
 - `tests/day-forecast-location-picker-v063.test.cjs` (2.1 KB, 44 lines)
+- `tests/dependency-security-v105.test.cjs` (972 B, 23 lines)
 - `tests/discover-catalog-expansion.test.mjs` (4.5 KB, 91 lines)
 - `tests/discover-fixes.test.mjs` (4.6 KB, 86 lines)
 - `tests/discover-packs.test.mjs` (4.7 KB, 70 lines)
@@ -692,8 +818,19 @@
 - `tests/fixtures/weather/alerts.json` (3.9 KB, 1 lines)
 - `tests/fixtures/weather/city.json` (34.8 KB, 1 lines)
 - `tests/fixtures/weather/model.json` (649 B, 28 lines)
-- `tests/food-plan-integration.test.mjs` (1.6 KB, 33 lines)
-- `tests/food-plan.test.mjs` (4.4 KB, 84 lines)
+- `tests/food-inventory-v109.test.cjs` (5.8 KB, 94 lines)
+- `tests/food-inventory-v110.test.cjs` (12.4 KB, 196 lines)
+- `tests/food-inventory-v111.test.cjs` (11.5 KB, 189 lines)
+- `tests/food-plan-integration.test.mjs` (1.8 KB, 35 lines)
+- `tests/food-plan.test.mjs` (4.7 KB, 89 lines)
+- `tests/food-planning-estimate.test.mjs` (3.2 KB, 57 lines)
+- `tests/fuel-system-v119.test.mjs` (8.7 KB, 130 lines)
+- `tests/fuel-system-v120.test.mjs` (12.7 KB, 198 lines)
+- `tests/fuel-system-v121.test.mjs` (11.0 KB, 161 lines)
+- `tests/fuel-system-v122.test.mjs` (9.3 KB, 154 lines)
+- `tests/fuel-system-v123.test.mjs` (10.0 KB, 170 lines)
+- `tests/fuel-system-v124.test.mjs` (8.6 KB, 140 lines)
+- `tests/gear-category-specs-v102.test.mjs` (6.1 KB, 98 lines)
 - `tests/gear-comparison.test.mjs` (3.2 KB, 61 lines)
 - `tests/gpx-route.test.mjs` (2.1 KB, 38 lines)
 - `tests/gpx-toolbar-v053.test.cjs` (3.6 KB, 70 lines)
@@ -708,13 +845,25 @@
 - `tests/logistics-permits-v091.test.cjs` (8.6 KB, 118 lines)
 - `tests/logistics-reservation-simplification-v098.test.cjs` (2.5 KB, 40 lines)
 - `tests/logistics-status-cleanup-v100.test.cjs` (4.1 KB, 65 lines)
+- `tests/manual-consumables-v106.test.cjs` (6.0 KB, 105 lines)
+- `tests/meal-planning-v112.test.cjs` (12.3 KB, 205 lines)
+- `tests/meal-planning-v113.test.cjs` (13.5 KB, 40 lines)
 - `tests/ors-optimization-v081.test.cjs` (6.5 KB, 128 lines)
 - `tests/ors-request.test.mjs` (1.5 KB, 36 lines)
+- `tests/other-consumables-v131.test.mjs` (9.6 KB, 148 lines)
+- `tests/other-consumables-v132.test.mjs` (12.4 KB, 214 lines)
+- `tests/other-consumables-v133.test.mjs` (12.9 KB, 200 lines)
 - `tests/overnight-booking-migration-v092.test.cjs` (3.4 KB, 50 lines)
 - `tests/overnight-handoff-v092.test.cjs` (4.6 KB, 76 lines)
 - `tests/overnight-itinerary-ui-v093.test.cjs` (4.1 KB, 64 lines)
 - `tests/pack-analysis.test.mjs` (5.0 KB, 114 lines)
 - `tests/pack-intelligence.test.mjs` (5.5 KB, 77 lines)
+- `tests/resupply-food-v126.test.mjs` (10.6 KB, 166 lines)
+- `tests/resupply-forecast-v129.test.mjs` (14.9 KB, 251 lines)
+- `tests/resupply-ledger-v127.test.mjs` (16.6 KB, 243 lines)
+- `tests/resupply-logistics-v128.test.mjs` (11.9 KB, 180 lines)
+- `tests/resupply-plan-v125.test.mjs` (8.2 KB, 124 lines)
+- `tests/resupply-stabilization-v130.test.mjs` (11.1 KB, 182 lines)
 - `tests/route-analysis-and-unassigned-day-v068.test.cjs` (3.0 KB, 59 lines)
 - `tests/route-analysis-layout-v085.test.cjs` (1.4 KB, 24 lines)
 - `tests/route-analysis-open-layout-v056.test.cjs` (1.8 KB, 33 lines)
@@ -762,12 +911,25 @@
 - `tests/stop-time-picker-v058.test.cjs` (3.1 KB, 68 lines)
 - `tests/terrain-compact-v051.test.cjs` (2.9 KB, 57 lines)
 - `tests/terrain-gradient-v047.test.cjs` (3.9 KB, 79 lines)
+- `tests/tests/consumables-style-v108.test.cjs` (3.2 KB, 51 lines)
 - `tests/tests/day-forecast-compact.test.mjs` (2.9 KB, 55 lines)
 - `tests/trail-routing.test.mjs` (2.4 KB, 47 lines)
 - `tests/trip-document-sections-v088.test.mjs` (2.9 KB, 47 lines)
 - `tests/trip-planner.test.cjs` (5.1 KB, 18 lines)
 - `tests/trip-resources.test.mjs` (4.8 KB, 67 lines)
+- `tests/typescript-cleanup-v104.test.cjs` (4.6 KB, 105 lines)
+- `tests/unified-consumables-v134.test.mjs` (15.4 KB, 205 lines)
+- `tests/unified-forecast-explain-v136.test.mjs` (14.6 KB, 196 lines)
+- `tests/unified-forecast-scenarios-v138.test.mjs` (16.9 KB, 245 lines)
+- `tests/unified-mass-v135.test.mjs` (15.3 KB, 218 lines)
+- `tests/unified-visual-analysis-v137.test.mjs` (11.4 KB, 167 lines)
 - `tests/user-preferences.test.mjs` (1.4 KB, 39 lines)
+- `tests/water-export-v118.test.mjs` (2.3 KB, 39 lines)
+- `tests/water-system-v114.test.mjs` (8.0 KB, 133 lines)
+- `tests/water-system-v115.test.mjs` (5.4 KB, 94 lines)
+- `tests/water-system-v116.test.mjs` (7.3 KB, 112 lines)
+- `tests/water-system-v117.test.mjs` (7.7 KB, 124 lines)
+- `tests/water-system-v118.test.mjs` (7.5 KB, 106 lines)
 - `tests/weather-client-cache.test.ts` (734 B, 22 lines)
 - `tests/weather-ui.test.ts` (2.0 KB, 31 lines)
 - `tests/weather.test.ts` (12.5 KB, 374 lines)

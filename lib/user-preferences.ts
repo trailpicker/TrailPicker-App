@@ -20,7 +20,13 @@ export const DEFAULT_USER_PREFERENCES: UserPreferences = {
   defaultBuildPublic: false,
 };
 
-export function preferencesFromRow(row: Partial<UserPreferences> | null | undefined): UserPreferences {
+/** Database rows store unit values as strings; normalize them before they reach UI types. */
+export function preferencesFromRow(row: {
+  weightUnit?: string | null;
+  distanceUnit?: string | null;
+  temperatureUnit?: string | null;
+  defaultBuildPublic?: boolean | null;
+} | null | undefined): UserPreferences {
   return {
     weightUnit: row?.weightUnit === "imperial" ? "imperial" : "metric",
     distanceUnit: row?.distanceUnit === "imperial" ? "imperial" : "metric",

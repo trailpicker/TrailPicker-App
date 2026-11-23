@@ -1,48 +1,93 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState, type KeyboardEvent } from "react";
 import { useRouter } from "next/navigation";
-import { AlertTriangle, CalendarDays, ChevronDown, CookingPot, Droplets, Info, Plus, Save, Trash2, Package, Truck, TrendingDown, Users, Utensils } from "lucide-react";
+import {
+  AlertTriangle, Check, Droplets, Flame, Info, Save,
+  LockKeyhole, ArrowLeft, PackagePlus, Utensils, Boxes,
+} from "lucide-react";
 import { saveTripFoodPlan } from "@/lib/tracked-build-actions";
 import { readWaypoints, type PlannerBuild } from "@/lib/trip-planner";
+import { readPrivateResources } from "@/lib/trip-resources";
 import { type PackAnalysis } from "@/lib/pack-analysis";
 import WaterPlanningSection from "@/components/builder/WaterPlanningSection";
+import WaterSystemSection from "@/components/builder/WaterSystemSection";
+import WaterRateSettings from "@/components/builder/WaterRateSettings";
+import WaterForecastSection from "@/components/builder/WaterForecastSection";
+import FuelPlanningSection from "@/components/builder/FuelPlanningSection";
+import ResupplyPlanningSection from "@/components/builder/ResupplyPlanningSection";
+import OtherConsumablesSection from "@/components/builder/OtherConsumablesSection";
+import UnifiedConsumptionTimeline from "@/components/builder/UnifiedConsumptionTimeline";
+import UnifiedCarriedWeight from "@/components/builder/UnifiedCarriedWeight";
+import UnifiedVisualAnalysis from "@/components/builder/UnifiedVisualAnalysis";
+import UnifiedForecastScenarios from "@/components/builder/UnifiedForecastScenarios";
+import {pruneOtherParticipants,projectOtherStartingMass,projectOtherConsumables} from "@/lib/other-consumables";
+import {pruneResupplyParticipants} from "@/lib/resupply-logistics";
+import { projectFuelPlan } from "@/lib/fuel-system";
+import { materializeResupplyLedgers } from "@/lib/resupply-ledger";
+import FoodInventorySection from "@/components/builder/FoodInventorySection";
+import MealPlanningSection from "@/components/builder/MealPlanningSection";
 import { useDisplayPreferences } from "@/components/settings/DisplayPreferencesProvider";
 import { weightText } from "@/lib/user-preferences";
-import { DEFAULT_FOOD_SETTINGS, MEAL_SLOTS, projectFoodPlan, readFoodPlan, type FoodItem, type FoodPlan, type FoodResupply, type FoodSettings, type MealSlot, type PlannedMeal } from "@/lib/food-plan";
-import { DEFAULT_QUICK_FOOD, estimateFoodPlanningScenario, type FoodStyle, type CookingStyle, type QuickFoodPreferences } from "@/lib/food-planning-estimate";
-import { readPrivateResources } from "@/lib/trip-resources";
+import { FOOD_INVENTORY_IMPORT } from "@/lib/food-inventory-toolbar-events";
+import { MEAL_TEMPLATE_IMPORT } from "@/lib/meal-template-toolbar-events";
+import {
+  projectFoodPlan, readFoodPlan, type FoodPlan,
+} from "@/lib/food-plan";
 
-const input = "w-full min-w-0 rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm text-gray-900 focus:border-green-700 focus:outline-none focus:ring-1 focus:ring-green-700";
-const label = "block space-y-1 text-xs font-semibold text-gray-700";
-const button = "inline-flex items-center justify-center gap-1.5 rounded-lg border border-gray-300 bg-white px-3 py-2 text-xs font-semibold text-gray-800 hover:bg-gray-50 disabled:cursor-not-allowed disabled:opacity-40";
-const card = "rounded-xl border border-gray-200 bg-white p-4 sm:p-5";
+const detail = "text-xs leading-5 text-gray-500";
+const resourceTabs = [
+  { id: "food", label: "Food & meals", icon: Utensils },
+  { id: "water", label: "Water", icon: Droplets },
+  { id: "fuel", label: "Fuel", icon: Flame },
+  { id: "other", label: "Other", icon: Boxes },
+] as const;
+type Resource = (typeof resourceTabs)[number]["id"];
 const newId = () => crypto.randomUUID();
-function numeric(raw: string, lo: number, hi: number, fallback = 0) { const n = Number(raw); return raw.trim() === "" ? fallback : Number.isFinite(n) ? Math.max(lo, Math.min(hi, n)) : fallback; }
-function dayLabel(date: Date, i: number) {
-  const parsed = new Date(date);
-  return `Day ${i + 1}${Number.isFinite(+parsed) ? ` · ${parsed.toLocaleDateString("en-CA", { month: "short", day: "numeric", timeZone: "UTC" })}` : ""}`;
-}
+const defaultWater = { startingLiters:0, countInPack:true, reserveLiters:0, containers:[], events:[] };
+
 export default function FoodConsumablesPlanner({ pack, trip }: { pack: PackAnalysis; trip: PlannerBuild }) {
   const router = useRouter();
   const { weightUnit } = useDisplayPreferences();
-  const format = (n:number) => weightText(Math.max(0,n), weightUnit);
-  const serverSignature = JSON.stringify(trip.tripLogistics ?? null);
+  const format = (grams: number) => weightText(Math.max(0, grams), weightUnit);
+  const signature = JSON.stringify(trip.tripLogistics ?? null);
   const [plan, setPlanState] = useState<FoodPlan>(() => readFoodPlan(trip.tripLogistics));
   const [dirty, setDirty] = useState(false);
   const [saving, setSaving] = useState(false);
   const [status, setStatus] = useState("");
-  const [activeDay, setActiveDay] = useState(0);
-  const [expanded, setExpanded] = useState({ inventory: true, fuel: false, resupply: false });
-  const [showDetails, setShowDetails] = useState(() => {
-    const current = readFoodPlan(trip.tripLogistics);
-    return !!(current.foods.length || current.meals.length || current.resupplies.length || current.settings.startingFuelGrams);
-  });
+  // Keep the Food editor mounted in hidden panels: it owns the account food library
+  // and the meal-template import/export listeners used by the Builder toolbar.
+  const [resource, setResource] = useState<Resource>("food");
+  const [resupplyOpen, setResupplyOpen] = useState(false);
+  const resourceTabRefs = useRef<Array<HTMLButtonElement | null>>([]);
+
+  // The Builder import menu can dispatch these events from any selected resource.
+  // Reveal the destination before scrolling so previews and imported templates
+  // never land inside a hidden Food panel.
+  useEffect(() => {
+    const revealFood = (event: Event) => {
+      if (event.type === FOOD_INVENTORY_IMPORT) {
+        const request = (event as CustomEvent<{buildId?: string}>).detail;
+        if (request?.buildId && request.buildId !== trip.id) return;
+      }
+      setResource("food");
+      setResupplyOpen(false);
+      window.requestAnimationFrame(() => window.requestAnimationFrame(() => {
+        document.getElementById(event.type === FOOD_INVENTORY_IMPORT ? "food-inventory" : "meal-planning")?.scrollIntoView({behavior:"smooth",block:"start"});
+      }));
+    };
+    window.addEventListener(FOOD_INVENTORY_IMPORT,revealFood);
+    window.addEventListener(MEAL_TEMPLATE_IMPORT,revealFood);
+    return () => {
+      window.removeEventListener(FOOD_INVENTORY_IMPORT,revealFood);
+      window.removeEventListener(MEAL_TEMPLATE_IMPORT,revealFood);
+    };
+  }, [trip.id]);
+
   useEffect(() => {
     if (!dirty) setPlanState(readFoodPlan(trip.tripLogistics));
-    // When server props change, don't overwrite an unsaved draft.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [serverSignature]);
+  }, [signature]);
   useEffect(() => {
     const onReplace = (event: Event) => {
       if ((event as CustomEvent<string>).detail !== trip.id) return;
@@ -51,247 +96,267 @@ export default function FoodConsumablesPlanner({ pack, trip }: { pack: PackAnaly
     window.addEventListener("trailpicker:build-replaced", onReplace);
     return () => window.removeEventListener("trailpicker:build-replaced", onReplace);
   }, [trip.id]);
-  const days = useMemo(() => [...trip.days].sort((a,b) => +new Date(a.date) - +new Date(b.date)), [trip.days]);
-  const dayIds = useMemo(() => days.map(d=>d.id), [days]);
+
+  const days = useMemo(() => [...trip.days].sort((a, b) => +new Date(a.date) - +new Date(b.date)), [trip.days]);
+  const dayIds = useMemo(() => days.map(day => day.id), [days]);
   const route = useMemo(() => readWaypoints(trip.routeWaypoints), [trip.routeWaypoints]);
-  const resupplyStops = route.filter(p=>p.kind === "resupply");
-  const forecast = useMemo(() => projectFoodPlan(plan,dayIds,route,pack.baseGrams,pack.consumableGrams), [plan, dayIds, route, pack.baseGrams, pack.consumableGrams]);
-  const active = days[Math.min(activeDay, Math.max(0,days.length-1))];
-  const selectedMeals = active ? plan.meals.filter(m=>m.dayId===active.id) : [];
-  const maxCarried = Math.max(1,...forecast.days.map(day=>day.packStartKnownGrams));
-  const hasOtherUnknown = pack.lines.some(line=>line.weightClass === "consumable" && line.grams === null);
-  const unknownMass = forecast.missingFoodWeights || hasOtherUnknown;
-  const hasFood = plan.foods.length > 0;
-  const quick = { ...DEFAULT_QUICK_FOOD, ...plan.quick };
-  const quickForecast = useMemo(() => estimateFoodPlanningScenario(trip.people, days.length, quick),
-    // Only the primitive options trigger recalculation; avoid stale object references.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-    [trip.people, days.length, quick.foodStyle, quick.cookingStyle, quick.hotServingsPerPerson]);
-  const waterSettings = readPrivateResources(trip.tripLogistics).settings;
-  const previewDays = quickForecast.daily.length > 14
-    ? [...quickForecast.daily.slice(0, 7), quickForecast.daily[quickForecast.daily.length - 1]]
-    : quickForecast.daily;
-  const patchQuick = (patch: Partial<QuickFoodPreferences>) => setPlan({ ...plan, quick: { ...quick, ...patch } });
-  const setPlan = (next:FoodPlan) => {setPlanState(next);setDirty(true);setStatus("");};
-  const patchSettings = (patch:Partial<FoodSettings>) => setPlan({...plan,settings:{...plan.settings,...patch}});
-  const patchFood = (id:string,patch:Partial<FoodItem>) => setPlan({...plan,foods:plan.foods.map(f=>f.id===id?{...f,...patch}:f)});
-  const removeFood = (id:string) => setPlan({...plan,foods:plan.foods.filter(f=>f.id!==id),meals:plan.meals.filter(m=>m.foodId!==id),resupplies:plan.resupplies.flatMap(r=>r.foodId!==id?[r]:r.fuelGrams>0?[{...r,foodId:"",units:0}]:[])});
-  const patchMeal = (id:string,patch:Partial<PlannedMeal>) => setPlan({...plan,meals:plan.meals.map(m=>m.id===id?{...m,...patch}:m)});
-  const patchResupply = (id:string,patch:Partial<FoodResupply>) => setPlan({...plan,resupplies:plan.resupplies.map(r=>r.id===id?{...r,...patch}:r)});
-  function addMeal(slot:MealSlot) {
-    if (!active || !hasFood || plan.meals.length>=3000) return;
-    setPlan({...plan,meals:[...plan.meals,{id:newId(),dayId:active.id,slot,foodId:plan.foods[0].id,units:1,heated:false}]});
-  }
-  function addResupply() {
-    if (!resupplyStops.length || plan.resupplies.length >= 200) return;
-    setPlan({...plan,resupplies:[...plan.resupplies,{id:newId(),waypointId:resupplyStops[0].id,foodId:plan.foods[0]?.id||"",units:plan.foods.length?1:0,fuelGrams:plan.foods.length?0:100}]});
-    setExpanded(s=>({...s,resupply:true}));
-  }
+  const unified = useMemo(()=>materializeResupplyLedgers(plan.resupplyPlan,plan.water,plan.fuelPlan,dayIds,route),[plan.resupplyPlan,plan.water,plan.fuelPlan,dayIds,route]);
+  const fuelReport = useMemo(() => unified.fuel ? projectFuelPlan(unified.fuel,dayIds):null,[unified.fuel,dayIds]);
+  const forecast = useMemo(() => projectFoodPlan(plan, dayIds, route, pack.baseGrams, pack.consumableGrams), [plan, dayIds, route, pack.baseGrams, pack.consumableGrams]);
+  const otherMass = useMemo(()=>projectOtherStartingMass(plan.otherConsumables),[plan.otherConsumables]);
+  const otherProjection=useMemo(()=>projectOtherConsumables(plan.otherConsumables,dayIds,plan.resupplyPlan?.events??[]),[plan.otherConsumables,plan.resupplyPlan,dayIds]);
+  const unknownMass = otherMass.hasUnknownMass || otherProjection.days.some(d=>d.unknownDuringDay) || forecast.missingFoodWeights || (fuelReport?.hasUnknownStartingFuel ?? false) || (unified.fuel?.supplies.some(s => s.countContainerInPack && s.tareGrams === null) ?? false) || pack.lines.some(line => line.weightClass === "consumable" && line.grams === null);
+  const maxCarried = Math.max(1, ...forecast.days.map(day => Math.max(day.packStartKnownGrams,day.packEndKnownGrams,day.packPeakKnownGrams??0)));
+  const water = plan.water ?? defaultWater;
+  const updatePlan = (incoming: FoodPlan) => {
+    // Participant removal must not strand water allocations on deleted roster IDs.
+    let next = incoming;
+    if (next.water?.events) {
+      const people = new Set((next.mealParticipants ?? []).map(p => p.id));
+      next = {...next, water: {...next.water, events: next.water.events.map(event => {
+        if (!event.participantId || people.has(event.participantId)) return event;
+        const { participantId: _removed, ...shared } = event;
+        void _removed;
+        return shared;
+      })}};
+    }
+    if(next.fuelPlan){
+      const people=new Set((next.mealParticipants??[]).map(p=>p.id));
+      const mealIds=new Set((next.mealEvents??[]).map(m=>m.id));
+      next={...next,fuelPlan:{...next.fuelPlan,
+        ...(next.fuelPlan.mealBudgets?{mealBudgets:next.fuelPlan.mealBudgets.filter(b=>mealIds.has(b.mealEventId))}:{}),
+        supplies:next.fuelPlan.supplies.map(s=>s.participantId&&!people.has(s.participantId)?{...s,participantId:undefined}:s),
+        ...(next.fuelPlan.events?{events:next.fuelPlan.events.map(e=>{
+          let updated=e.participantId&&!people.has(e.participantId)?{...e,participantId:undefined}:e;
+          if(updated.mealEventId&&!mealIds.has(updated.mealEventId))updated={...updated,mealEventId:undefined};
+          return updated;
+        })}:{})}};
+    }
+    if(next.resupplyPlan){
+      const valid=new Set((next.mealParticipants??[]).map(p=>p.id));
+      next={...next,resupplyPlan:pruneResupplyParticipants(next.resupplyPlan,valid)};
+    }
+    if(next.otherConsumables){
+      const valid=new Set((next.mealParticipants??[]).map(p=>p.id));
+      next={...next,otherConsumables:pruneOtherParticipants(next.otherConsumables,valid)};
+    }
+    setPlanState(next); setDirty(true); setStatus("");
+  };
+  const updateWater = (next: NonNullable<FoodPlan['water']>) => updatePlan({...plan,water:next});
   async function save() {
-    if (saving || !dirty) return;
-    setSaving(true);setStatus("");
+    if (!dirty || saving) return;
+    setSaving(true); setStatus("");
     try {
       const form = new FormData();
-      form.set("buildId",trip.id);form.set("foodPlan",JSON.stringify(plan));
+      form.set("buildId", trip.id); form.set("foodPlan", JSON.stringify(plan));
       await saveTripFoodPlan(form);
-      setDirty(false);setStatus("Food and consumables plan saved.");
+      setDirty(false); setStatus("Consumables plan saved.");
       router.refresh();
-    } catch (error) {setStatus(error instanceof Error?error.message:"Could not save food plan. Your changes remain here.");}
-    finally {setSaving(false);}
+    } catch (error) {
+      setStatus(error instanceof Error ? error.message : "Could not save your plan. Unsaved changes are still here.");
+    } finally { setSaving(false); }
   }
-  const panelButton = (key:keyof typeof expanded,title:string) => <button type="button" aria-expanded={expanded[key]} className="flex w-full items-center justify-between text-left" onClick={()=>setExpanded(s=>({...s,[key]:!s[key]}))}>
-    <strong className="text-base text-gray-950">{title}</strong><span className="text-xs font-semibold text-green-800">{expanded[key]?"Collapse":"Expand"}</span>
-  </button>;
-  return <section aria-labelledby="food-consumables-heading" className="scroll-mt-20 space-y-5 border-b border-gray-200 pb-8 text-gray-800">
-    <header className="flex flex-wrap items-start justify-between gap-3">
-      <div><h2 id="food-consumables-heading" className="text-xl font-bold text-gray-950">Food & consumables</h2>
-        <p className="mt-1 max-w-2xl text-sm leading-6 text-gray-500">Start with a simple estimate. Adjust it if your trip needs something different.</p></div>
-      <button type="button" className="inline-flex items-center gap-2 rounded-lg bg-green-900 px-4 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-green-800 disabled:opacity-40" disabled={saving||!dirty} onClick={save}>
-        <Save className="h-4 w-4" aria-hidden="true"/>{saving?"Saving…":dirty?"Save plan":"Saved"}</button>
-    </header>
-    {status && <p role="status" className="rounded-lg bg-gray-100 px-3 py-2 text-sm text-gray-700">{status}</p>}
+  const openResource = (next: Resource) => {
+    setResource(next);
+    setResupplyOpen(false);
+  };
+  const onResourceKeyDown = (event: KeyboardEvent<HTMLButtonElement>, index: number) => {
+    const nextIndex = event.key === "ArrowRight" ? (index + 1) % resourceTabs.length
+      : event.key === "ArrowLeft" ? (index - 1 + resourceTabs.length) % resourceTabs.length
+      : event.key === "Home" ? 0
+      : event.key === "End" ? resourceTabs.length - 1 : -1;
+    if (nextIndex < 0) return;
+    event.preventDefault();
+    openResource(resourceTabs[nextIndex].id);
+    resourceTabRefs.current[nextIndex]?.focus();
+  };
+  const sectionCard = "min-w-0 rounded-xl border border-gray-200 bg-white p-4 sm:p-5";
 
-    <section aria-labelledby="quick-consumables-heading" className="overflow-hidden rounded-2xl border border-gray-200 bg-white">
-      <div className="border-b border-gray-100 px-4 py-4 sm:px-5">
-        <div className="flex flex-wrap items-start justify-between gap-3">
+  return (
+    <section aria-labelledby="food-consumables-heading" className="min-w-0 scroll-mt-20 border-b border-gray-200 pb-6 text-gray-800">
+      <header className="mb-4 flex flex-wrap items-start justify-between gap-3">
+        <div>
+          <h2 id="food-consumables-heading" className="text-xl font-bold text-gray-950">Food & consumables</h2>
+          <p className="mt-1 text-sm text-gray-500">Prepare supplies and meals; see how they change across the trip.</p>
+        </div>
+        <div className="flex flex-wrap items-center gap-3 text-xs font-medium text-gray-500">
+          {dirty ? (
+            <button type="button" onClick={save} disabled={saving}
+              className="inline-flex min-h-9 items-center gap-2 rounded-lg bg-green-900 px-3.5 py-2 text-xs font-semibold text-white transition-colors hover:bg-green-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-green-700 disabled:opacity-50">
+              <Save className="h-3.5 w-3.5" aria-hidden="true" /> {saving ? "Saving…" : "Save changes"}
+            </button>
+          ) : <span className="inline-flex items-center gap-1.5"><Check aria-hidden="true" className="h-3.5 w-3.5 text-green-700" /> Saved</span>}
+          <span className="inline-flex items-center gap-1.5"><LockKeyhole aria-hidden="true" className="h-3.5 w-3.5" /> Private when sharing</span>
+        </div>
+      </header>
+      {status && <p role="status" className="mb-4 rounded-lg border border-gray-200 bg-gray-50 px-3 py-2 text-xs text-gray-700">{status}</p>}
+
+      {/* Compact reference figures. The interactive editors start immediately below. */}
+      <div className="mb-6 grid min-w-0 grid-cols-2 overflow-hidden rounded-xl border border-gray-200 bg-white sm:grid-cols-4">
+        <div className="border-b border-r border-gray-100 p-3 sm:border-b-0 sm:p-4">
+          <p className="text-xs text-gray-500">Starting carried weight</p>
+          <p className="mt-1 text-lg font-bold tabular-nums text-gray-950">{format(forecast.initialCarriedKnownGrams)}{unknownMass ? <span className="ml-1 text-xs font-normal text-gray-500">+ unknown</span> : null}</p>
+        </div>
+        <div className="border-b border-gray-100 p-3 sm:border-b-0 sm:border-r sm:p-4">
+          <p className="text-xs text-gray-500">Food packed</p>
+          <p className="mt-1 text-lg font-bold tabular-nums text-gray-950">{format(forecast.startingFoodKnownGrams)}{forecast.missingFoodWeights ? " +?" : ""}</p>
+        </div>
+        <div className="border-r border-gray-100 p-3 sm:p-4">
+          <p className="text-xs text-gray-500">Water at start</p>
+          <p className="mt-1 text-lg font-bold tabular-nums text-gray-950">{water.containers.reduce((n,c)=>n+c.startingLiters,0)} L</p>
+        </div>
+        <div className="p-3 sm:p-4">
+          <p className="text-xs text-gray-500">Fuel at start</p>
+          <p className="mt-1 text-lg font-bold tabular-nums text-gray-950">{format(fuelReport?.initialKnownGrams ?? 0)}{fuelReport?.hasUnknownStartingFuel ? " +?" : ""}</p>
+        </div>
+      </div>
+
+      <section aria-labelledby="consumables-plan-heading" className="min-w-0 space-y-4">
+        <header className="flex flex-wrap items-center justify-between gap-3">
           <div>
-            <h3 id="quick-consumables-heading" className="text-base font-bold text-gray-950">Quick supply estimate</h3>
-            <p className="mt-1 text-xs leading-5 text-gray-500">Uses the group size and itinerary you already entered.</p>
+            <h3 id="consumables-plan-heading" className="text-lg font-bold text-gray-950">Plan</h3>
+            <p className="mt-1 text-sm text-gray-500">Choose what to carry, plan meals, and arrange replenishment.</p>
           </div>
-          <div className="flex flex-wrap items-center gap-2 text-xs text-gray-700">
-            <span className="inline-flex items-center gap-1.5 rounded-md bg-gray-100 px-2.5 py-1.5"><Users className="h-3.5 w-3.5"/>{quickForecast.people} {quickForecast.people === 1 ? "hiker" : "hikers"}</span>
-            <span className="inline-flex items-center gap-1.5 rounded-md bg-gray-100 px-2.5 py-1.5"><CalendarDays className="h-3.5 w-3.5"/>{quickForecast.days ? `${quickForecast.days} ${quickForecast.days===1?"day":"days"}` : "No dates"}</span>
-            <a href="#overview" className="font-semibold text-green-800 hover:underline">Edit trip</a>
-          </div>
+          <button type="button" aria-expanded={resupplyOpen} aria-controls="consumables-resupply-editor"
+            onClick={() => setResupplyOpen(open => !open)}
+            className={`inline-flex min-h-10 items-center gap-2 rounded-lg border px-3.5 py-2 text-sm font-semibold focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-green-700 ${resupplyOpen ? "border-green-800 bg-green-50 text-green-900" : "border-gray-200 bg-white text-gray-800 hover:bg-gray-50"}`}>
+            <PackagePlus className="h-4 w-4" aria-hidden="true" /> Resupply
+            <span className="rounded-full bg-gray-100 px-1.5 py-0.5 text-xs tabular-nums text-gray-600">{plan.resupplyPlan?.events.length ?? 0}</span>
+          </button>
+        </header>
+
+        <div id="consumables-resupply-editor" hidden={!resupplyOpen} className="min-w-0 space-y-4">
+            <button type="button" onClick={() => setResupplyOpen(false)} className="inline-flex items-center gap-2 text-sm font-semibold text-green-900 hover:underline focus-visible:outline-2 focus-visible:outline-green-700">
+              <ArrowLeft className="h-4 w-4" aria-hidden="true" /> Back to {resourceTabs.find(tab => tab.id === resource)?.label}
+            </button>
+            <div className="min-w-0 space-y-3">
+              <div>
+                <h4 className="text-base font-bold text-gray-950">Resupply</h4>
+                <p className="mt-1 text-sm text-gray-500">Schedule food, water and fuel pickups against trip days and itinerary stops.</p>
+              </div>
+              <div className={sectionCard}>
+                <ResupplyPlanningSection plan={plan.resupplyPlan} onChange={resupplyPlan=>updatePlan({...plan,resupplyPlan})}
+                  days={days} stops={route} foods={plan.foods} foodPlan={plan} forecast={forecast} gear={pack.lines}
+                  baseGrams={pack.baseGrams} builderConsumablesGrams={pack.consumableGrams}
+                  unknownPackMass={pack.lines.some(line=>line.grams===null)} participants={plan.mealParticipants??[]}/>
+              </div>
+            </div>
         </div>
-      </div>
-      <div className="space-y-5 px-4 py-5 sm:px-5">
-        <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-          <label className={label}><span className="flex items-center gap-1.5"><Utensils className="h-3.5 w-3.5"/>What kind of food?</span>
-            <select aria-label="Food packing style" className={input} value={quick.foodStyle} onChange={e=>patchQuick({foodStyle:e.target.value as FoodStyle})}>
-              <option value="dehydrated">Mostly dried or packaged</option>
-              <option value="mixed">A mix of different foods</option>
-              <option value="fresh">Mostly heavier fresh foods</option>
-            </select>
-          </label>
-          <label className={label}><span className="flex items-center gap-1.5"><CookingPot className="h-3.5 w-3.5"/>Meal preparation</span>
-            <select aria-label="Meal preparation" className={input} value={quick.cookingStyle} onChange={e=>patchQuick({cookingStyle:e.target.value as CookingStyle})}>
-              <option value="no-stove">No stove required</option>
-              <option value="boil">Mostly hot water</option>
-              <option value="cook">Cooking hot meals</option>
-            </select>
-          </label>
-          <label className={label}>Hot servings per person, per day
-            <select aria-label="Hot servings per person per day" className={input} disabled={quick.cookingStyle==="no-stove"} value={quick.hotServingsPerPerson} onChange={e=>patchQuick({hotServingsPerPerson:Number(e.target.value)})}>
-              {[0,1,2,3,4,5,6].map(n=><option key={n} value={n}>{n}</option>)}
-            </select>
-          </label>
+        <div hidden={resupplyOpen} className="min-w-0 space-y-4">
+            <div role="tablist" aria-label="Supply type" className="flex min-w-0 flex-wrap gap-1 rounded-xl border border-gray-200 bg-gray-50 p-1">
+              {resourceTabs.map((tab, index) => <button key={tab.id} ref={node=>{resourceTabRefs.current[index]=node;}}
+                id={`consumables-resource-tab-${tab.id}`} type="button" role="tab" aria-controls={resource === tab.id || tab.id === "food" ? `consumables-resource-panel-${tab.id}` : undefined}
+                aria-selected={resource===tab.id} tabIndex={resource===tab.id?0:-1} onKeyDown={event=>onResourceKeyDown(event,index)}
+                onClick={()=>openResource(tab.id)}
+                className={`inline-flex min-h-10 flex-1 items-center justify-center gap-2 whitespace-nowrap rounded-lg px-3 py-2 text-sm font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-green-700 ${resource===tab.id ? "bg-white text-green-900 shadow-sm ring-1 ring-gray-200" : "text-gray-600 hover:bg-white/70 hover:text-gray-900"}`}>
+                <tab.icon className="h-4 w-4" aria-hidden="true" /> {tab.label}
+              </button>)}
+            </div>
+
+            {/* Intentionally always mounted: saved-food and meal-template toolbar requests
+                are delivered as global events even when a different resource is selected. */}
+            <div id="consumables-resource-panel-food" role="tabpanel" aria-labelledby="consumables-resource-tab-food" hidden={resource!=="food"} className="min-w-0 space-y-5">
+              <FoodInventorySection buildId={trip.id} plan={plan} onChange={updatePlan} forecast={forecast} days={days} format={format} builderConsumables={pack.lines.filter(line=>line.weightClass === "consumable")} />
+              <MealPlanningSection buildId={trip.id} plan={plan} onChange={updatePlan} days={days} route={route} gear={pack.lines} people={trip.people} />
+            </div>
+
+            {resource === "water" && (
+              <div id="consumables-resource-panel-water" role="tabpanel" aria-labelledby="consumables-resource-tab-water" className="min-w-0 space-y-3">
+                <div><h4 className="text-base font-bold text-gray-950">Water</h4><p className="mt-1 text-sm text-gray-500">Carry water, estimate needs, and plan your refills.</p></div>
+                <div className={sectionCard}>
+                  {unified.water&&unified.water.events.length>water.events.length&&<p className="mb-4 rounded-lg border border-blue-200 bg-blue-50 p-3 text-xs text-blue-900">Resupply refills are already included in the water forecast. Edit those pickups in Resupply, not a second time here.</p>}
+                  <WaterSystemSection foodPlan={plan} water={water} onChange={updateWater} days={days} points={route} gear={pack.lines} participants={plan.mealParticipants??[]} partyCount={trip.people} rateLph={readPrivateResources(trip.tripLogistics).settings.rateLph} routeRateEditor={<WaterRateSettings buildId={trip.id} logistics={trip.tripLogistics}/>} />
+                </div>
+              </div>
+            )}
+
+            {resource === "fuel" && (
+              <div id="consumables-resource-panel-fuel" role="tabpanel" aria-labelledby="consumables-resource-tab-fuel" className="min-w-0 space-y-3">
+                <div><h4 className="text-base font-bold text-gray-950">Fuel</h4><p className="mt-1 text-sm text-gray-500">Starting fuel, cooking requirements and daily use.</p></div>
+                <div className={`${sectionCard} space-y-4`}>
+                  {plan.fuelPlan ? <FuelPlanningSection fuel={plan.fuelPlan} projectedFuel={unified.fuel} foodPlan={plan} days={days} gear={pack.lines} waypoints={route} participants={plan.mealParticipants??[]} onChange={fuelPlan=>updatePlan({...plan,fuelPlan})}/> : <div className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-gray-200 bg-gray-50 p-3">
+                    <p className="text-xs text-gray-600">No fuel supplies configured. Create a fuel inventory to plan canisters and cooking usage.</p>
+                    <button type="button" className="rounded-lg border border-green-300 bg-white px-3 py-2 text-xs font-semibold text-green-900 hover:bg-green-100" onClick={()=>updatePlan({...plan,fuelPlan:{mode:'supplies',version:1,supplies:[],days:[],countContentsInPack:true,reserveGrams:0}})}>Create fuel plan</button>
+                  </div>}
+                </div>
+              </div>
+            )}
+
+            {resource === "other" && (
+              <div id="consumables-resource-panel-other" role="tabpanel" aria-labelledby="consumables-resource-tab-other" className="min-w-0 space-y-3">
+                <div><h4 className="text-base font-bold text-gray-950">Other consumables</h4><p className="mt-1 text-sm text-gray-500">Additional supplies and optional usage tracking.</p></div>
+                <div className={sectionCard}>
+                  <OtherConsumablesSection value={plan.otherConsumables} onChange={otherConsumables=>updatePlan({...plan,otherConsumables})}
+                    gear={pack.lines} participants={plan.mealParticipants??[]} format={format} days={days} stops={route} resupplies={plan.resupplyPlan}/>
+                </div>
+              </div>
+            )}
         </div>
-        <div className="grid gap-3 sm:grid-cols-3">
-          <div className="rounded-xl border border-green-200 bg-green-50 p-4">
-            <p className="text-xs font-semibold text-green-900">Estimated food to pack</p>
-            <p className="mt-1 text-2xl font-bold tabular-nums text-green-950">{quickForecast.days ? format(quickForecast.startingFoodGrams) : "—"}</p>
-            <p className="mt-1 text-xs text-green-900">{quickForecast.days ? `${format(quickForecast.roughLowGrams)} to ${format(quickForecast.roughHighGrams)} rough weight range` : "Set trip dates to estimate"}</p>
+      </section>
+
+      <div className="mt-8 space-y-5">
+        <section className="min-w-0 space-y-3" aria-labelledby="consumable-forecast-heading">
+          <div className="flex flex-wrap items-start justify-between gap-3">
+            <div>
+              <h3 id="consumable-forecast-heading" className="text-base font-bold text-gray-950">Consumption forecast</h3>
+              <p className="mt-1 text-sm text-gray-500">Carried weight calculated from your manual supplies and daily usage.</p>
+            </div>
+            <span className="text-xs font-medium tabular-nums text-gray-500">Start: {format(forecast.initialCarriedKnownGrams)}{unknownMass ? " + unknown" : ""}</span>
           </div>
-          <div className="rounded-xl border border-gray-200 bg-gray-50 p-4">
-            <p className="text-xs font-semibold text-gray-700">Planned hot servings</p>
-            <p className="mt-1 text-2xl font-bold tabular-nums text-gray-950">{quickForecast.days ? quickForecast.hotPreparations : "—"}</p>
-            <p className="mt-1 text-xs text-gray-500">{quick.cookingStyle === "no-stove" ? "No stove planned" : "Across the group and trip"}</p>
+          <div>
+            <UnifiedConsumptionTimeline plan={plan} days={days} route={route} />
+            <details className="mt-4 min-w-0 rounded-xl border border-gray-200 bg-white p-4 sm:p-5" aria-label="Detailed water forecast">
+              <summary className="cursor-pointer text-sm font-bold text-gray-950">Water analysis · daily balance, consumption and route assessment</summary>
+              <div className="mt-4 space-y-4">
+                <WaterForecastSection water={unified.water} dayIds={dayIds} points={route} participants={plan.mealParticipants??[]}/>
+                <WaterPlanningSection buildId={trip.id} routePoints={route} logistics={trip.tripLogistics} detailedWater={unified.water} tripDayIds={dayIds} participantCount={plan.mealParticipants?.length||Math.max(1,trip.people||1)} readOnly />
+              </div>
+            </details>
+            {forecast.days.length ? (
+              <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3" role="list" aria-label="Daily carried weight forecast">
+                {forecast.days.map(day => (
+                  <div key={day.dayId} role="listitem" className="min-w-0 rounded-xl border border-gray-200 bg-white p-4">
+                    <span className="block text-sm font-semibold text-gray-950">Day {day.day}</span>
+                    <strong className="mt-3 block text-xl font-semibold tabular-nums tracking-tight text-gray-950">{format(day.packStartKnownGrams)}{unknownMass ? " +?" : ""}</strong>
+                    <div className="mt-3 h-2 overflow-hidden rounded-full bg-gray-100"><div className="h-full rounded-full bg-green-800" style={{ width: `${Math.max(0, Math.min(100, day.packStartKnownGrams / maxCarried * 100))}%` }} /></div>
+                    <div className="mt-3 space-y-1.5 border-t border-gray-100 pt-3 text-xs text-gray-600">
+                      <p>Food: {day.foodConsumedGrams ? `−${format(day.foodConsumedGrams)} consumed` : "unchanged"}</p>
+                      {(day.unifiedFoodAddedGrams??0)>0&&<p>Unified food pickup: +{format(day.unifiedFoodAddedGrams??0)}</p>}
+                      {day.foodResupplyUncertain&&<p className="font-semibold text-amber-800">Food receipt quantity uncertain</p>}
+                      {day.foodPeakKnownGrams!==undefined&&<p>Peak food carried: {format(day.foodPeakKnownGrams)} (including packaging)</p>}
+                      <p>Water remaining: {day.waterEndLiters.toFixed(2)} L</p>{day.waterPeakLiters !== undefined && <p>Peak water carried: {day.waterPeakLiters.toFixed(2)} L</p>}
+                      <p>Other supplies remaining: {format(day.otherEndKnownGrams??otherMass.knownGrams)}{day.otherUnknown?" + unknown":""}</p>
+                      <p>Fuel remaining: {format(day.fuelEndGrams)}{day.fuelUncertain ? " + unknown" : ""}</p>
+                    </div>
+                    {(day.shortfalls.length > 0 || day.fuelShortfallGrams > 0 || day.waterShortfallLiters > 0) && <p className="mt-2 text-xs font-semibold text-amber-800">Recorded supplies run short on this day</p>}
+                  </div>
+                ))}
+              </div>
+            ) : <p className="mt-4 text-sm text-gray-500">Add itinerary days in Overview to see how carried supplies change.</p>}
+            {(forecast.orphanedMeals > 0 || unknownMass || forecast.fuelUncertain || forecast.days.some(day => day.shortfalls.length || day.foodResupplyUncertain || day.fuelShortfallGrams || day.waterShortfallLiters)) && (
+              <p role="status" className="mt-3 flex items-start gap-2 rounded-lg border border-amber-200 bg-amber-50 px-3 py-3 text-xs leading-5 text-amber-900">
+                <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
+                <span>
+                  {forecast.orphanedMeals > 0 ? "Some entries refer to removed or unassigned days/stops. " : ""}
+                  {unknownMass ? "Some item weights are unknown. " : ""}
+                  {forecast.fuelUncertain ? "Fuel quantities or daily usage are uncertain. " : ""}
+                  {forecast.days.some(day=>day.foodResupplyUncertain) ? "Food pickup amounts are uncertain and are not assumed received. " : ""}
+                  {forecast.days.some(day => day.shortfalls.length || day.fuelShortfallGrams || day.waterShortfallLiters) ? "One or more recorded supplies fall short of the amounts scheduled." : ""}
+                </span>
+              </p>
+            )}
+            <UnifiedVisualAnalysis plan={plan} days={days} route={route} pack={pack} />
+            <UnifiedForecastScenarios plan={plan} days={days} route={route} pack={pack} />
+            <UnifiedCarriedWeight plan={plan} days={days} route={route} pack={pack} />
+            <p className={`mt-3 flex items-start gap-2 border-t border-gray-100 pt-3 ${detail}`}>
+              <Info className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
+              Known masses only. Food, water, fuel, and other supplies use their recorded inventory and events. Linked resupply arrivals use their configured position. Snack timing has no exact clock time; peak water carry is estimated separately.
+            </p>
           </div>
-          <div className="rounded-xl border border-gray-200 bg-gray-50 p-4">
-            <p className="text-xs font-semibold text-gray-700">Water carry capacity</p>
-            <p className="mt-1 text-2xl font-bold tabular-nums text-gray-950">{waterSettings.capacityL} L</p>
-            <p className="mt-1 text-xs text-gray-500">From your water planning settings</p>
-          </div>
-        </div>
-        <p className="flex items-start gap-2 text-xs leading-5 text-gray-500"><Info className="mt-0.5 h-4 w-4 shrink-0"/>Food weights are rough packing placeholders, not nutrition targets or verified supply requirements. The estimate does not add items or weight to Builder. Cooking activity is shown without assuming a fuel amount; check stove-specific requirements independently.</p>
-        <div className="border-t border-gray-100 pt-4">
-          <div className="flex flex-wrap items-start justify-between gap-2">
-            <div><h4 className="text-sm font-bold text-gray-950">Estimated food weight over time</h4>
-              <p className="mt-1 text-xs text-gray-500">Illustrative amount remaining at the start of each day, assuming equal daily use and no food resupply.</p></div>
-            {quickForecast.days>0 && <span className="text-xs font-medium text-gray-500">Day 1: {format(quickForecast.startingFoodGrams)}</span>}
-          </div>
-          {quickForecast.daily.length ? <div className="mt-4 space-y-3" role="list" aria-label="Estimated daily food weight">
-            {previewDays.map(day=><div role="listitem" key={day.day} className="grid grid-cols-[3.5rem_minmax(0,1fr)_5.5rem] items-center gap-3 sm:grid-cols-[5rem_minmax(0,1fr)_6rem]">
-              <span className="text-xs font-semibold text-gray-700">Day {day.day}</span>
-              <div className="h-3 overflow-hidden rounded-full bg-gray-100"><div className="h-full rounded-full bg-green-700" style={{width:`${Math.min(100,day.startingFoodGrams/Math.max(1,quickForecast.startingFoodGrams)*100)}%`}}/></div>
-              <span className="text-right text-xs font-semibold tabular-nums text-gray-900">{format(day.startingFoodGrams)}</span>
-            </div>)}
-          </div>:<p className="mt-4 rounded-lg bg-gray-50 p-4 text-sm text-gray-600">Add trip dates in Overview to see the day-by-day estimate.</p>}
-          {quickForecast.days>0 && <p className="mt-3 text-xs text-gray-500">{quickForecast.days>14 ? "Showing the first 7 days and the final day. " : ""}Actual food use, resupplies, meal timing, and packaging may change this curve. Track specific items below for a recorded-weight forecast.</p>}
-        </div>
+        </section>
       </div>
     </section>
-
-    <div className="space-y-2">
-      <div className="flex items-center gap-2 px-1"><Droplets className="h-4 w-4 text-blue-700"/><h3 className="text-sm font-bold text-gray-950">Water along your route</h3></div>
-      <WaterPlanningSection buildId={trip.id} routePoints={route} logistics={trip.tripLogistics} />
-    </div>
-
-    <section className="rounded-xl border border-gray-200 bg-white p-4 sm:p-5">
-      <button className="flex w-full items-center justify-between gap-3 text-left" type="button" onClick={()=>setShowDetails(value=>!value)} aria-expanded={showDetails}>
-        <span><strong className="block text-base text-gray-950">Detailed inventory & resupply</strong>
-          <span className="mt-1 block text-xs text-gray-500">Optional: exact food items, individual meals, existing fuel assumptions, and mapped supply stops.{hasFood ? ` ${plan.foods.length} food items saved in this plan.` : ""}</span></span>
-        <ChevronDown className={`h-5 w-5 shrink-0 text-gray-500 transition-transform ${showDetails?"rotate-180":""}`}/>
-      </button>
-      {showDetails && <div className="mt-5 space-y-4 border-t border-gray-100 pt-4">
-        <div className="grid gap-3 rounded-lg bg-gray-50 p-3 text-xs text-gray-700 sm:grid-cols-2">
-          <span>Builder consumables: <strong>{format(pack.consumableGrams)}</strong></span>
-          <span>Additional itemized food: <strong>{format(forecast.startingFoodKnownGrams)}{forecast.missingFoodWeights?" + unknown":""}</strong></span>
-          <span>Recorded fuel at start: <strong>{format(plan.settings.startingFuelGrams)}</strong></span>
-          <span>Known carried gear + recorded supplies: <strong>{format(forecast.initialCarriedKnownGrams)}{unknownMass?" + unknown":""}</strong></span>
-        </div>
-        <p className="text-xs leading-5 text-gray-500">The detailed inventory is saved separately from the quick scenario. Only itemized supplies with their pack-weight switches enabled affect the Builder total; avoid counting the same supplies twice.</p>
-    <div className={card}>
-      {panelButton("inventory","Food inventory")}
-      {expanded.inventory && <div className="mt-4 space-y-3">
-        <p className="text-xs leading-5 text-gray-500">Use a unit consistently, such as one packet or one serving. Enter mass for <strong>one unit</strong>, including packaging if you carry it. Unknown mass stays unknown.</p>
-        {plan.foods.map(food=><div key={food.id} className="grid items-end gap-3 rounded-lg border border-gray-100 bg-gray-50 p-3 sm:grid-cols-[minmax(0,2fr)_repeat(2,minmax(0,1fr))_auto]">
-          <label className={label}>Food name<input className={input} value={food.name} maxLength={120} onChange={e=>patchFood(food.id,{name:e.target.value})}/></label>
-          <label className={label}>Unit weight (g)<input className={input} type="number" min="0" max="100000" step="0.1" placeholder="Unknown" value={food.gramsPerUnit??""} onChange={e=>patchFood(food.id,{gramsPerUnit:e.target.value===""?null:numeric(e.target.value,0,100000)})}/></label>
-          <label className={label}>Start quantity<input className={input} type="number" min="0" max="10000" step="0.25" value={food.startingUnits} onChange={e=>patchFood(food.id,{startingUnits:numeric(e.target.value,0,10000)})}/></label>
-          <button type="button" className="rounded-lg p-2 text-red-700 hover:bg-red-50" aria-label={`Remove ${food.name}`} onClick={()=>removeFood(food.id)}><Trash2 className="h-4 w-4"/></button>
-          <label className="flex items-center gap-2 text-xs text-gray-600 sm:col-span-4"><input type="checkbox" checked={food.countInPack} onChange={e=>patchFood(food.id,{countInPack:e.target.checked})}/>Add this inventory to carried-weight forecast (uncheck if already counted in Builder)</label>
-        </div>)}
-        <button className={button} type="button" disabled={plan.foods.length>=150} onClick={()=>setPlan({...plan,foods:[...plan.foods,{id:newId(),name:`Food ${plan.foods.length+1}`,gramsPerUnit:null,startingUnits:1,countInPack:true}]})}><Plus className="h-4 w-4"/>Add food</button>
-        {!hasFood && <p className="text-sm text-gray-500">No food yet. Add an inventory item to start scheduling meals.</p>}
-      </div>}
-    </div>
-    <div className={card}>
-      <div className="flex flex-wrap items-center justify-between gap-3"><h3 className="flex items-center gap-2 text-base font-bold text-gray-950"><CookingPot className="h-4 w-4"/>Daily meal plan</h3>
-        {days.length>0 && <label className="flex items-center gap-2 text-xs font-semibold text-gray-700">Trip day
-          <select className={input} value={Math.min(activeDay,days.length-1)} onChange={e=>setActiveDay(Number(e.target.value))}>{days.map((d,i)=><option key={d.id} value={i}>{dayLabel(d.date,i)}</option>)}</select>
-        </label>}</div>
-      {!days.length?<p className="mt-3 text-sm text-amber-800">Set your trip dates to create itinerary days before scheduling meals.</p>:<div className="mt-4 grid gap-4 sm:grid-cols-2">
-        {MEAL_SLOTS.map(slot=><section key={slot} className="rounded-lg border border-gray-200 p-3">
-          <div className="flex items-center justify-between gap-2"><h4 className="text-sm font-semibold capitalize text-gray-900">{slot}</h4>
-            <button type="button" className={button} disabled={!hasFood||plan.meals.length>=3000} onClick={()=>addMeal(slot)}><Plus className="h-3 w-3"/>Add</button></div>
-          <div className="mt-2 space-y-2">{selectedMeals.filter(m=>m.slot===slot).map(meal=><div key={meal.id} className="space-y-2 rounded-lg bg-gray-50 p-2">
-            <div className="flex gap-2"><select className={input} aria-label={`${slot} food`} value={meal.foodId} onChange={e=>patchMeal(meal.id,{foodId:e.target.value})}>{plan.foods.map(f=><option value={f.id} key={f.id}>{f.name}</option>)}</select>
-              <button className="p-2 text-red-700" type="button" aria-label="Remove meal" onClick={()=>setPlan({...plan,meals:plan.meals.filter(m=>m.id!==meal.id)})}><Trash2 className="h-4 w-4"/></button></div>
-            <div className="flex flex-wrap items-center gap-3"><label className="flex items-center gap-1 text-xs">Units<input type="number" min="0.01" max="10000" step="0.25" className={`${input} w-20`} value={meal.units} onChange={e=>patchMeal(meal.id,{units:numeric(e.target.value,0.01,10000,0.01)})}/></label>
-              <label className="flex items-center gap-1 text-xs"><input type="checkbox" checked={meal.heated} onChange={e=>patchMeal(meal.id,{heated:e.target.checked})}/>Count a heating session</label></div>
-          </div>)}{!selectedMeals.some(m=>m.slot===slot)&&<p className="text-xs text-gray-400">No meals planned</p>}</div>
-        </section>)}
-      </div>}
-      <p className="mt-3 text-xs text-gray-500">Meal entries reduce inventory on the assigned day. If supplies run short, the forecast flags missing quantities instead of pretending they were packed.</p>
-    </div>
-    <div className={card}>
-      {panelButton("fuel","Fuel planning assumptions")}
-      {expanded.fuel && <div className="mt-4 space-y-3"><p className="text-xs text-gray-500">Fuel mass is a configurable planning estimate, not a stove-specific consumption prediction. Heating sessions come from the meal checkboxes.</p>
-        <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-        {([
-          ["startingFuelGrams","Fuel packed initially (g)",0,50000,1],
-          ["fuelGramsPerHeating","Assumed g per heating session",0,1000,1],
-          ["fuelAdjustment","Adjustment factor",0.25,4,0.05],
-          ["fuelReservePercent","Extra planning reserve (%)",0,100,1],
-          ["otherDailyUseGrams","Other Builder consumables used daily (g)",0,100000,1],
-        ] as const).map(([key,title,min,max,step])=><label key={key} className={label}>{title}<input type="number" min={min} max={max} step={step} className={input} value={plan.settings[key]} onChange={e=>patchSettings({[key]:numeric(e.target.value,min,max)} as Partial<FoodSettings>)}/></label>)}
-        </div><label className="flex items-center gap-2 text-xs text-gray-700"><input type="checkbox" checked={plan.settings.countFuelInPack} onChange={e=>patchSettings({countFuelInPack:e.target.checked})}/>Add separately planned fuel to carried pack weight (uncheck if already in Builder)</label>
-        <button className="text-xs font-semibold text-gray-500 underline" type="button" onClick={()=>patchSettings(DEFAULT_FOOD_SETTINGS)}>Restore default assumptions</button>
-      </div>}
-      <div className="mt-3 flex flex-wrap gap-4 border-t border-gray-100 pt-3 text-sm"><span>Heating sessions: <strong>{plan.meals.filter(m=>m.heated).length}</strong></span><span>Estimated consumption: <strong>{format(forecast.fuelNeededGrams)}</strong></span><span>With reserve: <strong>{format(forecast.fuelTargetWithReserveGrams)}</strong></span><span>Available from start + mapped resupplies: <strong>{format(forecast.totalFuelSuppliedGrams)}</strong></span></div>
-      {forecast.totalFuelSuppliedGrams < forecast.fuelTargetWithReserveGrams && <p role="status" className="mt-2 text-xs text-amber-800">Planned fuel is below the selected consumption-plus-reserve estimate. This does not verify fuel needs or availability.</p>}
-    </div>
-    <div className={card}>
-      {panelButton("resupply","Food & fuel resupply stops")}
-      {expanded.resupply && <div className="mt-4 space-y-3">
-        <p className="text-xs text-gray-600">Attach supplies to a Phase 6 resupply waypoint with a trip day. Supplies are added at the <strong>start</strong> of that day. Changes to route day assignment take effect after saving the route and refreshing the plan.</p>
-        {plan.resupplies.map(r=><div key={r.id} className="grid gap-3 rounded-lg border border-gray-100 bg-gray-50 p-3 sm:grid-cols-2 lg:grid-cols-5">
-          <label className={`${label} lg:col-span-2`}>Mapped resupply stop<select className={input} value={r.waypointId} onChange={e=>patchResupply(r.id,{waypointId:e.target.value})}>
-            {!resupplyStops.some(p=>p.id===r.waypointId)&&<option value={r.waypointId}>Removed stop (reassign)</option>}
-            {resupplyStops.map(p=><option key={p.id} value={p.id}>{p.name}{p.dayId?` · ${days.findIndex(d=>d.id===p.dayId)+1>0?`Day ${days.findIndex(d=>d.id===p.dayId)+1}`:"Unassigned"}`:" · Unassigned"}</option>)}
-          </select></label>
-          <label className={label}>Food<select className={input} value={r.foodId} onChange={e=>patchResupply(r.id,{foodId:e.target.value,units:e.target.value?r.units||1:0})}><option value="">Fuel only</option>{plan.foods.map(f=><option key={f.id} value={f.id}>{f.name}</option>)}</select></label>
-          <label className={label}>Food units<input type="number" min="0" max="10000" step="0.25" className={input} disabled={!r.foodId} value={r.units} onChange={e=>patchResupply(r.id,{units:numeric(e.target.value,0,10000)})}/></label>
-          <label className={label}>Fuel added (g)<div className="flex gap-2"><input type="number" min="0" max="50000" className={input} value={r.fuelGrams} onChange={e=>patchResupply(r.id,{fuelGrams:numeric(e.target.value,0,50000)})}/><button type="button" aria-label="Remove resupply" onClick={()=>setPlan({...plan,resupplies:plan.resupplies.filter(x=>x.id!==r.id)})} className="text-red-700"><Trash2 className="h-4 w-4"/></button></div></label>
-        </div>)}
-        <button type="button" className={button} disabled={!resupplyStops.length||plan.resupplies.length>=200} onClick={addResupply}><Truck className="h-4 w-4"/>Add resupply</button>
-        {!resupplyStops.length&&<p className="text-sm text-amber-800">Add a Resupply stop under Route & itinerary, assign it to a day, and save the route first.</p>}
-      </div>}
-    </div>
-    <div className={card}>
-      <h3 className="flex items-center gap-2 text-base font-bold text-gray-950"><TrendingDown className="h-4 w-4"/>Daily carried-weight forecast</h3>
-      <p className="mt-1 text-xs text-gray-500">Weight at the start of each day after resupply, before that day's meals and other usage. Base gear stays constant. Results include only known masses.</p>
-      {forecast.days.length ? <div className="mt-4 space-y-3" role="list" aria-label="Daily estimated pack weight">
-        {forecast.days.map(d=><div role="listitem" key={d.dayId} className="grid grid-cols-[3.5rem_minmax(0,1fr)_6.2rem] items-center gap-2 sm:grid-cols-[5rem_minmax(0,1fr)_8rem]">
-          <span className="text-xs font-semibold text-gray-700">Day {d.day}</span><div className="min-w-0">
-            <div className="h-3 overflow-hidden rounded-full bg-gray-100"><div className="h-full rounded-full bg-green-700" style={{width:`${Math.min(100,d.packStartKnownGrams/maxCarried*100)}%`}}/></div>
-            {(d.foodAddedGrams>0||d.fuelAddedGrams>0)&&<span className="text-[11px] text-green-800">+ {format(d.foodAddedGrams+d.fuelAddedGrams)} resupplied</span>}
-            {(d.shortfalls.length>0||d.fuelShortfallGrams>0)&&<span className="block text-[11px] font-semibold text-amber-800">Supply shortfall · {d.shortfalls.length} food line(s){d.fuelShortfallGrams>0?` · ${format(d.fuelShortfallGrams)} fuel`:""}</span>}
-          </div><span className="text-right text-xs font-bold text-gray-900 tabular-nums">{format(d.packStartKnownGrams)}{unknownMass?" +?":""}</span>
-        </div>)}
-        </div>:<div className="mt-3 flex items-center gap-2 rounded-lg bg-gray-50 px-3 py-6 text-sm text-gray-500"><Package className="h-5 w-5"/>Set trip dates to see daily weight changes.</div>}
-      <div className="mt-4 grid gap-2 border-t border-gray-100 pt-3 text-xs text-gray-600 sm:grid-cols-2">
-        <p>Food and fuel consumption are taken from scheduled meals and editable assumptions. Unplanned food stays in your pack.</p>
-        <p>Builder consumables stay constant unless you set daily usage. Water planning appears above; water mass is not automatically added to the carried-weight forecast.</p>
-      </div>
-      {(forecast.orphanedResupplies>0||forecast.orphanedMeals>0||unknownMass||forecast.days.some(d=>d.shortfalls.length||d.fuelShortfallGrams))&&<div role="status" className="mt-3 flex items-start gap-2 rounded-lg border border-amber-200 bg-amber-50 p-3 text-xs leading-5 text-amber-900"><AlertTriangle className="mt-0.5 h-4 w-4 shrink-0"/>
-        <span>{forecast.orphanedResupplies>0?`${forecast.orphanedResupplies} resupply entry/entries have no mapped day. `:""}{forecast.orphanedMeals>0?`${forecast.orphanedMeals} meal(s) refer to removed days. `:""}{unknownMass?"Some weights are unknown; totals show known mass only. ":""}{forecast.days.some(d=>d.shortfalls.length||d.fuelShortfallGrams)?"Scheduled supplies exceed recorded inventory on at least one day.":""}</span>
-      </div>}
-    </div>
-      </div>}
-    </section>
-    {dirty&&<p role="status" className="text-xs font-semibold text-amber-800">Unsaved changes to your food and consumables plan.</p>}
-  </section>;
+  );
 }
+
+

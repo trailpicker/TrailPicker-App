@@ -21,6 +21,7 @@ import {
   Loader2,
   MapPinned,
   PackageOpen,
+  Utensils,
   RotateCcw,
   UploadCloud,
   X,
@@ -31,13 +32,22 @@ import { GPX_TOOLBAR_PING, GPX_TOOLBAR_READY, GPX_TOOLBAR_IMPORT, GPX_TOOLBAR_EX
 import { getBuildHistory, restoreBuildRevision, undoLastBuildChange } from "@/lib/tracked-build-actions";
 import { getTripExportData } from "@/lib/trip-export-actions";
 import {
-  exportLogisticsCsv, exportCampsitesCsv, exportPackCsv, printableTripHtml,
+  exportLogisticsCsv, exportCampsitesCsv, exportWaterPlanCsv, exportFuelPlanCsv, exportResupplyPlanCsv, exportOtherConsumablesCsv, exportPackCsv, printableTripHtml,
   type TripExport, type TripDocumentSection, type TripDocumentOptions,
 } from "@/lib/trip-resources-export";
 import { TRIP_EXPORT_REQUEST, type TripExportRequest } from "@/lib/trip-export-events";
+import { exportFoodInventoryCSVSafe, exportFoodInventoryJSON } from "@/lib/food-library";
+import { getRemoteMealLibrary } from "@/lib/meal-template-actions";
+import { emptyMealLibrary, validateMealLibrary, type MealLibrary } from "@/lib/meal-planning";
+import { MEAL_TEMPLATE_EXPORT_REQUEST, MEAL_TEMPLATE_IMPORT, MEAL_TEMPLATE_PENDING_PREFIX, type MealTemplateExportRequest, type MealTemplateImportRequest } from "@/lib/meal-template-toolbar-events";
+import {
+  FOOD_INVENTORY_EXPORT_REQUEST, FOOD_INVENTORY_IMPORT, FOOD_INVENTORY_PENDING_PREFIX,
+  type FoodInventoryExportRequest, type FoodInventoryImportRequest,
+} from "@/lib/food-inventory-toolbar-events";
+import type { FoodItem } from "@/lib/food-plan";
 
-type Tool = "import" | "export" | "history" | "gpx-import" | "gpx-export" | "trip-document" | "csv-export";
-type CsvKind = "logistics" | "campsites" | "packing";
+type Tool = "import" | "export" | "history" | "gpx-import" | "gpx-export" | "trip-document" | "csv-export" | "food-export" | "food-import-error" | "meal-export" | "meal-import-error";
+type CsvKind = "logistics" | "campsites" | "packing" | "food" | "water" | "fuel" | "resupply" | "other";
 type ImportMode = "merge" | "replace";
 import { inspectImport, bytes, safeFileName, relativeTime, historyGroups, type SelectedImport, type HistoryEntry } from "./build-data-utils";
 
@@ -57,6 +67,10 @@ const toolTitle: Record<Tool, string> = {
   "gpx-export": "Export GPX route",
   "trip-document": "Export trip document",
   "csv-export": "Export spreadsheet",
+  "food-export": "Export food inventory",
+  "food-import-error": "Import food inventory",
+  "meal-export": "Export meal templates",
+  "meal-import-error": "Import meal templates",
 };
 
 export default function BuildDataTools({
@@ -78,6 +92,8 @@ export default function BuildDataTools({
   const dialog = useRef<HTMLDialogElement>(null);
   const fileInput = useRef<HTMLInputElement>(null);
   const gpxFileInput = useRef<HTMLInputElement>(null);
+  const foodFileInput = useRef<HTMLInputElement>(null);
+  const mealFileInput = useRef<HTMLInputElement>(null);
   const menuRoot = useRef<HTMLDivElement>(null);
   const router = useRouter();
 
@@ -95,11 +111,12 @@ export default function BuildDataTools({
   const [exporting, setExporting] = useState(false);
   const [exportNotice, setExportNotice] = useState<string | null>(null);
   const [documentSections, setDocumentSections] = useState<Record<TripDocumentSection, boolean>>({
-    itinerary: true, resources: true, logistics: true, packing: true,
+    itinerary: true, resources: true, logistics: true, packing: true, resupply: true,
   });
   const [includePrivate, setIncludePrivate] = useState(false);
   const [csvKind, setCsvKind] = useState<CsvKind>("logistics");
   const [gpxStopCount, setGpxStopCount] = useState<number | null>(null);
+  const [mealCount, setMealCount] = useState<number | null>(null);
   const [history, setHistory] = useState<HistoryEntry[]>([]);
   const [historyLoading, setHistoryLoading] = useState(false);
   const [historyError, setHistoryError] = useState<string | null>(null);
@@ -134,6 +151,7 @@ export default function BuildDataTools({
     dialog.current?.showModal();
     if (nextTool === "history") void loadHistory();
     if (nextTool === "gpx-export") void loadGpxStatus();
+    if (nextTool === "meal-export") void loadMealCount();
   }
 
   // Import/export actions in the global toolbar also work from Gear: opening
@@ -168,6 +186,144 @@ export default function BuildDataTools({
     // The open Trip Planner supplies current route and booking drafts. On Gear,
     // use a full saved server projection with up-to-date catalog gear specs.
     return liveTripExport() ?? getTripExportData(buildId);
+  }
+
+  // The route's generic export snapshot contains the last saved food plan.
+  // Ask Food Inventory itself first so an unsaved food edit exports accurately.
+  async function currentFoods(): Promise<FoodItem[]> {
+    let current: FoodItem[] | null = null;
+    const detail: FoodInventoryExportRequest = {
+      buildId,
+      respond: foods => { current = foods; },
+    };
+    window.dispatchEvent(new CustomEvent(FOOD_INVENTORY_EXPORT_REQUEST, { detail }));
+    if (current !== null) return current;
+    return (await getTripExportData(buildId)).foodPlan?.foods ?? [];
+  }
+
+  function startFoodImport() {
+    setMenu(null);
+    foodFileInput.current?.click();
+  }
+
+  async function readFoodFile(file: File | undefined) {
+    if (!file) return;
+    try {
+      if (file.size > 250000) throw Error("Inventory import exceeds the 250 KB limit.");
+      if (!/\.(csv|json)$/i.test(file.name)) throw Error("Choose a JSON or CSV food inventory file.");
+      const payload: FoodInventoryImportRequest = { buildId, fileName: file.name, text: await file.text() };
+      if (activeTab === "trip") {
+        window.dispatchEvent(new CustomEvent(FOOD_INVENTORY_IMPORT, { detail: payload }));
+        document.getElementById("food-inventory")?.scrollIntoView({ behavior: "smooth", block: "start" });
+      } else {
+        sessionStorage.setItem(`${FOOD_INVENTORY_PENDING_PREFIX}${buildId}`, JSON.stringify(payload));
+        router.push(`/build/${encodeURIComponent(buildId)}?tab=trip#food-inventory`);
+      }
+    } catch (error) {
+      open("food-import-error");
+      setImportError(error instanceof Error ? error.message : "Could not read food inventory file.");
+    } finally {
+      if (foodFileInput.current) foodFileInput.current.value = "";
+    }
+  }
+
+  function startMealImport() {
+    setMenu(null);
+    mealFileInput.current?.click();
+  }
+
+  async function readMealFile(file: File | undefined) {
+    if (!file) return;
+    try {
+      if (file.size > 300000) throw Error("Meal template import exceeds the 300 KB limit.");
+      if (!/\.json$/i.test(file.name)) throw Error("Choose a meal templates JSON file.");
+      const contents = await file.text();
+      validateMealLibrary(JSON.parse(contents));
+      const payload: MealTemplateImportRequest = { fileName: file.name, text: contents };
+      if (activeTab === "trip") {
+        window.dispatchEvent(new CustomEvent(MEAL_TEMPLATE_IMPORT, { detail: payload }));
+        document.getElementById("meal-planning")?.scrollIntoView({ behavior: "smooth", block: "start" });
+      } else {
+        sessionStorage.setItem(`${MEAL_TEMPLATE_PENDING_PREFIX}${buildId}`, JSON.stringify(payload));
+        router.push(`/build/${encodeURIComponent(buildId)}?tab=trip#meal-planning`);
+      }
+    } catch (error) {
+      open("meal-import-error");
+      setImportError(error instanceof Error ? error.message : "Could not read meal templates.");
+    } finally {
+      if (mealFileInput.current) mealFileInput.current.value = "";
+    }
+  }
+
+  async function currentMealLibrary(): Promise<MealLibrary> {
+    let live: MealLibrary | null = null;
+    const detail: MealTemplateExportRequest = { respond: library => { live = library; } };
+    window.dispatchEvent(new CustomEvent(MEAL_TEMPLATE_EXPORT_REQUEST, { detail }));
+    if (live !== null) return live;
+    const remote = await getRemoteMealLibrary();
+    if (remote) return remote.library;
+    try {
+      const saved = localStorage.getItem("trailpicker:meal-templates:v112");
+      return saved ? validateMealLibrary(JSON.parse(saved)) : emptyMealLibrary();
+    } catch {
+      throw Error("Could not read local meal templates. Open Meal Planning to check the library.");
+    }
+  }
+
+  async function loadMealCount() {
+    setMealCount(null);
+    try {
+      setMealCount((await currentMealLibrary()).recipes.length);
+    } catch (error) {
+      setExportNotice(error instanceof Error ? error.message : "Could not read meal templates.");
+    }
+  }
+
+  async function runMealExport() {
+    if (exporting) return;
+    setExporting(true);
+    setExportNotice(null);
+    try {
+      const library = await currentMealLibrary();
+      const content = JSON.stringify(library, null, 2);
+      const url = URL.createObjectURL(new Blob([content], { type: "application/json" }));
+      const link = document.createElement("a");
+      link.href = url;
+      link.download = "trailpicker-meal-templates.json";
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+      window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+      setMealCount(library.recipes.length);
+      setExportNotice(`Downloaded ${library.recipes.length} meal templates.`);
+    } catch (error) {
+      setExportNotice(error instanceof Error ? error.message : "Meal template export failed.");
+    } finally {
+      setExporting(false);
+    }
+  }
+
+  async function runFoodExport() {
+    if (exporting) return;
+    setExporting(true);
+    setExportNotice(null);
+    try {
+      const foods = await currentFoods();
+      const content = exportFoodInventoryJSON(foods);
+      const url = URL.createObjectURL(new Blob([content], { type: "application/json" }));
+      const link = document.createElement("a");
+      link.href = url;
+      link.download = `${buildName.replace(/[^a-zA-Z0-9_-]+/g, "-").slice(0, 50) || "trailpicker"}-food-inventory.json`;
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+      window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+      setExportNotice(`Downloaded food inventory JSON (${foods.length} foods).`);
+    } catch (error) {
+      setExportNotice(error instanceof Error ? error.message : "Food inventory export failed.");
+    } finally {
+      setExporting(false);
+    }
   }
 
   async function loadGpxStatus() {
@@ -380,10 +536,15 @@ export default function BuildDataTools({
     setExportNotice(null);
     setExporting(true);
     try {
-      const data = await tripExport();
-      const text = csvKind === "logistics" ? exportLogisticsCsv(data, includePrivate)
-        : csvKind === "campsites" ? exportCampsitesCsv(data, includePrivate)
-        : exportPackCsv(data);
+      const data = csvKind === "food" ? null : await tripExport();
+      const text = csvKind === "food" ? exportFoodInventoryCSVSafe(await currentFoods())
+        : csvKind === "logistics" ? exportLogisticsCsv(data!, includePrivate)
+        : csvKind === "campsites" ? exportCampsitesCsv(data!, includePrivate)
+        : csvKind === "water" ? exportWaterPlanCsv(data!, includePrivate)
+        : csvKind === "fuel" ? exportFuelPlanCsv(data!, includePrivate)
+        : csvKind === "resupply" ? exportResupplyPlanCsv(data!, includePrivate)
+        : csvKind === "other" ? exportOtherConsumablesCsv(data!, includePrivate)
+        : exportPackCsv(data!);
       const name = buildName.replace(/[^a-zA-Z0-9_-]+/g, "-").slice(0, 50) || "trailpicker";
       const url = URL.createObjectURL(new Blob([text], { type: "text/csv;charset=utf-8" }));
       const link = document.createElement("a");
@@ -472,6 +633,18 @@ export default function BuildDataTools({
                   <span><span className="block text-sm font-semibold text-gray-900">GPX route</span>
                     <span className="block text-xs text-gray-500">{action === "import" ? "Load a GPS track" : "Navigation apps and GPS devices"}</span></span>
                 </button>
+                <button type="button" role="menuitem" onClick={() => action === "import" ? startFoodImport() : open("food-export")}
+                  className="flex w-full items-start gap-3 rounded-lg px-3 py-2.5 text-left hover:bg-gray-50">
+                  <Utensils className="mt-0.5 h-4 w-4 shrink-0 text-gray-500" aria-hidden="true" />
+                  <span><span className="block text-sm font-semibold text-gray-900">Food inventory</span>
+                    <span className="block text-xs text-gray-500">{action === "import" ? "Import JSON or CSV" : "Food inventory JSON backup"}</span></span>
+                </button>
+                <button type="button" role="menuitem" onClick={() => action === "import" ? startMealImport() : open("meal-export")}
+                  className="flex w-full items-start gap-3 rounded-lg px-3 py-2.5 text-left hover:bg-gray-50">
+                  <Utensils className="mt-0.5 h-4 w-4 shrink-0 text-gray-500" aria-hidden="true" />
+                  <span><span className="block text-sm font-semibold text-gray-900">Meal templates</span>
+                    <span className="block text-xs text-gray-500">{action === "import" ? "Import reusable recipes (JSON)" : "Export reusable recipes (JSON)"}</span></span>
+                </button>
                 {action === "export" && (
                   <>
                     <div className="my-1 border-t border-gray-100" />
@@ -493,6 +666,15 @@ export default function BuildDataTools({
         History
       </button>
 
+      <input ref={mealFileInput} type="file" accept=".json,application/json"
+        className="hidden" aria-label="Import meal templates JSON"
+        onChange={event => { void readMealFile(event.target.files?.[0]); }}
+      />
+      <input
+        ref={foodFileInput} type="file" accept=".json,.csv,application/json,text/csv"
+        className="hidden" aria-label="Import food inventory JSON or CSV"
+        onChange={event => { void readFoodFile(event.target.files?.[0]); }}
+      />
       <dialog
         ref={dialog}
         aria-labelledby="build-data-title"
@@ -721,6 +903,7 @@ export default function BuildDataTools({
                       ["resources", "Waypoint resources & water sources"],
                       ["logistics", "Transportation & logistics"],
                       ["packing", "Packing checklist & food"],
+                      ["resupply", "Unified resupply pickups (private details)"],
                     ] as [TripDocumentSection, string][]).map(([key,label]) => (
                       <label key={key} className="flex items-center gap-3 text-sm text-gray-800">
                         <input type="checkbox" checked={documentSections[key]}
@@ -730,10 +913,10 @@ export default function BuildDataTools({
                       </label>
                     ))}
                   </fieldset>
-                  {(documentSections.resources || documentSections.logistics) && (
+                  {(documentSections.resources || documentSections.logistics || documentSections.packing || documentSections.resupply) && (
                     <label className="mt-5 flex items-start gap-3 border-t border-gray-100 pt-4 text-sm text-gray-800">
                       <input type="checkbox" checked={includePrivate} onChange={event=>setIncludePrivate(event.target.checked)} className="mt-0.5 h-4 w-4 accent-green-800" />
-                      <span>Include private reservation and emergency details<span className="block text-xs text-gray-500">Off by default. Share these documents carefully.</span></span>
+                      <span>Include private reservation, consumables and resupply details<span className="block text-xs text-gray-500">Off by default. Share these documents carefully.</span></span>
                     </label>
                   )}
                   <button type="button" onClick={runTripDocument} disabled={exporting || !Object.values(documentSections).some(Boolean)}
@@ -743,6 +926,67 @@ export default function BuildDataTools({
                   </button>
                 </div>
                 <p className="text-xs leading-5 text-gray-500">Current route and campsite edits are included when Trip Planner is open. Save other edits first. A printout does not replace current park rules or navigation resources.</p>
+                {exportNotice && <p role="status" className="rounded-lg bg-gray-50 px-3 py-2 text-sm text-gray-700">{exportNotice}</p>}
+              </div>
+            )}
+
+            {tool === "food-import-error" && (
+              <div className="space-y-4">
+                <p role="alert" className="rounded-lg border border-amber-200 bg-amber-50 p-3 text-sm text-amber-900">{importError ?? "The selected file could not be read."}</p>
+                <button type="button" onClick={() => foodFileInput.current?.click()} className="inline-flex min-h-9 items-center gap-2 rounded-lg bg-green-800 px-3.5 text-xs font-semibold text-white hover:bg-green-900">
+                  <FileUp className="h-4 w-4"/> Choose another file
+                </button>
+              </div>
+            )}
+
+            {tool === "meal-import-error" && (
+              <div className="space-y-4">
+                <p role="alert" className="rounded-lg border border-amber-200 bg-amber-50 p-3 text-sm text-amber-900">{importError ?? "The selected meal templates file could not be read."}</p>
+                <button type="button" onClick={() => mealFileInput.current?.click()} className="inline-flex min-h-9 items-center gap-2 rounded-lg bg-green-800 px-3.5 text-xs font-semibold text-white hover:bg-green-900">
+                  <FileUp className="h-4 w-4"/> Choose another file
+                </button>
+              </div>
+            )}
+
+            {tool === "food-export" && (
+              <div className="space-y-5">
+                <div className="rounded-xl border border-gray-200 p-5">
+                  <div className="flex items-start gap-4">
+                    <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-green-50 text-green-800"><FileJson2 className="h-5 w-5" /></span>
+                    <div className="min-w-0 flex-1">
+                      <p className="truncate font-semibold text-gray-950">{buildName}</p>
+                      <p className="mt-1 text-sm text-gray-500">Back up the complete food inventory as JSON for reimport.</p>
+                    </div>
+                  </div>
+                  <p className="mt-4 text-sm text-gray-600">Includes food quantities, weights, packaging and custom details. Meal plans and resupply events are not included. For a spreadsheet, use Export → Spreadsheet (CSV) → Food inventory.</p>
+                  <button type="button" disabled={exporting} onClick={() => void runFoodExport()}
+                    className="mt-5 inline-flex items-center gap-2 rounded-lg bg-green-800 px-4 py-2.5 text-sm font-semibold text-white hover:bg-green-900 disabled:opacity-40">
+                    {exporting ? <Loader2 className="h-4 w-4 animate-spin" /> : <FileDown className="h-4 w-4" />}
+                    {exporting ? "Preparing…" : "Download JSON"}
+                  </button>
+                </div>
+                <p className="text-xs text-gray-500">Includes unsaved food inventory edits when Trip Planner is open; otherwise uses saved inventory.</p>
+                {exportNotice && <p role="status" className="rounded-lg bg-gray-50 px-3 py-2 text-sm text-gray-700">{exportNotice}</p>}
+              </div>
+            )}
+
+            {tool === "meal-export" && (
+              <div className="space-y-5">
+                <div className="rounded-xl border border-gray-200 p-5">
+                  <div className="flex items-start gap-4">
+                    <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-green-50 text-green-800"><Utensils className="h-5 w-5" /></span>
+                    <div className="min-w-0 flex-1">
+                      <p className="truncate font-semibold text-gray-950">Meal templates</p>
+                      <p className="mt-1 text-sm text-gray-500">Export reusable meal recipes as a JSON backup.</p>
+                    </div>
+                  </div>
+                  <p className="mt-4 text-sm text-gray-600">{mealCount === null ? "Loading meal templates…" : `${mealCount} reusable ${mealCount === 1 ? "template" : "templates"} available. Trip-specific meal schedules are not included.`}</p>
+                  <button type="button" disabled={exporting || mealCount === null} onClick={() => void runMealExport()}
+                    className="mt-5 inline-flex items-center gap-2 rounded-lg bg-green-800 px-4 py-2.5 text-sm font-semibold text-white hover:bg-green-900 disabled:opacity-40">
+                    {exporting ? <Loader2 className="h-4 w-4 animate-spin" /> : <FileDown className="h-4 w-4" />}
+                    {exporting ? "Preparing…" : "Download JSON"}
+                  </button>
+                </div>
                 {exportNotice && <p role="status" className="rounded-lg bg-gray-50 px-3 py-2 text-sm text-gray-700">{exportNotice}</p>}
               </div>
             )}
@@ -763,6 +1007,11 @@ export default function BuildDataTools({
                       ["logistics", "Trip logistics", "Transportation, parking, permits and bookings"],
                       ["campsites", "Campsites", "Campsite stops, coordinates and booking status"],
                       ["packing", "Packing checklist", "Gear, weights, quantities and planned food"],
+                      ["food", "Food inventory", "Individual foods, quantities, weights and packaging"],
+                      ["water", "Water planning", "Daily clean/untreated balances and optional event details"],
+                      ["fuel", "Fuel planning", "Daily fuel balances and optional event-level details"],
+                      ["resupply", "Resupply planning", "Daily pickup totals and optional private package details"],
+                      ["other", "Other consumables", "Daily usage/weight subtotals and optional private supply records"],
                     ] as [CsvKind,string,string][]).map(([key,label,description]) => (
                       <label key={key} className={`flex cursor-pointer items-start gap-3 rounded-lg border px-3 py-3 ${csvKind===key?"border-green-600 bg-green-50/50":"border-gray-200 hover:bg-gray-50"}`}>
                         <input type="radio" name="csv-kind" value={key} checked={csvKind===key} onChange={() => setCsvKind(key)} className="mt-1 h-4 w-4 accent-green-800" />
@@ -770,10 +1019,10 @@ export default function BuildDataTools({
                       </label>
                     ))}
                   </fieldset>
-                  {csvKind !== "packing" && (
+                  {csvKind !== "packing" && csvKind !== "food" && (
                     <label className="mt-5 flex items-start gap-3 text-sm text-gray-800">
                       <input type="checkbox" checked={includePrivate} onChange={event=>setIncludePrivate(event.target.checked)} className="mt-0.5 h-4 w-4 accent-green-800" />
-                      <span>{csvKind === "campsites" ? "Include booking confirmation numbers" : "Include private reservation and emergency details"}<span className="block text-xs text-gray-500">Off by default.</span></span>
+                      <span>{csvKind === "campsites" ? "Include booking confirmation numbers" : csvKind === "water" ? "Include water-event details and notes" : csvKind === "fuel" ? "Include fuel events, container names and notes" : csvKind === "resupply" ? "Include pickup names, contents, contacts and checklists" : csvKind === "other" ? "Include supply names, owners, event details and notes" : "Include private reservation and emergency details"}<span className="block text-xs text-gray-500">Off by default.</span></span>
                     </label>
                   )}
                   <button type="button" onClick={() => void runCsvExport()} disabled={exporting}
@@ -782,7 +1031,7 @@ export default function BuildDataTools({
                     {exporting ? "Preparing…" : "Download CSV"}
                   </button>
                 </div>
-                <p className="text-xs text-gray-500">Saved data is used from Gear; current route and campsite drafts are available when Trip Planner is open.</p>
+                <p className="text-xs text-gray-500">Saved data is used from Gear; current route, campsite and food inventory drafts are available when Trip Planner is open.</p>
                 {exportNotice && <p role="status" className="rounded-lg bg-gray-50 px-3 py-2 text-sm text-gray-700">{exportNotice}</p>}
               </div>
             )}
@@ -956,5 +1205,7 @@ export default function BuildDataTools({
     </>
   );
 }
+
+
 
 

@@ -176,6 +176,8 @@ model User {
   savedBuilds SavedBuild[]
   savedDestinations SavedDestination[]
   settings  UserSettings?
+  foodLibrary FoodLibraryRecord?
+  mealTemplateLibrary MealTemplateRecord?
 
   createdAt DateTime @default(now())
 }
@@ -394,3 +396,23 @@ model Favorite {
 }
 
 
+
+
+// Account-owned reusable food entries and meal kits. Trip food stays on Build.tripLogistics.
+model FoodLibraryRecord {
+  userId    String @id
+  user      User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+  data      Json
+  revision  Int @default(1)
+  updatedAt DateTime @updatedAt
+}
+
+
+// Account-owned reusable meal recipes, separate from trip allocations. Optimistic sync.
+model MealTemplateRecord {
+  userId String @id
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+  data Json
+  revision Int @default(1)
+  updatedAt DateTime @updatedAt
+}

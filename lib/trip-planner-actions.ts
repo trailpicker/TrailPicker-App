@@ -12,6 +12,10 @@ import { computeRouteMetrics, completeDaySummaries, DEFAULT_HIKING_PACE_KMH } fr
 import { validatePrivateResources, readPrivateResources } from "@/lib/trip-resources";
 import { validateArrangements } from "@/lib/trip-arrangements";
 import { validateFoodPlan } from "@/lib/food-plan";
+import { readFuelPlan } from "@/lib/fuel-system";
+import { pruneFuelPlanDays } from "@/lib/fuel-lifecycle";
+import { readResupplyPlan, pruneResupplyPlanDays } from "@/lib/resupply-plan";
+import {readOtherConsumables,pruneOtherConsumableDays} from "@/lib/other-consumables";
 import { ROUTE_TIMING_KEY, validateRouteTimingPreferences } from "@/lib/route-timing-preferences";
 const text = (f: FormData, key: string, max = 5000) => { const v = f.get(key); if (v != null && typeof v !== "string") throw new Error(`Invalid ${key}.`); const s = (v ?? "").trim(); if (s.length > max) throw new Error(`${key} is too long (maximum ${max} characters).`); return s || null; };
 const number = (f: FormData, key: string, min: number, max: number, integer = false) => nullableNumber(f.get(key),key,min,max,integer);
@@ -41,10 +45,54 @@ export async function saveTripDetails(f: FormData) {
         const food = data.phase7;
         if (food && typeof food === "object" && !Array.isArray(food)) {
           const phase7 = food as Record<string, unknown>;
-          if (Array.isArray(phase7.meals)) {
+          if (Array.isArray(phase7.meals) || Array.isArray(phase7.mealEvents) || Array.isArray(phase7.mealDayWindows) || Array.isArray(phase7.mealRepeats) || phase7.resupplyPlan !== undefined || Array.isArray(phase7.packagingDisposals) ||
+              (phase7.water && typeof phase7.water === "object" && !Array.isArray(phase7.water)) ||
+              (phase7.fuelPlan && typeof phase7.fuelPlan === "object" && !Array.isArray(phase7.fuelPlan))) {
+            const keepDay = (row: unknown) => !!row && typeof row === "object" &&
+              !removedIds.has((row as {dayId?:string}).dayId || "");
+            const oldResupply = readResupplyPlan(phase7.resupplyPlan);
+            const oldFuel = phase7.fuelPlan && typeof phase7.fuelPlan === "object" && !Array.isArray(phase7.fuelPlan)
+              ? phase7.fuelPlan as Record<string, unknown> : null;
+            const oldWater = phase7.water && typeof phase7.water === "object" && !Array.isArray(phase7.water)
+              ? phase7.water as Record<string, unknown> : null;
+            // Keep repeat rules consistent when itinerary dates are shortened.
+            // Surviving days stay scheduled; repeat bounds are clipped to available days.
+            type RepeatRow = { id:string; sourceEventId:string; firstDayId:string; lastDayId:string; weekdays:number[]; skipDayIds:string[]; followTripEnd?:boolean };
+            type EventRow = { id:string; dayId:string; repeatKey?:string; overrideKey?:string };
+            const keptEvents = Array.isArray(phase7.mealEvents) ? phase7.mealEvents.filter(keepDay) as EventRow[] : [];
+            const keptEventIds = new Set(keptEvents.map(e=>e.id));
+            const orderedOld = [...old].sort((a,b)=>+a.date-+b.date).map(d=>d.id);
+            const keptRepeatRules = (Array.isArray(phase7.mealRepeats) ? phase7.mealRepeats : []).flatMap(rawRule=>{
+              if(!rawRule||typeof rawRule!=='object')return [];
+              const rule=rawRule as RepeatRow;
+              if(!keptEventIds.has(rule.sourceEventId))return [];
+              const start=orderedOld.indexOf(rule.firstDayId),end=orderedOld.indexOf(rule.lastDayId);
+              if(start<0||end<start)return [];
+              const range=orderedOld.slice(start,end+1).filter(id=>!removedIds.has(id));
+              if(!range.length)return [];
+              return [{...rule,firstDayId:range[0],lastDayId:range[range.length-1],
+                skipDayIds:rule.skipDayIds.filter(id=>!removedIds.has(id))}];
+            });
+            const validRepeatKeys = new Set(keptRepeatRules.map(r=>r.id));
+            const activeFuel=oldFuel?readFuelPlan(oldFuel):undefined;
+            const prunedFuel=activeFuel?pruneFuelPlanDays(activeFuel,removedIds,keptEventIds):null;
+            const activeOther=readOtherConsumables(phase7.otherConsumables);
+            const prunedOther=pruneOtherConsumableDays(activeOther,removedIds);
+            const cleanEvents = keptEvents.map(e=>({ ...e,
+              ...(e.repeatKey&&!validRepeatKeys.has(e.repeatKey)?{repeatKey:undefined}:{}),
+              ...(e.overrideKey&&!validRepeatKeys.has(e.overrideKey)?{overrideKey:undefined}:{})
+            }));
             await tx.build.update({where:{id:buildId,userId:access.userId},data:{tripLogistics:JSON.parse(JSON.stringify({
-              ...data, phase7: {...phase7, meals:phase7.meals.filter(meal =>
-                !!meal && typeof meal === "object" && !removedIds.has((meal as {dayId?:string}).dayId || "")),
+              ...data, phase7: {...phase7,
+                ...(Array.isArray(phase7.meals) ? {meals:phase7.meals.filter(keepDay)} : {}),
+                ...(Array.isArray(phase7.mealEvents) ? {mealEvents:cleanEvents} : {}),
+                ...(Array.isArray(phase7.mealRepeats) ? {mealRepeats:keptRepeatRules} : {}),
+                ...(Array.isArray(phase7.mealDayWindows) ? {mealDayWindows:phase7.mealDayWindows.filter(keepDay)} : {}),
+                ...(prunedFuel ? {fuelPlan:prunedFuel} : {}),
+                ...(prunedOther ? {otherConsumables:prunedOther} : {}),
+                ...(oldResupply ? {resupplyPlan:pruneResupplyPlanDays(oldResupply,removedIds)} : {}),
+                ...(Array.isArray(phase7.packagingDisposals) ? {packagingDisposals:phase7.packagingDisposals.filter(keepDay)} : {}),
+                ...(oldWater && Array.isArray(oldWater.events) ? {water:{...oldWater,events:oldWater.events.filter(keepDay)}} : {}),
               },
             }))}});
           }
@@ -208,12 +256,12 @@ export async function saveTripWaterSettings(f: FormData) {
   revalidatePath(`/build/${buildId}`);
 }
 
-/** Phase 7 food/meal/fuel planning data. Saved privately with the existing logistics JSON. */
+/** Phase 7 manual consumables data. Saved privately with the existing logistics JSON. */
 export async function saveTripFoodPlan(f: FormData) {
   const buildId = text(f, "buildId", 200)!;
   const access = await requireBuildAccess(buildId);
   const raw = JSON.parse(text(f, "foodPlan", 500000) ?? "null") as unknown;
-  await mutateBuildWithRevision(buildId, access.userId, "logistics", "Updated food and fuel plan", async tx => {
+  await mutateBuildWithRevision(buildId, access.userId, "logistics", "Updated consumables plan", async tx => {
     const [build, days] = await Promise.all([
       tx.build.findUnique({ where: { id: buildId, userId: access.userId }, select: { tripLogistics: true, routeWaypoints: true } }),
       tx.tripDay.findMany({ where: { buildId }, select: { id: true } }),
@@ -363,3 +411,5 @@ export async function addBookingCampsiteStop(f: FormData) {
   revalidatePath(`/build/${buildId}`);
   return point;
 }
+
+

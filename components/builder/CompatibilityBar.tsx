@@ -29,8 +29,9 @@ export default function CompatibilityBar({ buildId, trip, items, totalWeight }: 
   useEffect(() => {
     const handle = (event:Event) => {
       const details=(event as CustomEvent).detail as {buildId?:string;points?:Waypoint[];paceKmh?:number;breakSettings?:BreakSettings}|undefined;
-      if (details?.buildId === buildId && Array.isArray(details.points) && typeof details.paceKmh==='number' && details.breakSettings)
+      if (details && details.buildId === buildId && Array.isArray(details.points) && typeof details.paceKmh === 'number' && details.breakSettings) {
         setLive({points:details.points,paceKmh:details.paceKmh,breakSettings:details.breakSettings});
+      }
     };
     window.addEventListener('trailpicker:route-timing',handle);
     return () => window.removeEventListener('trailpicker:route-timing',handle);

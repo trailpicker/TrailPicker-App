@@ -64,9 +64,16 @@ export default async function BuildPage({
   const { base, consumable, worn, total } = calculateWeightBreakdown(build.items);
   const totalCost = calculateTotalCost(build.items);
   const plannedFood = readFoodPlan(build.tripLogistics);
+  const fuelContents = plannedFood.fuelPlan
+    ? (plannedFood.fuelPlan.countContentsInPack ? plannedFood.fuelPlan.supplies
+        .filter(s=>!s.availableDayId).reduce((sum,s)=>sum+(s.startingGrams??0),0) : 0)
+      + plannedFood.fuelPlan.supplies.filter(s=>!s.availableDayId&&s.countContainerInPack)
+        .reduce((sum,s)=>sum+(s.tareGrams??0),0)
+    : 0;
   const plannedConsumables = plannedFood.foods.filter(item=>item.countInPack).reduce((sum,item)=>sum+(item.gramsPerUnit??0)*item.startingUnits,0)
-    + (plannedFood.settings.countFuelInPack?plannedFood.settings.startingFuelGrams:0);
-  const plannedUnknown = plannedFood.foods.some(item=>item.countInPack && item.gramsPerUnit===null && item.startingUnits>0);
+    + fuelContents;
+  const plannedUnknown = plannedFood.foods.some(item=>item.countInPack && item.gramsPerUnit===null && item.startingUnits>0)
+    || !!plannedFood.fuelPlan?.supplies.some(s=>!s.availableDayId && ((plannedFood.fuelPlan?.countContentsInPack&&s.startingGrams===null)||(s.countContainerInPack&&s.tareGrams===null)));
   // Ownership belongs to the signed-in build owner, not the public viewer.
   const ownedGearIds = view.canEdit && access?.userId
     ? new Set((await prisma.ownedGear.findMany({
@@ -274,6 +281,8 @@ export default async function BuildPage({
     </div>
   );
 }
+
+
 
 
 
