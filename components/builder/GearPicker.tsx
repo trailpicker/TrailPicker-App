@@ -4,6 +4,7 @@ import { cookies } from "next/headers";
 import { notFound } from "next/navigation";
 import Link from "next/link";
 import Image from "next/image";
+import { safeImageUrl } from "@/lib/image-hosts";
 import AddGearButton from "@/components/builder/AddGearButton";
 import BrandFilter from "@/components/filters/BrandFilter";
 import FilterSection from "@/components/filters/FilterSection";
@@ -84,7 +85,7 @@ export default async function OriginalGearPicker({ categorySlug, subcategorySlug
   href={typeHref(type.slug)}
   className="w-28 shrink-0 rounded-lg border border-gray-200 bg-white p-2 text-center">
       <div className="relative mx-auto h-20 w-20">
-        {type.gear[0]?.images[0] ? <Image src={type.gear[0].images[0].url} alt={type.gear[0].name} fill sizes="80px" className="object-contain p-1" />
+        {safeImageUrl(type.gear[0]?.images[0]?.url) ? <Image src={safeImageUrl(type.gear[0]?.images[0]?.url)!} alt={type.gear[0].name} fill sizes="80px" className="object-contain p-1" />
           : <div className="flex h-full items-center justify-center text-xs text-gray-400">No photo</div>}
       </div><span className="text-xs font-semibold">{type.name}</span>
     </Link>)}
@@ -189,9 +190,9 @@ export default async function OriginalGearPicker({ categorySlug, subcategorySlug
                                                     border-gray-200
                                                     shrink-0
                                                 ">
-                                                {item.images[0] && (
+                                                {safeImageUrl(item.images[0]?.url) && (
                                                     <Image
-                                                        src={item.images[0].url}
+                                                        src={safeImageUrl(item.images[0]?.url)!}
                                                         alt={item.name}
                                                         fill
                                                         className="object-contain"

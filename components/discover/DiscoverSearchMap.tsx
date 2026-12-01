@@ -22,3 +22,4 @@ export default function DiscoverSearchMap({
 }) {
   return <MapInner destinations={destinations} selectedId={selectedId} onSelect={onSelect} />;
 }
+

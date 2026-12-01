@@ -1,5 +1,5 @@
 /** Phase 6: non-mutating fuel plan consistency review. Advisory, not safety certification. */
-import {orderedFuelEvents, projectFuelPlan, type FuelPlan} from './fuel-system';
+import {isSpecificFuelType, orderedFuelEvents, projectFuelPlan, type FuelPlan} from './fuel-system';
 
 export type FuelAuditIssue={
   code:string; severity:'error'|'warning'|'info';message:string;
@@ -11,8 +11,8 @@ export type FuelAuditContext={
   waypoints?:readonly {id:string;name:string;dayId?:string|null;time?:string|null}[];
   gear?:readonly {id:string;name:string;quantity:number}[];
   participants?:readonly {id:string;name:string}[];
-  meals?:readonly {id:string;dayId:string;scenarioId?:string}[];
-  activeMealScenarioId?:string;
+  projection?:ReturnType<typeof projectFuelPlan>;
+  meals?:readonly {id:string;dayId:string}[];
 };
 export type FuelAudit={issues:FuelAuditIssue[];errors:number;warnings:number;infos:number};
 
@@ -28,7 +28,6 @@ export function auditFuelPlan(plan:FuelPlan,context:FuelAuditContext):FuelAudit{
   const gearById=new Map(gear.map(g=>[g.id,g]));
   const people=new Set((context.participants??[]).map(p=>p.id));
   const meals=new Map((context.meals??[]).map(m=>[m.id,m]));
-  const mealScenario=context.activeMealScenarioId??'default';
   const stoves=new Map((plan.stoves??[]).map(s=>[s.id,s]));
   const supplies=new Map(plan.supplies.map(s=>[s.id,s]));
   const linkedGearCount=new Map<string,number>();
@@ -71,13 +70,14 @@ export function auditFuelPlan(plan:FuelPlan,context:FuelAuditContext):FuelAudit{
       previousTime=event.time;
     }
     if(!days.has(event.dayId))add('missing-event-day','error',`Fuel event ${event.id} refers to a deleted day.`,{eventId:event.id});
-    if(event.waypointId){
-      const stop=stopsById.get(event.waypointId);
+    if(event.waypointId||event.afterWaypointId){
+      const stop=stopsById.get((event.waypointId??event.afterWaypointId)!);
       if(!stop&&context.waypoints)add('missing-stop','warning',`Fuel event ${event.id} links to a deleted route stop.`,{dayId:event.dayId,eventId:event.id});
       else if(stop){
         if(stop.dayId&&stop.dayId!==event.dayId)add('stop-day-mismatch','warning',`Fuel event ${event.id} is linked to a stop on another day.`,{dayId:event.dayId,eventId:event.id});
-        if(prevStopIndex>stop.index)add('stop-order-conflict','warning',`Fuel event ${event.id} appears after a later itinerary stop; check ledger order.`,{dayId:event.dayId,eventId:event.id});
-        prevStopIndex=stop.index;
+        const rank=stop.index*2+(event.afterWaypointId?1:0);
+        if(prevStopIndex>rank)add('stop-order-conflict','warning',`Fuel event ${event.id} appears after a later itinerary stop; check ledger order.`,{dayId:event.dayId,eventId:event.id});
+        prevStopIndex=rank;
         if(event.time&&stop.time&&event.time<stop.time)
           add('stop-time-conflict','info',`Fuel event ${event.id} is timed before its linked stop; verify the intended order.`,{dayId:event.dayId,eventId:event.id});
       }
@@ -87,21 +87,21 @@ export function auditFuelPlan(plan:FuelPlan,context:FuelAuditContext):FuelAudit{
         const meal=meals.get(event.mealEventId);
         if(context.meals&&!meal)add('missing-event-meal','warning',`Consumption event ${event.id} links to a deleted meal.`,{dayId:event.dayId,eventId:event.id});
         else if(meal&&meal.dayId!==event.dayId)add('meal-day-mismatch','warning',`Consumption event ${event.id} and its meal have different days.`,{dayId:event.dayId,eventId:event.id});
-        else if(meal&&meal.scenarioId!==undefined&&meal.scenarioId!==mealScenario)
-          add('inactive-meal','warning',`Consumption for an inactive meal scenario still deducts real fuel.`,{dayId:event.dayId,eventId:event.id});
       }
       if(event.stoveId&&!stoves.has(event.stoveId))add('missing-event-stove','warning',`Consumption event ${event.id} references a removed stove.`,{dayId:event.dayId,eventId:event.id});
       const supply=event.supplyId==='auto'?undefined:supplies.get(event.supplyId);
       const stove=event.stoveId?stoves.get(event.stoveId):undefined;
       if(supply&&stove){
-        if(stove.compatibleFuelTypes.length&&!stove.compatibleFuelTypes.includes(supply.fuelType))
+        if(stove.compatibleFuelTypes.length&&!isSpecificFuelType(supply.fuelType))
+          add('fuel-type-unverified','warning','Specific fuel type is not recorded; compatibility is not verified.',{dayId:event.dayId,eventId:event.id,supplyId:supply.id});
+        else if(stove.compatibleFuelTypes.length&&isSpecificFuelType(supply.fuelType)&&!stove.compatibleFuelTypes.includes(supply.fuelType))
           add('fuel-incompatible','error',`${stove.name} is not documented as compatible with ${supply.fuelType}.`,{dayId:event.dayId,eventId:event.id,supplyId:supply.id});
         if(stove.compatibleContainerTypes?.length&&!stove.compatibleContainerTypes.includes(supply.containerType))
           add('connector-incompatible','error',`${stove.name} is not documented as compatible with ${supply.containerType} containers.`,{dayId:event.dayId,eventId:event.id,supplyId:supply.id});
       }
     }
   }
-  const forecast=projectFuelPlan(plan,context.dayIds);
+  const forecast=context.projection??projectFuelPlan(plan,context.dayIds);
   for(const day of forecast.days){
     if(day.shortfallGrams!==null&&day.shortfallGrams>0)
       add('known-shortfall','error',`Known scheduled fuel shortfall: ${day.shortfallGrams} g.`,{dayId:day.dayId});
@@ -113,3 +113,6 @@ export function auditFuelPlan(plan:FuelPlan,context:FuelAuditContext):FuelAudit{
     warnings:issues.filter(i=>i.severity==='warning').length,
     infos:issues.filter(i=>i.severity==='info').length};
 }
+
+
+

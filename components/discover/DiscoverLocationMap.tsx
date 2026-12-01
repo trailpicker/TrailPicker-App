@@ -7,3 +7,4 @@ const Inner=dynamic(()=>import("./DiscoverLocationMapInner"),{ssr:false,loading:
 export default function DiscoverLocationMap({coords,points=[],title="Destination location",height="destination"}:{coords:Coordinates|null;points?:Waypoint[];title?:string;height?:"destination"|"trip"}){
   return <Inner coords={coords} points={points} title={title} height={height}/>;
 }
+

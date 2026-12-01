@@ -1,5 +1,6 @@
 "use client";
 
+import FormSelect from "@/components/ui/FormSelect";
 import { useFormStatus } from "react-dom";
 import Link from "next/link";
 import { useRef, useState, type ReactNode } from "react";
@@ -271,11 +272,11 @@ export default function DiscoverLanding({entries, destinations, mapDestinations 
           {isMapView && <input type="hidden" name="display" value="map"/>} 
           <label className="flex min-w-0 items-center gap-2 rounded-xl border border-slate-200 px-3 focus-within:border-green-700 focus-within:ring-1 focus-within:ring-green-700"><Search size={17} className="shrink-0 text-slate-500" aria-hidden="true"/><span className="sr-only">Search names and locations</span><input ref={searchRef} name="q" value={q} onChange={e=>setQ(e.target.value)} maxLength={100} type="search" placeholder={isDestinationView ? "Search parks, trails, lakes…" : "Search trips, builds, places…"} className="h-11 w-full min-w-0 bg-transparent text-sm outline-none" /></label>
           {isDestinationView ? <>
-            <label className="flex min-w-0 items-center rounded-xl border border-slate-200 px-3"><span className="sr-only">Destination category</span><select name="category" value={category} onChange={e=>setCategory(e.target.value as DiscoverCategory)} className="h-11 w-full min-w-0 bg-white text-sm outline-none">{categories.map(item=><option key={item.value} value={item.value}>{item.label}</option>)}</select></label>
-            <label className="flex min-w-0 items-center rounded-xl border border-slate-200 px-3"><span className="sr-only">Region</span><select name="region" value={region} onChange={e=>setRegion(e.target.value)} className="h-11 w-full min-w-0 bg-white text-sm outline-none"><option value="">All regions</option>{regions.map(value=><option key={value} value={value}>{value}</option>)}</select></label>
-            <label className="flex min-w-0 items-center rounded-xl border border-slate-200 px-3"><span className="sr-only">Difficulty</span><select name="difficulty" value={difficulty} onChange={e=>setDifficulty(e.target.value as DiscoverSearch["difficulty"])} className="h-11 w-full min-w-0 bg-white text-sm outline-none"><option value="all">Any difficulty</option><option value="easy">Easy</option><option value="moderate">Moderate</option><option value="hard">Hard</option></select></label>
+            <label className="flex min-w-0 items-center rounded-xl border border-slate-200 px-3"><span className="sr-only">Destination category</span><FormSelect name="category" value={category} onChange={e=>setCategory(e.target.value as DiscoverCategory)} className="h-11 w-full min-w-0 bg-white text-sm outline-none">{categories.map(item=><option key={item.value} value={item.value}>{item.label}</option>)}</FormSelect></label>
+            <label className="flex min-w-0 items-center rounded-xl border border-slate-200 px-3"><span className="sr-only">Region</span><FormSelect name="region" value={region} onChange={e=>setRegion(e.target.value)} className="h-11 w-full min-w-0 bg-white text-sm outline-none"><option value="">All regions</option>{regions.map(value=><option key={value} value={value}>{value}</option>)}</FormSelect></label>
+            <label className="flex min-w-0 items-center rounded-xl border border-slate-200 px-3"><span className="sr-only">Difficulty</span><FormSelect name="difficulty" value={difficulty} onChange={e=>setDifficulty(e.target.value as DiscoverSearch["difficulty"])} className="h-11 w-full min-w-0 bg-white text-sm outline-none"><option value="all">Any difficulty</option><option value="easy">Easy</option><option value="moderate">Moderate</option><option value="hard">Hard</option></FormSelect></label>
           </> : <label className="flex min-w-0 items-center gap-2 rounded-xl border border-slate-200 px-3 focus-within:border-green-700"><MapPin size={17} className="shrink-0 text-slate-500" aria-hidden="true"/><span className="sr-only">Filter by location</span><input name="location" value={location} onChange={e=>setLocation(e.target.value)} maxLength={100} placeholder="Location contains…" className="h-11 min-w-0 w-full bg-transparent text-sm outline-none" /></label>}
-          <label className="flex items-center gap-2 rounded-xl border border-slate-200 px-3"><SlidersHorizontal size={16} className="shrink-0 text-slate-500" aria-hidden="true"/><span className="sr-only">Sort results</span><select name="sort" value={sort} onChange={e=>setSort(e.target.value as DiscoverSearch["sort"])} className="h-11 w-full min-w-0 bg-white text-sm outline-none">{isDestinationView ? <><option value="popular">Featured first</option><option value="name">Name A–Z</option><option value="distance">Shortest distance</option></> : <><option value="recent">Newest</option><option value="updated">Recently updated</option><option value="popular">Most saved</option><option value="name">Name A–Z</option></>}</select></label>
+          <label className="flex items-center gap-2 rounded-xl border border-slate-200 px-3"><SlidersHorizontal size={16} className="shrink-0 text-slate-500" aria-hidden="true"/><span className="sr-only">Sort results</span><FormSelect name="sort" value={sort} onChange={e=>setSort(e.target.value as DiscoverSearch["sort"])} className="h-11 w-full min-w-0 bg-white text-sm outline-none">{isDestinationView ? <><option value="popular">Featured first</option><option value="name">Name A–Z</option><option value="distance">Shortest distance</option></> : <><option value="recent">Newest</option><option value="updated">Recently updated</option><option value="popular">Most saved</option><option value="name">Name A–Z</option></>}</FormSelect></label>
           <button type="submit" className="min-h-11 rounded-xl bg-green-900 px-5 text-sm font-semibold text-white transition hover:bg-green-800 focus-visible:outline focus-visible:outline-2 focus-visible:outline-green-800">Search</button>
         </form>
       </section>
@@ -320,5 +321,7 @@ export default function DiscoverLanding({entries, destinations, mapDestinations 
     </div>
   </main>;
 }
+
+
 
 

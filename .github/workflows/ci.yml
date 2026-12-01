@@ -6,7 +6,7 @@ jobs:
   verify:
     runs-on: ubuntu-latest
     env:
-      DATABASE_URL: postgresql://trailpicker:trailpicker@localhost:5432/trailpicker
+      DATABASE_URL: postgresql://trailpicker:trailpicker@localhost:5432/trailpicker_test
       AUTH_SECRET: local-ci-placeholder-not-for-production-123456
     services:
       postgres:
@@ -14,7 +14,7 @@ jobs:
         env:
           POSTGRES_USER: trailpicker
           POSTGRES_PASSWORD: trailpicker
-          POSTGRES_DB: trailpicker
+          POSTGRES_DB: trailpicker_test
         ports:
           - 5432:5432
         options: >-
@@ -25,10 +25,15 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
-      # Export did not include package-lock.json. Once committed, prefer npm ci.
-      - run: npm install
+      # A committed package-lock.json is required for reproducible builds.
+      - run: npm ci
       - run: npx prisma generate
       - run: npm run typecheck
       - run: npm run lint
       - run: npm test
+      # Only the disposable CI database is initialized here. Do not use db push for production.
+      - run: npx prisma db push
+      - run: npm run test:db
+        env:
+          TRAILPICKER_DB_TESTS: '1'
       - run: npm run build

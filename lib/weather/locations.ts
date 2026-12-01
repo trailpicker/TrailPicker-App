@@ -10,6 +10,8 @@ export type WeatherPoint = {
   lat: number;
   lng: number;
   elevationM: number | null;
+  /** Catalog identity for the same display formatting as Trip Overview. */
+  destinationId?: string | null;
   /** Optional original waypoint type for consistent location-picker icons. */
   kind?: Waypoint["kind"];
 };
@@ -28,6 +30,7 @@ export function weatherPoints(build: PlannerBuild): WeatherPoint[] {
     points.unshift({
       id: "trip-location",
       name: build.location || "Trip location",
+      destinationId: build.destinationId,
       lat: build.locationLat,
       lng: build.locationLng,
       elevationM: null,
@@ -47,4 +50,5 @@ export function dayWeatherPoint(
   }
   return undefined;
 }
+
 

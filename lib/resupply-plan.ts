@@ -1,6 +1,8 @@
 /** System 5 / Phase 1: private resupply scheduling, without inventory mutations.
  * Planned contents do not change Food/Water/Fuel ledgers until later integration phases.
  */
+import {FUEL_SUPPLY_TYPES,type FuelSupplyType} from './fuel-system';
+
 export const RESUPPLY_STATUSES = ['draft','planned','arranged','confirmed','partially-collected','collected','missed','cancelled'] as const;
 export type ResupplyStatus = typeof RESUPPLY_STATUSES[number];
 export type ResupplyCategory = 'food'|'water'|'fuel';
@@ -17,12 +19,14 @@ export type ResupplyLine = {
   receivedQuantity?: number|null;
   /** Water: existing container and declared source classification. */
   waterContainerId?: string;
+  /** Full or shared clean-container refill, using the native water allocator. */
+  waterAllocation?: 'full'|'amount';
   waterSourceQuality?: 'verified-potable'|'untreated'|'unknown';
   /** Explicit order within the existing Water/Fuel event ledger, not the pickup list. */
   waterPosition?: number;
   fuelOrder?: number;
   /** Fuel pickup means a NEW intact supply, not refilling a disposable canister. */
-  fuelType?: 'isobutane-mix'|'propane'|'butane'|'white-gas'|'alcohol'|'solid'|'wood'|'other';
+  fuelType?: FuelSupplyType;
   fuelContainerType?: 'canister'|'bottle'|'cartridge'|'bag'|'other';
   fuelCapacityGrams?: number|null;
   fuelTareGrams?: number|null;
@@ -43,23 +47,11 @@ export type ResupplyEvent = {
   fuelInventoryLinked?: boolean;
   /** Availability relative to meal slots; absent means after dinner (conservative). */
   foodPosition?: 'before-breakfast'|'after-breakfast'|'after-lunch'|'after-dinner';
-  templateId?:string;
   logistics?:ResupplyLogistics;
   checklist?:ResupplyChecklistItem[];
   lines: ResupplyLine[];
 };
-export type ResupplyPackageTemplate = {id:string;name:string;notes:string;lines:ResupplyLine[]};
-/** Read-only what-if configuration. A scenario never changes actual receipts or saved ledger events. */
-export type ResupplyScenario = {
-  id:string;name:string;kind:'missed'|'delay'|'partial'|'upfront-food';
-  /** Not needed for the food-only all-upfront comparison. */
-  eventId?:string;
-  /** Number of itinerary days after the original pickup; only for delay scenarios. */
-  delayDays?:number;
-  /** Percentage of status-aware expected/recorded contents; only for partial scenarios. */
-  receiptPercent?:number;
-};
-export type ResupplyPlan = {version: 1; events: ResupplyEvent[]; templates?:ResupplyPackageTemplate[]; scenarios?:ResupplyScenario[]};
+export type ResupplyPlan = {version: 1; events: ResupplyEvent[]};
 export type ResupplyStop = {id:string; dayId?:string|null; name?:string; time?:string|null};
 export type ResupplyIssue = {code:string; eventId:string; message:string};
 export const emptyResupplyPlan = ():ResupplyPlan => ({version:1,events:[]});
@@ -74,13 +66,14 @@ const unitFor=(category:ResupplyCategory,unit:unknown)=>category==='food'?(unit=
 const maxFor=(category:ResupplyCategory)=>category==='water'?1000:100000;
 /** Reject untrusted input rather than silently changing it during save/import. */
 export function validateResupplyPlan(raw:unknown,dayIds:readonly string[],stops:readonly ResupplyStop[]=[],foodIds:readonly string[]=[],participantIds?:readonly string[]):ResupplyPlan {
-  if(!object(raw)||!keys(raw,['version','events','templates','scenarios'])||raw.version!==1||!Array.isArray(raw.events)||raw.events.length>250)throw Error('Invalid resupply plan.');
+  if(!object(raw)||!keys(raw,['version','events'])||raw.version!==1||!Array.isArray(raw.events)||raw.events.length>250)throw Error('Invalid resupply plan.');
   const days=new Set(dayIds),waypoints=new Set(stops.map(p=>p.id)),foods=new Set(foodIds),people=participantIds?new Set(participantIds):null;
   const eventIds=new Set<string>();const lineIds=new Set<string>();
   const events:ResupplyEvent[]=raw.events.map((entry:unknown)=>{
-    if(!object(entry)||!keys(entry,['id','dayId','name','status','order','waypointId','time','notes','lines','foodInventoryLinked','foodPosition','waterInventoryLinked','fuelInventoryLinked','templateId','logistics','checklist'])||
+    if(!object(entry)||!keys(entry,['id','dayId','name','status','order','waypointId','time','notes','lines','foodInventoryLinked','foodPosition','waterInventoryLinked','fuelInventoryLinked','logistics','checklist'])||
       !str(entry.id,100)||!entry.id||eventIds.has(entry.id as string)||
-      !str(entry.dayId,200)||!days.has(entry.dayId as string)||
+      !str(entry.dayId,200)||(entry.dayId!==''&&!days.has(entry.dayId as string))||
+      (entry.dayId===''&&entry.waypointId!==undefined)||
       !str(entry.name,100)||!(entry.name as string).trim()||
       !RESUPPLY_STATUSES.includes(entry.status as ResupplyStatus)||
       !uint(entry.order,10000)||!str(entry.notes,1000)||
@@ -90,7 +83,6 @@ export function validateResupplyPlan(raw:unknown,dayIds:readonly string[],stops:
       (entry.foodPosition!==undefined&&!['before-breakfast','after-breakfast','after-lunch','after-dinner'].includes(entry.foodPosition as string))||
       (entry.waypointId!==undefined&&(!str(entry.waypointId,200)||!waypoints.has(entry.waypointId as string)))||
       (entry.time!==undefined&&!timeOK(entry.time))||
-      (entry.templateId!==undefined&&(!str(entry.templateId,100)||!entry.templateId))||
       (entry.logistics!==undefined&&(!object(entry.logistics)||!keys(entry.logistics,['pickupInstructions','contact','reference','deadline','packageWeightGrams'])||
         (entry.logistics.pickupInstructions!==undefined&&!str(entry.logistics.pickupInstructions,500))||
         (entry.logistics.contact!==undefined&&!str(entry.logistics.contact,120))||
@@ -103,7 +95,7 @@ export function validateResupplyPlan(raw:unknown,dayIds:readonly string[],stops:
       !Array.isArray(entry.lines)||entry.lines.length>80)throw Error('Invalid resupply event or itinerary link.');
     eventIds.add(entry.id as string);
     const lines:ResupplyLine[]=entry.lines.map((rawLine:unknown)=>{
-      if(!object(rawLine)||!keys(rawLine,['id','category','description','quantity','unit','foodId','receivedQuantity','waterContainerId','waterSourceQuality','waterPosition','fuelOrder','fuelType','fuelContainerType','fuelCapacityGrams','fuelTareGrams','fuelCountContainerInPack','fuelLinkedGearItemId','assignedParticipantId','allocations'])||
+      if(!object(rawLine)||!keys(rawLine,['id','category','description','quantity','unit','foodId','receivedQuantity','waterContainerId','waterAllocation','waterSourceQuality','waterPosition','fuelOrder','fuelType','fuelContainerType','fuelCapacityGrams','fuelTareGrams','fuelCountContainerInPack','fuelLinkedGearItemId','assignedParticipantId','allocations'])||
         !str(rawLine.id,100)||!rawLine.id||lineIds.has(rawLine.id as string)||
         !allowedCategory.includes(rawLine.category as ResupplyCategory)||
         !str(rawLine.description,120)||!(rawLine.description as string).trim()||
@@ -111,10 +103,11 @@ export function validateResupplyPlan(raw:unknown,dayIds:readonly string[],stops:
         !quantity(rawLine.quantity,maxFor(rawLine.category as ResupplyCategory))||
         (rawLine.receivedQuantity!==undefined&&!quantity(rawLine.receivedQuantity,maxFor(rawLine.category as ResupplyCategory)))||
         (rawLine.waterContainerId!==undefined&&(rawLine.category!=='water'||!str(rawLine.waterContainerId,100)||!rawLine.waterContainerId))||
+        (rawLine.waterAllocation!==undefined&&(rawLine.category!=='water'||!['full','amount'].includes(String(rawLine.waterAllocation))||(rawLine.waterAllocation==='amount'&&rawLine.waterContainerId!==undefined)||(!rawLine.waterContainerId&&rawLine.waterSourceQuality!=='verified-potable')||(rawLine.waterAllocation==='full'&&rawLine.quantity!==null)))||
         (rawLine.waterSourceQuality!==undefined&&(rawLine.category!=='water'||!['verified-potable','untreated','unknown'].includes(rawLine.waterSourceQuality as string)))||
         (rawLine.waterPosition!==undefined&&(rawLine.category!=='water'||!uint(rawLine.waterPosition,9999)))||
         (rawLine.fuelOrder!==undefined&&(rawLine.category!=='fuel'||!uint(rawLine.fuelOrder,9999)))||
-        (rawLine.fuelType!==undefined&&(rawLine.category!=='fuel'||!['isobutane-mix','propane','butane','white-gas','alcohol','solid','wood','other'].includes(rawLine.fuelType as string)))||
+        (rawLine.fuelType!==undefined&&(rawLine.category!=='fuel'||!FUEL_SUPPLY_TYPES.includes(rawLine.fuelType as FuelSupplyType)))||
         (rawLine.fuelContainerType!==undefined&&(rawLine.category!=='fuel'||!['canister','bottle','cartridge','bag','other'].includes(rawLine.fuelContainerType as string)))||
         (rawLine.fuelCapacityGrams!==undefined&&(rawLine.category!=='fuel'||!quantity(rawLine.fuelCapacityGrams,100000)))||
         (rawLine.fuelTareGrams!==undefined&&(rawLine.category!=='fuel'||!quantity(rawLine.fuelTareGrams,10000)))||
@@ -136,7 +129,7 @@ export function validateResupplyPlan(raw:unknown,dayIds:readonly string[],stops:
         unit:rawLine.unit as ResupplyLine['unit'],
         ...(rawLine.foodId===undefined?{}:{foodId:rawLine.foodId as string}),
         ...(rawLine.receivedQuantity===undefined?{}:{receivedQuantity:rawLine.receivedQuantity as number|null}),
-        ...Object.fromEntries(['waterContainerId','waterSourceQuality','waterPosition','fuelOrder','fuelType','fuelContainerType','fuelCapacityGrams','fuelTareGrams','fuelCountContainerInPack','fuelLinkedGearItemId','assignedParticipantId'].filter(k=>rawLine[k]!==undefined).map(k=>[k,rawLine[k]])),
+        ...Object.fromEntries(['waterContainerId','waterAllocation','waterSourceQuality','waterPosition','fuelOrder','fuelType','fuelContainerType','fuelCapacityGrams','fuelTareGrams','fuelCountContainerInPack','fuelLinkedGearItemId','assignedParticipantId'].filter(k=>rawLine[k]!==undefined).map(k=>[k,rawLine[k]])),
         ...(rawLine.allocations===undefined?{}:{allocations:(rawLine.allocations as ResupplyAllocation[]).map(a=>({...a}))})};
     });
     return {id:entry.id as string,dayId:entry.dayId as string,name:(entry.name as string).trim(),
@@ -146,69 +139,14 @@ export function validateResupplyPlan(raw:unknown,dayIds:readonly string[],stops:
       ...(entry.foodInventoryLinked===undefined?{}:{foodInventoryLinked:entry.foodInventoryLinked as boolean}),
       ...(entry.waterInventoryLinked===undefined?{}:{waterInventoryLinked:entry.waterInventoryLinked as boolean}),
       ...(entry.fuelInventoryLinked===undefined?{}:{fuelInventoryLinked:entry.fuelInventoryLinked as boolean}),
-      ...(entry.templateId===undefined?{}:{templateId:entry.templateId as string}),
       ...(entry.logistics===undefined?{}:{logistics:{...(entry.logistics as ResupplyLogistics)}}),
       ...(entry.checklist===undefined?{}:{checklist:(entry.checklist as ResupplyChecklistItem[]).map(x=>({...x,label:x.label.trim()}))}),
       ...(entry.foodPosition===undefined?{}:{foodPosition:entry.foodPosition as ResupplyEvent['foodPosition']}),
       notes:entry.notes as string,lines};
   });
   const slots=new Set<string>();
-  for(const e of events){const key=`${e.dayId}\u0000${e.order}`;if(slots.has(key))throw Error('Duplicate resupply order on one day.');slots.add(key);}
-  let templates:ResupplyPackageTemplate[]|undefined;
-  if(raw.templates!==undefined){
-    if(!Array.isArray(raw.templates)||raw.templates.length>60)throw Error('Invalid resupply package templates.');
-    const templateIds=new Set<string>();
-    templates=raw.templates.map((v:unknown)=>{
-      if(!object(v)||!keys(v,['id','name','notes','lines'])||!str(v.id,100)||!v.id||templateIds.has(v.id as string)||
-        !str(v.name,100)||!(v.name as string).trim()||!str(v.notes,500)||!Array.isArray(v.lines)||v.lines.length>80)
-        throw Error('Invalid resupply package template.');
-      templateIds.add(v.id as string);
-      const templateLines=(v.lines as unknown[]).map((rawLine:unknown)=>{
-        if(!object(rawLine)||!keys(rawLine,['id','category','description','quantity','unit','foodId','waterSourceQuality','fuelType','fuelContainerType','fuelCapacityGrams','fuelTareGrams'])||
-          !str(rawLine.id,100)||!rawLine.id||!allowedCategory.includes(rawLine.category as ResupplyCategory)||
-          !str(rawLine.description,120)||!(rawLine.description as string).trim()||
-          !unitFor(rawLine.category as ResupplyCategory,rawLine.unit)||
-          !quantity(rawLine.quantity,maxFor(rawLine.category as ResupplyCategory))||
-          (rawLine.foodId!==undefined&&(rawLine.category!=='food'||!str(rawLine.foodId,100)||!rawLine.foodId))||
-          (rawLine.waterSourceQuality!==undefined&&(rawLine.category!=='water'||!['verified-potable','untreated','unknown'].includes(rawLine.waterSourceQuality as string)))||
-          (rawLine.fuelType!==undefined&&(rawLine.category!=='fuel'||!['isobutane-mix','propane','butane','white-gas','alcohol','solid','wood','other'].includes(rawLine.fuelType as string)))||
-          (rawLine.fuelContainerType!==undefined&&(rawLine.category!=='fuel'||!['canister','bottle','cartridge','bag','other'].includes(rawLine.fuelContainerType as string)))||
-          (rawLine.fuelCapacityGrams!==undefined&&(rawLine.category!=='fuel'||!quantity(rawLine.fuelCapacityGrams,100000)))||
-          (rawLine.fuelTareGrams!==undefined&&(rawLine.category!=='fuel'||!quantity(rawLine.fuelTareGrams,10000)))||
-          (rawLine.category==='fuel'&&typeof rawLine.quantity==='number'&&typeof rawLine.fuelCapacityGrams==='number'&&rawLine.quantity>rawLine.fuelCapacityGrams))
-          throw Error('Invalid resupply package contents.');
-        return {...rawLine} as ResupplyLine;
-      });
-      if(new Set(templateLines.map(l=>l.id)).size!==templateLines.length)throw Error('Duplicate template line IDs.');
-      return {id:v.id as string,name:(v.name as string).trim(),notes:v.notes as string,lines:templateLines};
-    });
-  }
-  let scenarios:ResupplyScenario[]|undefined;
-  if(raw.scenarios!==undefined){
-    if(!Array.isArray(raw.scenarios)||raw.scenarios.length>12)throw Error('Invalid resupply scenario collection.');
-    const scenarioIds=new Set<string>();
-    scenarios=raw.scenarios.map((entry:unknown)=>{
-      if(!object(entry)||!keys(entry,['id','name','kind','eventId','delayDays','receiptPercent'])||
-        !str(entry.id,100)||!entry.id||scenarioIds.has(entry.id as string)||
-        !str(entry.name,100)||!(entry.name as string).trim()||
-        !['missed','delay','partial','upfront-food'].includes(entry.kind as string))
-        throw Error('Invalid resupply scenario.');
-      scenarioIds.add(entry.id as string);
-      const kind=entry.kind as ResupplyScenario['kind'];
-      if(kind==='upfront-food'){
-        if(entry.eventId!==undefined||entry.delayDays!==undefined||entry.receiptPercent!==undefined)
-          throw Error('Unexpected upfront-food scenario options.');
-      } else if(!str(entry.eventId,100)||!entry.eventId||
-        (kind==='delay'?(!uint(entry.delayDays,7)||entry.delayDays===0||entry.receiptPercent!==undefined):entry.delayDays!==undefined)||
-        (kind==='partial'?(!uint(entry.receiptPercent,100)):entry.receiptPercent!==undefined))
-        throw Error('Invalid resupply scenario options.');
-      return {id:entry.id as string,name:(entry.name as string).trim(),kind,
-        ...(kind==='upfront-food'?{}:{eventId:entry.eventId as string}),
-        ...(kind==='delay'?{delayDays:entry.delayDays as number}:{}),
-        ...(kind==='partial'?{receiptPercent:entry.receiptPercent as number}:{})};
-    });
-  }
-  return {version:1,events,...(templates===undefined?{}:{templates}),...(scenarios===undefined?{}:{scenarios})};
+  for(const e of events){if(!e.dayId)continue;const key=`${e.dayId}\u0000${e.order}`;if(slots.has(key))throw Error('Duplicate resupply order on one day.');slots.add(key);}
+  return {version:1,events};
 }
 /** Nonthrowing read; stale day and waypoint references are retained for the audit and editor. */
 export function readResupplyPlan(raw:unknown):ResupplyPlan|undefined {
@@ -244,16 +182,15 @@ export function resupplyPlanIssues(plan:ResupplyPlan,dayIds:readonly string[],st
   const issues:ResupplyIssue[]=[];const days=new Set(dayIds),food=new Set(foodIds),people=participantIds?new Set(participantIds):null,stop=new Map(stops.map((p,i)=>[p.id,{...p,index:i}]));
   for(const e of plan.events){
     const warn=(code:string,message:string)=>issues.push({code,eventId:e.id,message});
+    if(!e.dayId){warn('unassigned-day','Assign a trip day to include this pickup in your plan.');continue;}
     if(!days.has(e.dayId))warn('missing-day','Assigned itinerary day no longer exists.');
     if(e.waypointId){const point=stop.get(e.waypointId);
       if(!point)warn('missing-waypoint','Linked itinerary stop was removed.');
       else if(point.dayId&&point.dayId!==e.dayId)warn('waypoint-day','Stop belongs to another itinerary day.');
     }
     if(e.lines.length===0&&!['draft','missed','cancelled'].includes(e.status))warn('empty-package','No planned contents have been entered.');
-    if(e.templateId&&!(plan.templates??[]).some(t=>t.id===e.templateId))warn('missing-template','The package template used for this pickup was removed. Snapshot contents are preserved.');
-    if(['arranged','confirmed','partially-collected','collected'].includes(e.status)&&e.checklist?.some(item=>!item.done))warn('checklist-incomplete','Pickup preparation checklist has unfinished items.');
-    if(['confirmed','partially-collected','collected'].includes(e.status)&&!e.waypointId&&!e.logistics?.pickupInstructions)warn('pickup-location-unclear','Confirm a waypoint or provide pickup instructions.');
-    if(e.foodInventoryLinked && !e.foodPosition) warn('food-order-uncertain','Food is conservatively available after dinner. Select a meal anchor to use it earlier.');
+    if(['confirmed','partially-collected','collected'].includes(e.status)&&!e.waypointId&&!e.logistics?.pickupInstructions&&!e.notes.trim())warn('pickup-location-unclear','Confirm a waypoint or provide pickup instructions.');
+    if(e.foodInventoryLinked && !e.waypointId) warn('food-order-uncertain','Unplaced food pickups are conservatively credited at day end. Assign the pickup to an itinerary stop.');
     for(const line of e.lines){
       if(line.assignedParticipantId&&people&&!people.has(line.assignedParticipantId))warn('missing-participant',`Fuel owner for ${line.description} is no longer in the group.`);
       for(const allocation of line.allocations??[]) if(people&&!people.has(allocation.participantId))warn('missing-participant',`A recipient of ${line.description} was removed from the group.`);
@@ -266,9 +203,9 @@ export function resupplyPlanIssues(plan:ResupplyPlan,dayIds:readonly string[],st
         if(line.allocations.some(a=>a.quantity===null))warn('allocation-unknown',`A recipient quantity for ${line.description} is unknown.`);
       }
       if(line.foodId&&!food.has(line.foodId))warn('missing-food',`Food item for ${line.description} was removed.`);
-      if(line.quantity===null)warn('unknown-quantity',`Quantity for ${line.description} is unknown.`);
+      if(line.quantity===null&&line.waterAllocation!=='full')warn('unknown-quantity',`Quantity for ${line.description} is unknown.`);
       if(e.waterInventoryLinked&&line.category==='water'){
-        if(!line.waterContainerId)warn('water-container-missing',`Choose a destination container for ${line.description}.`);
+        if(!line.waterContainerId&&!line.waterAllocation)warn('water-container-missing',`Choose a destination container for ${line.description}.`);
         if(!line.waterSourceQuality)warn('water-quality-missing',`Declare the recorded water source classification for ${line.description}.`);
         if(line.waterPosition===undefined)warn('water-order-missing',`Set its water-ledger position to preserve event ordering.`);
         if(line.quantity!==null&&line.quantity>100)warn('water-limit',`Split ${line.description} into refill entries of at most 100 L.`);
@@ -298,10 +235,6 @@ export function resupplyPlanIssues(plan:ResupplyPlan,dayIds:readonly string[],st
     }
     if((!a||!b)&&(!previous.waypointId||!current.waypointId))issues.push({code:'time-uncertain',eventId:current.id,message:'Exact order relative to itinerary activities is not confirmed.'});
   }
-  for(const scenario of plan.scenarios??[]){
-    if(scenario.eventId&&!plan.events.some(e=>e.id===scenario.eventId))
-      issues.push({code:'scenario-missing-pickup',eventId:scenario.eventId,message:`Scenario ${scenario.name} targets a removed pickup.`});
-  }
   return issues;
 }
 export function remapResupplyPlanDays(plan:ResupplyPlan,mapping:ReadonlyMap<string,string>):ResupplyPlan{
@@ -309,6 +242,8 @@ export function remapResupplyPlanDays(plan:ResupplyPlan,mapping:ReadonlyMap<stri
 }
 export function pruneResupplyPlanDays(plan:ResupplyPlan,deleted:ReadonlySet<string>):ResupplyPlan{
   const events=plan.events.filter(e=>!deleted.has(e.dayId));
-  const remaining=new Set(events.map(e=>e.id));
-  return {...plan,events,...(plan.scenarios?{scenarios:plan.scenarios.filter(s=>!s.eventId||remaining.has(s.eventId))}:{})};
+  return {...plan,events};
 }
+
+
+

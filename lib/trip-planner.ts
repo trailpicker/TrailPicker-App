@@ -29,7 +29,7 @@ export type Waypoint = {
 export type Logistics = { permits: string; reservations: string; transportation: string; parking: string; emergencyContact: string; emergencyPlan: string; notes: string };
 export const emptyLogistics: Logistics = { permits: "", reservations: "", transportation: "", parking: "", emergencyContact: "", emergencyPlan: "", notes: "" };
 export type PlannerDay = { id: string; date: Date; minTemperature: number | null; conditions: string | null; notes: string | null; startLocation: string | null; endLocation: string | null; distanceKm: number | null; elevationGainM: number | null; elevationLossM: number | null; durationMinutes: number | null; campsite: string | null; reservation: string | null; waterSource: string | null; waterCarryL: number | null; trailConditions: string | null; activities: string | null };
-export type PlannerBuild = { id: string; name?: string; location: string | null; locationLat: number | null; locationLng: number | null; startDate: Date | null; endDate: Date | null; people: number; minTemperature: number | null; conditions: string | null; days: PlannerDay[]; routeWaypoints?: unknown; tripLogistics?: unknown };
+export type PlannerBuild = { id: string; name?: string; destinationId?: string | null; draftEpoch?: string; editTokens?: import("./build-edit-tokens").BuildEditTokens; location: string | null; locationLat: number | null; locationLng: number | null; startDate: Date | null; endDate: Date | null; people: number; minTemperature: number | null; conditions: string | null; days: PlannerDay[]; routeWaypoints?: unknown; tripLogistics?: unknown };
 export const dayTextFields = ["startLocation", "endLocation", "campsite", "reservation", "waterSource", "trailConditions", "activities", "notes"] as const;
 export function plannedDay(day: PlannerDay) { return !!(day.startLocation?.trim() && day.endLocation?.trim() && day.distanceKm != null); }
 export function tripTotals(days: PlannerDay[]) {
@@ -44,6 +44,14 @@ export function readLogistics(value: unknown): Logistics {
   const result = { ...emptyLogistics };
   if (value && typeof value === "object") for (const key of Object.keys(result) as (keyof Logistics)[]) { const v = (value as Record<string, unknown>)[key]; if (typeof v === "string") result[key] = v; }
   return result;
+}
+/** Combine existing private trip-level notes into the single itinerary notes field. */
+export function tripNotesText(value: unknown): string {
+  const v = readLogistics(value);
+  return [v.notes, v.emergencyContact, v.emergencyPlan,
+    v.transportation.trim() ? `Transportation: ${v.transportation.trim()}` : "",
+    v.parking.trim() ? `Parking & trailhead access: ${v.parking.trim()}` : "",
+  ].filter(t => t.trim()).join("\n\n");
 }
 export function nullableNumber(raw: unknown, label: string, min: number, max: number, integer = false): number | null {
   if (raw == null || raw === "") return null;
@@ -61,8 +69,4 @@ export function parseDates(startRaw: string, endRaw: string) {
   if ((endDate.getTime()-startDate.getTime())/86400000 > 365) throw new Error("Trips can span up to 366 days.");
   return { startDate, endDate };
 }
-
-
-
-
 

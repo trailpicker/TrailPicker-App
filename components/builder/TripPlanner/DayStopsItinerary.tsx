@@ -1,12 +1,14 @@
 "use client";
 
+import WaterRateSettings, {useWaterAllowance,WaterRateAdvanced} from "@/components/builder/WaterRateSettings";
+
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, useTransition, type DragEvent } from "react";
 import { useRouter } from "next/navigation";
 import { updateTripDayNote, updateTripDaySummary } from "@/lib/tracked-build-actions";
 import WeatherPanel from "./WeatherPanel";
 import { dayWeatherPoint } from "@/lib/weather/locations";
 import {
-  AlertTriangle, Check, ChevronDown, Clock3, CloudSun, GripVertical, NotebookPen, Pencil, Plus, Sunrise, Trash2, X,
+  Check, ChevronDown, Clock3, CloudSun, Droplets, Flame, GripVertical, NotebookPen, Package, Pencil, Plus, Trash2, Utensils, X,
 } from "lucide-react";
 import type { PlannerDay, Waypoint } from "@/lib/trip-planner";
 import { WAYPOINT_TYPES, waypointType } from "@/lib/waypoint-map";
@@ -19,6 +21,22 @@ import WaypointIcon from "./WaypointIcon";
 import WaypointSearch from "./WaypointSearch";
 import StopTimePicker from "./StopTimePicker";
 import StopSelectPicker from "./StopSelectPicker";
+import { normalizeWaterReliability } from "@/lib/trip-resources";
+import { osmSourceReliability, osmSourceUrl, parseOsmWaterSource } from "@/lib/osm-water-source";
+import { canAutoDetectWater } from "@/lib/water-source-draft";
+import { itineraryStopDistances } from "@/lib/itinerary-stop-distance";
+import {linkedWaterRefills,requestedRefillLiters,waterAvailabilityLabel} from "@/lib/water-itinerary";
+import {compactDayRouteSummary} from "@/lib/route-day-summary";
+import {useTripFoodDraft} from "@/components/builder/TripFoodDraft";
+import MealPlanningSection from "@/components/builder/MealPlanningSection";
+import {MEAL_TEMPLATE_IMPORT} from "@/lib/meal-template-toolbar-events";
+import type {PackLine} from "@/lib/pack-analysis";
+import { itineraryMeals, linkedMeals, mealLocationChoices } from "@/lib/meal-itinerary";
+import type { FoodPlan } from "@/lib/food-plan";
+import ConsumablesItinerary from "./ConsumablesItinerary";
+import ItineraryWarnings from "./ItineraryWarnings";
+import { BookingProvider, BookingList, BookingSummary, useHasStopBooking } from "./PermitReservationManager";
+import TripInformation from "./TripInformation";
 
 const STOP_DRAG_TYPE = "application/x-trailpicker-stop";
 
@@ -48,57 +66,42 @@ function fullDate(value: Date) {
 }
 
 
-const resourceInput = "mt-1 w-full min-w-0 rounded-lg border border-gray-200 bg-white px-3 py-2 text-sm text-gray-900 focus:border-green-700 focus:outline-none";
 const reliabilityOptions = [
-  { value: "unknown", label: "Unknown / not checked" },
-  { value: "reported", label: "Personally checked recently" },
-  { value: "seasonal", label: "Seasonal / uncertain" },
-  { value: "unavailable", label: "Reported dry / unavailable" },
-];
+  { value: "unknown", label: "Unknown", detail: "Availability not established" },
+  { value: "reliable", label: "Reliable", detail: "Normally available year-round" },
+  { value: "seasonal", label: "Seasonal", detail: "Availability varies" },
+  { value: "unavailable", label: "Unavailable", detail: "Reported dry or inaccessible" },
+] as const;
 
-/** Route-owned annotations, not a second campsite or water record. */
-function ResourceDetailsEditor({ point, route }: { point: Waypoint; route: RouteWorkspaceControls }) {
-  const isWater = point.kind === "water";
-  const patch = (resource: NonNullable<Waypoint["resource"]>) => route.updateStop(point.id, {
-    resource: { ...point.resource, ...resource },
-  });
-  return <div className="space-y-3 rounded-lg border border-gray-200 bg-white p-3">
-    <p className="text-xs leading-5 text-gray-500">{isWater
-      ? "Water observations are planning notes, not a guarantee of safe or available water."
-      : "Resource notes are saved with this itinerary stop."}</p>
-    <div className="grid gap-3 sm:grid-cols-2">
-      <label className="block text-xs font-medium text-gray-600">
-        {isWater ? "Water observations" : point.kind === "camp" ? "Campsite facilities / observations" : "Resupply details"}
-        <textarea className={resourceInput} rows={2} maxLength={750} disabled={route.pending}
-          value={point.resource?.detail ?? ""} onChange={e => patch({ detail: e.target.value })}
-          placeholder={isWater ? "Water type, flow, conditions…" : point.kind === "camp" ? "Platforms, toilets, food storage, site rules…" : "Pickup, opening hours, supplies…"} />
-      </label>
-      <label className="block text-xs font-medium text-gray-600">Access / restrictions
-        <textarea className={resourceInput} rows={2} maxLength={350} disabled={route.pending}
-          value={point.resource?.access ?? ""} onChange={e => patch({ access: e.target.value })}
-          placeholder="Seasonal access, restrictions, requirements…" />
-      </label>
+/** Source annotations and actual refill transactions have separate lifecycles. */
+export function WaterSourceEditor({point,route}:{point:Waypoint;route:RouteWorkspaceControls}) {
+  const resource=point.resource;
+  const reliability=normalizeWaterReliability(resource?.waterReliability);
+  const disabled=route.pending||route.readOnly;
+  const osmSource=parseOsmWaterSource(resource?.osmSource);
+  const detected=osmSource?osmSourceReliability(osmSource):"unknown";
+  const lookup=route.waterLookupStates?.[point.id];
+  const patch=(changes:NonNullable<Waypoint["resource"]>)=>route.updateStop(point.id,{resource:{...resource,...changes}});
+  const manual=resource?.reliabilityOrigin==="manual";
+  const automatic=resource?.reliabilityOrigin==="osm"&&Boolean(osmSource);
+  return <div data-water-source-editor className="space-y-1.5">
+    <div className="flex flex-wrap items-center justify-between gap-x-2 gap-y-1">
+      <span className="text-xs font-medium text-gray-600">Source reliability</span>
+      {lookup==="checking"?<span role="status" className="text-[11px] text-gray-500">Detecting…</span>:automatic&&osmSource?<a href={osmSourceUrl(osmSource)} target="_blank" rel="noopener noreferrer" title="View matched OpenStreetMap feature" className="text-[11px] text-gray-500 hover:underline">Auto-detected</a>:manual?(osmSource?<a href={osmSourceUrl(osmSource)} target="_blank" rel="noopener noreferrer" title="View original OpenStreetMap match" className="text-[11px] text-gray-500 hover:underline">Manual</a>:<span className="text-[11px] text-gray-500">Manual</span>):null}
     </div>
-    {isWater && <div className="grid items-end gap-3 sm:grid-cols-2">
-      <StopSelectPicker label="Water reliability" value={point.resource?.waterReliability ?? "unknown"}
-        disabled={route.pending} options={reliabilityOptions}
-        onChange={value => patch({ waterReliability: value as NonNullable<Waypoint["resource"]>["waterReliability"], refillConfirmed: false })} />
-      <label className="flex items-center gap-2 rounded-lg border border-gray-200 px-3 py-2 text-xs text-gray-700">
-        <input type="checkbox" checked={!!point.resource?.refillConfirmed}
-          disabled={route.pending || point.resource?.waterReliability === "unavailable"}
-          onChange={e => patch({ refillConfirmed: e.target.checked })} />
-        Include as a planned refill (verify availability before travel)
-      </label>
+    <StopSelectPicker label="Source reliability" hideLabel value={reliability} options={reliabilityOptions} disabled={disabled} showSelectedDetail={false}
+      onChange={value=>{const option=reliabilityOptions.find(item=>item.value===value);if(option&&option.value!==reliability)patch({waterReliability:option.value,reliabilityOrigin:"manual",refillConfirmed:false});}}/>
+    {osmSource&&<div className="space-y-1 text-[11px] leading-4 text-gray-500">
+      <p>{automatic?"Based on ":"Map match: "}<a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer" className="underline underline-offset-2" title="© OpenStreetMap contributors">OpenStreetMap data</a>. Current availability and water safety unverified.</p>
+      {!disabled&&manual&&detected!=="unknown"&&<button type="button" className="font-medium text-green-800 hover:underline" onClick={()=>patch({waterReliability:detected,reliabilityOrigin:"osm",refillConfirmed:false})}>Restore detected value</button>}
     </div>}
-    <div className="flex flex-wrap items-end gap-4">
-      <label className="block text-xs font-medium text-gray-600">Last checked (optional)
-        <input type="date" className={`${resourceInput} w-auto`} value={point.resource?.checkedOn ?? ""}
-          disabled={route.pending} onChange={e => patch({ checkedOn: e.target.value })}/>
-      </label>
-      {point.resource?.sourceUrl && <a className="pb-2 text-xs font-medium text-green-800 underline" href={point.resource.sourceUrl}
-        target="_blank" rel="noopener noreferrer">Source · {point.resource.sourceName || "map listing"}</a>}
-    </div>
-    <p className="text-[11px] text-gray-500">Save route to keep these waypoint details.</p>
+    {lookup==="checking"?<>{!disabled&&reliability==="unknown"&&<button type="button" className="text-[11px] font-medium text-green-800 hover:underline" onClick={()=>patch({waterReliability:"unknown",reliabilityOrigin:"manual",refillConfirmed:false})}>Keep Unknown</button>}</>:<>
+      {(!osmSource||lookup==="failed")&&(lookup==="none"||lookup==="failed"||(!disabled&&route.detectWaterSource&&canAutoDetectWater(point)))&&<div className="flex flex-wrap items-center justify-between gap-x-2 gap-y-1 text-[11px] leading-4 text-gray-500">
+        {lookup==="none"?<span role="status">No confident map match.</span>:lookup==="failed"?<span role="status">Map lookup unavailable.</span>:null}
+        {!disabled&&route.detectWaterSource&&canAutoDetectWater(point)&&<button type="button" className="font-medium text-green-800 hover:underline" onClick={()=>route.detectWaterSource?.(point.id)}>{lookup==="failed"||lookup==="none"?"Retry detection":"Detect reliability"}</button>}
+      </div>}
+    </>}
+    {resource?.sourceUrl&&<a className="text-[11px] font-medium text-gray-600 hover:underline" href={resource.sourceUrl} target="_blank" rel="noopener noreferrer">Source · {resource.sourceName||"map listing"}</a>}
   </div>;
 }
 
@@ -113,21 +116,47 @@ type StopDrag = {
   clearHover: () => void;
 };
 
+/** Compact arrival and duration presentation; does not change itinerary timing. */
+export function StopTimingDisplay({time,predicted,departure=false,stayMinutes,approximate=false,delayed=false}:{
+  time:string|null;predicted:string|null;departure?:boolean;stayMinutes?:number|null;approximate?:boolean;delayed?:boolean;
+}) {
+  const duration=!departure&&stayMinutes!=null&&stayMinutes>0
+    ? `${stayMinutes>=60?`${Math.floor(stayMinutes/60)}h${stayMinutes%60?` ${stayMinutes%60}m`:""}`:`${stayMinutes} min`} stop` : null;
+  const estimate=predicted===null?null:`Est. ${predicted}${approximate?" · rough":""}`;
+  return <>
+    {time ? <div className="text-xs tabular-nums text-gray-800" title={departure?"Scheduled departure":"Scheduled arrival"}>
+      <span className="font-semibold">{time}</span>{duration&&<span className="font-normal text-gray-600"> · {duration}</span>}
+    </div> : estimate!==null ? <div className="text-xs font-medium tabular-nums text-gray-700">{duration ? estimate : predicted}</div> : null}
+    {time ? departure ? <div className="mt-0.5 text-[10px] text-gray-500">Departure</div>
+      : estimate!==null ? <div className={`mt-0.5 text-[10px] tabular-nums ${delayed?"text-amber-800":"text-gray-500"}`}>{estimate}</div>
+      : <div className="mt-0.5 text-[10px] text-gray-500">Scheduled</div>
+      : duration ? <div className="mt-0.5 text-[10px] text-gray-500">{duration}</div>
+      : estimate!==null ? <div className="mt-0.5 text-[10px] text-gray-500">Est. {departure?"departure":"arrival"}{approximate?" · rough":""}</div> : null}
+  </>;
+}
+
 function StopItem({
-  point, route, days, drag, timing, warnings, firstInDay, sunriseMinutes, inherited,
+  point, route, days, drag, timing, warnings, firstInDay, sunriseMinutes, inherited, dayId, foodPlan, distanceM,
 }: {
   point: Waypoint;
   route: RouteWorkspaceControls;
   days: PlannerDay[];
   drag: StopDrag;
   timing?: StopTiming; warnings: ItineraryTimingIssue[]; firstInDay: boolean; sunriseMinutes: number | null; inherited?: Handoff;
+  dayId: string; foodPlan: FoodPlan; distanceM?: number;
 }) {
   // The inherited Day 2 start is the SAME saved waypoint as the Day 1 campsite.
   // Keep its editor scoped to the day being viewed so the Day 1 editor does
   // not also open when editing the next morning's departure.
-  const [resourceOpen, setResourceOpen] = useState(false);
+  const hasBooking = useHasStopBooking(point.id);
+  const stopMeals = linkedMeals(foodPlan, dayId, point.id);
+  const pickupCount = (foodPlan.resupplyPlan?.events ?? []).filter(event=>event.dayId===dayId && event.waypointId===point.id).length;
+  const fuelEventCount = (foodPlan.fuelPlan?.events ?? []).filter(event=>event.dayId===dayId && event.waypointId===point.id && !event.afterWaypointId).length;
+  const summaryClass = "mt-1 flex min-w-0 items-center gap-1 text-xs font-medium";
   const editing = route.editing && route.editingStopId === point.id &&
     (route.activeDayId === (inherited?.toDayId ?? point.dayId ?? null));
+  const refillToFull=point.kind==='water'&&linkedWaterRefills(foodPlan.water,point.id,point.dayId).some(e=>e.allocation==='full');
+  const refillLiters=point.kind==="water"?requestedRefillLiters(foodPlan.water,point.id,point.dayId):0;
   const time = formattedTime(inherited ? point.nextDayDepartureTime : point.time);
   const predicted = inherited || timing?.arrivalMinutes == null ? null : clockLabel(timing.arrivalMinutes);
   const index = route.points.findIndex((p) => p.id === point.id);
@@ -191,40 +220,31 @@ function StopItem({
           <span className="min-w-0 flex-1">
             <span className="block truncate text-sm font-semibold text-gray-900">{point.name}</span>
             <span className="block text-xs text-gray-500">
-              {inherited ? `Start · Shared with Day ${inherited.fromDayNumber}` : `${index + 1}. ${waypointType(point.kind).label}`}
+              {inherited ? `0.0 km · Start · Shared with Day ${inherited.fromDayNumber}` : `${distanceM === undefined ? `${index + 1}.` : `${(distanceM / 1000).toFixed(1)} km ·`} ${waypointType(point.kind).label}`}
               {!inherited && point.elevationM != null ? ` · ${point.elevationM} m` : ""}
             </span>
+            {!inherited&&!route.readOnly&&<BookingSummary stop={point}/>}
+            {stopMeals.length > 0 && (
+              <span className={`${summaryClass} text-green-800`}>
+                <Utensils className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                <span className="truncate">{stopMeals.map(meal => meal.label || meal.slot).join(" · ")}</span>
+              </span>
+            )}
+            {!inherited&&point.kind==="water"&&(refillLiters>0||refillToFull)&&<span className={`${summaryClass} text-sky-800`}><Droplets className="h-3.5 w-3.5 shrink-0" aria-hidden="true"/>{refillToFull?'Refill to full':`+${refillLiters} L planned refill`}</span>}
+            {!inherited && fuelEventCount>0 && <span className={`${summaryClass} text-orange-700`}><Flame className="h-3.5 w-3.5 shrink-0" aria-hidden="true"/>{fuelEventCount} fuel {fuelEventCount===1?"event":"events"}</span>}
+            {!inherited && pickupCount>0 && <span className={`${summaryClass} text-violet-700`}><Package className="h-3.5 w-3.5 shrink-0" aria-hidden="true"/>{pickupCount} resupply {pickupCount===1?"pickup":"pickups"}</span>}
             {!inherited && (point.note?.trim() || point.resource?.detail || point.kind === "water") && (
               <span className="mt-1 flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1 text-xs text-gray-600">
                 {point.note?.trim() && <span className="line-clamp-2 break-words">{point.note}</span>}
                 {point.resource?.detail && <span className="line-clamp-2 break-words">{point.resource.detail}</span>}
-                {point.kind === "water" && <span>{point.resource?.refillConfirmed ? "Refill location checked by user" : `Water: ${point.resource?.waterReliability ?? "unknown"}; not a confirmed refill`}</span>}
+                {point.kind === "water" && <span>{waterAvailabilityLabel(point.resource)}</span>}
               </span>
             )}
           </span>
         </button>
         <div className="shrink-0 text-right">
-          {time ? (
-            <div className="text-xs font-semibold tabular-nums text-gray-800" title={firstInDay ? "Scheduled departure" : "Scheduled arrival"}>{time}</div>
-          ) : predicted !== null ? (
-            <div className="text-xs font-medium tabular-nums text-gray-700">{predicted}</div>
-          ) : null}
-          {(time || predicted !== null) && (
-            <div className="mt-0.5 text-[10px] text-gray-500">
-              {time
-                ? firstInDay
-                  ? "Departure"
-                  : predicted === null
-                    ? "Scheduled"
-                    : null
-                : timing?.approximate
-                  ? "Est. · rough"
-                  : "Est. arrival"}
-            </div>
-          )}
-          {time && predicted !== null && !firstInDay && (
-            <div className={`mt-0.5 text-[10px] tabular-nums ${timing && Math.round(timing.delayMinutes) > ITINERARY_SCHEDULE_WARNING_MINUTES ? "text-amber-800" : "text-gray-500"}`}>Est. {predicted}</div>
-          )}
+          <StopTimingDisplay time={time} predicted={predicted} departure={firstInDay || Boolean(inherited)}
+            stayMinutes={point.stayMinutes} approximate={timing?.approximate} delayed={Boolean(timing && Math.round(timing.delayMinutes) > ITINERARY_SCHEDULE_WARNING_MINUTES)} />
           {!inherited && !time && predicted === null && !route.readOnly && (
             <button type="button" onClick={() => route.editStop(point.id)} disabled={route.pending}
               className="inline-flex items-center gap-1 whitespace-nowrap text-[11px] font-medium text-green-800 hover:underline disabled:opacity-50"
@@ -248,32 +268,14 @@ function StopItem({
         )}
       </div>
 
-      {warnings.length > 0 && (
-        <div className="space-y-2 border-t border-gray-100 px-3 py-2" role="status">
-          {warnings.map((warning) => {
-            const earlyDeparture = warning.title === "Departure before sunrise";
-            return (
-              <div key={warning.id} className="flex items-start gap-2 py-0.5">
-                {earlyDeparture ? (
-                  <Sunrise className="mt-0.5 h-4 w-4 shrink-0 text-gray-500" aria-hidden="true" />
-                ) : (
-                  <AlertTriangle className={`mt-0.5 h-4 w-4 shrink-0 ${warning.severity === "warning" ? "text-amber-700" : "text-gray-500"}`} aria-hidden="true" />
-                )}
-                <div className="min-w-0">
-                  <p className={`text-xs font-semibold ${earlyDeparture ? "text-gray-700" : warning.severity === "warning" ? "text-amber-900" : "text-gray-700"}`}>
-                    {earlyDeparture ? "Early departure" : warning.title}
-                  </p>
-                  <p className="mt-0.5 text-xs leading-5 text-gray-600">
-                    {earlyDeparture && time && sunriseMinutes !== null
-                      ? `${time} departure · Sunrise at ${clockLabel(sunriseMinutes)}`
-                      : warning.inlineMessage ?? warning.message.replace(/^Day \d+: /, "")}
-                  </p>
-                </div>
-              </div>
-            );
-          })}
-        </div>
-      )}
+      <ItineraryWarnings warnings={warnings.map(warning => {
+        const earlyDeparture = warning.title === "Departure before sunrise";
+        return { id: warning.id, title: earlyDeparture ? "Early departure" : warning.title,
+          sunrise: earlyDeparture, advisory: !(warning.severity === "warning"),
+          detail: earlyDeparture && time && sunriseMinutes !== null
+            ? `${time} departure · Sunrise at ${clockLabel(sunriseMinutes)}`
+            : warning.inlineMessage ?? warning.message.replace(/^Day \d+: /, "") };
+      })} />
       {editing && (inherited ? (
         <div className="space-y-3 rounded-b-[11px] border-t border-gray-100 bg-gray-50/70 p-3">
           <label className="block text-xs font-medium text-gray-600">
@@ -291,11 +293,6 @@ function StopItem({
               placeholder="Morning departure or access details…"
               className="mt-1 w-full resize-y rounded-lg border border-gray-200 bg-white px-3 py-2 text-sm text-gray-900 focus:border-green-700 focus:outline-none" />
           </label>
-          <button type="button" className="text-xs font-semibold text-green-800 hover:underline"
-            aria-expanded={resourceOpen} onClick={() => setResourceOpen(v => !v)}>
-            {resourceOpen ? "Hide campsite details" : "Campsite details"}
-          </button>
-          {resourceOpen && <ResourceDetailsEditor point={point} route={route} />}
         </div>
       ) : (
         <div className="space-y-3 rounded-b-[11px] border-t border-gray-100 bg-gray-50/70 p-3">
@@ -339,7 +336,7 @@ function StopItem({
               onChange={(time) => route.updateStop(point.id, { time })}
             />
             {!firstInDay && <label className="block text-xs font-medium text-gray-600">
-              Time at stop (minutes, optional)
+              Stop duration (min)
               <input type="number" inputMode="numeric" min={0} max={240} step={5}
                 value={point.stayMinutes ?? 0} disabled={route.pending}
                 onChange={(event) => {
@@ -362,20 +359,14 @@ function StopItem({
               <span className="mt-1 block text-right text-[11px] font-normal text-gray-400">{(point.note ?? "").length}/500</span>
             </label>
           </div>
-          {["camp", "water", "resupply"].includes(point.kind) && <div className="space-y-2">
-            <button type="button" className="flex w-full items-center justify-between border-t border-gray-200 pt-3 text-left text-xs font-semibold text-green-800"
-              aria-expanded={resourceOpen} onClick={() => setResourceOpen(v => !v)}>
-              <span>{point.kind === "water" ? "Water source details" : point.kind === "camp" ? "Campsite details" : "Resupply details"}</span>
-              <ChevronDown className={`h-4 w-4 transition-transform ${resourceOpen ? "rotate-180" : ""}`} />
-            </button>
-            {resourceOpen && <ResourceDetailsEditor point={point} route={route} />}
-          </div>}
+          {point.kind === "water" && <WaterSourceEditor point={point} route={route} />}
+          {!route.readOnly&&<div className="border-t border-gray-200 pt-3"><BookingList stop={point}/></div>}
           <div className="flex flex-wrap justify-between gap-2">
             <div className="flex gap-2">
               <button type="button" disabled={route.pending || positionInDay === 0} onClick={() => route.moveStop(point.id, -1)} className="rounded-lg border border-gray-200 bg-white px-2.5 py-1.5 text-xs font-medium text-gray-800 hover:border-gray-300 hover:bg-gray-50 disabled:cursor-not-allowed disabled:border-gray-100 disabled:bg-gray-50 disabled:text-gray-300 disabled:opacity-100">Earlier</button>
               <button type="button" disabled={route.pending || positionInDay === sameDay.length - 1} onClick={() => route.moveStop(point.id, 1)} className="rounded-lg border border-gray-200 bg-white px-2.5 py-1.5 text-xs font-medium text-gray-800 hover:border-gray-300 hover:bg-gray-50 disabled:cursor-not-allowed disabled:border-gray-100 disabled:bg-gray-50 disabled:text-gray-300 disabled:opacity-100">Later</button>
             </div>
-            <button type="button" disabled={route.pending} onClick={() => route.removeStop(point.id)} className="flex items-center gap-1 rounded-lg px-2.5 py-1.5 text-xs font-medium text-red-700 hover:bg-red-50 disabled:opacity-40">
+            <button type="button" disabled={route.pending || hasBooking} title={hasBooking ? "Remove associated permits or reservations first" : undefined} onClick={() => route.removeStop(point.id)} className="flex items-center gap-1 rounded-lg px-2.5 py-1.5 text-xs font-medium text-red-700 hover:bg-red-50 disabled:opacity-40">
               <Trash2 className="h-3.5 w-3.5" /> Remove
             </button>
           </div>
@@ -390,6 +381,7 @@ function StopItem({
 function DayNote({ day, buildId, readOnly }: { day: PlannerDay; buildId: string; readOnly: boolean }) {
   const [editing, setEditing] = useState(false);
   const [draft, setDraft] = useState(day.notes ?? "");
+  const expectedNote=useRef(day.notes ?? "");
   const [error, setError] = useState("");
   const [pending, startTransition] = useTransition();
   const router = useRouter();
@@ -401,6 +393,7 @@ function DayNote({ day, buildId, readOnly }: { day: PlannerDay; buildId: string;
     data.set("buildId", buildId);
     data.set("dayId", day.id);
     data.set("note", draft);
+    data.set("expectedValue",expectedNote.current);
     setError("");
     startTransition(async () => {
       try {
@@ -423,7 +416,7 @@ function DayNote({ day, buildId, readOnly }: { day: PlannerDay; buildId: string;
           <NotebookPen className="h-[18px] w-[18px] shrink-0 text-green-800" aria-hidden="true" /> Day note
         </span>
         {!readOnly && !editing && (
-          <button type="button" onClick={() => { setDraft(day.notes ?? ""); setError(""); setEditing(true); }}
+          <button type="button" onClick={() => { expectedNote.current=day.notes ?? "";setDraft(day.notes ?? ""); setError(""); setEditing(true); }}
             className="inline-flex shrink-0 items-center gap-1.5 rounded-md px-1 py-1.5 text-sm font-semibold text-green-800 hover:bg-green-50 focus-visible:outline-2 focus-visible:outline-green-700">
             {hasNote ? <Pencil className="h-4 w-4" /> : <Plus className="h-4 w-4" />}
             {hasNote ? "Edit note" : "Add note"}
@@ -456,10 +449,11 @@ function DayNote({ day, buildId, readOnly }: { day: PlannerDay; buildId: string;
 
 const DAY_SUBHEADING_MAX = 100;
 
-function InlineDaySummary({ day, buildId, readOnly }: { day: PlannerDay; buildId: string; readOnly: boolean }) {
+function InlineDaySummary({ day, buildId, readOnly, idPrefix = "day-summary" }: { day: PlannerDay; buildId: string; readOnly: boolean; idPrefix?: string }) {
   const router = useRouter();
   const [draft, setDraft] = useState((day.activities ?? "").slice(0, DAY_SUBHEADING_MAX));
   const [saved, setSaved] = useState((day.activities ?? "").slice(0, DAY_SUBHEADING_MAX));
+  const expectedSummary=useRef(day.activities ?? "");
   const [pending, startTransition] = useTransition();
   const [error, setError] = useState("");
 
@@ -476,11 +470,12 @@ function InlineDaySummary({ day, buildId, readOnly }: { day: PlannerDay; buildId
     form.set("buildId", buildId);
     form.set("dayId", day.id);
     form.set("summary", value);
+    form.set("expectedValue",expectedSummary.current);
     setError("");
     startTransition(async () => {
       try {
         await updateTripDaySummary(form);
-        setSaved(value);
+        expectedSummary.current=value;setDraft(value);setSaved(value);
         router.refresh();
       } catch (cause) {
         setError(cause instanceof Error ? cause.message : "Could not save day summary.");
@@ -493,13 +488,13 @@ function InlineDaySummary({ day, buildId, readOnly }: { day: PlannerDay; buildId
   return (
     <div className="min-w-0 flex-1">
       <input
-        id={`day-summary-${day.id}`}
+        id={`${idPrefix}-${day.id}`}
         type="text"
         aria-label={`Subheading for ${fullDate(day.date)}`}
         maxLength={DAY_SUBHEADING_MAX}
         value={displayDraft}
         disabled={pending}
-        onChange={(event) => { setDraft(event.target.value); setError(""); }}
+        onChange={(event) => { if(draft===saved)expectedSummary.current=day.activities ?? "";setDraft(event.target.value); setError(""); }}
         onBlur={save}
         onKeyDown={(event) => {
           if (event.key === "Enter") { event.preventDefault(); event.currentTarget.blur(); }
@@ -517,7 +512,7 @@ function InlineDaySummary({ day, buildId, readOnly }: { day: PlannerDay; buildId
 }
 
 function DaySection({
-  day, index, stops, handoff, route, drag, buildId, weatherPoints, open, setOpen,
+  day, index, stops, handoff, route, drag, buildId, weatherPoints, open, setOpen, foodPlan,
 }: {
   day: PlannerDay;
   index: number;
@@ -529,7 +524,11 @@ function DaySection({
   weatherPoints: WeatherPoint[];
   open: boolean;
   setOpen: (open: boolean) => void;
+  foodPlan: FoodPlan;
 }) {
+  const mealChoices = useMemo(() => mealLocationChoices(route.points, route.days, day.id), [route.points, route.days, day.id]);
+  const dayMeals=itineraryMeals(foodPlan,day.id);
+  const assignedMealCount = dayMeals.length;
   const [kind, setKind] = useState<Waypoint["kind"]>("waypoint");
   const [forecastOpen, setForecastOpen] = useState(false);
   const [forecastPointId, setForecastPointId] = useState<string | null>(null);
@@ -544,10 +543,11 @@ function DaySection({
   const computed = route.metrics.dayMetrics.find(item => item.dayId === day.id);
   // Sample-derived climbing totals help the preview, but must not silently replace
   // manually entered planning values (or pretend to be provider-certified totals).
-  const sampleEstimated = !!computed && computed.sampleDerivedSegments > 0;
-  const complete = computed && computed.segments > 0 && computed.estimatedMinutes !== null && !sampleEstimated;
+  const complete = computed && computed.segments > 0 && computed.estimatedMinutes !== null && computed.sampleDerivedSegments===0;
+  const routeSummary=computed?compactDayRouteSummary(computed):null;
   const dayTiming = useMemo(() => calculateDayItinerary(route.points, day, route.paceKmh, route.breakSettings, route.days),
     [route.points, day, route.paceKmh, route.breakSettings, route.days]);
+  const distanceById = useMemo(()=>itineraryStopDistances(route.points,route.days,day.id),[route.points,route.days,day.id]);
   const timingById = new Map(dayTiming.stops.map(stop => [stop.id, stop]));
   const timingIssues = itineraryTimingIssues(dayTiming, `Day ${index + 1}`);
   const timingIssuesById = new Map<string, ItineraryTimingIssue[]>();
@@ -607,18 +607,8 @@ function DaySection({
           </button>
           <div className="mt-1">
             <InlineDaySummary key={day.id} day={day} buildId={buildId} readOnly={route.readOnly} />
-            {computed && computed.segments > 0 && (
-              <p className="mt-1.5 text-xs leading-5 text-green-900" aria-label="Automatically calculated daily route statistics">
-                <span className="font-semibold">Route:</span> {computed.straightLineDistanceM ? "≥ " : ""}{(computed.distanceM / 1000).toFixed(2)} km
-                {computed.climbedSegments > 0
-                  ? ` · ${sampleEstimated ? "est. " : ""}↑ ${Math.round(computed.knownAscentM)} m · ↓ ${Math.round(computed.knownDescentM)} m`
-                  : " · elevation unknown"}
-                {complete
-                  ? ` · ${Math.floor(computed.estimatedMinutes! / 60)}h ${computed.estimatedMinutes! % 60}m · ${computed.difficulty}`
-                  : sampleEstimated && computed.estimatedMinutes !== null
-                    ? ` · ~${Math.floor(computed.estimatedMinutes / 60)}h ${computed.estimatedMinutes % 60}m (sample-based estimate)`
-                    : " · partial data, difficulty unknown"}
-              </p>
+            {computed && computed.segments > 0 && routeSummary && (
+              <p className="mt-1.5 text-xs leading-5 text-green-900 tabular-nums" title={routeSummary.title} aria-label={`Automatically calculated daily route statistics: ${routeSummary.text}. ${routeSummary.title}`}>{routeSummary.text}</p>
             )}
           </div>
         </div>
@@ -636,10 +626,12 @@ function DaySection({
               {handoff && <StopItem key={`inherited-${handoff.point.id}-${day.id}`}
                 point={route.points.find(item => item.id === handoff.point.id) ?? handoff.point}
                 inherited={handoff} route={route} days={route.days} drag={drag}
-                warnings={[]} firstInDay sunriseMinutes={dayTiming.solar?.sunriseMinutes ?? null} />}
+                warnings={[]} firstInDay sunriseMinutes={dayTiming.solar?.sunriseMinutes ?? null}
+                dayId={day.id} foodPlan={foodPlan} />}
               {stops.map((stop, stopIndex) => <StopItem key={stop.id} point={stop} route={route} days={route.days} drag={drag}
-                timing={timingById.get(stop.id)} warnings={timingIssuesById.get(stop.id) ?? []}
-                sunriseMinutes={dayTiming.solar?.sunriseMinutes ?? null} firstInDay={stopIndex === 0 && !handoff} />)}
+                distanceM={distanceById.get(stop.id)} timing={timingById.get(stop.id)} warnings={timingIssuesById.get(stop.id) ?? []}
+                sunriseMinutes={dayTiming.solar?.sunriseMinutes ?? null} firstInDay={stopIndex === 0 && !handoff}
+                dayId={day.id} foodPlan={foodPlan} />)}
             </ol>
           ) : (
             <p className="rounded-lg bg-gray-50 px-3 py-4 text-sm text-gray-500">
@@ -683,6 +675,23 @@ function DaySection({
             </div>
           )}
           <div className="mt-4 space-y-1">
+            {assignedMealCount > 0 && (
+              <div className="min-w-0">
+                <div className="flex min-h-12 items-center justify-between gap-3 rounded-lg px-2 py-2">
+                  <span className="inline-flex min-w-0 items-center gap-2 text-sm font-semibold text-gray-600">
+                    <Utensils className="h-[18px] w-[18px] shrink-0 text-green-800" aria-hidden="true" />
+                    Meals
+                    {assignedMealCount > 0 && (
+                      <span className="whitespace-nowrap text-xs font-normal text-gray-400">
+                        {assignedMealCount} planned
+                      </span>
+                    )}
+                  </span>
+
+                </div>
+                {dayMeals.map(meal=><div key={meal.id} className="flex items-center justify-between gap-2 px-2 py-1 text-xs"><span className="font-medium text-gray-800">{meal.label||meal.slot}</span><span className="text-gray-500">{meal.stopId?mealChoices.find(p=>p.id===meal.stopId)?.name??"Removed stop":"No assigned stop"}</span></div>)}
+              </div>
+            )}
             <DayNote day={day} buildId={buildId} readOnly={route.readOnly} />
             <div>
               <button
@@ -727,13 +736,21 @@ function DaySection({
 }
 
 export default function DayStopsItinerary({
-  route, buildId, days, weatherPoints,
+  route, buildId, days, weatherPoints, people, packLines, tripLogistics, waterEditToken, bookingEditToken, logisticsEditToken, draftEpoch,
 }: {
   route: RouteWorkspaceControls;
   buildId: string;
   days: PlannerDay[];
   weatherPoints: WeatherPoint[];
+  people:number; packLines:PackLine[]; tripLogistics?:unknown; waterEditToken?:string; bookingEditToken?:string; logisticsEditToken?:string; draftEpoch?:string;
 }) {
+  const allowance=useWaterAllowance({buildId,logistics:tripLogistics,editToken:waterEditToken,draftEpoch});
+  const {plan:foodPlan,report,updatePlan}=useTripFoodDraft();
+  const updateMeals=useCallback((next:FoodPlan)=>updatePlan(next,true),[updatePlan]);
+  const [editorDay,setEditorDay]=useState<string|null>(null);
+  const dialog=useRef<HTMLDialogElement>(null);
+  useEffect(()=>{const el=dialog.current;if(!el)return;if(editorDay&&!el.open)el.showModal();else if(!editorDay&&el.open)el.close();},[editorDay]);
+  useEffect(()=>{const open=()=>{if(!route.readOnly&&!route.dirty&&!route.pending)setEditorDay(days[0]?.id??null);};if(window.location.hash==="#meal-planning"&&!route.readOnly&&!route.dirty&&!route.pending){open();window.history.replaceState(window.history.state,"",window.location.pathname+window.location.search+"#route");}window.addEventListener(MEAL_TEMPLATE_IMPORT,open);return()=>window.removeEventListener(MEAL_TEMPLATE_IMPORT,open);},[days,route.readOnly,route.dirty,route.pending]);
   const scroller = useRef<HTMLDivElement>(null);
   const dayNodes = useRef<Record<string, HTMLDivElement | null>>({});
   const orderedDays = [...days].sort((a, b) => +new Date(a.date) - +new Date(b.date));
@@ -837,6 +854,7 @@ export default function DayStopsItinerary({
 
   // A map marker click brings its owning day into view inside the itinerary.
   useEffect(() => {
+    if(route.mode==="consumables")return;
     const target = selectedDayId ? dayNodes.current[selectedDayId] : null;
     const container = scroller.current;
     if (!target || !container) return;
@@ -846,25 +864,32 @@ export default function DayStopsItinerary({
     } else {
       target.scrollIntoView({ behavior: "smooth", block: "nearest" });
     }
-  }, [route.selectedId, selectedDayId]);
+  }, [route.selectedId, selectedDayId, route.mode]);
 
   // Selecting a day from the elevation dock keeps the matching itinerary in view.
   useEffect(() => {
+    if(route.mode==="consumables")return;
     const target = route.activeDayId ? dayNodes.current[route.activeDayId] : null;
     const container = scroller.current;
     if (!target || !container || container.scrollHeight <= container.clientHeight + 8) return;
     const offset = target.getBoundingClientRect().top - container.getBoundingClientRect().top;
     container.scrollTo({ top: container.scrollTop + offset - 4, behavior: "smooth" });
-  }, [route.activeDayId]);
+  }, [route.activeDayId, route.mode]);
 
   return (
     <section id="itinerary" className="min-w-0 scroll-mt-20 xl:h-[min(82vh,870px)]">
-      <div className="min-w-0 xl:h-full">
+      {!route.readOnly&&<><dialog ref={dialog} onCancel={e=>{e.preventDefault();setEditorDay(null);}} aria-label="Edit itinerary meals" className="m-auto max-h-[85vh] w-[calc(100%-2rem)] max-w-4xl overflow-y-auto rounded-2xl border border-gray-200 bg-white p-5 shadow-xl backdrop:bg-gray-950/40">
+        <MealPlanningSection buildId={buildId} plan={foodPlan} projection={report.food} fuelProjection={report.sources.fuel??undefined} projectedFuel={report.sources.linked.fuel} onChange={updateMeals} days={days} route={route.points} gear={packLines} people={people} selectedDayId={editorDay??undefined} onClose={()=>setEditorDay(null)}/>
+      </dialog></>}
+      {route.mode==="consumables"&&<ConsumablesItinerary rateLpkmOverride={allowance.rateLpkm} rateEditor={route.readOnly?undefined:({dayIds,label})=><WaterRateSettings people={people} allowance={allowance} disabled={route.dirty||route.pending} days={(report.sources.automation?.days??[]).filter(day=>dayIds.includes(day.dayId))} expectedDays={dayIds.length} scopeLabel={label}/>} rateAdvancedEditor={route.readOnly?undefined:<WaterRateAdvanced allowance={allowance} disabled={route.dirty||route.pending}/>} tripLogistics={tripLogistics} buildId={buildId} route={route} days={orderedDays} packLines={packLines} people={people} renderDaySummary={day=><InlineDaySummary key={day.id} day={day} buildId={buildId} readOnly={route.readOnly} idPrefix="consumables-day-summary"/>}/>}
+      <BookingProvider key={`${buildId}:${draftEpoch??""}`} buildId={buildId} value={route.readOnly?null:tripLogistics} days={orderedDays} points={itineraryPoints} editToken={bookingEditToken} disabled={route.readOnly||route.dirty||route.pending||route.mode==="consumables"}>
+      <div hidden={route.mode==="consumables"} className="min-w-0 xl:h-full">
         <div
           ref={scroller} tabIndex={0}
           aria-label="Daily itinerary. Scroll to explore days. Drag stops between days to reorganize your route."
           className="xl:h-full xl:overflow-y-auto xl:overscroll-contain xl:pr-2 focus-visible:outline-2 focus-visible:outline-green-700"
         >
+          {!route.readOnly&&<TripInformation key={`${buildId}:${draftEpoch??""}`} buildId={buildId} value={tripLogistics} editToken={logisticsEditToken}/>}
           {orderedDays.map((day, index) => (
             <div key={day.id} ref={(node) => { dayNodes.current[day.id] = node; }}>
               <DaySection
@@ -875,6 +900,7 @@ export default function DayStopsItinerary({
                 open={route.expandedDayIds.includes(day.id)}
                 setOpen={(next) => route.setDayExpanded(day.id, next)}
                 buildId={buildId} weatherPoints={weatherPoints}
+                foodPlan={foodPlan}
               />
             </div>
           ))}
@@ -919,6 +945,7 @@ export default function DayStopsItinerary({
                         </div>
                       )}
                     </div>
+                    {!route.readOnly&&<div className="mt-2"><BookingList stop={stop}/></div>}
                   </li>
                 ))}
               </ol>
@@ -931,12 +958,10 @@ export default function DayStopsItinerary({
           )}
         </div>
       </div>
+      </BookingProvider>
     </section>
   );
 }
-
-
-
 
 
 

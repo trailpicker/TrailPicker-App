@@ -53,7 +53,7 @@ export default function RouteAnalysisSection({
       <header className="flex flex-wrap items-start justify-between gap-4">
         <div>
           <h2 id="route-analysis-heading" className="text-xl font-bold text-gray-950">Route analysis</h2>
-          <p className="mt-1 text-sm text-gray-500">Estimate hiking time and understand the terrain ahead.</p>
+          <p className="mt-1 text-sm text-gray-500">Estimate hiking time and understand terrain.</p>
         </div>
         <div className="flex flex-wrap items-center gap-3">
           {days.length > 0 && <div className="min-w-[170px]">
@@ -75,6 +75,8 @@ export default function RouteAnalysisSection({
     </section>
   );
 }
+
+
 
 
 

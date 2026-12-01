@@ -21,8 +21,8 @@ export function formatDateRange(start: Date | null, end: Date | null): string {
   const opts: Intl.DateTimeFormatOptions = { month: "short", day: "numeric" };
   const sameYear = start.getUTCFullYear() === end.getUTCFullYear();
 
-  const startLabel = start.toLocaleDateString(undefined, { ...opts, timeZone: "UTC" });
-  const endLabel = end.toLocaleDateString(undefined, {
+  const startLabel = start.toLocaleDateString("en-US", { ...opts, timeZone: "UTC" });
+  const endLabel = end.toLocaleDateString("en-US", {
     ...opts,
     year: "numeric",
     timeZone: "UTC",
@@ -32,7 +32,7 @@ export function formatDateRange(start: Date | null, end: Date | null): string {
     return `${startLabel} – ${endLabel}`;
   }
 
-  const startLabelWithYear = start.toLocaleDateString(undefined, {
+  const startLabelWithYear = start.toLocaleDateString("en-US", {
     ...opts,
     year: "numeric",
     timeZone: "UTC",
@@ -50,10 +50,9 @@ export function getNights(start: Date | null, end: Date | null): number {
   return Math.max(0, Math.round((endUTC - startUTC) / 86400000));
 }
 
-export function getDaysUntil(start: Date | null): number | null {
+export function getDaysUntil(start: Date | null, now = new Date()): number | null {
   if (!start) return null;
 
-  const now = new Date();
   const todayUTC = Date.UTC(now.getFullYear(), now.getMonth(), now.getDate());
   const startUTC = Date.UTC(
     start.getUTCFullYear(),

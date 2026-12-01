@@ -1,6 +1,9 @@
 
 "use client";
 
+import { useSyncExternalStore } from "react";
+import { wildernessLocationLabel } from "@/lib/wilderness-location-label";
+
 import {
     AlertTriangle,
     CalendarDays,
@@ -26,6 +29,7 @@ import { temperatureText, distanceText } from "@/lib/user-preferences";
 type Props = {
     build: {
         id: string;
+        destinationId?: string | null;
         location: string | null;
         locationLat: number | null;
         locationLng: number | null;
@@ -55,6 +59,17 @@ const conditions = {
     },
 } as const;
 
+// The server cannot know the viewer's local calendar day. During hydration
+// both renders use the same null snapshot; React then reads the browser date.
+function subscribeToLocalDay(notify: () => void) {
+    const timer = window.setInterval(notify, 60_000);
+    window.addEventListener("focus", notify);
+    return () => {
+        window.clearInterval(timer);
+        window.removeEventListener("focus", notify);
+    };
+}
+
 export default function TripSummaryCard({
     build,
     issues,
@@ -68,7 +83,11 @@ export default function TripSummaryCard({
         build.endDate,
     );
 
-    const daysUntil = getDaysUntil(build.startDate);
+    const daysUntil = useSyncExternalStore(
+        subscribeToLocalDay,
+        () => getDaysUntil(build.startDate),
+        () => null,
+    );
 
     const condition =
         build.conditions &&
@@ -115,7 +134,7 @@ export default function TripSummaryCard({
                     {build.location && (
                         <p className="mt-2 flex items-center gap-2 text-sm text-gray-500">
                             <MapPin className="h-4 w-4 shrink-0" />
-                            <span>{build.location}</span>
+                            <span title={build.location}>{wildernessLocationLabel(build.location, build.destinationId)}</span>
                         </p>
                     )}
 
@@ -184,3 +203,5 @@ export default function TripSummaryCard({
         </section>
     );
 }
+
+

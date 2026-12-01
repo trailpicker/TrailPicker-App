@@ -1,13 +1,14 @@
+import {createConsumablesSources,type ConsumablesSources} from "./consumables-sources";
+import {validAfterAnchor} from "./itinerary-event-anchor";
 /** Meal and consumables mass planner. Pure calculations, no nutritional or safety advice.
  * Phase 7 data stays in private Build.tripLogistics.phase7 and is never added to public route JSON.
  */
-import { readOtherConsumables, validateOtherConsumables, projectOtherStartingMass, projectOtherConsumables, type OtherConsumablesPlan } from "./other-consumables";
-import { COOKING_STYLES, DEFAULT_QUICK_FOOD, FOOD_STYLES, type QuickFoodPreferences } from "./food-planning-estimate";
-import { readWaterPlan, validateWaterPlan, projectWaterPlan } from "./water-system";
-import { readFuelPlan, validateFuelPlan, projectFuelPlan } from "./fuel-system";
+import { readWaterPlan, validateWaterPlan } from "./water-system";
+import { readFuelPlan, validateFuelPlan } from "./fuel-system";
 import { readResupplyPlan, validateResupplyPlan, type ResupplyPlan } from "./resupply-plan";
-import { assertResupplyLedgerLinks, materializeResupplyLedgers } from "./resupply-ledger";
+import { assertResupplyLedgerLinks } from "./resupply-ledger";
 import { linkedFoodArrivals, linkedFoodConflicts, foodPositionIndex, type FoodArrival } from "./resupply-food";
+import {fuelAmountBasis,type FuelAmountBasis} from "./fuel-planning";
 import type { FuelPlan } from "./fuel-system";
 import type { WaterPlan } from "./water-system";
 type FoodStop = { id: string; kind: string; dayId?: string | null; resource?: {refillConfirmed?: boolean; waterReliability?: string} };
@@ -39,8 +40,16 @@ export type MealEvent = {
   id: string; dayId: string; slot: MealSlot; label: string; notes: string;
   audience: 'group'|'person'; personName?: string; serves: number;
   heated: boolean; requirements: MealRequirement[]; scenarioId: string;
-  /** Explicit litres per meal, or per person when portionMode is per-person. Advisory until scheduled as a water-use event. */
+  /** Explicit litres per meal, or per person when portionMode is per-person. Projected when waterFromMeal is true. */
   waterLiters?: number;
+  /** Opt-in resource ownership; legacy meals keep separate accounting. */
+  waterFromMeal?: boolean;
+  fuelFromMeal?: boolean;
+  /** Whole meal fuel demand, never multiplied by servings. */
+  fuelGrams?: number;
+  fuelAmountBasis?: FuelAmountBasis;
+  /** Optional saved itinerary stop. This is a link, not a second meal or waypoint. */
+  stopId?: string;
   repeatKey?: string;
   /** A detached repeat instance prevents regeneration on that date. */
   overrideKey?: string;
@@ -50,19 +59,17 @@ export type MealEvent = {
   /** For group meals, selected participant IDs; empty/absent means the entire roster. */
   participantIds?: string[];
 };
-export type MealScenario = { id: string; name: string };
 export type MealParticipant = { id: string; name: string };
 export type MealRepeatRule = { id: string; sourceEventId: string; firstDayId: string; lastDayId: string; weekdays: number[]; skipDayIds: string[]; followTripEnd?: boolean };
-export type MealDayWindow = { dayId: string; firstSlot: MealSlot; lastSlot: MealSlot; overnight: boolean };
 export const DEFAULT_MEAL_SCENARIO = 'default';
-export const mealScenarioId = (plan:Pick<FoodPlan,'activeMealScenarioId'>) => plan.activeMealScenarioId ?? DEFAULT_MEAL_SCENARIO;
-export function scheduledMeals(plan:Pick<FoodPlan,'meals'|'mealEvents'|'activeMealScenarioId'|'mealParticipants'>, scenario=mealScenarioId(plan)):PlannedMeal[] {
+export function mealServingCount(_plan:Pick<FoodPlan,'mealEvents'>,event:MealEvent):number {
+ return event.audience==='person'?1:event.serves;
+}
+export function scheduledMeals(plan:Pick<FoodPlan,'meals'|'mealEvents'|'mealParticipants'>):PlannedMeal[] {
   const events=new Map((plan.mealEvents??[]).map(x=>[x.id,x]));
-  const participants=plan.mealParticipants??[];
-  return plan.meals.filter(m=>events.get(m.eventId)?.scenarioId===scenario).map(m=>{
+  return plan.meals.filter(m=>events.has(m.eventId)).map(m=>{
     const event=events.get(m.eventId)!;
-    const count=event.audience==='person'?1:
-      participants.length ? (event.participantIds?.length ? event.participantIds.length : participants.length) : event.serves;
+    const count=mealServingCount(plan,event);
     return {...m,units:event.portionMode==='per-person'?Math.round(m.units*count*1000)/1000:m.units};
   });
 }
@@ -70,23 +77,13 @@ export function scheduledMeals(plan:Pick<FoodPlan,'meals'|'mealEvents'|'activeMe
 /** Trip-specific inventory and schedule. Replenishment belongs exclusively to resupplyPlan.
  * Water and fuel have a single event-based model; there are no alternative daily ledgers.
  */
-export type FoodPlan = { foods: FoodItem[]; meals: PlannedMeal[]; quick?: QuickFoodPreferences; water?: WaterPlan; fuelPlan?: FuelPlan; resupplyPlan?: ResupplyPlan; otherConsumables?: OtherConsumablesPlan; packagingDisposals?: FoodPackagingDisposal[]; foodTrash?: FoodTrashRecord[]; mealEvents?: MealEvent[]; mealScenarios?: MealScenario[]; activeMealScenarioId?: string; mealDayWindows?: MealDayWindow[]; mealParticipants?: MealParticipant[]; mealRepeats?: MealRepeatRule[] };
+export type FoodPlan = { foods: FoodItem[]; meals: PlannedMeal[]; water?: WaterPlan; fuelPlan?: FuelPlan; resupplyPlan?: ResupplyPlan; packagingDisposals?: FoodPackagingDisposal[]; foodTrash?: FoodTrashRecord[]; mealEvents?: MealEvent[]; mealParticipants?: MealParticipant[]; mealRepeats?: MealRepeatRule[] };
 export const emptyFoodPlan = (): FoodPlan => ({ foods: [], meals: [] });
 const obj = (value: unknown): Record<string, unknown> | null => value && typeof value === 'object' && !Array.isArray(value) ? value as Record<string, unknown> : null;
 const finite = (x: unknown, lo: number, hi: number, integer = false): x is number => typeof x === 'number' && Number.isFinite(x) && x >= lo && x <= hi && (!integer || Number.isSafeInteger(x));
 const str = (x: unknown, max: number): x is string => typeof x === 'string' && x.length <= max;
 const fields = (x: Record<string, unknown>, allowed: readonly string[]) => Object.keys(x).every(key => allowed.includes(key));
 const fail = (message: string): never => { throw new Error(message); };
-function validateQuickFood(value: unknown): QuickFoodPreferences {
-  const valueObject = obj(value);
-  if (!valueObject || !fields(valueObject, ["foodStyle", "cookingStyle", "hotServingsPerPerson"]) ||
-      !FOOD_STYLES.includes(valueObject.foodStyle as QuickFoodPreferences["foodStyle"]) ||
-      !COOKING_STYLES.includes(valueObject.cookingStyle as QuickFoodPreferences["cookingStyle"]) ||
-      !finite(valueObject.hotServingsPerPerson, 0, 6, true)) {
-    fail("Invalid quick food preferences.");
-  }
-  return valueObject as QuickFoodPreferences;
-}
 const requireArray = (x: unknown, max: number, label: string): Record<string,unknown>[] => {
   if (!Array.isArray(x) || x.length > max || !x.every(v => obj(v))) fail(`Invalid ${label} (maximum ${max}).`);
   return x as Record<string,unknown>[];
@@ -127,7 +124,7 @@ function validateFoodTrash(raw:unknown):FoodTrashRecord[]{
 /** Parse strictly on save/import. Cross references may be absent after an itinerary edit; caller supplies current IDs. */
 export function validateFoodPlan(value: unknown, days: readonly string[], points: readonly Pick<FoodStop, 'id' | 'kind'>[]): FoodPlan {
   const root = obj(value);
-  if (!root || !fields(root, ['foods','meals','quick','water','fuelPlan','resupplyPlan','otherConsumables','packagingDisposals','foodTrash','mealEvents','mealScenarios','activeMealScenarioId','mealDayWindows','mealParticipants','mealRepeats'])) throw new Error('Invalid food plan.');
+  if (!root || !fields(root, ['foods','meals','water','fuelPlan','resupplyPlan','packagingDisposals','foodTrash','mealEvents','mealParticipants','mealRepeats'])) throw new Error('Invalid food plan.');
   const foods = requireArray(root.foods, 150, 'food inventory').map(row => {
     if (!fields(row,['id','name','gramsPerUnit','startingUnits','countInPack','unitType','notes','category','customUnit','customUnitPlural','packageGrams','customFields']) || !str(row.id,100) || !row.id ||
         !str(row.name,120) || !row.name.trim() || !(row.gramsPerUnit === null || finite(row.gramsPerUnit,0,100000)) ||
@@ -175,21 +172,10 @@ export function validateFoodPlan(value: unknown, days: readonly string[], points
     if(new Set(mealParticipants.map(p=>p.name.toLowerCase())).size!==mealParticipants.length)fail('Duplicate meal participant name.');
   }
   const participantIds=new Set((mealParticipants??[]).map(p=>p.id));
-  let mealScenarios:MealScenario[]|undefined;
-  if(root.mealScenarios!==undefined){
-    mealScenarios=requireArray(root.mealScenarios,12,'meal scenarios').map(row=>{
-      if(!fields(row,['id','name']) || !str(row.id,100) || !row.id || row.id===DEFAULT_MEAL_SCENARIO ||
-        !str(row.name,80) || !row.name.trim()) fail('Invalid alternative meal plan.');
-      return {id:row.id as string,name:(row.name as string).trim()};
-    });
-    unique(mealScenarios,'meal scenario');
-  }
-  const scenarioIds=new Set([DEFAULT_MEAL_SCENARIO,...(mealScenarios??[]).map(x=>x.id)]);
-  if(root.activeMealScenarioId!==undefined && (!str(root.activeMealScenarioId,100) || !scenarioIds.has(root.activeMealScenarioId))) fail('Unknown selected meal plan.');
   let mealEvents:MealEvent[]|undefined;
   if(root.mealEvents!==undefined){
     mealEvents=requireArray(root.mealEvents,1500,'meal events').map(row=>{
-      if(!fields(row,['id','dayId','slot','label','notes','audience','personName','serves','heated','requirements','scenarioId','repeatKey','overrideKey','portionMode','personId','participantIds','waterLiters']) ||
+      if(!fields(row,['id','dayId','slot','label','notes','audience','personName','serves','heated','requirements','scenarioId','repeatKey','overrideKey','portionMode','personId','participantIds','waterLiters','stopId','waterFromMeal','fuelFromMeal','fuelGrams','fuelAmountBasis']) ||
         !str(row.id,100)||!row.id||!str(row.dayId,200)||!dayIds.has(row.dayId)||
         !MEAL_SLOTS.includes(row.slot as MealSlot)||!str(row.label,80)||!str(row.notes,600)||
         !['group','person'].includes(row.audience as string)||
@@ -197,10 +183,15 @@ export function validateFoodPlan(value: unknown, days: readonly string[], points
         (row.audience==='person' && !row.personName) ||
         !finite(row.serves,1,100,true)||typeof row.heated!=='boolean'||
         (row.waterLiters!==undefined&&!finite(row.waterLiters,0,100))||
+        (row.waterFromMeal!==undefined&&typeof row.waterFromMeal!=='boolean')||
+        (row.fuelFromMeal!==undefined&&typeof row.fuelFromMeal!=='boolean')||
+        (row.fuelGrams!==undefined&&!finite(row.fuelGrams,0,100000))||
+        (row.fuelAmountBasis!==undefined&&!fuelAmountBasis(row.fuelAmountBasis))||
+        (row.stopId!==undefined&&(!str(row.stopId,100)||!row.stopId))||
         !Array.isArray(row.requirements)||row.requirements.length>5||
         !row.requirements.every((v:unknown)=>MEAL_REQUIREMENTS.includes(v as MealRequirement))||
         new Set(row.requirements).size!==row.requirements.length||
-        !str(row.scenarioId,100)||!scenarioIds.has(row.scenarioId)||
+        row.scenarioId!==DEFAULT_MEAL_SCENARIO||
         (row.repeatKey!==undefined && (!str(row.repeatKey,100)||!row.repeatKey)) ||
         (row.overrideKey!==undefined && (!str(row.overrideKey,100)||!row.overrideKey||row.repeatKey!==undefined)) ||
         (row.portionMode!==undefined && !['total','per-person'].includes(row.portionMode as string)) ||
@@ -220,7 +211,7 @@ export function validateFoodPlan(value: unknown, days: readonly string[], points
     if(e.dayId!==m.dayId || e.slot!==m.slot) fail('Meal ingredient has a mismatched day or slot.');
   }
   // Effective allocations are validated, not only the per-person input quantities.
-  for(const chosen of scenarioIds) for(const meal of scheduledMeals({meals,mealEvents,mealParticipants},chosen))
+  for(const meal of scheduledMeals({meals,mealEvents,mealParticipants}))
     if(!finite(meal.units,0.01,10000))fail('Group ingredient quantity exceeds the 10,000-unit limit.');
   let mealRepeats:MealRepeatRule[]|undefined;
   if(root.mealRepeats!==undefined){
@@ -240,22 +231,11 @@ export function validateFoodPlan(value: unknown, days: readonly string[], points
     unique(mealRepeats,'meal repeat');
     if(new Set(mealRepeats.map(r=>r.sourceEventId)).size!==mealRepeats.length)fail('Duplicate repeat source.');
   }
-  let mealDayWindows:MealDayWindow[]|undefined;
-  if(root.mealDayWindows!==undefined){
-    mealDayWindows=requireArray(root.mealDayWindows,366,'meal day windows').map(row=>{
-      if(!fields(row,['dayId','firstSlot','lastSlot','overnight']) || !str(row.dayId,200)||!dayIds.has(row.dayId)||
-         !MEAL_SLOTS.includes(row.firstSlot as MealSlot)||!MEAL_SLOTS.includes(row.lastSlot as MealSlot)||
-         MEAL_SLOTS.indexOf(row.firstSlot as MealSlot)>MEAL_SLOTS.indexOf(row.lastSlot as MealSlot)||
-         typeof row.overnight!=='boolean') fail('Invalid day meal availability.');
-      return row as unknown as MealDayWindow;
-    });
-    if(new Set(mealDayWindows.map(x=>x.dayId)).size!==mealDayWindows.length) fail('Duplicate day meal availability.');
-  }
 
   const water: WaterPlan | undefined = root.water === undefined ? undefined : validateWaterPlan(root.water,days,points,mealParticipants?.map(p=>p.id)??[]);
   const fuelPlan = root.fuelPlan === undefined ? undefined : validateFuelPlan(root.fuelPlan, days, points.map(p=>p.id), mealParticipants?.map(p=>p.id), mealEvents?.map(e=>e.id)??[]);
+  if(fuelPlan?.events?.some(e=>!validAfterAnchor(e,points)))fail("A fuel event is attached after a stop on another day or a removed stop.");
   const resupplyPlan = root.resupplyPlan === undefined ? undefined : validateResupplyPlan(root.resupplyPlan, days, points, foods.map(f=>f.id), (mealParticipants??[]).map(p=>p.id));
-  const otherConsumables = root.otherConsumables===undefined ? undefined : validateOtherConsumables(root.otherConsumables, (mealParticipants??[]).map(p=>p.id),days,points.map(p=>p.id));
   const unifiedFoodIssues=linkedFoodConflicts(resupplyPlan,foods);
   assertResupplyLedgerLinks(resupplyPlan,water,fuelPlan,days,points);
   if(unifiedFoodIssues.length)fail(unifiedFoodIssues[0]);
@@ -272,14 +252,14 @@ export function validateFoodPlan(value: unknown, days: readonly string[], points
   const foodTrash=root.foodTrash===undefined?undefined:validateFoodTrash(root.foodTrash);
   if(foodTrash && (new Set(foodTrash.map(r=>r.id)).size!==foodTrash.length || foodTrash.some(r=>foodIds.has(r.id)))) fail('Conflicting archived food ID.');
   return { foods, meals,
-    ...(root.quick === undefined ? {} : {quick: validateQuickFood(root.quick)}),
-    ...(water ? {water} : {}), ...(fuelPlan ? {fuelPlan} : {}), ...(resupplyPlan ? {resupplyPlan} : {}), ...(otherConsumables ? {otherConsumables} : {}), ...(packagingDisposals ? {packagingDisposals} : {}), ...(foodTrash ? {foodTrash} : {}), ...(mealEvents ? {mealEvents} : {}), ...(mealScenarios ? {mealScenarios} : {}), ...(root.activeMealScenarioId!==undefined ? {activeMealScenarioId:root.activeMealScenarioId as string} : {}), ...(mealDayWindows ? {mealDayWindows} : {}), ...(mealParticipants ? {mealParticipants} : {}), ...(mealRepeats ? {mealRepeats} : {}) };
+    ...(water ? {water} : {}), ...(fuelPlan ? {fuelPlan} : {}), ...(resupplyPlan ? {resupplyPlan} : {}), ...(packagingDisposals ? {packagingDisposals} : {}), ...(foodTrash ? {foodTrash} : {}), ...(mealEvents ? {mealEvents} : {}),  ...(mealParticipants ? {mealParticipants} : {}), ...(mealRepeats ? {mealRepeats} : {}) };
 }
 /** Non-throwing read for current saved builds. Unsupported fields are not retained. */
 export function readFoodPlan(logistics: unknown): FoodPlan {
   const root = obj(logistics);
-  const raw = root ? obj(root.phase7) : null;
-  if (!raw) return emptyFoodPlan();
+  const previous = root ? obj(root.phase7) : null;
+  if (!previous) return emptyFoodPlan();
+  const raw = previous;
   // Read without day/route validation; model reports references that have become stale.
   // The saving server action performs strict validation against DB day/waypoint IDs.
   const foods = Array.isArray(raw.foods) ? raw.foods.slice(0,150).filter(obj).flatMap(x => {
@@ -310,19 +290,20 @@ export function readFoodPlan(logistics: unknown): FoodPlan {
   const meals = Array.isArray(raw.meals) ? raw.meals.slice(0,3000).filter(obj).flatMap(x =>
     str(x.id,100) && x.id && str(x.eventId,100) && x.eventId && str(x.dayId,200) && str(x.foodId,100) && validFoods.has(x.foodId) && MEAL_SLOTS.includes(x.slot as MealSlot) && finite(x.units,0.01,10000) ? [{id:x.id,eventId:x.eventId,dayId:x.dayId,slot:x.slot,foodId:x.foodId,units:x.units} as PlannedMeal] : []) : [];
   // Only grouped meals are supported. Orphaned or old-format rows are ignored on read.
-  const mealScenarios=Array.isArray(raw.mealScenarios) ? raw.mealScenarios.slice(0,12).filter(obj).flatMap(x=>
-    str(x.id,100)&&x.id && x.id!==DEFAULT_MEAL_SCENARIO && str(x.name,80)&&x.name.trim() ? [{id:x.id,name:x.name.trim()} as MealScenario]:[]):undefined;
-  const scenarioIds=new Set([DEFAULT_MEAL_SCENARIO,...(mealScenarios??[]).map(m=>m.id)]);
-  const activeMealScenarioId=str(raw.activeMealScenarioId,100)&&scenarioIds.has(raw.activeMealScenarioId) ? raw.activeMealScenarioId : DEFAULT_MEAL_SCENARIO;
   const mealEvents=Array.isArray(raw.mealEvents) ? raw.mealEvents.slice(0,1500).filter(obj).flatMap(x=>{
     if(!str(x.id,100)||!x.id||!str(x.dayId,200)||!MEAL_SLOTS.includes(x.slot as MealSlot)||
        !str(x.label,80)||!str(x.notes,600)||!['group','person'].includes(x.audience as string)||
        (x.audience==='person' && (!str(x.personName,80)||!x.personName.trim()))||
        !finite(x.serves,1,100,true)||typeof x.heated!=='boolean'||
        (x.waterLiters!==undefined&&!finite(x.waterLiters,0,100))||
+        (x.waterFromMeal!==undefined&&typeof x.waterFromMeal!=='boolean')||
+        (x.fuelFromMeal!==undefined&&typeof x.fuelFromMeal!=='boolean')||
+        (x.fuelGrams!==undefined&&!finite(x.fuelGrams,0,100000))||
+        (x.fuelAmountBasis!==undefined&&!fuelAmountBasis(x.fuelAmountBasis))||
+       (x.stopId!==undefined&&(!str(x.stopId,100)||!x.stopId))||
        !Array.isArray(x.requirements)||x.requirements.length>5||
        !x.requirements.every((r:unknown)=>MEAL_REQUIREMENTS.includes(r as MealRequirement))||
-       !str(x.scenarioId,100)||!scenarioIds.has(x.scenarioId)||
+       x.scenarioId!==DEFAULT_MEAL_SCENARIO||
        (x.portionMode!==undefined && !['total','per-person'].includes(x.portionMode as string))||
        (x.overrideKey!==undefined && !str(x.overrideKey,100))||
        (x.personId!==undefined && !str(x.personId,100))||
@@ -341,16 +322,9 @@ export function readFoodPlan(logistics: unknown): FoodPlan {
     str(x.firstDayId,200)&&str(x.lastDayId,200)&&Array.isArray(x.weekdays)&&x.weekdays.length>0&&
     x.weekdays.every((w:unknown)=>finite(w,0,6,true))&&Array.isArray(x.skipDayIds)&&
     x.skipDayIds.every((d:unknown)=>str(d,200))?[x as unknown as MealRepeatRule]:[]):undefined;
-  const mealDayWindows=Array.isArray(raw.mealDayWindows) ? raw.mealDayWindows.slice(0,366).filter(obj).flatMap(x=>
-    str(x.dayId,200)&&MEAL_SLOTS.includes(x.firstSlot as MealSlot)&&MEAL_SLOTS.includes(x.lastSlot as MealSlot)&&
-    MEAL_SLOTS.indexOf(x.firstSlot as MealSlot)<=MEAL_SLOTS.indexOf(x.lastSlot as MealSlot)&&typeof x.overnight==='boolean'
-      ? [x as unknown as MealDayWindow]:[]):undefined;
-  let quick: QuickFoodPreferences | undefined;
-  try { if (raw.quick !== undefined) quick = validateQuickFood(raw.quick); } catch { quick = { ...DEFAULT_QUICK_FOOD }; }
   const water = readWaterPlan(raw.water);
   const fuelPlan = readFuelPlan(raw.fuelPlan);
   const resupplyPlan = readResupplyPlan(raw.resupplyPlan);
-  const otherConsumables = readOtherConsumables(raw.otherConsumables);
   const packagingDisposals = Array.isArray(raw.packagingDisposals) ? raw.packagingDisposals.slice(0,1000).filter(obj).flatMap(x =>
     str(x.id,100) && x.id && str(x.dayId,200) && str(x.foodId,100) && validFoods.has(x.foodId) && finite(x.grams,0.01,100000)
       ? [x as unknown as FoodPackagingDisposal] : []) : undefined;
@@ -362,7 +336,7 @@ export function readFoodPlan(logistics: unknown): FoodPlan {
     }
     foodTrash=retained;
   }
-  return {foods,meals:validMeals,...(quick ? {quick} : {}),...(water ? {water} : {}),...(fuelPlan ? {fuelPlan} : {}),...(resupplyPlan ? {resupplyPlan} : {}),...(otherConsumables ? {otherConsumables} : {}),...(packagingDisposals ? {packagingDisposals} : {}),...(foodTrash ? {foodTrash} : {}),...(mealEvents ? {mealEvents:cleanEvents} : {}),...(mealScenarios ? {mealScenarios} : {}),...(mealParticipants ? {mealParticipants} : {}),...(mealRepeats ? {mealRepeats} : {}),...(raw.activeMealScenarioId !== undefined && str(raw.activeMealScenarioId,100) && scenarioIds.has(raw.activeMealScenarioId) ? {activeMealScenarioId} : {}),...(mealDayWindows ? {mealDayWindows} : {})};
+  return {foods,meals:validMeals,...(water ? {water} : {}),...(fuelPlan ? {fuelPlan} : {}),...(resupplyPlan ? {resupplyPlan} : {}),...(packagingDisposals ? {packagingDisposals} : {}),...(foodTrash ? {foodTrash} : {}),...(mealEvents ? {mealEvents:cleanEvents} : {}),...(mealParticipants ? {mealParticipants} : {}),...(mealRepeats ? {mealRepeats} : {})};
 }
 
 export type FoodForecastDay = {
@@ -373,7 +347,6 @@ export type FoodForecastDay = {
   shortfalls: { foodId: string; missingUnits: number }[]; fuelShortfallGrams: number; fuelUncertain?: boolean;
   meals: number; heated: number; packagingStartGrams: number; packagingEndGrams: number; packagingDisposedGrams: number; packagingDisposalShortfallGrams: number; packagingWasteEndGrams: number;
   foodResupplyUncertain?: boolean; unifiedFoodAddedGrams?: number; foodPeakKnownGrams?: number;
-  otherStartKnownGrams?:number; otherEndKnownGrams?:number; otherPeakKnownGrams?:number; otherUnknown?:boolean; otherUsedKnownGrams?:number; otherReplenishedKnownGrams?:number; otherDiscardedKnownGrams?:number;
   waterStartLiters: number; waterEndLiters: number; waterRefilledLiters: number;
   waterUsedLiters: number; waterShortfallLiters: number; waterPeakLiters?: number; packPeakKnownGrams?: number;
 };
@@ -382,12 +355,18 @@ export type FoodForecast = {
   days: FoodForecastDay[]; startingFoodKnownGrams: number; missingFoodWeights: boolean;
   initialCarriedKnownGrams: number; fuelNeededGrams: number; fuelTargetWithReserveGrams: number;
   totalFuelSuppliedGrams: number; fuelUncertain?: boolean; orphanedMeals: number; startingPackagingGrams: number;
-  foodPickupTrace?: FoodPickupTrace[]; otherStartingKnownGrams?:number; otherHasUnknownMass?:boolean;
+  foodPickupTrace?: FoodPickupTrace[];
 };
+/** Trace of the SAME stock ledger used for daily forecast and packaging lots.
+ * Null fulfillment is intentionally different from the known-subtotal accounting.
+ */
+export type FoodTransaction={id:string;dayId:string;foodId:string;kind:'add'|'consume'|'unknown';requested:number|null;fulfilled:number|null;knownDeltaUnits:number;after:number|null;position:number;pickupId?:string;waypointId?:string;routeOrdered?:boolean;uncertain:boolean;warnings:string[]};
+export type FoodTransactionTrace={entries:FoodTransaction[];issues:{code:string;message:string;dayId?:string;eventId?:string}[]};
 /** All quantities are user-provided planning assumptions. Never imply adequate diet or fuel availability. */
-export function projectFoodPlan(plan: FoodPlan, dayIds: readonly string[], route: readonly FoodStop[], baseGrams: number, builderConsumablesGrams: number): FoodForecast {
-  const otherMass=projectOtherStartingMass(plan.otherConsumables);
-  const otherForecast=projectOtherConsumables(plan.otherConsumables,dayIds,plan.resupplyPlan?.events??[]);
+export function projectFoodPlan(plan: FoodPlan, dayIds: readonly string[], route: readonly FoodStop[], baseGrams: number, builderConsumablesGrams: number, sources:ConsumablesSources=createConsumablesSources(plan,dayIds,route), trace?:FoodTransactionTrace): FoodForecast {
+  const uncertainFoodIds=new Set<string>();
+  const seenFoodTransactions=new Set<string>();
+  const uniqueTransaction=(id:string,dayId:string)=>{if(seenFoodTransactions.has(id)){trace?.issues.push({code:"duplicate-source",message:`Duplicate food transaction ${id} was ignored rather than debited twice.`,dayId,eventId:id});return false;}seenFoodTransactions.add(id);return true;};
   const quantities = new Map(plan.foods.map(f=>[f.id,f.startingUnits]));
   // Each pickup is a separate package lot. A finished Day 1 rice bag must not
   // make a still-full Day 3 resupply bag eligible for disposal.
@@ -434,30 +413,30 @@ export function projectFoodPlan(plan: FoodPlan, dayIds: readonly string[], route
   let orphanedMeals=0;
   for (const meal of scheduledMeals(plan)) {
     const day=index.get(meal.dayId);
-    if (day===undefined) {orphanedMeals++;continue;}
+    if (day===undefined) {orphanedMeals++;trace?.issues.push({code:"orphaned-meal",message:`Meal ingredient ${meal.id} refers to a removed day.`});continue;}
     mealsByDay.set(day,[...(mealsByDay.get(day)||[]),meal]);
   }
   const included = plan.foods.filter(f=>f.countInPack);
   const arrivals=linkedFoodArrivals(plan.resupplyPlan);
   const activeArrivals=arrivals.filter(a=>a.quantity===null||a.quantity>0);
   const arrivalByDay=new Map<string,FoodArrival[]>();
-  for(const arrival of activeArrivals) arrivalByDay.set(arrival.dayId,[...(arrivalByDay.get(arrival.dayId)??[]),arrival]);
+  for(const arrival of arrivals) arrivalByDay.set(arrival.dayId,[...(arrivalByDay.get(arrival.dayId)??[]),arrival]);
+  const activeArrivalDays=new Set(activeArrivals.map(a=>a.dayId));
   const foodPickupTrace:FoodPickupTrace[]=[];
   const missingFoodWeights = included.some(f=>f.gramsPerUnit===null && f.startingUnits>0) || activeArrivals.some(a=>items.get(a.foodId)?.countInPack && items.get(a.foodId)?.gramsPerUnit===null);
   const foodMass = (): number => included.reduce((sum,f)=>sum+(quantities.get(f.id)||0)*(f.gramsPerUnit??0),0) + packagingMass();
   const startingFoodKnownGrams = foodMass();
-  const integrated=materializeResupplyLedgers(plan.resupplyPlan,plan.water,plan.fuelPlan,dayIds,route);
-  const detailedFuel=integrated.fuel ? projectFuelPlan(integrated.fuel, dayIds) : null;
+  const detailedFuel=sources.fuel;
   let fuel=0;
   let water=plan.water?.startingLiters ?? 0;
-  const advancedWater=integrated.water?projectWaterPlan(integrated.water,dayIds,route):null;
+  const advancedWater=sources.waterPlan?sources.water:null;
   const fuelNeededGrams=detailedFuel?.totalRequestedKnownGrams??0;
   const totalFuelSuppliedGrams=detailedFuel?.totalSuppliedKnownGrams??0;
   const other=builderConsumablesGrams;
   const fuelWeight = (day:number, phase:'start'|'end') => {
     const row=detailedFuel?.days[day];
     if(!row) return 0;
-    return (detailedFuel?.countContentsInPack ? (phase==='start'?row.knownStartGrams:row.knownEndGrams) : 0)
+    return (phase==='start'?row.countedStartGrams:row.countedEndGrams)
       + (phase==='start'?row.tareMassStartGrams:row.tareMassEndGrams);
   };
   const days:FoodForecastDay[]=[];
@@ -470,11 +449,8 @@ export function projectFoodPlan(plan: FoodPlan, dayIds: readonly string[], route
     const fuelRow=detailedFuel?.days[i];
     if(fuelRow)fuelAddedGrams=fuelRow.addedKnownGrams;
     const foodStart=foodMass(),fuelStart=fuelRow?.knownStartGrams??fuel,packagingStartGrams=packagingMass();
-    const otherDay=otherForecast.days[i];
-    const otherStartKnown=otherDay?.knownStartGrams??otherMass.knownGrams;
-    const otherEndKnown=otherDay?.knownEndGrams??otherStartKnown;
     const waterMass=() => plan.water?.countInPack ? water*1000 : 0;
-    const packStartKnownGrams=baseGrams+other+otherStartKnown+foodStart+fuelWeight(i,"start")+waterMass();
+    const packStartKnownGrams=baseGrams+other+foodStart+fuelWeight(i,"start")+waterMass();
     let foodConsumedGrams=0,fuelConsumedGrams=0,fuelShortfallGrams=0,unifiedFoodAddedGrams=0;
     let foodResupplyUncertain:boolean=foodInventoryUncertain;
     let foodPeakKnownGrams=foodStart;
@@ -483,7 +459,9 @@ export function projectFoodPlan(plan: FoodPlan, dayIds: readonly string[], route
     const heatedEvents=new Set<string>();
     // Snacks lack a guaranteed meal time; conservatively place them before all pickups.
     // Named breakfast/lunch/dinner meals are separated by explicit pickup anchors.
-    const applyArrival=(arrival:FoodArrival)=>{
+    const applyArrival=(arrival:FoodArrival,routePosition?:number)=>{
+      const id=`food:unified-line:${arrival.lineId}`;
+      if(!uniqueTransaction(id,dayIds[i]))return;
       const before=quantities.get(arrival.foodId)??0;
       if(arrival.uncertain)foodResupplyUncertain=true;
       const item=items.get(arrival.foodId);
@@ -497,8 +475,15 @@ export function projectFoodPlan(plan: FoodPlan, dayIds: readonly string[], route
           foodPeakKnownGrams=Math.max(foodPeakKnownGrams,foodMass());
         }
       }
-      foodPickupTrace.push({eventId:arrival.eventId,lineId:arrival.lineId,dayId:dayIds[i],foodId:arrival.foodId,
+      if(arrival.quantity===null||arrival.quantity>0)foodPickupTrace.push({eventId:arrival.eventId,lineId:arrival.lineId,dayId:dayIds[i],foodId:arrival.foodId,
         quantity:arrival.quantity,before,after:quantities.get(arrival.foodId)??before,uncertain:arrival.uncertain});
+      if(!item){trace?.issues.push({code:'missing-food',message:`Food event ${id} references a removed inventory item.`,dayId:dayIds[i],eventId:id});return;}
+      if(arrival.quantity===null)uncertainFoodIds.add(arrival.foodId);
+      const uncertain=uncertainFoodIds.has(arrival.foodId);
+      trace?.entries.push({id,dayId:dayIds[i],foodId:arrival.foodId,kind:arrival.quantity===null?'unknown':'add',requested:arrival.quantity,
+        fulfilled:uncertain?null:arrival.quantity,knownDeltaUnits:credited,after:uncertain?null:quantities.get(arrival.foodId)??before,position:routePosition??foodPositionIndex(arrival.position),...(routePosition!==undefined?{routeOrdered:true}:{}),pickupId:arrival.eventId,
+        waypointId:plan.resupplyPlan?.events.find(e=>e.id===arrival.eventId)?.waypointId,uncertain,
+        warnings:arrival.quantity===null?['Pickup receipt quantity is unconfirmed.','Quantity unknown; later balance cannot be verified.']:uncertain?['Earlier unknown receipt or consumption prevents a confirmed balance.']:[]});
     };
     const arrivalsForDay=arrivalByDay.get(dayIds[i])??[];
     const processPhase=(phase:number)=>{
@@ -506,16 +491,28 @@ export function projectFoodPlan(plan: FoodPlan, dayIds: readonly string[], route
     };
     const mealSlotOrder:{[key in MealSlot]:number}={snacks:-1,breakfast:1,lunch:3,dinner:5};
     const orderedMeals=[...meals].sort((a,b)=>mealSlotOrder[a.slot]-mealSlotOrder[b.slot]);
-    let currentPhase=-1;
-    for(const meal of orderedMeals) {
-      const phase=mealSlotOrder[meal.slot];
-      for(let p=currentPhase+1;p<phase;p++) if(p>=0&&p%2===0)processPhase(p);
-      currentPhase=phase;
+    const ownRoute=route.filter(p=>p.dayId===dayIds[i]);
+    const hasMappedMeal=orderedMeals.some(m=>ownRoute.some(p=>p.id===plan.mealEvents?.find(e=>e.id===m.eventId)?.stopId));
+    const ranks=sources.automation?.ranks.get(dayIds[i])??(hasMappedMeal?new Map(ownRoute.map((p,j)=>[p.id,j*4])):undefined);
+    const mealRank=(meal:PlannedMeal)=>ranks?.get(plan.mealEvents?.find(e=>e.id===meal.eventId)?.stopId??'');
+    const arrivalRank=(arrival:FoodArrival)=>ranks?.get(plan.resupplyPlan?.events.find(e=>e.id===arrival.eventId)?.waypointId??'');
+    const relevantArrivals=arrivalsForDay.filter(a=>a.quantity===null||a.quantity>0);
+    const routeOrdered=!!ranks;
+    const timingUncertain=!!ranks&&(!orderedMeals.every(m=>mealRank(m)!==undefined)||!relevantArrivals.every(a=>arrivalRank(a)!==undefined));
+    // Known stops always follow the route. Unplaced meals are conservatively before pickups; unplaced pickups are at day end.
+    if(timingUncertain&&orderedMeals.length&&relevantArrivals.length)trace?.issues.push({code:'food-timing-unplaced',dayId:dayIds[i],message:'Some meals or food pickups are unplaced. Unplaced meals are projected before pickups, and unplaced pickups at day end.'});
+    const consumeMeal=(meal:PlannedMeal,phase:number)=>{
+      const id=`food:meal-ingredient:${meal.id}`;
+      if(!uniqueTransaction(id,dayIds[i]))return;
       const available=quantities.get(meal.foodId)||0;
       const eaten=Math.min(available,meal.units);
       const remaining=Math.max(0,available-eaten);
       quantities.set(meal.foodId,remaining);
       const item=items.get(meal.foodId);
+      const uncertain=uncertainFoodIds.has(meal.foodId);
+      if(item)trace?.entries.push({id,dayId:dayIds[i],foodId:meal.foodId,kind:'consume',requested:meal.units,fulfilled:uncertain?null:eaten,knownDeltaUnits:-eaten,after:uncertain?null:remaining,position:phase,...(routeOrdered?{routeOrdered:true}:{}),
+        waypointId:plan.mealEvents?.find(e=>e.id===meal.eventId)?.stopId,uncertain,warnings:uncertain?['Earlier unknown receipt or consumption prevents a confirmed balance.']:eaten<meal.units?[`Insufficient stock: ${Number((meal.units-eaten).toFixed(5))} ${item.unitType==='g'?'g':'units'} missing.`]:[]});
+      else trace?.issues.push({code:'missing-food',message:`Food event ${id} references a removed inventory item.`,dayId:dayIds[i],eventId:id});
       if (item?.countInPack && eaten>0) consumeLots(item.id,eaten);
       if (eaten<meal.units) shortfalls.push({foodId:meal.foodId,missingUnits:Number((meal.units-eaten).toFixed(2))});
       if (item?.countInPack) foodConsumedGrams+=eaten*(item.gramsPerUnit??0);
@@ -523,9 +520,16 @@ export function projectFoodPlan(plan: FoodPlan, dayIds: readonly string[], route
       if (heated && !heatedEvents.has(meal.eventId)) {
         heatedEvents.add(meal.eventId);
       }
+    };
+    if(routeOrdered){
+      const operations=[...arrivalsForDay.map((arrival,index)=>({rank:(arrivalRank(arrival)??(ranks!.size*4+4))+1,index,run:()=>applyArrival(arrival,(arrivalRank(arrival)??(ranks!.size*4+4))+1)})),
+        ...orderedMeals.map((meal,index)=>({rank:mealRank(meal)===undefined?0:mealRank(meal)!+2,index,run:()=>consumeMeal(meal,mealRank(meal)===undefined?0:mealRank(meal)!+2)}))];
+      operations.sort((a,b)=>a.rank-b.rank||a.index-b.index).forEach(o=>o.run());
+    }else{
+      let currentPhase=-1;
+      for(const meal of orderedMeals){const phase=mealSlotOrder[meal.slot];for(let p=currentPhase+1;p<phase;p++)if(p>=0&&p%2===0)processPhase(p);currentPhase=phase;consumeMeal(meal,phase);}
+      for(let p=currentPhase+1;p<=6;p++)if(p>=0&&p%2===0)processPhase(p);
     }
-    // Apply any pickup positions after the final meal (including a day with no meals).
-    for(let p=currentPhase+1;p<=6;p++)if(p>=0&&p%2===0)processPhase(p);
     if(fuelRow){
       fuel=fuelRow.knownEndGrams;
       fuelConsumedGrams=fuelRow.fulfilledGrams;
@@ -541,35 +545,35 @@ export function projectFoodPlan(plan: FoodPlan, dayIds: readonly string[], route
       packagingDisposalShortfallGrams+=Math.max(0,disposal.grams-used);
     }
     foodInventoryUncertain=foodResupplyUncertain;
-    days.push({dayId:dayIds[i],day:i+1,otherStartKnownGrams:otherStartKnown,otherEndKnownGrams:otherEndKnown,otherPeakKnownGrams:otherDay?.peakKnownGrams??otherStartKnown,otherUnknown:otherDay?.unknownDuringDay??otherMass.hasUnknownMass,otherUsedKnownGrams:otherDay?.consumedKnownGrams??0,otherReplenishedKnownGrams:otherDay?.replenishedKnownGrams??0,otherDiscardedKnownGrams:otherDay?.discardedKnownGrams??0,foodAddedGrams,fuelAddedGrams,foodConsumedGrams,fuelConsumedGrams,
+    days.push({dayId:dayIds[i],day:i+1,foodAddedGrams,fuelAddedGrams,foodConsumedGrams,fuelConsumedGrams,
       foodStartGrams:missingFoodWeights?null:foodStart,foodEndGrams:missingFoodWeights?null:foodMass(),
       fuelStartGrams:fuelStart,fuelEndGrams:fuel,packStartKnownGrams,
       ...(fuelRow ? {fuelUncertain:fuelRow.uncertain} : {}),
-      packEndKnownGrams:baseGrams+other+otherEndKnown+foodMass()+fuelWeight(i,"end")+waterMass(),
+      packEndKnownGrams:baseGrams+other+foodMass()+fuelWeight(i,"end")+waterMass(),
       unknownFoodWeights:missingFoodWeights,shortfalls,fuelShortfallGrams,
-      ...(arrivalByDay.has(dayIds[i])||foodResupplyUncertain ? {
+      ...(activeArrivalDays.has(dayIds[i])||foodResupplyUncertain ? {
         ...(foodResupplyUncertain?{foodResupplyUncertain:true}:{}),
-        ...(arrivalByDay.has(dayIds[i])?{unifiedFoodAddedGrams,foodPeakKnownGrams}:{})
+        ...(activeArrivalDays.has(dayIds[i])?{unifiedFoodAddedGrams,foodPeakKnownGrams}:{})
       }:{}),meals:new Set(meals.map(m=>m.eventId??m.id)).size,heated:heatedEvents.size,
       packagingStartGrams,packagingEndGrams:packagingMass(),packagingDisposedGrams,packagingDisposalShortfallGrams,
       packagingWasteEndGrams:wasteMass(),
       waterStartLiters,waterEndLiters:water,waterRefilledLiters,waterUsedLiters,waterShortfallLiters,
-      ...((advancedWater || fuelRow?.peakCarriedFuelMassGrams !== undefined || arrivalByDay.has(dayIds[i]) || !!plan.otherConsumables?.events?.length) ? {
+      ...((advancedWater || fuelRow?.peakCarriedFuelMassGrams !== undefined || activeArrivalDays.has(dayIds[i])) ? {
         ...(advancedWater ? {waterPeakLiters:advancedWater.days[i]?.peakLiters??waterStartLiters}:{}),
         // Conservative upper bound: water and fuel peaks could occur at different moments.
         packPeakKnownGrams:packStartKnownGrams+
           Math.max(0,foodPeakKnownGrams-foodStart)+
-          Math.max(0,(otherDay?.peakKnownGrams??otherStartKnown)-otherStartKnown)+
           Math.max(0,((advancedWater?.days[i]?.peakLiters??waterStartLiters)-waterStartLiters))*1000*(plan.water?.countInPack?1:0)+
           Math.max(0,(fuelRow?.peakCarriedFuelMassGrams??fuelWeight(i,'start'))-fuelWeight(i,'start'))
       } : {})});
   }
-  return { days, startingFoodKnownGrams, missingFoodWeights, initialCarriedKnownGrams:baseGrams+builderConsumablesGrams+otherMass.knownGrams+startingFoodKnownGrams+
-      (detailedFuel ? ((detailedFuel.countContentsInPack?detailedFuel.initialKnownGrams:0)+detailedFuel.initialTareKnownGrams) : 0)+
+  return { days, startingFoodKnownGrams, missingFoodWeights, initialCarriedKnownGrams:baseGrams+builderConsumablesGrams+startingFoodKnownGrams+
+      (detailedFuel ? (detailedFuel.countedInitialGrams+detailedFuel.initialTareKnownGrams) : 0)+
       (plan.water?.countInPack?(plan.water.containers??[]).reduce((n,c)=>n+c.startingLiters,0)*1000:0),
     fuelNeededGrams,fuelTargetWithReserveGrams:fuelNeededGrams+(plan.fuelPlan?.reserveGrams??0),totalFuelSuppliedGrams,
-    ...(detailedFuel ? {fuelUncertain:detailedFuel.hasUnknownStartingFuel||detailedFuel.hasUnknownDemand} : {}),orphanedMeals,startingPackagingGrams,otherStartingKnownGrams:otherMass.knownGrams,otherHasUnknownMass:otherMass.hasUnknownMass||otherForecast.days.some(d=>d.unknownDuringDay),
+    ...(detailedFuel ? {fuelUncertain:detailedFuel.hasUnknownStartingFuel||detailedFuel.hasUnknownDemand} : {}),orphanedMeals,startingPackagingGrams,
     ...(foodPickupTrace.length?{foodPickupTrace}:{} ) };
 }
+
 
 

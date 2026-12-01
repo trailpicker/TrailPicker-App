@@ -6,6 +6,13 @@ import { evaluateCompatibility, type CompatibilityIssue, type CompatItem, type B
 import { readWaypoints, type PlannerDay } from './trip-planner';
 import { analyzeItineraryTimings, ITINERARY_DEFAULT_BREAKS } from './itinerary-timing';
 import type { BreakSettings } from './route-analysis-insights';
+import type { FoodPlan } from './food-plan';
+import { consumablesFindings } from './consumables-findings';
+import { createConsumablesReport, type ConsumablesReport } from './consumables-report';
+import { waterCompatibilityFindings } from './water-compatibility';
+import { readPrivateResources } from './trip-resources';
+import { readRouteTimingPreferences } from './route-timing-preferences';
+import type { Waypoint } from './trip-planner';
 
 export type FindingLevel = 'critical' | 'review' | 'opportunity' | 'unknown';
 export type FindingSection = 'compatibility' | 'weather' | 'optimization' | 'planning';
@@ -18,9 +25,10 @@ export type Finding = {
   action: string;
   basis: string;
   itemIds: string[];
+  destination?: "route" | "consumables";
 };
-export type IntelligenceBuild = Pick<BuildForCompat,'people'|'minTemperature'|'conditions'|'startDate'|'endDate'> & {routeWaypoints?: unknown};
-export type IntelligenceDay = Pick<PlannerDay,'date'|'minTemperature'|'conditions'|'waterCarryL'|'waterSource'|'distanceKm'|'elevationGainM'|'campsite'> & {id?: string};
+export type IntelligenceBuild = Pick<BuildForCompat,'people'|'minTemperature'|'conditions'|'startDate'|'endDate'> & {routeWaypoints?: unknown;tripLogistics?:unknown};
+export type IntelligenceDay = Pick<PlannerDay,'date'|'minTemperature'|'conditions'|'waterCarryL'|'waterSource'|'distanceKm'|'elevationGainM'|'campsite'> & {id?: string;durationMinutes?:number|null};
 export type IntelligenceItem = CompatItem & PackInputItem;
 export type ForecastPoint = { name:string; lat:number; lng:number; elevationM:number|null };
 export type ForecastDay = {date:string; low:number|null; high:number|null; wind:number|null; gust:number|null; pop:number|null; model:string; samples:number};
@@ -95,7 +103,7 @@ export function compatibilityIssueToFinding(issue:CompatibilityIssue):Finding {
   };
 }
 
-export function evaluatePackIntelligence(build:IntelligenceBuild, items:readonly IntelligenceItem[], days:readonly IntelligenceDay[], forecast:ForecastEvidence|null=null, timing?: {paceKmh:number; breaks:BreakSettings}):IntelligenceResult {
+export function evaluatePackIntelligence(build:IntelligenceBuild, items:readonly IntelligenceItem[], days:readonly IntelligenceDay[], forecast:ForecastEvidence|null=null, timing?: {paceKmh:number; breaks:BreakSettings}, privateFoodPlan?: FoodPlan, waterContext?: {report?:ConsumablesReport<Waypoint>;savedRouteWaypoints?:unknown}):IntelligenceResult {
   const pack = analyzePack(items);
   const findings:Finding[] = [];
   const add = (f:Finding) => findings.push(f);
@@ -126,6 +134,19 @@ export function evaluatePackIntelligence(build:IntelligenceBuild, items:readonly
     });
   }
 
+  // The owner explicitly supplies the same private plan used by Consumables.
+  // Public builds never receive this argument, even when the server has the full record.
+  if (privateFoodPlan) {
+    const dayIds = [...datedDays].sort((a,b)=>+new Date(a.date)-+new Date(b.date)).map(day=>day.id);
+    const route = readWaypoints(waterContext ? waterContext.savedRouteWaypoints : build.routeWaypoints);
+    const report = waterContext?.report?.plan===privateFoodPlan && JSON.stringify(waterContext.report.dayIds)===JSON.stringify(dayIds)
+      ? waterContext.report : createConsumablesReport(privateFoodPlan,dayIds,route,pack,{days:datedDays,logistics:build.tripLogistics,people:build.people});
+    findings.push(...consumablesFindings(report));
+    if(privateFoodPlan.water||privateFoodPlan.resupplyPlan?.events.some(p=>p.lines.some(l=>l.category==='water')))
+      findings.push(...waterCompatibilityFindings(report,readPrivateResources(build.tripLogistics).settings,
+        build.people,readRouteTimingPreferences(build.tripLogistics).paceKmh));
+  }
+
   const sleepItems = matching('sleep').filter(i => !i.isConsumable);
   const rated = sleepItems.filter(i => validTemp(i.gear?.temperature_rating));
   const unrated = sleepItems.filter(i => !validTemp(i.gear?.temperature_rating));
@@ -153,7 +174,7 @@ export function evaluatePackIntelligence(build:IntelligenceBuild, items:readonly
     if (entries.length>=2 && (build.people||1)===1 && new Set(entries.map(i=>i.gear?.id??i.id)).size>1) add({id:`review-multiple-${cat}`,section:'optimization',level:'opportunity',title:`Review multiple ${cat} options`,detail:`${entries.length} different ${cat} entries are recorded for a solo trip; some may be alternatives rather than carried together.`,action:'Check which ones are actually packed. Do not remove shared or backup equipment without reviewing the plan.',basis:'Solo trip, inventory category count',itemIds:entries.map(i=>i.id)});
   }
   if (pack.unknownWeightUnits>0) add({id:'unknown-weight',section:'planning',level:'unknown',title:'Some weight data is missing',detail:`${pack.unknownWeightUnits} item unit(s) have no valid recorded weight. The visible total is a known-weight subtotal, not a complete pack weight.`,action:'Fill missing item weights to improve planning and comparisons.',basis:'Inventory data completeness',itemIds:pack.lines.filter(l=>l.grams===null).map(l=>l.id)});
-  if (nights!==null && nights>0 && pack.consumableGrams>0) add({id:'consumables-budget',section:'planning',level:'opportunity',title:'Model how consumables change your load',detail:`${(pack.consumableGrams/1000).toFixed(2)} kg of consumables are listed. Consumption rate and resupplies are not recorded, so any daily curve is an adjustable scenario, not a prediction.`,action:'Use the Pack planning tab to test daily consumption assumptions.',basis:'Consumable flags and trip duration',itemIds:pack.lines.filter(l=>l.weightClass==='consumable').map(l=>l.id)});
+  if (!privateFoodPlan && nights!==null && nights>0 && pack.consumableGrams>0) add({id:'consumables-budget',section:'planning',level:'opportunity',title:'Model how consumables change your load',detail:`${(pack.consumableGrams/1000).toFixed(2)} kg of consumables are listed. Consumption rate and resupplies are not recorded, so any daily curve is an adjustable scenario, not a prediction.`,action:'Use the Pack planning tab to test daily consumption assumptions.',basis:'Consumable flags and trip duration',itemIds:pack.lines.filter(l=>l.weightClass==='consumable').map(l=>l.id)});
   if (days.some(d=>positive(d.waterCarryL))) add({id:'water-demand',section:'planning',level:'opportunity',title:'Water-carry plan is recorded',detail:'At least one trip day specifies water carried. This is not proof that containers have enough capacity, since product volume fields are not consistently container capacity.',action:'Compare daily planned carries with your actual bottle, bladder, or reservoir volumes.',basis:'Trip Planner waterCarryL fields',itemIds:matching('water').map(i=>i.id)});
   if (forecast?.days.some(d=>d.samples<=0)) add({id:'sparse-forecast',section:'weather',level:'unknown',title:'Sparse forecast samples',detail:'At least one forecast day has no model samples; do not treat it as verified.',action:'Review source data and trip timing.',basis:'ECCC sampled days',itemIds:[]});
 
@@ -162,7 +183,7 @@ export function evaluatePackIntelligence(build:IntelligenceBuild, items:readonly
   // Forecast observations remain separate weather findings: loading a forecast
   // must not silently change user-entered trip conditions in one tab only.
   const compatibilityIssues = evaluateCompatibility(build, [...items], [...days]);
-  findings.push(...compatibilityIssues.map(compatibilityIssueToFinding));
+  findings.push(...compatibilityIssues.filter(issue=>issue.id!=='unknown-weights'||pack.unknownWeightUnits===0).map(compatibilityIssueToFinding));
 
   findings.sort((a,b)=>priority[a.level]-priority[b.level]||a.section.localeCompare(b.section)||a.title.localeCompare(b.title));
   return {findings,pack,coverage:{ratedSleep:rated.length,unratedSleep:unrated.length,unknownWeights:pack.unknownWeightUnits,tripDays:days.length,modelDays:forecast?.days.length??0},plannedNights:nights,coldest,weatherSource};
@@ -183,12 +204,6 @@ export function parseEcccEvidence(raw:unknown, point:ForecastPoint, relevantDate
   }).filter(d=>/^\d{4}-\d{2}-\d{2}$/.test(d.date)&&d.samples>0&&dates.has(d.date));
   const alertItems=Array.isArray(alerts.items)?alerts.items.map((a:unknown)=>({title:a&&typeof a==='object'&&typeof (a as Record<string,unknown>).title==='string'?String((a as Record<string,unknown>).title):'Official weather alert'})):[];
   return {point,days:daily,alertsStatus:status,alerts:alertItems,loadedAt:new Date().toISOString()};
-}
-
-export function projectConsumables(totalGrams:number, nights:number, dailyFraction:number) {
-  const days=Math.min(31,Math.max(1,Math.trunc(nights)+1));
-  const fraction=Math.max(0,Math.min(1,Number.isFinite(dailyFraction)?dailyFraction:0));
-  return Array.from({length:days},(_,idx)=>({day:idx+1,remainingGrams:Math.round(Math.max(0,totalGrams*(1-idx*fraction))*100)/100}));
 }
 
 

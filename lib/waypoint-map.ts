@@ -1,3 +1,4 @@
+import { osmElementRef, type OsmElementRef } from "./osm-water-source";
 import { usableTrailSegment, validTrailSegment } from "@/lib/trail-routing";
 import { validShapingWaypoints } from "@/lib/route-shaping";
 import type { Waypoint } from "@/lib/trip-planner";
@@ -27,15 +28,6 @@ export function validCoordinates(lat: unknown, lng: unknown): lat is number {
   return typeof lat === "number" && Number.isFinite(lat) && Math.abs(lat) <= 90 &&
     typeof lng === "number" && Number.isFinite(lng) && Math.abs(lng) <= 180;
 }
-
-export function moveWaypoint(points: Waypoint[], index: number, delta: -1 | 1): Waypoint[] {
-  const next = index + delta;
-  if (index < 0 || index >= points.length || next < 0 || next >= points.length) return points;
-  const result = [...points];
-  [result[index], result[next]] = [result[next], result[index]];
-  return result;
-}
-
 
 export function routeForSave(points: Waypoint[]): Waypoint[] {
   if (points.length > 200) {
@@ -130,7 +122,7 @@ export function routeForSave(points: Waypoint[]): Waypoint[] {
 }
 
 
-export type PlaceResult = { id: string; name: string; detail: string; lat: number; lng: number };
+export type PlaceResult = { id: string; name: string; detail: string; lat: number; lng: number; osmRef?: OsmElementRef };
 const record = (value: unknown): Record<string, unknown> | null => value !== null && typeof value === "object" && !Array.isArray(value) ? value as Record<string, unknown> : null;
 
 export function parsePlaceResults(value: unknown): PlaceResult[] {
@@ -149,7 +141,8 @@ export function parsePlaceResults(value: unknown): PlaceResult[] {
     const id = `${String(properties.osm_type ?? "place")}:${String(properties.osm_id ?? "")}:${lat}:${lng}`;
     if (seen.has(id)) continue;
     seen.add(id);
-    results.push({ id, name: name.trim().slice(0, 200), detail: detail.slice(0, 400), lat, lng: lng as number });
+    const osmRef = osmElementRef(properties.osm_type, properties.osm_id);
+    results.push({ ...(osmRef ? { osmRef } : {}), id, name: name.trim().slice(0, 200), detail: detail.slice(0, 400), lat, lng: lng as number });
     if (results.length === 6) break;
   }
   return results;
@@ -163,5 +156,6 @@ export function waypointMarkerHtml(kind: Waypoint["kind"], order: number, select
   const diameter = selected ? Math.max(size, 38) : size;
   const iconSize = selected ? 24 : size >= 34 ? 22 : 20;
   // All dynamic HTML fields are numbers or trusted constants from WAYPOINT_TYPES.
-  return `<div style="position:relative;display:flex;align-items:center;justify-content:center;width:${diameter}px;height:${diameter}px;border:2px solid white;border-radius:50%;background:${type.color};box-shadow:0 2px 5px #0004${selected ? ",0 0 0 3px #ffffffdd,0 0 0 5px " + type.color : ""}"><svg aria-hidden="true" width="${iconSize}" height="${iconSize}" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="${type.path}"/></svg><span style="position:absolute;right:-5px;bottom:-4px;display:flex;align-items:center;justify-content:center;min-width:17px;height:17px;padding:0 2px;border:1px solid #e2e8f0;border-radius:8px;background:white;color:#334155;font:700 10px system-ui">${count}</span></div>`;
+  return `<div style="position:relative;display:flex;align-items:center;justify-content:center;width:${diameter}px;height:${diameter}px;border:2px solid white;border-radius:50%;background:${type.color};box-shadow:0 2px 5px #0004${selected ? ",0 0 0 3px #ffffffdd,0 0 0 5px " + type.color : ""}"><svg aria-hidden="true" width="${iconSize}" height="${iconSize}" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="${type.path}"/></svg><span style="position:absolute;right:-5px;bottom:-4px;display:flex;align-items:center;justify-content:center;min-width:17px;height:17px;padding:0 2px;border:1px solid #e2e8f0;border-radius:8px;background:white;color:#334155;font:700 10px var(--font-geist-sans, system-ui), sans-serif">${count}</span></div>`;
 }
+

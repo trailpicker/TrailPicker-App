@@ -1,12 +1,18 @@
 
 "use client";
 
-import { useEffect, useRef, useState, useTransition } from "react";
+import { wildernessLocationLabel } from "@/lib/wilderness-location-label";
+
+import { useRef, useState } from "react";
 import { ArrowLeft, Check, MapPin, Pencil, X } from "lucide-react";
 import DestinationPicker from "@/components/build/DestinationPicker";
 import DateRangePicker from "@/components/build/DateRangePicker";
 import { updateTripDetails } from "@/lib/tracked-build-actions";
 import { useBuildAutosave } from "@/lib/use-build-autosave";
+import {previewTripDateChange} from "@/lib/trip-date-change-actions";
+import type {DateImpact} from "@/lib/trip-date-change";
+import TripDateShorteningDialog from "./TripDateShorteningDialog";
+import {hasPendingBuildChanges, safeBuildSaveMessage} from "@/lib/build-save-status";
 
 type DestinationSelection = {
   id: string;
@@ -18,6 +24,8 @@ type DestinationSelection = {
 type Props = {
   build: {
     id: string;
+    draftEpoch?: string;
+    editTokens?: import("@/lib/build-edit-tokens").BuildEditTokens;
     destinationId?: string | null;
     location: string | null;
     locationLat: number | null;
@@ -56,10 +64,11 @@ export default function TripEditForm({
 }: Props) {
   const [error, setError] = useState("");
   const [pickerError, setPickerError] = useState("");
+  const [pickerReady, setPickerReady] = useState(false);
   const [choosingDestination, setChoosingDestination] =
     useState(false);
   const [pickerSession, setPickerSession] = useState(0);
-  const [isPending, startTransition] = useTransition();
+  const [isPending, setIsPending] = useState(false);
   const pickerRef = useRef<HTMLFormElement>(null);
 
   const [destination, setDestination] =
@@ -76,7 +85,8 @@ export default function TripEditForm({
           : String(build.locationLng),
     }));
 
-  const [willRemoveDays, setWillRemoveDays] = useState(false);
+  const [confirmation,setConfirmation]=useState<{impact:DateImpact;data:FormData}|null>(null);
+  const submitLock=useRef(false);
 
   const originalStart = iso(build.startDate);
   const originalEnd = iso(build.endDate);
@@ -84,6 +94,8 @@ export default function TripEditForm({
   const autosave = useBuildAutosave({
     buildId: build.id,
     resource: "trip-details",
+    initialEditToken: build.editTokens?.details,
+    draftEpoch: build.draftEpoch,
     save: updateTripDetails,
     onError: setError,
     canAutosave: (data) =>
@@ -92,57 +104,9 @@ export default function TripEditForm({
   });
   const { formRef } = autosave;
 
-  // Watch the hidden date inputs from DateRangePicker.
-  // Show confirmation only if existing itinerary days
-  // would actually be removed.
-  useEffect(() => {
-    const form = formRef.current;
-    if (!form) return;
-
-    function checkDateRange() {
-      if (!form) return;
-
-      const data = new FormData(form);
-      const start = String(data.get("startDate") ?? "");
-      const end = String(data.get("endDate") ?? "");
-
-      const datesChanged =
-        start !== originalStart || end !== originalEnd;
-
-      const removesDays =
-        datesChanged &&
-        (build.days ?? []).some((day) => {
-          const date = iso(day.date);
-          return !start || !end || date < start || date > end;
-        });
-
-      setWillRemoveDays((previous) =>
-        previous === removesDays ? previous : removesDays
-      );
-    }
-
-    const observer = new MutationObserver(checkDateRange);
-
-    observer.observe(form, {
-      subtree: true,
-      attributes: true,
-      attributeFilter: ["value"],
-    });
-
-    form.addEventListener("input", checkDateRange);
-    form.addEventListener("change", checkDateRange);
-
-    checkDateRange();
-
-    return () => {
-      observer.disconnect();
-      form.removeEventListener("input", checkDateRange);
-      form.removeEventListener("change", checkDateRange);
-    };
-  }, [formRef, build.days, originalStart, originalEnd]);
-
   function openDestinationPicker() {
     setPickerError("");
+    setPickerReady(false);
     setPickerSession((current) => current + 1);
     setChoosingDestination(true);
   }
@@ -193,23 +157,56 @@ export default function TripEditForm({
     setError("");
   }
 
-  function handleSubmit(formData: FormData) {
-    if (choosingDestination) return;
-
-    startTransition(async () => {
-      setError("");
-
-      try {
-        await autosave.saveNow(formData);
-        onSaved();
-      } catch (cause) {
-        setError(
-          cause instanceof Error
-            ? cause.message
-            : "Could not save trip."
-        );
+  function assertDateChangeReady(){
+    if(hasPendingBuildChanges(build.id,"trip-details")||document.querySelector('[data-route-unsaved="true"]'))throw Error("Save or discard pending itinerary and supply changes before changing trip dates.");
+  }
+  async function handleSubmit(formData: FormData) {
+    if (choosingDestination || submitLock.current || confirmation) return;
+    submitLock.current = true;
+    setIsPending(true);
+    setError("");
+    try {
+      const start = String(formData.get("startDate") ?? ""), end = String(formData.get("endDate") ?? "");
+      if (start !== originalStart || end !== originalEnd) {
+        assertDateChangeReady();
+        const impact = await previewTripDateChange(build.id, start, end);
+        if (impact.requiresConfirmation) {
+          setConfirmation({impact, data: formData});
+          return;
+        }
+        assertDateChangeReady();
       }
-    });
+      await autosave.saveNow(formData);
+      onSaved();
+    } catch (cause) {
+      setError(safeBuildSaveMessage(cause instanceof Error ? cause.message : "Could not save trip."));
+    } finally {
+      submitLock.current = false;
+      setIsPending(false);
+    }
+  }
+  async function confirmShortening() {
+    if (!confirmation || submitLock.current) return;
+    submitLock.current = true;
+    setIsPending(true);
+    setError("");
+    try {
+      assertDateChangeReady();
+      const data = new FormData();
+      confirmation.data.forEach((value,key) => data.append(key,value));
+      data.set("dateChangeConfirmation", confirmation.impact.token);
+      await autosave.saveNow(data);
+      setConfirmation(null);
+      onSaved();
+    } catch (cause) {
+      // A changed plan invalidates confirmation; force a new preview, never silently retry destructive writes.
+      const message = cause instanceof Error ? cause.message : "Could not save trip.";
+      if (message.includes("needs confirmation")) setConfirmation(null);
+      setError(safeBuildSaveMessage(message));
+    } finally {
+      submitLock.current = false;
+      setIsPending(false);
+    }
   }
 
   return (
@@ -255,6 +252,7 @@ export default function TripEditForm({
             <button
               type="button"
               onClick={onCancel}
+              disabled={isPending || !!confirmation}
               className={secondaryButton}
             >
               <X className="h-4 w-4" aria-hidden="true" />
@@ -270,13 +268,13 @@ export default function TripEditForm({
 
       <form
         ref={formRef}
-        action={handleSubmit}
+        onSubmit={event=>{event.preventDefault();void handleSubmit(new FormData(event.currentTarget));}}
         className={
           choosingDestination ? "hidden" : "space-y-5"
         }
       >
         <fieldset
-          disabled={isPending}
+          disabled={isPending || !!confirmation}
           className="space-y-5"
         >
           <input
@@ -318,8 +316,8 @@ export default function TripEditForm({
               />
 
               <div className="min-w-0 flex-1">
-                <p className="break-words text-sm font-semibold text-gray-900">
-                  {destination.name ||
+                <p className="break-words text-sm font-semibold text-gray-900" title={destination.name || undefined}>
+                  {wildernessLocationLabel(destination.name, destination.id) ||
                     "No destination selected"}
                 </p>
 
@@ -383,25 +381,6 @@ export default function TripEditForm({
             </div>
           </div>
 
-          {/* Conditional date warning */}
-          {willRemoveDays && (
-            <label className="flex cursor-pointer items-start gap-2 rounded-lg border border-amber-200 bg-amber-50 p-3 text-xs leading-5 text-amber-900">
-              <input
-                name="confirmDateChange"
-                type="checkbox"
-                value="yes"
-                className="mt-0.5 h-4 w-4 accent-green-800"
-              />
-
-              <span>
-                I understand that itinerary days outside
-                the new date range will be removed.
-                Stops assigned to those days will be kept but become unassigned.
-                Days within the range will be kept.
-              </span>
-            </label>
-          )}
-
           {error && (
             <p
               role="alert"
@@ -440,6 +419,8 @@ export default function TripEditForm({
         </fieldset>
       </form>
 
+      {confirmation&&<TripDateShorteningDialog impact={confirmation.impact} busy={isPending} error={error} onCancel={()=>{if(!submitLock.current){setConfirmation(null);setError("");}}} onConfirm={confirmShortening}/>}
+
       {/* Separate destination selection view */}
       {choosingDestination && (
         <div>
@@ -454,6 +435,7 @@ export default function TripEditForm({
           >
             <DestinationPicker
               destinationField="candidateDestinationId"
+              onReadyChange={setPickerReady}
               nameField="candidateLocation"
               latField="candidateLat"
               lngField="candidateLng"
@@ -495,6 +477,7 @@ export default function TripEditForm({
 
               <button
                 type="submit"
+                disabled={!pickerReady}
                 className={primaryButton}
               >
                 <Check
@@ -510,4 +493,6 @@ export default function TripEditForm({
     </section>
   );
 }
+
+
 

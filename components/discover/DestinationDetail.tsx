@@ -193,3 +193,4 @@ export default function DestinationDetail({ destination, campgrounds, places, sa
   </main>;
 }
 
+

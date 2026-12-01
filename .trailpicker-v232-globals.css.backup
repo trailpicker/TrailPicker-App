@@ -1,0 +1,129 @@
+@import "tailwindcss";
+
+:root {
+  --background: #ffffff;
+  --foreground: #171717;
+}
+
+html {
+  overflow-y: scroll;
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --font-sans: var(--font-geist-sans);
+  --font-mono: var(--font-geist-mono);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --background: #0a0a0a;
+    --foreground: #ededed;
+  }
+}
+
+body {
+  background: var(--background);
+  color: var(--foreground);
+  font-family: Arial, Helvetica, sans-serif;
+}
+
+.range-slider {
+  appearance: none;
+  width: 100%;
+  height: 4px;
+  border-radius: 999px;
+  background: linear-gradient(
+    to right,
+    #2563eb 0%,
+    #2563eb var(--progress),
+    #d1d5db var(--progress),
+    #d1d5db 100%
+  );
+  cursor: pointer;
+}
+
+.range-slider::-webkit-slider-runnable-track {
+  height: 4px;
+  border-radius: 999px;
+}
+
+.range-slider::-webkit-slider-thumb {
+  appearance: none;
+  margin-top: -5px;
+  width: 14px;
+  height: 14px;
+  border-radius: 999px;
+  background: white;
+  border: 2px solid #2563eb;
+  cursor: pointer;
+}
+
+.range-slider::-moz-range-thumb {
+  width: 14px;
+  height: 14px;
+  border-radius: 999px;
+  background: white;
+  border: 2px solid #2563eb;
+  cursor: pointer;
+}
+
+/* Make native and accessible button controls feel clickable site-wide. */
+@layer base {
+  button:not(:disabled):not([aria-disabled="true"]),
+  input:is([type="button"], [type="submit"], [type="reset"]):not(:disabled):not([aria-disabled="true"]),
+  [role="button"]:not([aria-disabled="true"]):not(:disabled),
+  summary {
+    cursor: pointer;
+  }
+}
+
+/* Disabled controls stay disabled even when they have cursor-pointer utilities. */
+button:is(:disabled, [aria-disabled="true"]),
+input:is([type="button"], [type="submit"], [type="reset"]):is(:disabled, [aria-disabled="true"]),
+[role="button"]:is(:disabled, [aria-disabled="true"]) {
+  cursor: not-allowed;
+}
+
+
+
+/* Elevation is a map overlay. Move all lower map chrome above the drawer:
+   Leaflet zoom/attribution and the Ctrl+wheel hint use the *same* inset.
+   Override Leaflet's own bottom: 0 independently of CSS import order. */
+.leaflet-container.trailpicker-route-map .leaflet-bottom {
+  bottom: calc(var(--route-profile-inset, 0px) + 8px) !important;
+}
+.leaflet-container.trailpicker-route-map .trailpicker-ctrl-wheel-hint {
+  bottom: calc(var(--route-profile-inset, 0px) + 1.25rem) !important;
+}
+/* Keep attribution readable at the edge of the visible map, not below the drawer. */
+.leaflet-container.trailpicker-route-map .leaflet-control-attribution {
+  background: rgb(255 255 255 / 85%);
+}
+
+
+/* Quantity limits are ordinary unavailable states, not forbidden actions. */
+.builder-quantity-stepper button:disabled { cursor: default; }
+
+
+/* Water waypoint popups use the same visual language as the itinerary.
+   Scope the Leaflet overrides to this popup, not every map in the app. */
+.trailpicker-water-popup .leaflet-popup-content-wrapper {
+  border-radius: 12px;
+  padding: 1px;
+}
+.trailpicker-water-popup .leaflet-popup-content {
+  margin: 13px 14px;
+  max-width: calc(100vw - 52px);
+  font-family: Arial, Helvetica, sans-serif;
+}
+.trailpicker-water-popup .leaflet-popup-close-button {
+  top: 5px !important;
+  right: 5px !important;
+  border-radius: 6px;
+}
+.trailpicker-water-popup .leaflet-popup-close-button:focus-visible {
+  outline: 2px solid #166534;
+  outline-offset: 1px;
+}

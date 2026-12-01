@@ -5,11 +5,16 @@ import { claimCurrentBuild } from "@/app/build/actions";
 import { currentBuildUserId } from "@/lib/build-access";
 
 import { prisma } from "@/lib/prisma";
+import { buildEditTokens } from "@/lib/build-edit-tokens";
 import { notFound } from "next/navigation";
 import { calculateWeightBreakdown, calculateTotalCost } from "@/lib/calculations";
 import { type BuildForCompat, type CompatItem } from "@/lib/compatibility";
 import WeightSummary from "@/components/builder/WeightSummary";
 import { readFoodPlan } from "@/lib/food-plan";
+import { readWaypoints } from "@/lib/trip-planner";
+import { createConsumablesReport } from "@/lib/consumables-report";
+import { analyzePack } from "@/lib/pack-analysis";
+import { reconcileFuelBuilder } from "@/lib/fuel-builder-links";
 import BuildRow from "@/components/builder/BuildRow";
 import BuildHeader from "@/components/builder/BuildHeader";
 import CostSummary from "@/components/builder/CostSummary";
@@ -63,17 +68,14 @@ export default async function BuildPage({
 
   const { base, consumable, worn, total } = calculateWeightBreakdown(build.items);
   const totalCost = calculateTotalCost(build.items);
-  const plannedFood = readFoodPlan(build.tripLogistics);
-  const fuelContents = plannedFood.fuelPlan
-    ? (plannedFood.fuelPlan.countContentsInPack ? plannedFood.fuelPlan.supplies
-        .filter(s=>!s.availableDayId).reduce((sum,s)=>sum+(s.startingGrams??0),0) : 0)
-      + plannedFood.fuelPlan.supplies.filter(s=>!s.availableDayId&&s.countContainerInPack)
-        .reduce((sum,s)=>sum+(s.tareGrams??0),0)
-    : 0;
-  const plannedConsumables = plannedFood.foods.filter(item=>item.countInPack).reduce((sum,item)=>sum+(item.gramsPerUnit??0)*item.startingUnits,0)
-    + fuelContents;
-  const plannedUnknown = plannedFood.foods.some(item=>item.countInPack && item.gramsPerUnit===null && item.startingUnits>0)
-    || !!plannedFood.fuelPlan?.supplies.some(s=>!s.availableDayId && ((plannedFood.fuelPlan?.countContentsInPack&&s.startingGrams===null)||(s.countContainerInPack&&s.tareGrams===null)));
+  const savedFood = readFoodPlan(build.tripLogistics);
+  const pack = analyzePack(build.items);
+  const plannedFood = view.canEdit ? reconcileFuelBuilder(savedFood, pack.lines) : savedFood;
+  // Use the canonical initial inventory snapshot, including retained packaging
+  // and individual fuel inclusion overrides. Never project private resources for public views.
+  const initialMass = view.canEdit ? createConsumablesReport(plannedFood, build.days.map(day => day.id), readWaypoints(build.routeWaypoints), pack,{days:build.days,logistics:build.tripLogistics,people:build.people}).mass.initial : null;
+  const plannedConsumables = initialMass ? Math.round((initialMass.knownGrams - initialMass.components["builder-base"] - initialMass.components["builder-consumables"]) * 100) / 100 : 0;
+  const plannedUnknown = Boolean(initialMass?.incomplete);
   // Ownership belongs to the signed-in build owner, not the public viewer.
   const ownedGearIds = view.canEdit && access?.userId
     ? new Set((await prisma.ownedGear.findMany({
@@ -120,7 +122,7 @@ export default async function BuildPage({
       : null,
   }));
   const issues = evaluateCompatibility(compatBuild, compatItems, build.days);
-  const intelligenceFindings = evaluatePackIntelligence(build, compatItems as IntelligenceItem[], build.days).findings;
+  const intelligenceFindings = evaluatePackIntelligence(build, compatItems as IntelligenceItem[], build.days, null, undefined, view.canEdit?plannedFood:undefined).findings;
   const analysisReviewCount = intelligenceFindings.filter(f => f.level === "critical" || f.level === "review").length;
 
   if (!view.canEdit) {
@@ -187,6 +189,7 @@ export default async function BuildPage({
             trip={build}
             items={compatItems}
             totalWeight={total}
+            foodPlan={plannedFood}
           />
 
           <div className="border-t border-gray-100">
@@ -210,6 +213,9 @@ export default async function BuildPage({
           <TripPlanner
             build={{
               id: build.id,
+              draftEpoch: build.draftEpoch,
+              editTokens: buildEditTokens(build),
+              destinationId: build.destinationId,
               location: build.location,
               locationLat: build.locationLat,
               locationLng: build.locationLng,
@@ -271,6 +277,7 @@ export default async function BuildPage({
               buildId={build.id}
               trip={build}
               items={compatItems}
+              foodPlan={plannedFood}
             />
           </>
 
@@ -281,8 +288,5 @@ export default async function BuildPage({
     </div>
   );
 }
-
-
-
 
 

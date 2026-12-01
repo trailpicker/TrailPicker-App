@@ -32,3 +32,4 @@ export default function DestinationDetailHero({ destination }: { destination: De
     </div>}
   </div>;
 }
+

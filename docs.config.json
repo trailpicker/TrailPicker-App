@@ -11,7 +11,7 @@
     ".cache", ".next", ".turbo", ".vite", "out", "target", "generated"
   ],
   "ignoreFiles": [
-    "PROJECT_CONTEXT.md", "PROJECT_STRUCTURE.md", ".env"
+    "PROJECT_CONTEXT.md", "PROJECT_STRUCTURE.md", ".env", "test-results.txt"
   ],
   "maxFileBytes": 300000,
   "includeLockfiles": false,

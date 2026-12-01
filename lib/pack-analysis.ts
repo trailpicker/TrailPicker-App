@@ -15,6 +15,7 @@ export type PackInputItem = {
     weight_g: number | null;
     price_cad: number | null;
     category: { name: string };
+    subcategory?: { slug: string } | null;
   } | null;
 };
 
@@ -24,6 +25,7 @@ export type PackLine = {
   id: string;
   name: string;
   category: string;
+  subcategorySlug?: string;
   quantity: number;
   weightClass: WeightClass;
   gramsEach: number | null;
@@ -76,6 +78,7 @@ export function analyzePack(items: readonly PackInputItem[]): PackAnalysis {
       id: item.id,
       name,
       category,
+      ...(item.gear?.subcategory?.slug ? {subcategorySlug:item.gear.subcategory.slug} : {}),
       quantity,
       weightClass,
       gramsEach,

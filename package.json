@@ -3,14 +3,28 @@
   "version": "0.3.0",
   "private": true,
   "scripts": {
-    "dev": "next dev",
+    "predev": "prisma generate",
+    "dev": "node tools/dev-with-weather.cjs",
     "build": "prisma generate && next build",
     "start": "next start",
     "lint": "eslint",
     "docs": "tsx tools/generate-docs.ts",
-    "test:weather": "node --import tsx --test tests/weather.test.ts",
-    "test": "node --import tsx --test tests/*.test.cjs tests/*.test.mjs tests/*.test.ts",
-    "typecheck": "tsc --noEmit"
+    "test:weather": "node tools/run-tests.cjs weather",
+    "test": "node tools/run-tests.cjs",
+    "typecheck": "tsc --noEmit",
+    "test:unit": "node tools/run-tests.cjs unit",
+    "test:integration": "node tools/run-tests.cjs integration",
+    "test:components": "node tools/run-tests.cjs components",
+    "test:contracts": "node tools/run-tests.cjs contracts",
+    "test:architecture": "node tools/run-tests.cjs architecture",
+    "test:behavior": "node tools/run-tests.cjs behavior",
+    "test:list": "node tools/run-tests.cjs --list",
+    "test:coverage": "node tools/run-tests.cjs --coverage",
+    "check": "npm run typecheck && npm run lint && npm test && npm run build",
+    "test:dom": "node tools/run-tests.cjs dom",
+    "test:db": "node --import tsx --test tests/integration/postgres.db.test.mjs",
+    "predev:web": "prisma generate",
+    "dev:web": "next dev"
   },
   "dependencies": {
     "@auth/prisma-adapter": "^2.11.3",
@@ -29,17 +43,23 @@
   },
   "devDependencies": {
     "@tailwindcss/postcss": "^4",
+    "@testing-library/dom": "^10.4.1",
+    "@testing-library/react": "^16.3.0",
     "@types/leaflet": "^1.9.21",
     "@types/node": "^20",
     "@types/react": "^19",
     "@types/react-dom": "^19",
     "eslint": "^9",
     "eslint-config-next": "16.4.6",
+    "jsdom": "^26.1.0",
     "tailwindcss": "^4",
     "tsx": "^4.23.15",
     "typescript": "^5"
   },
   "overrides": {
-    "typescript-eslint": "8.73.0"
+    "typescript-eslint": "8.73.0",
+    "@prisma/config": {
+      "effect": "3.22.1"
+    }
   }
 }

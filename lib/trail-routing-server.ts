@@ -1,4 +1,7 @@
 import "server-only";
+import { enforceRequestBudget, RequestBudgetError, anonymousCaller } from "@/lib/request-budget";
+import { readBoundedText, MAX_ROUTE_REQUEST_BYTES, RequestTooLarge } from "@/lib/request-limits";
+import { validShapingWaypoints } from "@/lib/route-shaping";
 import { requireBuildAccess } from "@/lib/build-access";
 import { TRAIL_SNAP_RADIUS_M, validLatLng, type LatLng } from "@/lib/trail-routing";
 import { buildORSRequest } from "@/lib/ors-request";
@@ -11,10 +14,9 @@ export class TrailRoutingError extends Error {
 
 export async function trailRoutingRequest(request: Request, expected: "snap" | "route") {
   if (!process.env.ORS_API_KEY) throw new TrailRoutingError("Trail routing is not configured. Set ORS_API_KEY on the server.", 503);
-  if (Number(request.headers.get("content-length") ?? 0) > 2048) throw new TrailRoutingError("Route request too large.", 413);
   let body: Record<string, unknown>;
-  try { body = await request.json(); }
-  catch { throw new TrailRoutingError("Invalid route request.", 400); }
+  try { body = JSON.parse(await readBoundedText(request, MAX_ROUTE_REQUEST_BYTES)); }
+  catch (error) { throw new TrailRoutingError(error instanceof RequestTooLarge ? "Route request too large." : "Invalid route request.", error instanceof RequestTooLarge ? 413 : 400); }
   if (!body || typeof body !== "object" || typeof body.buildId !== "string" || !body.buildId || body.buildId.length > 200) {
     throw new TrailRoutingError("Missing build ID.", 400);
   }
@@ -23,9 +25,11 @@ export async function trailRoutingRequest(request: Request, expected: "snap" | "
   } else {
     if (!validLatLng(body.from) || !validLatLng(body.to)) throw new TrailRoutingError("Invalid route coordinates.", 400);
   }
-  try { await requireBuildAccess(body.buildId); }
-  catch { throw new TrailRoutingError("You cannot edit this build.", 403); }
-  return body as { buildId: string; point?: LatLng; from?: LatLng; to?: LatLng };
+  if (expected === "route" && body.via !== undefined && !validShapingWaypoints(body.via)) throw new TrailRoutingError("Invalid route-shaping waypoint coordinates.", 400);
+  const access = await requireBuildAccess(body.buildId).catch(() => { throw new TrailRoutingError("You cannot edit this build.", 403); });
+  try { await enforceRequestBudget("routing", access.userId ? `user:${access.userId}` : anonymousCaller(request.headers)); }
+  catch (error) { if (error instanceof RequestBudgetError) throw new TrailRoutingError(error.message, error.status, error.status === 429 ? 60 : undefined); throw error; }
+  return body as { buildId: string; point?: LatLng; from?: LatLng; to?: LatLng; via?: LatLng[] };
 }
 
 // Cache parsed route/snap results only, not large raw GeoJSON payloads.

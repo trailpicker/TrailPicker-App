@@ -115,3 +115,4 @@ export default function BuildSettings({ buildId, buildName, isPublic, buttonClas
     </dialog>
   </>;
 }
+

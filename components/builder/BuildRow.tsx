@@ -5,6 +5,7 @@ import QuantityStepper from "@/components/builder/QuantityStepper";
 import AddCustomItemForm from "@/components/builder/AddCustomItemForm";
 import ItemFlagToggle from "@/components/builder/ItemCategoryToggle";
 import Image from "next/image";
+import { safeImageUrl } from "@/lib/image-hosts";
 
 type Props = {
     name: string;
@@ -110,7 +111,7 @@ export default function BuildRow({
                                     >
                                         <div className="flex items-center gap-3 min-w-0 max-md:col-span-2 max-md:items-start">
 
-                                            {item.gear?.images[0] && (
+                                            {safeImageUrl(item.gear?.images[0]?.url) && (
                                                 <div className="
                                                     relative
                                                     w-12
@@ -123,7 +124,7 @@ export default function BuildRow({
                                                     shrink-0
                                                 ">
                                                     <Image
-                                                        src={item.gear.images[0].url}
+                                                        src={safeImageUrl(item.gear?.images[0]?.url)!}
                                                         alt={itemName}
                                                         fill
                                                         className="object-contain"
@@ -205,5 +206,4 @@ export default function BuildRow({
         </div>
     );
 }
-
 

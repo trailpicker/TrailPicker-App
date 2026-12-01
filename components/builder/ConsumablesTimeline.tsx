@@ -1,5 +1,6 @@
 "use client";
 
+import FormSelect from "@/components/ui/FormSelect";
 import { useId, useMemo, useState } from "react";
 import Link from "next/link";
 import {
@@ -14,7 +15,7 @@ import {
 
 import type { PackAnalysis } from "@/lib/pack-analysis";
 import type { PlannerBuild } from "@/lib/trip-planner";
-import { projectConsumableLoad } from "@/lib/consumables-model";
+import {useTripFoodDraft} from "@/components/builder/TripFoodDraft";
 import { useDisplayPreferences } from "@/components/settings/DisplayPreferencesProvider";
 import { weightText } from "@/lib/user-preferences";
 
@@ -43,6 +44,7 @@ function numberOfDays(trip: PlannerBuild): number {
 }
 
 export default function ConsumablesTimeline({ pack, trip }: Props) {
+  const {report}=useTripFoodDraft();
   const { weightUnit } = useDisplayPreferences();
   const formatWeight = (grams: number) => weightText(grams, weightUnit);
   const days = numberOfDays(trip);
@@ -68,14 +70,13 @@ export default function ConsumablesTimeline({ pack, trip }: Props) {
 
   const timeline = useMemo(
     () =>
-      projectConsumableLoad(
-        pack.consumableGrams,
+      report.previewBuilderMass(
         days,
         dailyUse,
         activeResupplyDay || null,
         effectiveResupply
       ),
-    [pack.consumableGrams, days, dailyUse, activeResupplyDay, effectiveResupply]
+    [report, days, dailyUse, activeResupplyDay, effectiveResupply]
   );
 
   const unknownConsumables = pack.lines
@@ -136,7 +137,7 @@ export default function ConsumablesTimeline({ pack, trip }: Props) {
               No consumables recorded yet
             </h3>
             <p className="mt-3 max-w-lg text-base leading-7 text-gray-500">
-              Add food, water, fuel, or other consumable supplies to see how
+              Add food, water or fuel supplies to see how
               your pack weight changes each day.
             </p>
             <Link
@@ -255,7 +256,7 @@ export default function ConsumablesTimeline({ pack, trip }: Props) {
                 <span className="mb-1.5 block text-xs font-semibold text-gray-700">
                   Resupply before
                 </span>
-                <select
+                <FormSelect
                   value={activeResupplyDay}
                   disabled={days === 1}
                   onChange={(event) => setResupplyDay(Number(event.currentTarget.value))}
@@ -269,7 +270,7 @@ export default function ConsumablesTimeline({ pack, trip }: Props) {
                       </option>
                     )
                   )}
-                </select>
+                </FormSelect>
               </label>
               <label className="block min-w-0">
                 <span className="mb-1.5 block text-xs font-semibold text-gray-700">
@@ -451,3 +452,6 @@ export default function ConsumablesTimeline({ pack, trip }: Props) {
     </section>
   );
 }
+
+
+

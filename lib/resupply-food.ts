@@ -11,7 +11,7 @@ export type FoodArrival = {eventId:string;lineId:string;dayId:string;foodId:stri
 export const foodPositionIndex=(position:FoodPosition|undefined):number=>position=== 'before-breakfast'?0:position==='after-breakfast'?2:position==='after-lunch'?4:6;
 /** Single source of truth for planned-vs-received status resolution. */
 export function foodPickupQuantity(event:ResupplyEvent,line:ResupplyLine):{quantity:number|null;uncertain:boolean}{
-  if (!event.foodInventoryLinked || line.category!=='food' || !line.foodId || event.status==='draft'||event.status==='missed'||event.status==='cancelled') return {quantity:0,uncertain:false};
+  if (!event.dayId || !event.foodInventoryLinked || line.category!=='food' || !line.foodId || event.status==='draft'||event.status==='missed'||event.status==='cancelled') return {quantity:0,uncertain:false};
   if(event.status==='collected'||event.status==='partially-collected'){
     // Received quantity is explicit: absent is not equal to the expected amount.
     return {quantity:line.receivedQuantity??null,uncertain:line.receivedQuantity===undefined||line.receivedQuantity===null};
@@ -20,7 +20,7 @@ export function foodPickupQuantity(event:ResupplyEvent,line:ResupplyLine):{quant
 }
 export function linkedFoodArrivals(plan:ResupplyPlan|undefined):FoodArrival[]{
   if(!plan)return [];
-  return [...plan.events].sort((a,b)=>a.order-b.order||a.id.localeCompare(b.id)).flatMap(event=>
+  return plan.events.filter(e=>!!e.dayId).sort((a,b)=>a.order-b.order||a.id.localeCompare(b.id)).flatMap(event=>
     event.lines.filter(line=>line.category==='food'&&!!line.foodId).map(line=>{
       const {quantity,uncertain}=foodPickupQuantity(event,line);
       return {eventId:event.id,lineId:line.id,dayId:event.dayId,foodId:line.foodId!,quantity,
@@ -47,4 +47,5 @@ export function linkedFoodConflicts(plan:ResupplyPlan|undefined,foods:readonly F
   }
   return issues;
 }
+
 

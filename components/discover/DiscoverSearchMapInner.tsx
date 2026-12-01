@@ -6,6 +6,7 @@ import type { Destination } from "@/lib/destinations";
 import { validCoordinates } from "@/lib/destination-detail";
 import { LocateFixed } from "lucide-react";
 import "leaflet/dist/leaflet.css";
+import CtrlWheelZoom from "./CtrlWheelZoom";
 
 type MapPoint = { id: string; name: string; latitude: number; longitude: number; difficulty: Destination["difficulty"] };
 
@@ -44,29 +45,6 @@ function MapBehavior({ points, selectedId }: { points: MapPoint[]; selectedId: s
   return null;
 }
 
-/** Page scrolls normally. Ctrl+wheel zooms under the pointer. */
-function CtrlWheelZoom() {
-  const map = useMap();
-  const accumulated = useRef(0);
-  useEffect(() => {
-    const container = map.getContainer();
-    const onWheel = (event: WheelEvent) => {
-      if (!event.ctrlKey) { accumulated.current = 0; return; }
-      event.preventDefault();
-      event.stopPropagation();
-      const delta = event.deltaY * (event.deltaMode === 1 ? 16 : event.deltaMode === 2 ? container.clientHeight : 1);
-      accumulated.current += delta;
-      if (Math.abs(accumulated.current) < 60) return;
-      const steps = Math.trunc(accumulated.current / 100) || Math.sign(accumulated.current);
-      accumulated.current -= steps * 100;
-      const zoom = Math.max(map.getMinZoom(), Math.min(map.getMaxZoom(), map.getZoom() - steps));
-      if (zoom !== map.getZoom()) map.setZoomAround(map.mouseEventToContainerPoint(event), zoom, { animate: false });
-    };
-    container.addEventListener("wheel", onWheel, { capture: true, passive: false });
-    return () => container.removeEventListener("wheel", onWheel, true);
-  }, [map]);
-  return <span className="pointer-events-none absolute bottom-4 left-3 z-[800] rounded-lg bg-white/95 px-3 py-1.5 text-[11px] font-semibold text-slate-600 shadow-sm">Ctrl + scroll to zoom</span>;
-}
 
 function FitControl({points}: {points: MapPoint[]}) {
   const map = useMap();
@@ -111,7 +89,7 @@ export default function DiscoverSearchMapInner({
         eventHandlers={{ tileerror: () => setTileFailure(true) }}
       />
       <MapBehavior points={points} selectedId={selectedId} />
-      <CtrlWheelZoom />
+      <CtrlWheelZoom><span className="pointer-events-none absolute bottom-4 left-3 z-[800] rounded-lg bg-white/95 px-3 py-1.5 text-[11px] font-semibold text-slate-600 shadow-sm">Ctrl + scroll to zoom</span></CtrlWheelZoom>
       <FitControl points={points} />
       {points.map(point => <CircleMarker
         key={point.id} center={[point.latitude, point.longitude]}
@@ -128,3 +106,4 @@ export default function DiscoverSearchMapInner({
     </div>}
   </div>;
 }
+

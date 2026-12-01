@@ -6,6 +6,7 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { mutateBuildWithRevision } from "@/lib/build-history";
 import { duplicateBuild } from "@/app/build/actions";
+import { isConfiguredAdminId } from "@/lib/dev-access";
 
 async function currentUser() {
   const session = await auth();
@@ -54,7 +55,9 @@ export async function updateProfile(formData: FormData) {
   const location = String(formData.get("location") || "").trim();
   if (!name) throw new Error("Display name is required.");
   if (username && !/^[a-z0-9_]{3,24}$/.test(username)) throw new Error("Username must be 3–24 letters, numbers, or underscores.");
+  if (username === "admin" && !isConfiguredAdminId(user.id)) throw new Error("This username is reserved.");
   await prisma.user.update({ where: { id: user.id }, data: { name, username: username || null, bio: bio || null, location: location || null, isProfilePublic: formData.get("isProfilePublic") === "on" } });
   revalidatePath("/profile", "layout");
   redirect("/profile");
 }
+

@@ -76,3 +76,4 @@ export default function DestinationTripForm({destination}: {destination: Destina
   </section>;
 }
 
+

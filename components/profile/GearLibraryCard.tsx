@@ -5,7 +5,8 @@ import Image from "next/image";
 import { useState, useTransition } from "react";
 import { Backpack, Heart, PackageCheck, Scale, Trash2, Pencil } from "lucide-react";
 import { addGearToCurrentBuild, removeFavorite, removeOwnedGear, moveFavoriteToGear, updateOwnedGearDetails } from "@/app/profile/gear/actions";
-import { gearMoney, gearWeight, safeGearUrl } from "@/lib/gear-display";
+import { gearMoney, gearWeight } from "@/lib/gear-display";
+import { safeImageUrl } from "@/lib/image-hosts";
 
 type Gear={id:string;name:string;weight_g:number|null;price_cad:number|null;brand:{name:string};category:{name:string;slug:string};images:Array<{url:string;isPrimary:boolean}>};
 type Details={purchasedPrice:number|null;purchasedAt:Date|null;notes:string|null};
@@ -15,7 +16,7 @@ const field="mt-1 block w-full rounded-lg border border-gray-200 bg-white px-3 p
 
 export default function GearLibraryCard({gear,mode,addedAt,hasCurrentBuild=false,details}:Props){
   const [pending,start]=useTransition(),[error,setError]=useState(""),[editing,setEditing]=useState(false),[imageFailed,setImageFailed]=useState(false);
-  const image=safeGearUrl(gear.images.find(item=>item.isPrimary)?.url??gear.images[0]?.url);
+  const image=safeImageUrl(gear.images.find(item=>item.isPrimary)?.url??gear.images[0]?.url);
   function run(action:(data:FormData)=>Promise<void>,data?:FormData){const form=data??new FormData();form.set("gearId",gear.id);setError("");start(async()=>{try{await action(form);if(action===updateOwnedGearDetails)setEditing(false);}catch(e){if(e&&typeof e==="object"&&"digest" in e&&typeof e.digest==="string"&&e.digest.startsWith("NEXT_REDIRECT;"))throw e;setError(e instanceof Error?e.message:"Could not update gear.");}});}
   return <article className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
     <div className="flex items-start"><Link href={`/gear/${gear.id}`} className="relative m-3 flex h-24 w-20 shrink-0 items-center justify-center rounded-xl bg-slate-50 sm:h-32 sm:w-28">{image&&!imageFailed?<Image src={image} alt={gear.name} fill sizes="112px" className="object-contain p-2" onError={()=>setImageFailed(true)}/>:<Backpack className="h-9 w-9 text-slate-300"/>}</Link>
@@ -27,3 +28,4 @@ export default function GearLibraryCard({gear,mode,addedAt,hasCurrentBuild=false
     {error&&<p role="alert" className="px-4 pb-4 text-sm text-red-700">{error}</p>}
   </article>;
 }
+

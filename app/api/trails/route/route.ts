@@ -1,20 +1,11 @@
-import { parseRouteResponse, type LatLng } from "@/lib/trail-routing";
-import { validShapingWaypoints } from "@/lib/route-shaping";
+import { parseRouteResponse } from "@/lib/trail-routing";
 import { orsCoordinateKey } from "@/lib/ors-request-control";
 import { queryORS, trailRoutingRequest, TrailRoutingError, orsResultCache } from "@/lib/trail-routing-server";
 
 export async function POST(request: Request) {
   try {
-    // Keep access and endpoint validation centralized. The original request is
-    // consumed there; clone it to also read optional intermediate coordinates.
-    const extra = await request.clone().json().catch(() => null) as unknown;
     const body = await trailRoutingRequest(request, "route");
-    const rawVia = extra && typeof extra === "object" ? (extra as Record<string, unknown>).via : undefined;
-    if (rawVia !== undefined && !validShapingWaypoints(rawVia)) {
-      throw new TrailRoutingError("Invalid route-shaping waypoint coordinates.", 400);
-    }
-    const via: LatLng[] = (rawVia as LatLng[] | undefined) ?? [];
-    const coordinates = [body.from!, ...via, body.to!];
+    const coordinates = [body.from!, ...(body.via ?? []), body.to!];
     const result = await orsResultCache.getOrLoad(
       orsCoordinateKey("route", coordinates),
       async () => {
@@ -37,6 +28,3 @@ export async function POST(request: Request) {
         : { "Cache-Control": "no-store" } });
   }
 }
-
-
-

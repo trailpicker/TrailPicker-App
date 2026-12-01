@@ -1,3 +1,4 @@
+import FormSelect from "@/components/ui/FormSelect";
 import Link from "next/link";
 import {ArrowRight, Backpack, Bookmark, CalendarDays, Compass, Footprints, MapPin, Mountain, Route, Search, Tent, SlidersHorizontal, FilterX} from "lucide-react";
 import type {DiscoverSearch} from "@/lib/discover";
@@ -73,8 +74,8 @@ export default function TripExplore({trips, filters, feature, regions, total, to
 <input type="hidden" name="feature" value={feature}/>
         <label className="flex min-w-0 items-center gap-2 rounded-xl border border-slate-200 px-3"><Search size={16} className="shrink-0 text-slate-500"/><span className="sr-only">Search trips</span><input name="q" type="search" maxLength={100} defaultValue={filters.q} placeholder="Search trips and places…" className="h-11 min-w-0 flex-1 bg-transparent text-sm outline-none"/></label>
         <label className="flex items-center rounded-xl border border-slate-200 px-3"><MapPin size={16} className="shrink-0 text-slate-500"/><span className="sr-only">Location contains</span><input name="location" maxLength={100} defaultValue={filters.location} placeholder="Location" className="h-11 w-full min-w-0 bg-transparent pl-2 text-sm outline-none"/></label>
-        <label className="flex items-center rounded-xl border border-slate-200 px-3"><span className="sr-only">Region</span><select name="region" defaultValue={filters.region} className="h-11 w-full bg-white text-sm outline-none"><option value="">All regions</option>{regions.map(r=><option key={r} value={r}>{r}</option>)}</select></label>
-        <label className="flex items-center gap-2 rounded-xl border border-slate-200 px-3"><SlidersHorizontal size={16} className="shrink-0 text-slate-500"/><span className="sr-only">Sort trips</span><select name="sort" defaultValue={filters.sort} className="h-11 w-full bg-white text-sm outline-none"><option value="recent">Newest</option><option value="updated">Recently updated</option><option value="popular">Most saved</option><option value="name">Name A–Z</option></select></label>
+        <label className="flex items-center rounded-xl border border-slate-200 px-3"><span className="sr-only">Region</span><FormSelect name="region" defaultValue={filters.region} className="h-11 w-full bg-white text-sm outline-none"><option value="">All regions</option>{regions.map(r=><option key={r} value={r}>{r}</option>)}</FormSelect></label>
+        <label className="flex items-center gap-2 rounded-xl border border-slate-200 px-3"><SlidersHorizontal size={16} className="shrink-0 text-slate-500"/><span className="sr-only">Sort trips</span><FormSelect name="sort" defaultValue={filters.sort} className="h-11 w-full bg-white text-sm outline-none"><option value="recent">Newest</option><option value="updated">Recently updated</option><option value="popular">Most saved</option><option value="name">Name A–Z</option></FormSelect></label>
         <button type="submit" className="min-h-11 rounded-xl bg-green-900 px-5 text-sm font-semibold text-white hover:bg-green-800">Search</button>
       </form>
       <div className="mt-7 flex flex-wrap items-end justify-between gap-3"><div><h2 className="text-xl font-bold">{hasFilters?"Matching trips":"Public trips"}</h2><p className="mt-1 text-sm text-slate-500">{total} {total===1?"trip":"trips"}{total>0?` · Page ${filters.page} of ${totalPages}`:""}</p></div>{hasFilters&&<Link href="/discover/community" className="inline-flex items-center gap-2 rounded-xl px-3 py-2 text-sm font-semibold text-green-900 hover:bg-emerald-50"><FilterX size={16}/>Clear filters</Link>}</div>
@@ -84,3 +85,5 @@ export default function TripExplore({trips, filters, feature, regions, total, to
     </div>
   </main>;
 }
+
+

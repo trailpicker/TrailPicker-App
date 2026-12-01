@@ -1,0 +1,434 @@
+[
+  {
+    "date": "2026-11-27",
+    "start_time": "2026-11-27T07:00:00+00:00",
+    "end_time": "2026-11-28T07:00:00+00:00",
+    "day_hours": 24.0,
+    "expected_samples": 24,
+    "available_samples": 2,
+    "sample_coverage": {
+      "temperature_c": 2,
+      "humidity_pct": 2,
+      "wind_kmh": 2,
+      "gust_kmh": 2,
+      "cloud_pct": 2,
+      "snow_depth_cm": 2
+    },
+    "precip_covered_hours": 3.0,
+    "complete": false,
+    "temperature_min_c": 3.17,
+    "temperature_max_c": 3.217,
+    "precip_mm": 0.0,
+    "wind_max_kmh": 0.799,
+    "gust_max_kmh": 0.83,
+    "humidity_avg_pct": 97.6285,
+    "cloud_avg_pct": 65.8295,
+    "snow_depth_first_cm": 0.0,
+    "snow_depth_last_cm": 0.0,
+    "first_sample_time": "2026-11-28T05:00:00+00:00",
+    "last_sample_time": "2026-11-28T06:00:00+00:00",
+    "model_samples": {
+      "HRDPS": 2
+    },
+    "precip_models": [
+      "HRDPS"
+    ],
+    "quality_flags": [
+      "partial_day"
+    ]
+  },
+  {
+    "date": "2026-11-28",
+    "start_time": "2026-11-28T07:00:00+00:00",
+    "end_time": "2026-11-29T07:00:00+00:00",
+    "day_hours": 24.0,
+    "expected_samples": 24,
+    "available_samples": 24,
+    "sample_coverage": {
+      "temperature_c": 24,
+      "humidity_pct": 24,
+      "wind_kmh": 24,
+      "gust_kmh": 24,
+      "cloud_pct": 24,
+      "snow_depth_cm": 24
+    },
+    "precip_covered_hours": 24.0,
+    "complete": true,
+    "temperature_min_c": -1.068,
+    "temperature_max_c": 4.616,
+    "precip_mm": 0.0,
+    "wind_max_kmh": 3.126,
+    "gust_max_kmh": 3.141,
+    "humidity_avg_pct": 85.53854166666667,
+    "cloud_avg_pct": 17.002958333333336,
+    "snow_depth_first_cm": 0.0,
+    "snow_depth_last_cm": 0.0,
+    "first_sample_time": "2026-11-28T07:00:00+00:00",
+    "last_sample_time": "2026-11-29T06:00:00+00:00",
+    "model_samples": {
+      "HRDPS": 24
+    },
+    "precip_models": [
+      "HRDPS"
+    ],
+    "quality_flags": []
+  },
+  {
+    "date": "2026-11-29",
+    "start_time": "2026-11-29T07:00:00+00:00",
+    "end_time": "2026-11-30T07:00:00+00:00",
+    "day_hours": 24.0,
+    "expected_samples": 24,
+    "available_samples": 24,
+    "sample_coverage": {
+      "temperature_c": 24,
+      "humidity_pct": 24,
+      "wind_kmh": 24,
+      "gust_kmh": 24,
+      "cloud_pct": 24,
+      "snow_depth_cm": 24
+    },
+    "precip_covered_hours": 24.0,
+    "complete": true,
+    "temperature_min_c": 0.67,
+    "temperature_max_c": 3.128,
+    "precip_mm": 0.783,
+    "wind_max_kmh": 2.243,
+    "gust_max_kmh": 2.93,
+    "humidity_avg_pct": 70.64245833333332,
+    "cloud_avg_pct": 65.25666666666667,
+    "snow_depth_first_cm": 0.0,
+    "snow_depth_last_cm": 0.723,
+    "first_sample_time": "2026-11-29T07:00:00+00:00",
+    "last_sample_time": "2026-11-30T06:00:00+00:00",
+    "model_samples": {
+      "HRDPS": 12,
+      "RDPS": 12
+    },
+    "precip_models": [
+      "HRDPS",
+      "RDPS"
+    ],
+    "quality_flags": [
+      "gust_below_wind",
+      "model_transition"
+    ]
+  },
+  {
+    "date": "2026-11-30",
+    "start_time": "2026-11-30T07:00:00+00:00",
+    "end_time": "2026-12-01T07:00:00+00:00",
+    "day_hours": 24.0,
+    "expected_samples": 24,
+    "available_samples": 24,
+    "sample_coverage": {
+      "temperature_c": 24,
+      "humidity_pct": 24,
+      "wind_kmh": 24,
+      "gust_kmh": 24,
+      "cloud_pct": 24,
+      "snow_depth_cm": 24
+    },
+    "precip_covered_hours": 24.0,
+    "complete": true,
+    "temperature_min_c": 1.938,
+    "temperature_max_c": 4.678,
+    "precip_mm": 22.23,
+    "wind_max_kmh": 6.137,
+    "gust_max_kmh": 39.662,
+    "humidity_avg_pct": 96.72425,
+    "cloud_avg_pct": 94.797625,
+    "snow_depth_first_cm": 0.723,
+    "snow_depth_last_cm": 0.0,
+    "first_sample_time": "2026-11-30T07:00:00+00:00",
+    "last_sample_time": "2026-12-01T06:00:00+00:00",
+    "model_samples": {
+      "RDPS": 24
+    },
+    "precip_models": [
+      "GDPS",
+      "RDPS"
+    ],
+    "quality_flags": [
+      "precip_hourly_estimate",
+      "precip_transition_estimate"
+    ]
+  },
+  {
+    "date": "2026-12-01",
+    "start_time": "2026-12-01T07:00:00+00:00",
+    "end_time": "2026-12-02T07:00:00+00:00",
+    "day_hours": 24.0,
+    "expected_samples": 24,
+    "available_samples": 24,
+    "sample_coverage": {
+      "temperature_c": 24,
+      "humidity_pct": 24,
+      "wind_kmh": 24,
+      "gust_kmh": 24,
+      "cloud_pct": 24,
+      "snow_depth_cm": 24
+    },
+    "precip_covered_hours": 24.0,
+    "complete": true,
+    "temperature_min_c": 1.531,
+    "temperature_max_c": 3.308,
+    "precip_mm": 11.820666666666666,
+    "wind_max_kmh": 3.588,
+    "gust_max_kmh": 19.645,
+    "humidity_avg_pct": 97.56283333333333,
+    "cloud_avg_pct": 89.60012499999999,
+    "snow_depth_first_cm": 0.954,
+    "snow_depth_last_cm": 2.481,
+    "first_sample_time": "2026-12-01T07:00:00+00:00",
+    "last_sample_time": "2026-12-02T06:00:00+00:00",
+    "model_samples": {
+      "GDPS": 24
+    },
+    "precip_models": [
+      "GDPS"
+    ],
+    "quality_flags": [
+      "model_transition",
+      "precip_hourly_estimate",
+      "precip_transition_estimate",
+      "temporal_interpolation"
+    ]
+  },
+  {
+    "date": "2026-12-02",
+    "start_time": "2026-12-02T07:00:00+00:00",
+    "end_time": "2026-12-03T07:00:00+00:00",
+    "day_hours": 24.0,
+    "expected_samples": 24,
+    "available_samples": 24,
+    "sample_coverage": {
+      "temperature_c": 24,
+      "humidity_pct": 24,
+      "wind_kmh": 24,
+      "gust_kmh": 24,
+      "cloud_pct": 24,
+      "snow_depth_cm": 24
+    },
+    "precip_covered_hours": 24.0,
+    "complete": true,
+    "temperature_min_c": 0.81,
+    "temperature_max_c": 1.741,
+    "precip_mm": 11.125,
+    "wind_max_kmh": 2.271,
+    "gust_max_kmh": 6.565,
+    "humidity_avg_pct": 97.63729166666667,
+    "cloud_avg_pct": 88.44220833333333,
+    "snow_depth_first_cm": 2.567,
+    "snow_depth_last_cm": 5.482,
+    "first_sample_time": "2026-12-02T07:00:00+00:00",
+    "last_sample_time": "2026-12-03T06:00:00+00:00",
+    "model_samples": {
+      "GDPS": 24
+    },
+    "precip_models": [
+      "GDPS"
+    ],
+    "quality_flags": [
+      "precip_hourly_estimate",
+      "temporal_interpolation"
+    ]
+  },
+  {
+    "date": "2026-12-03",
+    "start_time": "2026-12-03T07:00:00+00:00",
+    "end_time": "2026-12-04T07:00:00+00:00",
+    "day_hours": 24.0,
+    "expected_samples": 24,
+    "available_samples": 24,
+    "sample_coverage": {
+      "temperature_c": 24,
+      "humidity_pct": 24,
+      "wind_kmh": 24,
+      "gust_kmh": 24,
+      "cloud_pct": 24,
+      "snow_depth_cm": 24
+    },
+    "precip_covered_hours": 24.0,
+    "complete": true,
+    "temperature_min_c": 1.05,
+    "temperature_max_c": 3.437,
+    "precip_mm": 10.684,
+    "wind_max_kmh": 1.924,
+    "gust_max_kmh": 2.652,
+    "humidity_avg_pct": 98.37237499999999,
+    "cloud_avg_pct": 86.70491666666668,
+    "snow_depth_first_cm": 5.486,
+    "snow_depth_last_cm": 5.136,
+    "first_sample_time": "2026-12-03T07:00:00+00:00",
+    "last_sample_time": "2026-12-04T06:00:00+00:00",
+    "model_samples": {
+      "GDPS": 24
+    },
+    "precip_models": [
+      "GDPS"
+    ],
+    "quality_flags": [
+      "precip_hourly_estimate",
+      "temporal_interpolation"
+    ]
+  },
+  {
+    "date": "2026-12-04",
+    "start_time": "2026-12-04T07:00:00+00:00",
+    "end_time": "2026-12-05T07:00:00+00:00",
+    "day_hours": 24.0,
+    "expected_samples": 24,
+    "available_samples": 24,
+    "sample_coverage": {
+      "temperature_c": 24,
+      "humidity_pct": 24,
+      "wind_kmh": 24,
+      "gust_kmh": 24,
+      "cloud_pct": 24,
+      "snow_depth_cm": 24
+    },
+    "precip_covered_hours": 24.0,
+    "complete": true,
+    "temperature_min_c": 0.745,
+    "temperature_max_c": 3.766,
+    "precip_mm": 0.6773333333333333,
+    "wind_max_kmh": 1.863,
+    "gust_max_kmh": 2.72,
+    "humidity_avg_pct": 97.28820833333333,
+    "cloud_avg_pct": 80.98587500000001,
+    "snow_depth_first_cm": 5.05,
+    "snow_depth_last_cm": 3.671,
+    "first_sample_time": "2026-12-04T07:00:00+00:00",
+    "last_sample_time": "2026-12-05T06:00:00+00:00",
+    "model_samples": {
+      "GDPS": 24
+    },
+    "precip_models": [
+      "GDPS"
+    ],
+    "quality_flags": [
+      "precip_hourly_estimate",
+      "temporal_interpolation"
+    ]
+  },
+  {
+    "date": "2026-12-05",
+    "start_time": "2026-12-05T07:00:00+00:00",
+    "end_time": "2026-12-06T07:00:00+00:00",
+    "day_hours": 24.0,
+    "expected_samples": 24,
+    "available_samples": 24,
+    "sample_coverage": {
+      "temperature_c": 24,
+      "humidity_pct": 24,
+      "wind_kmh": 24,
+      "gust_kmh": 24,
+      "cloud_pct": 24,
+      "snow_depth_cm": 24
+    },
+    "precip_covered_hours": 24.0,
+    "complete": true,
+    "temperature_min_c": -1.343,
+    "temperature_max_c": 1.425,
+    "precip_mm": 6.328333333333333,
+    "wind_max_kmh": 2.539,
+    "gust_max_kmh": 5.479,
+    "humidity_avg_pct": 96.67045833333333,
+    "cloud_avg_pct": 78.49333333333333,
+    "snow_depth_first_cm": 3.671,
+    "snow_depth_last_cm": 6.167,
+    "first_sample_time": "2026-12-05T07:00:00+00:00",
+    "last_sample_time": "2026-12-06T06:00:00+00:00",
+    "model_samples": {
+      "GDPS": 24
+    },
+    "precip_models": [
+      "GDPS"
+    ],
+    "quality_flags": [
+      "precip_hourly_estimate",
+      "temporal_interpolation"
+    ]
+  },
+  {
+    "date": "2026-12-06",
+    "start_time": "2026-12-06T07:00:00+00:00",
+    "end_time": "2026-12-07T07:00:00+00:00",
+    "day_hours": 24.0,
+    "expected_samples": 24,
+    "available_samples": 24,
+    "sample_coverage": {
+      "temperature_c": 24,
+      "humidity_pct": 24,
+      "wind_kmh": 24,
+      "gust_kmh": 24,
+      "cloud_pct": 24,
+      "snow_depth_cm": 24
+    },
+    "precip_covered_hours": 24.0,
+    "complete": true,
+    "temperature_min_c": -4.93,
+    "temperature_max_c": -0.407,
+    "precip_mm": 0.36566666666666664,
+    "wind_max_kmh": 2.977,
+    "gust_max_kmh": 3.479,
+    "humidity_avg_pct": 86.5435,
+    "cloud_avg_pct": 44.63375,
+    "snow_depth_first_cm": 6.125,
+    "snow_depth_last_cm": 5.923,
+    "first_sample_time": "2026-12-06T07:00:00+00:00",
+    "last_sample_time": "2026-12-07T06:00:00+00:00",
+    "model_samples": {
+      "GDPS": 24
+    },
+    "precip_models": [
+      "GDPS"
+    ],
+    "quality_flags": [
+      "precip_hourly_estimate",
+      "temporal_interpolation"
+    ]
+  },
+  {
+    "date": "2026-12-07",
+    "start_time": "2026-12-07T07:00:00+00:00",
+    "end_time": "2026-12-08T07:00:00+00:00",
+    "day_hours": 24.0,
+    "expected_samples": 24,
+    "available_samples": 6,
+    "sample_coverage": {
+      "temperature_c": 6,
+      "humidity_pct": 6,
+      "wind_kmh": 6,
+      "gust_kmh": 6,
+      "cloud_pct": 6,
+      "snow_depth_cm": 6
+    },
+    "precip_covered_hours": 5.0,
+    "complete": false,
+    "temperature_min_c": -2.114,
+    "temperature_max_c": -1.94,
+    "precip_mm": 0.413,
+    "wind_max_kmh": 1.402,
+    "gust_max_kmh": 1.676,
+    "humidity_avg_pct": 93.67783333333334,
+    "cloud_avg_pct": 85.26466666666666,
+    "snow_depth_first_cm": 6.005,
+    "snow_depth_last_cm": null,
+    "first_sample_time": "2026-12-07T07:00:00+00:00",
+    "last_sample_time": "2026-12-08T04:00:00+00:00",
+    "model_samples": {
+      "GDPS": 6
+    },
+    "precip_models": [
+      "GDPS"
+    ],
+    "quality_flags": [
+      "no_eligible_model",
+      "partial_day",
+      "precip_hourly_estimate",
+      "temporal_interpolation"
+    ]
+  }
+]

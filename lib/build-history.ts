@@ -4,6 +4,21 @@ import { prisma } from "@/lib/prisma";
 import type { Prisma } from "@/app/generated/prisma/client";
 
 export type BuildDb = Prisma.TransactionClient;
+// Keep meaningful checkpoints indefinitely. Only routine editable-history
+// entries are subject to retention, and old backlogs are pruned in batches.
+export const HISTORY_ROUTINE_LIMIT = 120;
+export const HISTORY_CHECKPOINTS = ["baseline", "create", "copy", "import", "restore", "history", "settings"] as const;
+export const RESTORABLE_HISTORY = { NOT: { action: "settings", summary: "Changed build visibility" } } as const;
+function revisionMetadata(snapshot: BuildSnapshot) {
+  return {itemCount:snapshot.items.length,dayCount:snapshot.days.length,buildName:snapshot.name};
+}
+async function pruneRoutineHistory(db: BuildDb, buildId: string) {
+  const candidates = await db.buildRevision.findMany({
+    where:{buildId,action:{notIn:[...HISTORY_CHECKPOINTS]}},
+    orderBy:[{createdAt:"desc"},{id:"desc"}],skip:HISTORY_ROUTINE_LIMIT,take:100,select:{id:true},
+  });
+  if(candidates.length) await db.buildRevision.deleteMany({where:{buildId,id:{in:candidates.map(row=>row.id)},action:{notIn:[...HISTORY_CHECKPOINTS]}}});
+}
 
 // All build mutations take this lock before touching a build. One lock per build,
 // released automatically at COMMIT/ROLLBACK; no migration required.
@@ -13,6 +28,9 @@ export async function lockBuild(tx: BuildDb, buildId: string) {
 
 
 export type BuildSnapshotItem = {
+  /** Optional in snapshots saved before reference-preserving copies. */
+  id?: string;
+  customWeight?: number | null;
   gearId: string | null;
   gearName: string | null;
   quantity: number;
@@ -187,6 +205,8 @@ export async function getBuildSnapshot(buildId: string, userId: string | null, d
     routeWaypoints: build.routeWaypoints ?? null,
     tripLogistics: build.tripLogistics ?? null,
     items: build.items.map((item) => ({
+      id: item.id,
+      customWeight: item.customWeight,
       gearId: item.gearId,
       gearName: item.gear?.name ?? item.gearNameSnapshot,
       quantity: item.quantity,
@@ -232,7 +252,7 @@ export async function ensureBuildRevisionBaseline(buildId: string, userId: strin
   if (exists) return;
   const snapshot = await getBuildSnapshot(buildId, userId, db);
   await db.buildRevision.create({
-    data: { buildId, action: "baseline", summary: "First saved version", snapshot: JSON.parse(JSON.stringify(snapshot)) },
+    data: { buildId, action: "baseline", summary: "First saved version", snapshot: JSON.parse(JSON.stringify(snapshot)), ...revisionMetadata(snapshot) },
   });
 }
 
@@ -289,14 +309,15 @@ export async function recordBuildRevision(
       where: { id: last.id },
       // Preserve the original timestamp so the display and coalescing window
       // describe when this group started, rather than resetting every save.
-      data: { summary, snapshot: jsonSnapshot },
+      data: { summary, snapshot: jsonSnapshot, ...revisionMetadata(snapshot) },
     });
     return last.id;
   }
 
   const revision = await db.buildRevision.create({
-    data: { buildId, action: safeAction, summary, snapshot: jsonSnapshot },
+    data: { buildId, action: safeAction, summary, snapshot: jsonSnapshot, ...revisionMetadata(snapshot) },
     select: { id: true },
   });
+  await pruneRoutineHistory(db,buildId);
   return revision.id;
 }

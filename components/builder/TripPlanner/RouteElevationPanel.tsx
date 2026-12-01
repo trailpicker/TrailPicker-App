@@ -1,5 +1,6 @@
 "use client";
 
+import FormSelect from "@/components/ui/FormSelect";
 import { useMemo, useState, type Dispatch, type SetStateAction } from "react";
 import {
   AlertTriangle, ChevronDown, MapPin, SlidersHorizontal, X,
@@ -229,7 +230,7 @@ export default function RouteElevationPanel({ points, days, working, paceKmh, on
             </summary>
             <div className="mt-4 space-y-4">
               <label className="flex flex-wrap items-center gap-3 text-xs text-gray-700">Advanced pace · level-trail speed (km/h)
-                <select aria-label="Advanced level-trail speed" value={paceKmh} onChange={event => onPaceChange(Number(event.target.value))} className="rounded-lg border border-gray-300 bg-white px-2 py-1.5 text-xs">{[1,1.5,2,2.5,3,3.5,4,4.5,5,5.5,6,7,8].map(v => <option key={v} value={v}>{v.toFixed(1)}</option>)}</select>
+                <FormSelect aria-label="Advanced level-trail speed" value={paceKmh} onChange={event => onPaceChange(Number(event.target.value))} className="rounded-lg border border-gray-300 bg-white px-2 py-1.5 text-xs">{[1,1.5,2,2.5,3,3.5,4,4.5,5,5.5,6,7,8].map(v => <option key={v} value={v}>{v.toFixed(1)}</option>)}</FormSelect>
               </label>
               <details className="border-t border-gray-100 pt-3">
                 <summary className="cursor-pointer font-semibold text-green-900">How time is calculated & compared</summary>
@@ -299,6 +300,8 @@ export default function RouteElevationPanel({ points, days, working, paceKmh, on
     </section>}
   </section>;
 }
+
+
 
 
 

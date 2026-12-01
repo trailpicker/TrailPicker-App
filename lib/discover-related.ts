@@ -21,10 +21,6 @@ export function relatedPackHref(id: string): string {
   return `/discover/packs/${encodeURIComponent(id)}`;
 }
 
-export function relatedDestinationHref(id: string): string {
-  return `/discover/destinations/${encodeURIComponent(id)}`;
-}
-
 /** Exact catalog identifiers are the sole basis of matching. */
 export function relatedDestinationMatches(
   candidateId: string | null | undefined,

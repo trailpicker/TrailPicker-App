@@ -5,3 +5,4 @@ export default function DiscoverLoading() {
     <div className="mt-6 grid gap-4 sm:grid-cols-2 xl:grid-cols-3">{Array.from({length:6},(_,i)=><div key={i} className="h-64 rounded-2xl bg-slate-200"/>)}</div>
   </main>;
 }
+

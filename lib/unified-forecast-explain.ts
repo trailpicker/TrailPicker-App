@@ -16,7 +16,7 @@ export type ForecastDiagnostic={
 };
 export type ExplainedContribution={
   id:string;dayId:string;sourceId:string;sourceSystem:string;eventId:string;
-  label:string;itemId?:string;itemName?:string;pickupId?:string;waypointId?:string;participantId?:string;
+  label:string;itemId?:string;itemName?:string;pickupId?:string;waypointId?:string;afterWaypointId?:string;participantId?:string;
   component:MassComponent|'multiple';knownDeltaGrams:number;incomplete:boolean;reason:string;
   requested:number|null;fulfilled:number|null;unit:string;balanceAfter:number|null|undefined;
   balanceScope?:'item'|'category';evidence?:UnifiedEvent['evidence'];
@@ -53,7 +53,6 @@ const itemName=(plan:FoodPlan,e:UnifiedEvent|undefined,change:MassChange)=>{
   if(e.category==='food')return plan.foods.find(s=>s.id===id)?.name;
   if(e.category==='water')return plan.water?.containers?.find(s=>s.id===id)?.name;
   if(e.category==='fuel')return plan.fuelPlan?.supplies.find(s=>s.id===id)?.name;
-  if(e.category==='other')return plan.otherConsumables?.supplies.find(s=>s.id===id)?.name;
   return change.label;
 };
 const actualQuantity=(q:number|null,unit:string)=>q===null?'unknown':`${round(q)} ${unit}`.trim();
@@ -77,7 +76,6 @@ function formula(plan:FoodPlan,e:UnifiedEvent|undefined,c:MassChange):string {
   if(e.category==='fuel')return c.component==='multiple'
     ?`Fuel contents ${actualQuantity(e.delta,'g')} plus the separately modeled container tare = ${round(c.knownDeltaGrams)} g. Check Builder container overlaps.`
     :`Fuel contents ${actualQuantity(e.delta,'g')}; empty container mass stays separate. Carried contribution ${round(c.knownDeltaGrams)} g.`;
-  if(e.category==='other')return `Source-reported mass change ${round(c.knownDeltaGrams)} g includes the configured contents, retained packaging and waste behavior. ${c.reason}`;
   return c.reason;
 }
 
@@ -103,7 +101,7 @@ export function explainUnifiedForecast(plan:FoodPlan,mass:UnifiedMassReport,time
       balanceAfter:e?.balanceAfter,calculation:formula(plan,e,c),warnings:[...(e?.warnings??[])],
       ...(e?.balanceScope?{balanceScope:e.balanceScope}:{}),...(e?.evidence?{evidence:e.evidence}:{}),
       ...(e?.itemId?{itemId:e.itemId}:{}),...(name?{itemName:name}:{}),
-      ...(c.pickupId?{pickupId:c.pickupId}:{}),...(c.waypointId?{waypointId:c.waypointId}:{}),
+      ...(c.pickupId?{pickupId:c.pickupId}:{}),...(c.waypointId?{waypointId:c.waypointId}:{}),...(c.afterWaypointId?{afterWaypointId:c.afterWaypointId}:{}),
       ...(c.participantId?{participantId:c.participantId}:{})};
   };
   const days=mass.days.map((day,i):ExplainedForecastDay=>{
@@ -143,7 +141,7 @@ export function explainUnifiedForecast(plan:FoodPlan,mass:UnifiedMassReport,time
     }
     for(const reason of unique([...day.start.missingReasons,...day.end.missingReasons])){
       emit(diagnostic('unknown-mass','warning','Incomplete carried-weight subtotal',reason,
-        'Check the affected Food, Water, Fuel, Other Consumables or Builder measurement. Unknown mass is not treated as zero.',day.dayId,undefined,reason));
+        'Check the affected Food, Water, Fuel or Builder measurement. Unknown mass is not treated as zero.',day.dayId,undefined,reason));
     }
     if(Math.abs(day.unattributedKnownDeltaGrams)>0.05){
       emit(diagnostic('mass-mismatch','warning','Weight change is not fully attributed',
@@ -186,5 +184,7 @@ export function explainUnifiedForecast(plan:FoodPlan,mass:UnifiedMassReport,time
     shortageCount:issues.filter(x=>x.status==='shortage').length,
     unknownDays:days.filter(d=>!d.complete).length,initialMissingReasons:[...mass.initial.missingReasons]};
 }
+
+
 
 

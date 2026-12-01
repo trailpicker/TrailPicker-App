@@ -4,11 +4,12 @@ import { revalidatePath } from "next/cache";
 import { prisma } from "@/lib/prisma";
 import { Prisma } from "@/app/generated/prisma/client";
 import { randomUUID } from "node:crypto";
-import { remapRouteDays, validatedRoute } from "@/lib/itinerary-links";
+import { validatedRoute } from "@/lib/itinerary-links";
 import { requireBuildAccess } from "@/lib/build-access";
-import { parseLogistics } from "@/lib/build-validation";
+import { copiedGearIds, transformTripReferences } from "@/lib/trip-reference-transform";
 import {
   ensureBuildRevisionBaseline,
+  RESTORABLE_HISTORY,
   getBuildSnapshot,
   mutateBuildWithRevision,
   recordBuildRevision,
@@ -38,6 +39,9 @@ function dateOrNull(value: string | null) {
 
 function safeItem(item: BuildSnapshotItem) {
   return {
+    id: randomUUID(),
+    sourceId: typeof item.id === "string" ? item.id : null,
+    customWeight: typeof item.customWeight === "number" && Number.isSafeInteger(item.customWeight) && item.customWeight >= 0 ? item.customWeight : null,
     gearId: typeof item.gearId === "string" ? item.gearId : null,
     gearName: typeof item.gearName === "string" ? item.gearName : null,
     quantity: Number.isInteger(item.quantity) && item.quantity > 0 ? Math.min(item.quantity, 999) : 1,
@@ -58,33 +62,22 @@ function safeDay(day: BuildSnapshotDay) {
   return { ...fields, date, id: randomUUID() };
 }
 
-function snapshotMeta(value: unknown) {
-  const snapshot = isRecord(value) ? value : null;
-  return {
-    itemCount: snapshot && Array.isArray(snapshot.items) ? snapshot.items.length : 0,
-    dayCount: snapshot && Array.isArray(snapshot.days) ? snapshot.days.length : 0,
-    name: snapshot && typeof snapshot.name === "string" ? snapshot.name : "Build",
-  };
-}
-
-export async function getBuildHistory(buildId: string) {
+export async function getBuildHistory(buildId: string, before?: { createdAt: string; id: string }) {
   const access = await requireBuildAccess(buildId);
   await ensureBuildRevisionBaseline(access.id, access.userId);
-
+  const cursorDate = before ? new Date(before.createdAt) : null;
+  if(before && (!cursorDate || !Number.isFinite(+cursorDate) || typeof before.id !== "string" || !before.id || before.id.length>200)) throw Error("Invalid history cursor.");
   const revisions = await prisma.buildRevision.findMany({
-    where: { buildId: access.id },
+    where: { buildId: access.id, build:{userId:access.userId}, ...RESTORABLE_HISTORY,
+      ...(before && cursorDate ? {OR:[{createdAt:{lt:cursorDate}},{createdAt:cursorDate,id:{lt:before.id}}]} : {}) },
     orderBy: [{ createdAt: "desc" }, { id: "desc" }],
     take: 60,
-    select: { id: true, action: true, summary: true, snapshot: true, createdAt: true },
+    select: { id: true, action: true, summary: true, itemCount:true, dayCount:true, buildName:true, createdAt: true },
   });
-
   return revisions.map((revision, index) => ({
-    id: revision.id,
-    action: revision.action,
-    summary: revision.summary,
-    createdAt: revision.createdAt.toISOString(),
-    ...snapshotMeta(revision.snapshot),
-    isCurrent: index === 0,
+    id: revision.id, action: revision.action, summary: revision.summary,
+    createdAt: revision.createdAt.toISOString(), itemCount:revision.itemCount,
+    dayCount:revision.dayCount, name:revision.buildName, isCurrent:!before && index===0,
   }));
 }
 
@@ -96,9 +89,10 @@ async function restoreSnapshot(
   expectedLatestSnapshot?: unknown,
 ) {
   let unassignedStops = 0;
+  const draftEpoch = randomUUID();
   await mutateBuildWithRevision(access.id, access.userId, "restore", summary, async tx => {
     const revision = await tx.buildRevision.findFirst({
-      where: { id: revisionId, buildId: access.id }, select: { snapshot: true },
+      where: { id: revisionId, buildId: access.id, ...RESTORABLE_HISTORY }, select: { snapshot: true },
     });
     if (!revision) throw new Error("History entry not found.");
     const snapshot = parseSnapshot(revision.snapshot);
@@ -106,20 +100,12 @@ async function restoreSnapshot(
 
     const items = snapshot.items.map(safeItem);
     const days = snapshot.days.map(safeDay);
-    const linked = remapRouteDays(
-      validatedRoute(snapshot.routeWaypoints),
-      snapshot.days.map(day => ({ id: day.id, date: day.date })),
-      days,
-    );
+    const linked = transformTripReferences(snapshot.tripLogistics, validatedRoute(snapshot.routeWaypoints),
+      snapshot.days, days, {gearIds:copiedGearIds(items)});
     unassignedStops = linked.unassignedCount;
-    const logistics = parseLogistics(snapshot.tripLogistics);
-    if (logistics?.arrangements) {
-      const dayMap = new Map(snapshot.days.map((day, index) => [day.id, days[index].id]));
-      logistics.arrangements = logistics.arrangements.map(entry => ({ ...entry, dayId: dayMap.get(entry.dayId) || "" }));
-    }
 
     const latest = await tx.buildRevision.findFirst({
-      where: { buildId: access.id },
+      where: { buildId: access.id, ...RESTORABLE_HISTORY },
       orderBy: [{ createdAt: "desc" }, { id: "desc" }],
       select: { id: true, snapshot: true },
     });
@@ -140,6 +126,7 @@ async function restoreSnapshot(
     await tx.build.update({
       where: { id: access.id, userId: access.userId },
       data: {
+        draftEpoch,
         name: snapshot.name.slice(0, 100) || "Restored build",
         destinationId: snapshot.destinationId ?? null,
         location: snapshot.location ?? null,
@@ -151,7 +138,7 @@ async function restoreSnapshot(
         minTemperature: Number.isFinite(snapshot.minTemperature) ? snapshot.minTemperature : null,
         conditions: snapshot.conditions ?? null,
         routeWaypoints: linked.points == null ? Prisma.DbNull : JSON.parse(JSON.stringify(linked.points)),
-        tripLogistics: logistics == null ? Prisma.DbNull : logistics,
+        tripLogistics: linked.logistics == null ? Prisma.DbNull : JSON.parse(JSON.stringify(linked.logistics)),
       },
     });
     await tx.buildItem.deleteMany({ where: { buildId: access.id } });
@@ -159,7 +146,7 @@ async function restoreSnapshot(
       const gearId = item.gearId && existingGearIds.has(item.gearId) ? item.gearId : null;
       await tx.buildItem.create({
         data: {
-          buildId: access.id, gearId, quantity: item.quantity,
+          id: item.id, buildId: access.id, gearId, quantity: item.quantity, customWeight: item.customWeight,
           isConsumable: item.isConsumable, isWorn: item.isWorn,
           customCategory: item.customCategory,
           gearNameSnapshot: gearId ? item.gearNameSnapshot : item.gearNameSnapshot ?? item.gearName ?? "Restored item",
@@ -174,7 +161,7 @@ async function restoreSnapshot(
   });
   revalidatePath(`/build/${access.id}`);
   revalidatePath("/profile/builds");
-  return { ok: true, unassignedStops };
+  return { ok: true, unassignedStops, draftEpoch };
 }
 
 export async function restoreBuildRevision(buildId: string, revisionId: string) {
@@ -184,8 +171,8 @@ export async function restoreBuildRevision(buildId: string, revisionId: string) 
   }
 
   const revision = await prisma.buildRevision.findFirst({
-    where: { id: revisionId, buildId: access.id },
-    select: { id: true, snapshot: true, createdAt: true, summary: true },
+    where: { id: revisionId, buildId: access.id, build:{userId:access.userId}, ...RESTORABLE_HISTORY },
+    select: { id: true, createdAt: true },
   });
   if (!revision) throw new Error("History entry not found.");
 
@@ -203,7 +190,7 @@ export async function undoLastBuildChange(buildId: string) {
   await ensureBuildRevisionBaseline(access.id, access.userId);
 
   const revisions = await prisma.buildRevision.findMany({
-    where: { buildId: access.id },
+    where: { buildId: access.id, build:{userId:access.userId}, ...RESTORABLE_HISTORY },
     orderBy: [{ createdAt: "desc" }, { id: "desc" }],
     take: 2,
     select: { id: true, snapshot: true, createdAt: true, summary: true },
@@ -214,4 +201,3 @@ export async function undoLastBuildChange(buildId: string) {
   const result = await restoreSnapshot(access, target.id, `Undid: ${revisions[0].summary}`, revisions[0].id, revisions[0].snapshot);
   return { ...result, undone: revisions[0].summary };
 }
-

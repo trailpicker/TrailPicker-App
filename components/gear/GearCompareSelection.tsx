@@ -111,3 +111,4 @@ export function GearCompareButton({ product, className = "" }: { product: Select
     {checked ? "Selected" : "Compare"}
   </button>;
 }
+

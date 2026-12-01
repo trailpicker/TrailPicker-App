@@ -6,7 +6,8 @@ import PackActions from "./PackActions";
 import RelatedDiscover from "./RelatedDiscover";
 import DiscoverSectionNav from "./DiscoverSectionNav";
 import type {Destination} from "@/lib/destinations";
-import {relatedDestinationHref,relatedTripHref,type RelatedPublicContent} from "@/lib/discover-related";
+import {destinationHref} from "@/lib/destination-detail";
+import {relatedTripHref,type RelatedPublicContent} from "@/lib/discover-related";
 
 type GearItem = {
   id:string;quantity:number;isWorn:boolean;isConsumable:boolean;
@@ -56,7 +57,7 @@ export default function PublicPackDetail({pack,issues,saved,signedIn,destination
           </section>
         </div>
         <aside className="space-y-4"><section className="rounded-2xl border border-slate-200 bg-white p-5"><h2 className="font-bold">Make it yours</h2><p className="mt-2 text-sm leading-6 text-slate-600">Save this setup or copy its gear into a private, editable build.</p><div className="mt-4"><PackActions id={pack.id} saved={saved} signedIn={signedIn}/></div><p className="mt-3 text-xs text-slate-500">{pack.saves} {pack.saves===1?"save":"saves"} · Updated {pack.updatedAt.toLocaleDateString("en-CA",{timeZone:"UTC"})}</p></section>
-          {(destination||hasTrip)&&<section className="rounded-2xl border border-slate-200 bg-white p-5"><h2 className="font-bold">Connected trip &amp; destination</h2><div className="mt-3 flex flex-col items-start gap-3 text-sm font-semibold text-green-900">{hasTrip&&<Link href={relatedTripHref(pack.id)} className="hover:underline">View this build’s itinerary →</Link>}{destination&&<Link href={relatedDestinationHref(destination.id)} className="hover:underline">Explore {destination.name} →</Link>}</div><p className="mt-3 text-xs leading-5 text-slate-500">Links are available only when the public build has itinerary days or an exact catalog destination ID.</p></section>}
+          {(destination||hasTrip)&&<section className="rounded-2xl border border-slate-200 bg-white p-5"><h2 className="font-bold">Connected trip &amp; destination</h2><div className="mt-3 flex flex-col items-start gap-3 text-sm font-semibold text-green-900">{hasTrip&&<Link href={relatedTripHref(pack.id)} className="hover:underline">View this build’s itinerary →</Link>}{destination&&<Link href={destinationHref(destination.id)} className="hover:underline">Explore {destination.name} →</Link>}</div><p className="mt-3 text-xs leading-5 text-slate-500">Links are available only when the public build has itinerary days or an exact catalog destination ID.</p></section>}
           <section className="rounded-2xl border border-slate-200 bg-white p-5"><h2 className="flex items-center gap-2 font-bold"><Users size={17}/>Build details</h2><dl className="mt-3 space-y-3 text-sm"><div className="flex justify-between gap-4"><dt className="text-slate-500">People</dt><dd className="font-semibold">{pack.people}</dd></div><div className="flex justify-between gap-4"><dt className="text-slate-500">Categories</dt><dd className="font-semibold">{summary.categoryCount}</dd></div><div className="flex justify-between gap-4"><dt className="text-slate-500">Worn</dt><dd className="font-semibold">{formattedKg(summary.knownWornG)}{summary.unknownWornCount?"+*":""}</dd></div><div className="flex justify-between gap-4"><dt className="text-slate-500">Consumables</dt><dd className="font-semibold">{formattedKg(summary.knownConsumableG)}{summary.unknownConsumableCount?"+*":""}</dd></div></dl></section>
           <p className="text-xs leading-5 text-slate-500">* Plus means missing values; totals show only known amounts. Published gear lists may not match what someone actually carries, and product prices can change.</p>
         </aside>
@@ -64,3 +65,4 @@ export default function PublicPackDetail({pack,issues,saved,signedIn,destination
     </div>
   </main>;
 }
+

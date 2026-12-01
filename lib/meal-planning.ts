@@ -1,27 +1,20 @@
 /** Meal scheduling on shared FoodPlan foods. Pure functions; never duplicate food IDs. */
-import { DEFAULT_MEAL_SCENARIO, MEAL_SLOTS, scheduledMeals, mealScenarioId, projectFoodPlan, type FoodPlan, type MealEvent, type MealSlot, type FoodItem, type MealRequirement, type MealRepeatRule } from './food-plan';
+import { DEFAULT_MEAL_SCENARIO, MEAL_SLOTS, mealServingCount, scheduledMeals, projectFoodPlan, type FoodPlan, type MealEvent, type MealSlot, type FoodItem, type MealRequirement, type MealRepeatRule } from './food-plan';
 import {normalizeFoodName} from './food-inventory';
 import {linkedFoodArrivals} from './resupply-food';
 
 export const mealSlotTitle:Record<MealSlot,string>={breakfast:'Breakfast',lunch:'Lunch',dinner:'Dinner',snacks:'Snacks'};
 export const r3=(x:number)=>Number(x.toFixed(3));
-export type MealDay={id:string};
 export type MealWaypoint={id:string;kind:string;dayId?:string|null};
 export type MealShortage={foodId:string;dayId:string;dayIndex:number;missing:number;required:number;available:number;cause:'before-resupply'|'insufficient-total'};
-export function mealServingCount(plan:Pick<FoodPlan,'mealParticipants'>,event:MealEvent):number {
- if(event.audience==='person')return 1;
- const roster=plan.mealParticipants??[];
- if(!roster.length)return event.serves;
- return event.participantIds?.length ? event.participantIds.length : roster.length;
-}
 /** Raw ingredient units are per person ONLY when explicitly selected; all consumers use scheduledMeals(). */
-export function effectiveMealQuantity(plan:Pick<FoodPlan,'mealParticipants'>,event:MealEvent,units:number):number {
+export function effectiveMealQuantity(plan:Pick<FoodPlan,'mealEvents'>,event:MealEvent,units:number):number {
  return r3(units * (event.portionMode==='per-person'?mealServingCount(plan,event):1));
 }
 export type MealBalance={foodId:string;available:number;scheduled:number;unassigned:number;shortfall:number};
-export function mealBalances(plan:FoodPlan,scenario=mealScenarioId(plan)):MealBalance[]{
+export function mealBalances(plan:FoodPlan):MealBalance[]{
  const amounts=new Map<string,number>();
- for(const meal of scheduledMeals(plan,scenario))amounts.set(meal.foodId,(amounts.get(meal.foodId)??0)+meal.units);
+ for(const meal of scheduledMeals(plan))amounts.set(meal.foodId,(amounts.get(meal.foodId)??0)+meal.units);
  for(const food of plan.foods){if(!amounts.has(food.id))amounts.set(food.id,0);}
  return plan.foods.map(food=>{
   const available=r3(food.startingUnits+linkedFoodArrivals(plan.resupplyPlan).filter(a=>a.foodId===food.id).reduce((n,a)=>n+(a.quantity??0),0));
@@ -30,20 +23,18 @@ export function mealBalances(plan:FoodPlan,scenario=mealScenarioId(plan)):MealBa
  });
 }
 /** Use the authoritative forecast so meal shortages respect resupply position. */
-export function mealShortages(plan:FoodPlan,dayIds:readonly string[],route:readonly MealWaypoint[],scenario=mealScenarioId(plan)):MealShortage[]{
-  const evaluated={...plan,activeMealScenarioId:scenario};
-  const projected=projectFoodPlan(evaluated,dayIds,route,0,0);
-  const totals=new Map(mealBalances(plan,scenario).map(row=>[row.foodId,row]));
-  const meals=scheduledMeals(plan,scenario);
+export function mealShortages(plan:FoodPlan,dayIds:readonly string[],route:readonly MealWaypoint[],projected:ReturnType<typeof projectFoodPlan>=projectFoodPlan(plan,dayIds,route,0,0)):MealShortage[]{
+  const totals=new Map(mealBalances(plan).map(row=>[row.foodId,row]));
+  const meals=scheduledMeals(plan);
   return projected.days.flatMap((day,i)=>day.shortfalls.map(short=>{
     const required=r3(meals.filter(m=>m.dayId===day.dayId&&m.foodId===short.foodId).reduce((n,m)=>n+m.units,0));
     return {foodId:short.foodId,dayId:day.dayId,dayIndex:i,missing:short.missingUnits,required,
       available:r3(Math.max(0,required-short.missingUnits)),cause:totals.get(short.foodId)?.shortfall?'insufficient-total' as const:'before-resupply' as const};
   }));
 }
-export function addMealEvent(plan:FoodPlan,dayId:string,slot:MealSlot,newId:()=>string,scenario=mealScenarioId(plan),groupSize=1):FoodPlan{
+export function addMealEvent(plan:FoodPlan,dayId:string,slot:MealSlot,newId:()=>string,groupSize=1):FoodPlan{
  if((plan.mealEvents?.length??0)>=1500)throw Error('Meal event limit reached (1,500).');
- const event:MealEvent={id:newId(),dayId,slot,label:mealSlotTitle[slot],notes:'',audience:'group',serves:Math.max(1,Math.min(100,groupSize)),portionMode:'per-person',heated:false,requirements:[],scenarioId:scenario};
+ const event:MealEvent={id:newId(),dayId,slot,label:mealSlotTitle[slot],notes:'',audience:'group',serves:Math.max(1,Math.min(100,groupSize)),portionMode:'per-person',heated:false,requirements:[],scenarioId:DEFAULT_MEAL_SCENARIO};
  return {...plan,mealEvents:[...(plan.mealEvents??[]),event]};
 }
 export function addMealIngredient(plan:FoodPlan,eventId:string,foodId:string,units:number,newId:()=>string):FoodPlan{
@@ -53,7 +44,7 @@ export function addMealIngredient(plan:FoodPlan,eventId:string,foodId:string,uni
  return {...plan,meals:[...plan.meals,{id:newId(),eventId,dayId:event.dayId,slot:event.slot,foodId,units:r3(units)}]};
 }
 export function moveMealEvent(plan:FoodPlan,eventId:string,dayId:string):FoodPlan{
- return {...plan,mealEvents:plan.mealEvents?.map(e=>e.id===eventId?{...e,dayId}:e),
+ return {...plan,mealEvents:plan.mealEvents?.map(e=>e.id===eventId?{...e,dayId,stopId:e.dayId===dayId?e.stopId:undefined}:e),
   meals:plan.meals.map(m=>m.eventId===eventId?{...m,dayId}:m)};
 }
 export function updateMealEvent(plan:FoodPlan,eventId:string,patch:Partial<Omit<MealEvent,'id'|'scenarioId'>>):FoodPlan{
@@ -69,14 +60,14 @@ export function deleteMealEvent(plan:FoodPlan,eventId:string):FoodPlan{
  return {...plan,mealEvents:plan.mealEvents?.filter(e=>!removeIds.has(e.id)).map(e=>rule&&e.overrideKey===rule.id?{...e,overrideKey:undefined}:e),meals:plan.meals.filter(m=>!removeIds.has(m.eventId)),
   mealRepeats:plan.mealRepeats?.filter(r=>r.sourceEventId!==eventId)};
 }
-export function copyMealEvents(plan:FoodPlan,fromDay:string,toDays:readonly string[],newId:()=>string,scenario=mealScenarioId(plan)):FoodPlan{
- const source=(plan.mealEvents??[]).filter(e=>e.scenarioId===scenario&&e.dayId===fromDay);
+export function copyMealEvents(plan:FoodPlan,fromDay:string,toDays:readonly string[],newId:()=>string):FoodPlan{
+ const source=(plan.mealEvents??[]).filter(e=>e.dayId===fromDay);
  const result:FoodPlan={...plan,mealEvents:[...(plan.mealEvents??[])],meals:[...plan.meals]};
  for(const day of new Set(toDays)){
   if(day===fromDay)continue;
   for(const event of source){
    if(result.mealEvents!.length>=1500)throw Error('Too many meal events to copy.');
-   const id=newId();result.mealEvents!.push({...event,id,dayId:day,repeatKey:undefined,overrideKey:undefined});
+   const id=newId();result.mealEvents!.push({...event,id,dayId:day,stopId:undefined,repeatKey:undefined,overrideKey:undefined});
    const ingredients=plan.meals.filter(m=>m.eventId===event.id);
    if(result.meals.length+ingredients.length>3000)throw Error('Too many ingredient assignments to copy.');
    result.meals.push(...ingredients.map(m=>({...m,id:newId(),eventId:id,dayId:day})));
@@ -100,30 +91,11 @@ export function repeatMealEveryDay(plan:FoodPlan,sourceId:string,days:readonly s
   if(dayId===source.dayId)continue;
   const old=matches.find(e=>e.dayId===dayId);
   const id=old?.id??newId();
-  events.push({...source,id,dayId,repeatKey:key});
+  events.push({...source,id,dayId,stopId:old?.stopId,repeatKey:key});
   meals.push(...sourceIngredients.map(m=>({...m,id:plan.meals.find(x=>x.eventId===id&&x.foodId===m.foodId)?.id??newId(),eventId:id,dayId})));
  }
  if(events.length>1500||meals.length>3000)throw Error('Too many repeated meals for this trip.');
  return {...plan,mealEvents:events,meals};
-}
-export function duplicateScenario(plan:FoodPlan,name:string,newId:()=>string):FoodPlan{
- if((plan.mealScenarios?.length??0)>=12)throw Error('At most twelve alternative plans are supported.');
- const source=mealScenarioId(plan),id=newId();
- const events=(plan.mealEvents??[]).filter(e=>e.scenarioId===source);
- const cloned=events.map(e=>({...e,id:newId(),scenarioId:id,repeatKey:undefined,overrideKey:undefined}));
- const match=new Map(events.map((e,i)=>[e.id,cloned[i].id]));
- const originals=plan.meals.filter(m=>match.has(m.eventId));
- const meals=originals.map(m=>({...m,id:newId(),eventId:match.get(m.eventId)!}));
- if((plan.mealEvents?.length??0)+cloned.length>1500 || plan.meals.length+meals.length>3000)throw Error('Alternative exceeds meal limits.');
- return {...plan,mealScenarios:[...(plan.mealScenarios??[]),{id,name:name.trim().slice(0,80)||'Alternative'}],activeMealScenarioId:id,
-  mealEvents:[...(plan.mealEvents??[]),...cloned],meals:[...plan.meals,...meals]};
-}
-export function removeScenario(plan:FoodPlan,id:string):FoodPlan{
- if(id===DEFAULT_MEAL_SCENARIO)throw Error('Cannot delete the original meal plan.');
- const remove=new Set((plan.mealEvents??[]).filter(e=>e.scenarioId===id).map(e=>e.id));
- return {...plan,mealScenarios:plan.mealScenarios?.filter(s=>s.id!==id),activeMealScenarioId:plan.activeMealScenarioId===id?DEFAULT_MEAL_SCENARIO:plan.activeMealScenarioId,
-  mealEvents:plan.mealEvents?.filter(e=>!remove.has(e.id)),meals:plan.meals.filter(m=>!remove.has(m.eventId)),
-  mealRepeats:plan.mealRepeats?.filter(r=>!remove.has(r.sourceEventId))};
 }
 export function prepWarnings(requirements:readonly MealRequirement[],gear:readonly {name:string;category:string}[]):string[]{
  const matching=(pattern:RegExp)=>gear.some(g=>('quantity' in g ? Number((g as {quantity:number}).quantity)>0 : true)&&pattern.test(`${g.name} ${g.category}`));
@@ -242,7 +214,7 @@ export function syncMealRepeatRules(plan:FoodPlan,days:readonly MealCalendarDay[
   for(const dayId of expected){
    if(events.length>=1500||ingredients.length+rawIngredients.length>3000)throw Error('Repeat pattern exceeds meal limits. Reduce its days.');
    const previous=clones.find(e=>e.dayId===dayId),id=previous?.id??newId();
-   events.push({...source,id,dayId,repeatKey:rule.id,participantIds:source.participantIds?[...source.participantIds]:undefined});
+   events.push({...source,id,dayId,stopId:previous?.stopId,repeatKey:rule.id,participantIds:source.participantIds?[...source.participantIds]:undefined});
    const previousIngredients=plan.meals.filter(m=>m.eventId===id);
    for(let i=0;i<rawIngredients.length;i++){
     const original=rawIngredients[i];
@@ -281,39 +253,4 @@ export function detachRepeatedMeal(plan:FoodPlan,eventId:string):FoodPlan {
  if(!event?.repeatKey||plan.mealRepeats?.some(r=>r.sourceEventId===eventId))throw Error('Only generated repeat copies can be detached.');
  return {...plan,mealEvents:plan.mealEvents?.map(e=>e.id===eventId?{...e,repeatKey:undefined,overrideKey:event.repeatKey}:e)};
 }
-/** Advisor using actual trip itinerary waypoint times. No automatic edits to a user's meals. */
-export function suggestMealWindow(dayId:string,route:readonly {dayId?:string|null;kind:string;time?:string|null}[]):{firstSlot:MealSlot;lastSlot:MealSlot;overnight:boolean;reasons:string[]}|null {
- const points=route.filter(w=>w.dayId===dayId);
- if(!points.length)return null;
- let firstSlot:MealSlot='breakfast',lastSlot:MealSlot='snacks';const reasons:string[]=[];
- const timedTrailheads=points.filter(p=>p.kind==='trailhead'&&p.time&&/^([01]\d|2[0-3]):[0-5]\d$/.test(p.time));
- const start=timedTrailheads[0];
- if(start?.time){const hours=Number(start.time.slice(0,2));if(hours>=15)firstSlot='dinner';else if(hours>=10)firstSlot='lunch';reasons.push(`Route trailhead at ${start.time}`);}
- if(timedTrailheads.length>1){const end=timedTrailheads[timedTrailheads.length-1]!;const hours=Number(end.time!.slice(0,2));if(hours<10)lastSlot='breakfast';else if(hours<16)lastSlot='lunch';reasons.push(`Final trailhead at ${end.time}`);}
- if(MEAL_SLOTS.indexOf(firstSlot)>MEAL_SLOTS.indexOf(lastSlot))lastSlot=firstSlot;
- const overnight=points.some(p=>p.kind==='camp');if(overnight)reasons.push('Camp stop on this day');
- return reasons.length?{firstSlot,lastSlot,overnight,reasons}:null;
-}
-export type MealScenarioComparison={id:string;mealCount:number;ingredientCount:number;knownFoodGrams:number;unknownWeightFoods:string[];totalShortageUnitsByFood:Record<string,number>;shortageEvents:number;fuelSessions:number;preparationWarnings:number;dayFoodGrams:Record<string,number>;knownIngredientCostCad:number|null; peakKnownPackGrams:number; endKnownPackGrams:number};
-/** Compare only like-for-like masses and per-food quantities, never sum unlike units. */
-export function compareMealScenarios(plan:FoodPlan,dayIds:readonly string[],route:readonly MealWaypoint[],gear:readonly {name:string;category:string}[]):MealScenarioComparison[]{
- const scenarios=[DEFAULT_MEAL_SCENARIO,...(plan.mealScenarios??[]).map(s=>s.id)];
- return scenarios.map(id=>{
-  const ingredientRows=scheduledMeals(plan,id),events=(plan.mealEvents??[]).filter(e=>e.scenarioId===id),foods=new Map(plan.foods.map(f=>[f.id,f]));
-  let knownFoodGrams=0;const unknown=new Set<string>();const daily:Record<string,number>={};
-  for(const row of ingredientRows){const food=foods.get(row.foodId);if(food?.gramsPerUnit===null)unknown.add(food.name);
-   else if(food){const g=row.units*(food.gramsPerUnit??0);knownFoodGrams+=g;daily[row.dayId]=(daily[row.dayId]??0)+g;}}
-  const shortages=mealShortages(plan,dayIds,route,id),byFood:Record<string,number>={};
-  const forecast=projectFoodPlan({...plan,activeMealScenarioId:id},dayIds,route,0,0);
-  for(const shortage of shortages)byFood[shortage.foodId]=(byFood[shortage.foodId]??0)+shortage.missing;
-  return {id,mealCount:events.length,ingredientCount:ingredientRows.length,knownFoodGrams:r3(knownFoodGrams),unknownWeightFoods:[...unknown],
-   totalShortageUnitsByFood:byFood,shortageEvents:shortages.length,
-   fuelSessions:events.filter(e=>e.heated&&ingredientRows.some(m=>m.eventId===e.id)).length,
-   preparationWarnings:events.reduce((n,e)=>n+prepWarnings([...new Set([...e.requirements,...(e.heated?['stove' as const]:[])])],gear).length,0),
-   dayFoodGrams:daily,knownIngredientCostCad:null,peakKnownPackGrams:r3(Math.max(0,...forecast.days.flatMap(d=>[d.packStartKnownGrams,d.packEndKnownGrams]))),
-   endKnownPackGrams:r3(forecast.days[forecast.days.length-1]?.packEndKnownGrams??forecast.initialCarriedKnownGrams)};
- });
-}
-
-
 

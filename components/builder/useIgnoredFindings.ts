@@ -48,3 +48,4 @@ export function useIgnoredFindings(buildId: string, findings: readonly Finding[]
   }, [key]);
   return { ignoredIds, toggleIgnore, storageError };
 }
+

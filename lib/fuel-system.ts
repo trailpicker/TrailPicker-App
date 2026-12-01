@@ -2,18 +2,38 @@
  * Fuel CONTENTS are consumables. Empty container mass is never depleted.
  * No assumed fuel density, stove efficiency, or physical transfer between canisters.
  */
+import {fuelActivityValid,fuelAmountBasis,type FuelActivity,type FuelAmountBasis} from "./fuel-planning";
 export const FUEL_TYPES = ["isobutane-mix", "propane", "butane", "white-gas", "alcohol", "solid", "wood", "other"] as const;
 export const FUEL_CONTAINER_TYPES = ["canister", "bottle", "cartridge", "bag", "other"] as const;
 export type FuelType = typeof FUEL_TYPES[number];
+/** Broad inventory categories do not certify a specific fuel or connection. */
+export const FUEL_SUPPLY_TYPES = [...FUEL_TYPES, "canister-gas", "liquid-fuel", "solid-fuel"] as const;
+export type FuelSupplyType = typeof FUEL_SUPPLY_TYPES[number];
+export const FUEL_CATEGORY_OPTIONS = [
+  {value:"canister-gas",label:"Canister gas"}, {value:"liquid-fuel",label:"Liquid fuel"},
+  {value:"solid-fuel",label:"Solid fuel"}, {value:"other",label:"Other"},
+] as const;
+export type FuelCategory = typeof FUEL_CATEGORY_OPTIONS[number]["value"];
+export function fuelCategory(type:FuelSupplyType):FuelCategory {
+  if(type==="isobutane-mix"||type==="propane"||type==="butane"||type==="canister-gas")return "canister-gas";
+  if(type==="white-gas"||type==="alcohol"||type==="liquid-fuel")return "liquid-fuel";
+  if(type==="solid"||type==="wood"||type==="solid-fuel")return "solid-fuel";
+  return "other";
+}
+export function isSpecificFuelType(type:FuelSupplyType):type is FuelType {
+  return (FUEL_TYPES as readonly string[]).includes(type)&&type!=="other";
+}
 export type FuelContainerType = typeof FUEL_CONTAINER_TYPES[number];
 export type FuelQuantityUnit = "g" | "kg" | "mL" | "L" | "fl-oz";
 export type FuelSupply = {
-  id: string; name: string; fuelType: FuelType; containerType: FuelContainerType;
+  id: string; name: string; fuelType: FuelSupplyType; containerType: FuelContainerType;
   capacityGrams: number | null; startingGrams: number | null;
   /** The container still weighs this much after its fuel is gone. Null = unknown. */
   tareGrams: number | null;
   /** If linked to Builder, container mass should normally be counted there, not here. */
   countContainerInPack: boolean;
+  /** Overrides legacy whole-plan contents accounting when explicitly recorded. */
+  countContentsInPack?: boolean;
   linkedGearItemId?: string; notes?: string;
   /** When present, supply arrives at the START of this itinerary day. */
   availableDayId?: string;
@@ -60,9 +80,13 @@ export type FuelEvent = {
   preferredSupplyId?:string;
   /** Consumption mass; null means unknown. Resupply comes from supply.startingGrams. */
   grams?: number | null;
+  activity?: FuelActivity;
+  amountBasis?: FuelAmountBasis;
+  /** Derived report-only ownership; never accepted by saved validator. */
+  waterEventId?: string;
   /** A handoff changes owner of the same physical supply, not fuel transfer. */
   participantId?: string;
-  waypointId?: string;
+  waypointId?: string; afterWaypointId?: string;
   /** Optional cooking linkage. Only consumption events can reference a meal/stove. */
   mealEventId?: string; stoveId?: string;
   time?: string;
@@ -71,6 +95,7 @@ export type FuelEvent = {
 export type FuelEventResult = {
   eventId: string; dayId: string; kind: FuelEventKind; supplyId: string;
   requestedGrams: number|null; fulfilledGrams: number; shortfallGrams: number|null;
+  countedContentsDeltaGrams?: number;
   remainingSupplyGrams: number|null; remainingTotalGrams: number|null;
   ownerId?: string; warnings:string[];
 };
@@ -90,45 +115,32 @@ export type FuelForecastSettings = {
   uncertaintyPercent:number|null;
   days:FuelForecastDaySetting[];
 };
-/** Saved, read-only what-if definitions. Never change the authoritative ledger. */
-export type FuelScenario = {
-  id:string; name:string;
-  /** 100 means as recorded. This affects recorded consumption, not unscheduled meal demand. */
-  consumptionPercent:number;
-  /** null means use the active plan reserve. */
-  reserveGrams:number|null;
-  /** Overrides are for fuel contents, not container tare or capacity. */
-  startingOverrides:{supplyId:string;grams:number}[];
-  /** Simulate skipping one scheduled arrival entirely. */
-  omitResupplyEventId?:string;
-  /** Move one scheduled arrival to the beginning of another itinerary day. */
-  moveResupply?:{eventId:string;dayId:string};
-};
 export type FuelPlan = {
   mode: "supplies"; version: 1; supplies: FuelSupply[]; days: FuelDay[];
   /** Contents only. Canister tare has its own per-supply flag. */
   countContentsInPack: boolean; reserveGrams: number;
+  dailyPlanning?: boolean;
   /** Optional event ledger; daily totals remain valid on days without consumption events. */
   events?: FuelEvent[];
   stoves?: FuelStove[];
   mealBudgets?: FuelMealBudget[];
   forecastSettings?:FuelForecastSettings;
-  scenarios?:FuelScenario[];
 };
-export type FuelSupplyBalance = { id:string; name:string; fuelType:FuelType; dayId:string|null;
+export type FuelSupplyBalance = { id:string; name:string; fuelType:FuelSupplyType; dayId:string|null;
   startingGrams:number|null; remainingGrams:number|null; usedGrams:number; capacityGrams:number|null;
   isAvailable:boolean; countContainerInPack:boolean; tareGrams:number|null; ownerId?:string };
 export type FuelDayForecast = {
   dayId:string; requestedGrams:number|null; fulfilledGrams:number; shortfallGrams:number|null;
   addedKnownGrams:number; knownStartGrams:number; knownEndGrams:number;
   startGrams:number|null; endGrams:number|null;
+  countedStartGrams:number; countedEndGrams:number; countedUsedGrams:number;
   tareMassStartGrams:number; tareMassEndGrams:number;
   uncertain:boolean; reserveGapGrams:number|null; warnings:string[];
   peakCarriedFuelMassGrams?:number;
 };
 export type FuelForecast = {
   days:FuelDayForecast[]; supplies:FuelSupplyBalance[]; warnings:string[];
-  initialKnownGrams:number; initialTareKnownGrams:number; hasUnknownStartingFuel:boolean;
+  initialKnownGrams:number; initialTareKnownGrams:number; countedInitialGrams:number; hasUnknownStartingFuel:boolean;
   totalSuppliedKnownGrams:number; totalRequestedKnownGrams:number;
   hasUnknownDemand:boolean; totalShortfallKnownGrams:number;
   countContentsInPack:boolean;
@@ -140,6 +152,8 @@ const number=(v:unknown,min:number,max:number):v is number=>typeof v==="number"&
 const string=(v:unknown,max:number):v is string=>typeof v==="string"&&v.length<=max&&v.trim().length>0;
 const keys=(v:Record<string,unknown>,allowed:readonly string[])=>Object.keys(v).every(k=>allowed.includes(k));
 const MAX_G=100000;
+export const countsFuelContents=(plan:FuelPlan,supply:FuelSupply)=>supply.countContentsInPack??plan.countContentsInPack;
+export const hasCountedFuelContents=(plan:FuelPlan)=>plan.supplies.some(s=>countsFuelContents(plan,s));
 /** Quantity conversion is deliberately conservative. Volume requires user-supplied density. */
 export function fuelQuantityToGrams(value:number,unit:FuelQuantityUnit,densityGPerMl?:number):number|null {
   if (!number(value,0,1000000)) return null;
@@ -151,8 +165,8 @@ export function fuelQuantityToGrams(value:number,unit:FuelQuantityUnit,densityGP
 }
 /** Strict structural and itinerary-ref checks; unknown mass is null, not zero. */
 export function validateFuelPlan(value:unknown,dayIds?:readonly string[],waypointIds?:readonly string[],participantIds?:readonly string[],mealEventIds?:readonly string[]):FuelPlan {
-  if(!object(value)||!keys(value,["mode","version","supplies","days","countContentsInPack","reserveGrams","events","stoves","mealBudgets","forecastSettings","scenarios"])||
-    value.mode!=="supplies"||value.version!==1||typeof value.countContentsInPack!=="boolean"||
+  if(!object(value)||!keys(value,["mode","version","supplies","days","countContentsInPack","reserveGrams","events","stoves","mealBudgets","forecastSettings","dailyPlanning"])||
+    (value.dailyPlanning!==undefined&&typeof value.dailyPlanning!=="boolean")||value.mode!=="supplies"||value.version!==1||typeof value.countContentsInPack!=="boolean"||
     !number(value.reserveGrams,0,MAX_G)||!Array.isArray(value.supplies)||value.supplies.length>50||
     !Array.isArray(value.days)||value.days.length>366)throw new Error("Invalid fuel plan.");
   const validDays=dayIds===undefined?null:new Set(dayIds);
@@ -224,14 +238,15 @@ export function validateFuelPlan(value:unknown,dayIds?:readonly string[],waypoin
       throw new Error("Duplicate fuel meal budget.");
   }
   const supplies:FuelSupply[]=value.supplies.map(raw=>{
-    if(!object(raw)||!keys(raw,["id","name","fuelType","containerType","capacityGrams","startingGrams","tareGrams","countContainerInPack","linkedGearItemId","notes","availableDayId","arrivalEventId","participantId"])||
-      !string(raw.id,100)||!string(raw.name,120)||!FUEL_TYPES.includes(raw.fuelType as FuelType)||
+    if(!object(raw)||!keys(raw,["id","name","fuelType","containerType","capacityGrams","startingGrams","tareGrams","countContainerInPack","linkedGearItemId","notes","availableDayId","arrivalEventId","participantId","countContentsInPack"])||
+      !string(raw.id,100)||!string(raw.name,120)||!FUEL_SUPPLY_TYPES.includes(raw.fuelType as FuelSupplyType)||
       !FUEL_CONTAINER_TYPES.includes(raw.containerType as FuelContainerType)||
       !(raw.capacityGrams===null||number(raw.capacityGrams,0,MAX_G))||
       !(raw.startingGrams===null||number(raw.startingGrams,0,MAX_G))||
       !(raw.tareGrams===null||number(raw.tareGrams,0,10000))||
       (typeof raw.capacityGrams==="number"&&typeof raw.startingGrams==="number"&&raw.startingGrams>raw.capacityGrams)||
       typeof raw.countContainerInPack!=="boolean"||
+      (raw.countContentsInPack!==undefined&&typeof raw.countContentsInPack!=="boolean")||
       (raw.linkedGearItemId!==undefined&&!string(raw.linkedGearItemId,200))||
       (raw.notes!==undefined&&(typeof raw.notes!=="string"||raw.notes.length>400))||
       (raw.availableDayId!==undefined&&(!string(raw.availableDayId,200)||!!validDays&&!validDays.has(raw.availableDayId)))||
@@ -255,15 +270,18 @@ export function validateFuelPlan(value:unknown,dayIds?:readonly string[],waypoin
   if(value.events!==undefined){
     if(!Array.isArray(value.events)||value.events.length>1000)throw new Error("Invalid fuel events.");
     events=value.events.map(raw=>{
-      if(!object(raw)||!keys(raw,["id","dayId","order","kind","supplyId","preferredSupplyId","grams","participantId","waypointId","mealEventId","stoveId","time","notes"])||
+      if(!object(raw)||!keys(raw,["id","dayId","order","kind","supplyId","preferredSupplyId","grams","participantId","waypointId","afterWaypointId","mealEventId","stoveId","time","notes","activity","amountBasis"])||
         !string(raw.id,100)||!string(raw.dayId,200)||(validDays!==null&&!validDays.has(raw.dayId))||
         !Number.isSafeInteger(raw.order)||!number(raw.order,0,9999)||
         !["consume","resupply","handoff","discard"].includes(raw.kind as string)||
         !string(raw.supplyId,100)||!(ids.has(raw.supplyId)||(raw.kind==="consume"&&raw.supplyId==="auto"))||
         (raw.preferredSupplyId!==undefined&&(!string(raw.preferredSupplyId,100)||!ids.has(raw.preferredSupplyId)||raw.kind!=="consume"||raw.supplyId!=="auto"))||
         (raw.grams!==undefined&&!(raw.grams===null||number(raw.grams,0,MAX_G)))||
+        (raw.activity!==undefined&&(raw.kind!=="consume"||!fuelActivityValid(raw.activity)))||
+        (raw.amountBasis!==undefined&&(raw.kind!=="consume"||!fuelAmountBasis(raw.amountBasis)))||
         (raw.participantId!==undefined&&(!string(raw.participantId,100)||(validPeople!==null&&!validPeople.has(raw.participantId))))||
         (raw.waypointId!==undefined&&(!string(raw.waypointId,200)||(validStops!==null&&!validStops.has(raw.waypointId))))||
+        (raw.afterWaypointId!==undefined&&(!string(raw.afterWaypointId,200)||raw.waypointId!==undefined||(validStops!==null&&!validStops.has(raw.afterWaypointId))))||
         (raw.mealEventId!==undefined&&(!string(raw.mealEventId,100)||(mealIds!==null&&!mealIds.has(raw.mealEventId))))||
         (raw.stoveId!==undefined&&(!string(raw.stoveId,100)||!stoveIds.has(raw.stoveId)))||
         (raw.time!==undefined&&(typeof raw.time!=="string"||!/^([01]\d|2[0-3]):[0-5]\d$/.test(raw.time)))||
@@ -291,45 +309,11 @@ export function validateFuelPlan(value:unknown,dayIds?:readonly string[],waypoin
     if(days.some(day=>eventUse.has(day.dayId)&&day.gramsUsed!==null))
       throw new Error("Daily fuel totals and consumption events cannot both debit the same day.");
   } else if(supplies.some(s=>s.arrivalEventId)) throw new Error("Scheduled fuel arrival needs its event ledger.");
-  let scenarios:FuelScenario[]|undefined;
-  if(value.scenarios!==undefined){
-    if(!Array.isArray(value.scenarios)||value.scenarios.length>12)throw new Error("Invalid fuel scenarios.");
-    const scheduledResupplies=new Set((events??[]).filter(e=>e.kind==='resupply').map(e=>e.id));
-    scenarios=value.scenarios.map(raw=>{
-      if(!object(raw)||!keys(raw,["id","name","consumptionPercent","reserveGrams","startingOverrides","omitResupplyEventId","moveResupply"])||
-        !string(raw.id,100)||!string(raw.name,120)||!number(raw.consumptionPercent,0,300)||
-        !(raw.reserveGrams===null||number(raw.reserveGrams,0,MAX_G))||
-        !Array.isArray(raw.startingOverrides)||raw.startingOverrides.length>50||
-        (raw.omitResupplyEventId!==undefined&&(!string(raw.omitResupplyEventId,100)||!scheduledResupplies.has(raw.omitResupplyEventId))))
-        throw new Error("Invalid fuel scenario configuration.");
-      const overrides=raw.startingOverrides as unknown[];
-      for(const override of overrides){
-        if(!object(override)||!keys(override,["supplyId","grams"])||!string(override.supplyId,100)||
-          !ids.has(override.supplyId)||!number(override.grams,0,MAX_G)||
-          (supplies.find(s=>s.id===override.supplyId)?.capacityGrams??MAX_G)<override.grams)
-          throw new Error("Invalid fuel scenario supply override.");
-      }
-      if(new Set(overrides.map(o=>(o as {supplyId:string}).supplyId)).size!==overrides.length)
-        throw new Error("Duplicate fuel scenario supply override.");
-      if(raw.moveResupply!==undefined){
-        const move=raw.moveResupply;
-        if(!object(move)||!keys(move,["eventId","dayId"])||
-          !string(move.eventId,100)||!scheduledResupplies.has(move.eventId)||
-          !string(move.dayId,200)||(validDays!==null&&!validDays.has(move.dayId)))
-          throw new Error("Invalid fuel scenario resupply move.");
-        if(raw.omitResupplyEventId===move.eventId)
-          throw new Error("Cannot omit and move the same fuel resupply.");
-      }
-      return raw as FuelScenario;
-    });
-    if(new Set(scenarios.map(s=>s.id)).size!==scenarios.length)
-      throw new Error("Duplicate fuel scenario ID.");
-  }
   return {mode:"supplies",version:1,supplies,days,countContentsInPack:value.countContentsInPack,reserveGrams:value.reserveGrams,
+    ...(value.dailyPlanning!==undefined?{dailyPlanning:value.dailyPlanning as boolean}:{}),
     ...(events!==undefined?{events}:{}),
     ...(stoves!==undefined?{stoves}:{}),...(mealBudgets!==undefined?{mealBudgets}:{}),
-    ...(forecastSettings!==undefined?{forecastSettings}:{}),
-    ...(scenarios!==undefined?{scenarios}:{})};
+    ...(forecastSettings!==undefined?{forecastSettings}:{})};
 }
 /** Lenient read tolerates stale day references until an explicit edit/save. */
 export function readFuelPlan(value:unknown):FuelPlan|undefined {
@@ -349,6 +333,7 @@ export function projectFuelPlan(plan:FuelPlan,dayIds:readonly string[]):FuelFore
   const byDay:FuelDayForecast[]=[];
   const initial=supplyState.filter(s=>s.available);
   const initialKnownGrams=round(initial.reduce((n,s)=>n+(s.remaining??0),0));
+  const countedInitialGrams=round(initial.filter(s=>countsFuelContents(plan,s)).reduce((n,s)=>n+(s.remaining??0),0));
   const initialTareKnownGrams=round(initial.reduce((n,s)=>n+(s.countContainerInPack?s.tareGrams??0:0),0));
   const hasUnknownStartingFuel=initial.some(s=>s.startingGrams===null);
   const totalSuppliedKnownGrams=round(supplyState.reduce((n,s)=>n+(s.startingGrams??0),0));
@@ -357,6 +342,7 @@ export function projectFuelPlan(plan:FuelPlan,dayIds:readonly string[]):FuelFore
   if(orphaned.length)warnings.push(`${orphaned.length} fuel supplies refer to deleted or unassigned days.`);
   if(plan.days.some(d=>!orders.has(d.dayId)))warnings.push("Fuel usage references deleted itinerary days.");
   const mass=()=>round(supplyState.filter(s=>s.available).reduce((n,s)=>n+(s.remaining??0),0));
+  const countedMass=()=>round(supplyState.filter(s=>s.available&&countsFuelContents(plan,s)).reduce((n,s)=>n+(s.remaining??0),0));
   const tare=()=>round(supplyState.filter(s=>s.available&&s.countContainerInPack).reduce((n,s)=>n+(s.tareGrams??0),0));
   const uncertain=()=>uncertainPastUsage||supplyState.some(s=>s.available&&s.remaining===null);
   const snapshot=()=>uncertain()?null:mass();
@@ -368,6 +354,7 @@ export function projectFuelPlan(plan:FuelPlan,dayIds:readonly string[]):FuelFore
       supply.available=true;addedKnownGrams+=supply.remaining??0;
     }
     const startGrams=snapshot(), knownStartGrams=uncertainPastUsage?0:mass(),tareMassStartGrams=tare();
+    const countedStartGrams=uncertainPastUsage?0:countedMass();
     const day=schedule.get(dayId);
     const requested=day?.gramsUsed??null;
     let fulfilledGrams=0,shortfallGrams:number|null=null;
@@ -404,12 +391,14 @@ export function projectFuelPlan(plan:FuelPlan,dayIds:readonly string[]):FuelFore
       if(preferred&&!supplyState.some(s=>s.id===preferred&&s.available))dayWarnings.push("Preferred supply is not yet available; another supply was used.");
     }
     const endGrams=snapshot(),knownEndGrams=uncertainPastUsage?0:mass(),tareMassEndGrams=tare();
+    const countedEndGrams=uncertainPastUsage?0:countedMass();
+    const countedUsedGrams=requested===null||uncertainPastUsage?0:round(Math.max(0,countedStartGrams-countedEndGrams));
     const reserveGapGrams=endGrams===null?null:round(Math.max(0,plan.reserveGrams-endGrams));
     if(reserveGapGrams!==null&&reserveGapGrams>0)dayWarnings.push("Remaining fuel is below the selected reserve.");
     byDay.push({dayId,requestedGrams:requested,fulfilledGrams,shortfallGrams,addedKnownGrams:round(addedKnownGrams),
-      knownStartGrams,knownEndGrams,startGrams,endGrams,tareMassStartGrams,tareMassEndGrams,uncertain:endGrams===null,
+      knownStartGrams,knownEndGrams,startGrams,endGrams,countedStartGrams,countedEndGrams,countedUsedGrams,tareMassStartGrams,tareMassEndGrams,uncertain:endGrams===null,
       reserveGapGrams,warnings:dayWarnings,
-      ...(startGrams!==null?{peakCarriedFuelMassGrams:round((plan.countContentsInPack?startGrams:0)+tareMassStartGrams)}:{})});
+      ...(startGrams!==null?{peakCarriedFuelMassGrams:round(countedStartGrams+tareMassStartGrams)}:{})});
   }
   if(hasUnknownStartingFuel)unknownWarnings.push("One or more supplies have an unknown starting quantity.");
   if(plan.supplies.some(s=>s.countContainerInPack&&s.tareGrams===null))unknownWarnings.push("Some fuel container weights are unknown.");
@@ -419,7 +408,7 @@ export function projectFuelPlan(plan:FuelPlan,dayIds:readonly string[]):FuelFore
     startingGrams:s.startingGrams,remainingGrams:uncertainPastUsage&&s.available?null:s.remaining,usedGrams:s.used,
     capacityGrams:s.capacityGrams,isAvailable:s.available,countContainerInPack:s.countContainerInPack,tareGrams:s.tareGrams,
     ...(s.participantId?{ownerId:s.participantId}:{})}));
-  return {days:byDay,supplies:balances,warnings,initialKnownGrams,initialTareKnownGrams,hasUnknownStartingFuel,
+  return {days:byDay,supplies:balances,warnings,initialKnownGrams,initialTareKnownGrams,countedInitialGrams,hasUnknownStartingFuel,
     totalSuppliedKnownGrams,totalRequestedKnownGrams,hasUnknownDemand:plan.days.some(d=>d.gramsUsed===null)||dayIds.some(id=>!schedule.has(id)),
     totalShortfallKnownGrams,countContentsInPack:plan.countContentsInPack};
 }
@@ -450,6 +439,14 @@ export function hasFuelConsumptionEvents(plan:FuelPlan,dayId:string):boolean {
   return !!plan.events?.some(e=>e.dayId===dayId&&e.kind==='consume');
 }
 
+/** A blank daily record is unknown, not zero. Detailed events own their day. */
+export function setDailyFuelUse(plan:FuelPlan,dayId:string,gramsUsed:number|null):FuelPlan {
+  if(hasFuelConsumptionEvents(plan,dayId))throw Error('Edit the fuel events for this day instead.');
+  if(gramsUsed!==null&&(!Number.isFinite(gramsUsed)||gramsUsed<0||gramsUsed>100000))throw Error('Invalid daily fuel quantity.');
+  const previous=plan.days.find(day=>day.dayId===dayId);
+  return {...plan,days:[...plan.days.filter(day=>day.dayId!==dayId),{...previous,dayId,gramsUsed}]};
+}
+
 export function projectFuelEvents(plan:FuelPlan,dayIds:readonly string[]):FuelForecast {
   const dayIndex=new Set(dayIds);
   const state:State[]=plan.supplies.map(s=>({...s,remaining:s.startingGrams,used:0,
@@ -465,16 +462,18 @@ export function projectFuelEvents(plan:FuelPlan,dayIds:readonly string[]):FuelFo
   const totalSuppliedKnownGrams=round(state.reduce((n,s)=>n+(s.startingGrams??0),0));
   const first=state.filter(s=>s.available);
   const initialKnownGrams=round(first.reduce((n,s)=>n+(s.remaining??0),0));
+  const countedInitialGrams=round(first.filter(s=>countsFuelContents(plan,s)).reduce((n,s)=>n+(s.remaining??0),0));
   const initialTareKnownGrams=round(first.reduce((n,s)=>n+(s.countContainerInPack?s.tareGrams??0:0),0));
   const hasUnknownStartingFuel=state.some(s=>s.startingGrams===null);
   let unknownPastUse=false;
   let hasUnknownDemand=false;
   let totalRequestedKnownGrams=0,totalShortfallKnownGrams=0;
   const mass=()=>round(state.reduce((n,s)=>n+(s.available?(s.remaining??0):0),0));
+  const countedMass=()=>round(state.reduce((n,s)=>n+(s.available&&countsFuelContents(plan,s)?s.remaining??0:0),0));
   const tare=()=>round(state.reduce((n,s)=>n+(s.available&&s.countContainerInPack?(s.tareGrams??0):0),0));
   const unquantified=()=>unknownPastUse||state.some(s=>s.available&&s.remaining===null);
   const exact=()=>unquantified()?null:mass();
-  const carried=()=>round((plan.countContentsInPack?mass():0)+tare());
+  const carried=()=>round(countedMass()+tare());
   const take=(supplyId:string,grams:number|null):{fulfilled:number;shortfall:number|null;warnings:string[]}=>{
     if(grams===null){unknownPastUse=true;hasUnknownDemand=true;
       return {fulfilled:0,shortfall:null,warnings:['Fuel use is unknown; subsequent balances cannot be confirmed.']};}
@@ -517,7 +516,8 @@ export function projectFuelEvents(plan:FuelPlan,dayIds:readonly string[]):FuelFo
       if(s.availableDayId===dayId&&!s.available&&!s.discarded){s.available=true;addedKnownGrams=round(addedKnownGrams+(s.remaining??0));}
     }
     let peak=carried();
-    const startGrams=exact(),knownStartGrams=mass(),tareMassStartGrams=tare();
+    const startGrams=exact(),knownStartGrams=mass(),tareMassStartGrams=tare(),countedStartGrams=countedMass();
+    let countedUsedGrams=0;
     const dayWarnings:string[]=[];
     let requestedGrams:number|null=0,fulfilledGrams=0,shortfallGrams:number|null=0;
     const dayEvents=perDay.get(dayId)??[];
@@ -525,6 +525,7 @@ export function projectFuelEvents(plan:FuelPlan,dayIds:readonly string[]):FuelFo
     const consumeResults:FuelEventResult[]=[];
     let previousClock:string|undefined;
     for(const event of dayEvents){
+      const countedBefore=countedMass();
       const s=index.get(event.supplyId);
       let requested:number|null=null,fulfilled=0,shortfall:number|null=0;
       const warningsForEvent:string[]=[];
@@ -551,8 +552,10 @@ export function projectFuelEvents(plan:FuelPlan,dayIds:readonly string[]):FuelFo
           if(s.linkedGearItemId)warningsForEvent.push('Builder gear weight is unchanged. Remove the container from Builder if appropriate.');}
       }
       if(shortfall!==null&&shortfall>0)totalShortfallKnownGrams=round(totalShortfallKnownGrams+shortfall);
+      const countedContentsDeltaGrams=round(countedMass()-countedBefore);
+      if(event.kind==='consume')countedUsedGrams=round(countedUsedGrams-countedContentsDeltaGrams);
       const eventResult:FuelEventResult={eventId:event.id,dayId,kind:event.kind,supplyId:event.supplyId,
-        requestedGrams:requested,fulfilledGrams:fulfilled,shortfallGrams:shortfall,
+        requestedGrams:requested,fulfilledGrams:fulfilled,shortfallGrams:shortfall,countedContentsDeltaGrams,
         remainingSupplyGrams:s?(unknownPastUse&&s.available?null:s.remaining):null,
         remainingTotalGrams:exact(),...(s?.ownerId?{ownerId:s.ownerId}:{}),warnings:warningsForEvent};
       if(event.kind==='consume')consumeResults.push(eventResult);
@@ -570,16 +573,19 @@ export function projectFuelEvents(plan:FuelPlan,dayIds:readonly string[]):FuelFo
     } else {
       const day=schedule.get(dayId);
       requestedGrams=day?.gramsUsed??null;
+      const before=countedMass();
       const t=takeDaily(requestedGrams,day?.preferredSupplyId);
+      countedUsedGrams=round(before-countedMass());
+      if(plan.dailyPlanning&&dayEvents.some(e=>e.kind==='resupply')&&requestedGrams!==0)dayWarnings.push('Daily total includes this day’s pickups; availability before pickup is not verified.');
       fulfilledGrams=t.fulfilled;shortfallGrams=t.shortfall;
       dayWarnings.push(...t.warnings);
       if(t.shortfall!==null&&t.shortfall>0)totalShortfallKnownGrams=round(totalShortfallKnownGrams+t.shortfall);
     }
-    const endGrams=exact(),knownEndGrams=mass(),tareMassEndGrams=tare();
+    const endGrams=exact(),knownEndGrams=mass(),tareMassEndGrams=tare(),countedEndGrams=countedMass();
     const reserveGapGrams=endGrams===null?null:round(Math.max(0,plan.reserveGrams-endGrams));
     if(reserveGapGrams!==null&&reserveGapGrams>0)dayWarnings.push('Remaining fuel is below your selected reserve.');
     byDay.push({dayId,requestedGrams,fulfilledGrams,shortfallGrams,addedKnownGrams,
-      knownStartGrams,knownEndGrams,startGrams,endGrams,tareMassStartGrams,tareMassEndGrams,
+      knownStartGrams,knownEndGrams,startGrams,endGrams,countedStartGrams,countedEndGrams,countedUsedGrams,tareMassStartGrams,tareMassEndGrams,
       uncertain:endGrams===null,reserveGapGrams,warnings:dayWarnings,peakCarriedFuelMassGrams:peak});
   }
   if(hasUnknownStartingFuel)warnings.push('One or more fuel supplies have an unknown starting quantity.');
@@ -588,7 +594,7 @@ export function projectFuelEvents(plan:FuelPlan,dayIds:readonly string[]):FuelFo
   if(plan.days.some(d=>!dayIndex.has(d.dayId))||events.some(e=>!dayIndex.has(e.dayId)))
     warnings.push('Some fuel entries refer to itinerary days no longer present.');
   if(state.some(s=>s.availableDayId&&!dayIndex.has(s.availableDayId)))warnings.push('A fuel supply arrival day no longer exists.');
-  return {days:byDay,eventResults:result,warnings,initialKnownGrams,initialTareKnownGrams,
+  return {days:byDay,eventResults:result,warnings,initialKnownGrams,initialTareKnownGrams,countedInitialGrams,
     hasUnknownStartingFuel,totalSuppliedKnownGrams,totalRequestedKnownGrams,hasUnknownDemand,
     totalShortfallKnownGrams,countContentsInPack:plan.countContentsInPack,
     supplies:state.map(s=>({id:s.id,name:s.name,fuelType:s.fuelType,dayId:s.availableDayId??null,
@@ -597,3 +603,5 @@ export function projectFuelEvents(plan:FuelPlan,dayIds:readonly string[]):FuelFo
       countContainerInPack:s.countContainerInPack,tareGrams:s.tareGrams,
       ...(s.ownerId?{ownerId:s.ownerId}:{})}))};
 }
+
+

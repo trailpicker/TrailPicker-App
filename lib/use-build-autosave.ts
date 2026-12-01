@@ -1,9 +1,9 @@
 "use client";
 
 import { useEffect, useRef } from "react";
-import { clearBuildDirty, failBuildSave, markBuildDirty } from "@/lib/build-save-status";
+import { clearBuildDirty, failBuildSave, markBuildDirty, isBuildReplacement } from "@/lib/build-save-status";
 
-type Options = { buildId: string; resource: string; save: (data: FormData) => Promise<unknown>; enabled?: boolean; canAutosave?: (data: FormData) => boolean; onError?: (message: string) => void; onSaved?: () => void };
+type Options = { buildId: string; resource: string; save: (data: FormData) => Promise<unknown>; enabled?: boolean; initialEditToken?: string; draftEpoch?: string; canAutosave?: (data: FormData) => boolean; onError?: (message: string) => void; onSaved?: (data: FormData) => void };
 const signature = (data: FormData) => JSON.stringify([...data.entries()].map(([key, value]) => [key, typeof value === "string" ? value : value.name]));
 export function useBuildAutosave(options: Options) {
   const formRef = useRef<HTMLFormElement>(null);
@@ -12,6 +12,10 @@ export function useBuildAutosave(options: Options) {
   const lastSaved = useRef<string | null>(null);
   const queue = useRef<Promise<void>>(Promise.resolve());
   const mounted = useRef(false);
+  const editToken = useRef(options.initialEditToken);
+  const generation = useRef(0);
+  const replaced = useRef(false);
+  function adoptEditToken(token: string | undefined) { if (!replaced.current) editToken.current = token; }
   const skipStaleUnmountSave = useRef(false);
   // React hydration and server revalidation can update controlled input
   // attributes without any user edit. Never turn those changes into another
@@ -22,9 +26,11 @@ export function useBuildAutosave(options: Options) {
   // old debounce or editor cleanup immediately overwrite the restored data.
   useEffect(() => {
     const onReplaced = (event: Event) => {
-      if ((event as CustomEvent<string>).detail !== latest.current.buildId) return;
+      if (!isBuildReplacement(event,latest.current.buildId,latest.current.draftEpoch)) return;
       if (timer.current) clearTimeout(timer.current);
       timer.current = null;
+      generation.current++;
+      replaced.current = true;
       skipStaleUnmountSave.current = true;
       userEdited.current = false;
       userRevision.current = 0;
@@ -38,18 +44,23 @@ export function useBuildAutosave(options: Options) {
     if (timer.current) clearTimeout(timer.current);
     const snapshot = new FormData(); data.forEach((value, key) => snapshot.append(key, value));
     const key = signature(snapshot);
+    const capturedGeneration = generation.current;
+    const userRevisionAtSave = userRevision.current;
     const task = queue.current.catch(() => {}).then(async () => {
+      if (replaced.current || capturedGeneration !== generation.current) return;
       if (key === lastSaved.current) {
         if (userEdited.current && formRef.current && signature(new FormData(formRef.current)) !== key) changed();
         else { userEdited.current = false; clearBuildDirty(latest.current.buildId, latest.current.resource); }
         return;
       }
       const current = latest.current;
-      const userRevisionAtSave = userRevision.current;
       try {
-        await current.save(snapshot);
+        if (editToken.current) snapshot.set("expectedEditToken", editToken.current);
+        const result = await current.save(snapshot);
+        if (capturedGeneration !== generation.current || replaced.current) return;
+        if (result && typeof result === "object" && "editToken" in result && typeof result.editToken === "string") editToken.current = result.editToken;
         lastSaved.current = key;
-        if (mounted.current) { current.onError?.(""); current.onSaved?.(); }
+        if (mounted.current) { current.onError?.(""); current.onSaved?.(snapshot); }
         const form = formRef.current;
         // A server revalidation may update form attributes while this request
         // is running. Re-save only when the user actually edited again.
@@ -60,6 +71,7 @@ export function useBuildAutosave(options: Options) {
           timer.current = null;
         }
       } catch (error) {
+        if (capturedGeneration !== generation.current || replaced.current) return;
         const message = error instanceof Error ? error.message : "Could not save. Try again.";
         failBuildSave(current.buildId, current.resource, message);
         if (mounted.current) current.onError?.(message);
@@ -70,7 +82,7 @@ export function useBuildAutosave(options: Options) {
     return task;
   }
   function changed() {
-    if (!userEdited.current || !formRef.current || latest.current.enabled === false) return;
+    if (replaced.current || !userEdited.current || !formRef.current || latest.current.enabled === false) return;
     skipStaleUnmountSave.current = false;
     if (timer.current) clearTimeout(timer.current);
     const data = new FormData(formRef.current), current = latest.current;
@@ -85,7 +97,9 @@ export function useBuildAutosave(options: Options) {
         const message = "Complete the highlighted fields to save changes.";
         failBuildSave(current.buildId, current.resource, message); current.onError?.(message); return;
       }
-      void saveNow(new FormData(form)).catch(() => {});
+      const snapshot = new FormData(form);
+      if (latest.current.canAutosave?.(snapshot) === false) return;
+      void saveNow(snapshot).catch(() => {});
     }, 900);
   }
   function userChanged() {
@@ -119,6 +133,6 @@ export function useBuildAutosave(options: Options) {
     // The form lifecycle depends on its editor opening, not on refreshed server props.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [options.enabled]);
-  return { formRef, saveNow, markUserEdit };
+  return { formRef, saveNow, markUserEdit, adoptEditToken };
 }
 

@@ -1,6 +1,7 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import Select from "@/components/ui/Select";
+import { useEffect, useMemo, useState } from "react";
 import {
   Check,
   Map,
@@ -27,6 +28,7 @@ type Props = {
   initialName?: string;
   initialLat?: number | null;
   initialLng?: number | null;
+  onReadyChange?: (ready: boolean) => void;
 };
 
 const dogLabels = {
@@ -76,7 +78,7 @@ function DestinationCard({
       type="button"
       aria-pressed={selected}
       onClick={onSelect}
-      className={`w-full rounded-2xl border p-4 text-left transition ${
+      className={`w-full rounded-xl border p-4 text-left transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-green-700 ${
         selected
           ? "border-green-700 bg-green-50 ring-2 ring-green-700/15"
           : "border-gray-200 bg-white hover:border-green-300 hover:shadow-sm"
@@ -84,29 +86,17 @@ function DestinationCard({
     >
       <div className="flex items-start justify-between gap-3">
         <div>
-          <div className="flex flex-wrap items-center gap-2">
-            <p className="font-bold text-gray-950">
-              {destination.name}
-            </p>
-
-            {destination.featured && (
-              <span className="rounded-full bg-green-100 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide text-green-800">
-                Popular
-              </span>
-            )}
-          </div>
+          <p className="font-semibold text-gray-950">{destination.name}</p>
 
           <p className="mt-1 text-xs text-gray-500">
             {destination.park} · {destination.region}
           </p>
         </div>
 
-        {selected ? (
+        {selected && (
           <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-green-800 text-white">
             <Check className="h-3.5 w-3.5" />
           </span>
-        ) : (
-          <TentTree className="h-5 w-5 shrink-0 text-gray-300" />
         )}
       </div>
 
@@ -158,6 +148,7 @@ export default function DestinationPicker({
   initialName,
   initialLat,
   initialLng,
+  onReadyChange,
 }: Props) {
   const initialDestination = getDestination(
     initialDestinationId,
@@ -180,6 +171,10 @@ export default function DestinationPicker({
 
   const selected = getDestination(selectedId);
   const regions = getDestinationRegions();
+
+  useEffect(() => {
+    if (mode === "popular") onReadyChange?.(Boolean(selected));
+  }, [mode, selected, onReadyChange]);
 
   const filtered = useMemo(() => {
     const search = query.trim().toLowerCase();
@@ -212,10 +207,11 @@ export default function DestinationPicker({
       <div className="grid grid-cols-2 gap-2 rounded-xl bg-gray-100 p-1">
         <button
           type="button"
+          aria-pressed={mode === "popular"}
           onClick={() => setMode("popular")}
           className={`flex items-center justify-center gap-2 rounded-lg px-3 py-2.5 text-sm font-semibold ${
             mode === "popular"
-              ? "bg-white text-green-900 shadow-sm"
+              ? "bg-green-50 text-green-900 ring-1 ring-inset ring-green-200"
               : "text-gray-500"
           }`}
         >
@@ -225,15 +221,16 @@ export default function DestinationPicker({
 
         <button
           type="button"
+          aria-pressed={mode === "custom"}
           onClick={() => setMode("custom")}
           className={`flex items-center justify-center gap-2 rounded-lg px-3 py-2.5 text-sm font-semibold ${
             mode === "custom"
-              ? "bg-white text-green-900 shadow-sm"
+              ? "bg-green-50 text-green-900 ring-1 ring-inset ring-green-200"
               : "text-gray-500"
           }`}
         >
           <Map className="h-4 w-4" />
-          Custom wilderness trip
+          Custom location
         </button>
       </div>
 
@@ -267,8 +264,8 @@ export default function DestinationPicker({
             value={selected?.longitude ?? ""}
           />
 
-          <div className="grid gap-2 md:grid-cols-[1fr_auto_auto]">
-            <label className="flex items-center gap-2 rounded-xl border bg-white px-3">
+          <div className="grid gap-2 md:grid-cols-[minmax(0,1fr)_auto_auto]">
+            <label className="flex items-center gap-2 rounded-lg border border-gray-200 bg-white px-3 focus-within:border-green-700 focus-within:ring-2 focus-within:ring-green-700/10">
               <Search className="h-4 w-4 text-gray-400" />
 
               <input
@@ -276,39 +273,33 @@ export default function DestinationPicker({
                 onChange={(event) =>
                   setQuery(event.target.value)
                 }
-                placeholder="Search campground or park"
-                className="w-full py-2.5 text-sm outline-none"
+                aria-label="Search destinations"
+                placeholder="Search destination or park"
+                className="min-w-0 w-full py-2.5 text-sm outline-none"
               />
             </label>
 
-            <select
+            <Select
+              ariaLabel="Region"
               value={region}
-              onChange={(event) =>
-                setRegion(event.target.value)
-              }
-              className="rounded-xl border bg-white px-3 py-2.5 text-sm"
-            >
-              <option value="All">All regions</option>
+              onChange={setRegion}
+              options={[{ value: "All", label: "All regions" }, ...regions.map(item => ({ value: item, label: item }))]}
+              className="md:w-40"
+              buttonClassName="min-h-10"
+              menuMinWidth={280}
+              align="right"
+            />
 
-              {regions.map((item) => (
-                <option key={item} value={item}>
-                  {item}
-                </option>
-              ))}
-            </select>
-
-            <select
+            <Select
+              ariaLabel="Difficulty"
               value={difficulty}
-              onChange={(event) =>
-                setDifficulty(event.target.value)
-              }
-              className="rounded-xl border bg-white px-3 py-2.5 text-sm"
-            >
-              <option value="All">All difficulty</option>
-              <option value="easy">Easy</option>
-              <option value="moderate">Moderate</option>
-              <option value="hard">Hard</option>
-            </select>
+              onChange={setDifficulty}
+              options={[{ value: "All", label: "All difficulty" }, { value: "easy", label: "Easy" }, { value: "moderate", label: "Moderate" }, { value: "hard", label: "Hard" }]}
+              className="md:w-32"
+              buttonClassName="min-h-10"
+              menuMinWidth={180}
+              align="right"
+            />
           </div>
 
           <label className="flex w-fit cursor-pointer items-center gap-2 text-xs font-medium text-gray-600">
@@ -323,7 +314,7 @@ export default function DestinationPicker({
             Dog-friendly only
           </label>
 
-          <div className="grid max-h-[430px] gap-3 overflow-y-auto pr-1 md:grid-cols-2">
+          <div className="grid max-h-[430px] gap-3 overflow-y-auto overscroll-contain scroll-py-2 p-1 md:grid-cols-2 [scrollbar-gutter:stable]">
             {filtered.map((destination) => (
               <DestinationCard
                 key={destination.id}
@@ -383,7 +374,7 @@ export default function DestinationPicker({
               </div>
             </div>
           ) : (
-            <p className="rounded-xl bg-amber-50 px-4 py-3 text-xs text-amber-900">
+            <p className="text-sm text-gray-500">
               Choose a destination to continue.
             </p>
           )}
@@ -396,23 +387,20 @@ export default function DestinationPicker({
             value=""
           />
 
-          <div className="rounded-xl border bg-white p-3">
-            <p className="mb-2 text-xs text-gray-500">
-              Search for any wilderness location, then adjust
-              it on the map if needed.
-            </p>
-
-            <LocationPicker
-              nameField={nameField}
-              latField={latField}
-              lngField={lngField}
-              initialName={initialName}
-              initialLat={initialLat ?? undefined}
-              initialLng={initialLng ?? undefined}
-            />
-          </div>
+          <LocationPicker
+            nameField={nameField}
+            latField={latField}
+            lngField={lngField}
+            initialName={initialName}
+            initialLat={initialLat ?? undefined}
+            initialLng={initialLng ?? undefined}
+            onReadyChange={onReadyChange}
+          />
         </>
       )}
     </div>
   );
 }
+
+
+

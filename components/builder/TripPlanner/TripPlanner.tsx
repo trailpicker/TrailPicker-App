@@ -1,7 +1,9 @@
 
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
+import { isBuildReplacement } from "@/lib/build-save-status";
+import {TripFoodDraftProvider} from "@/components/builder/TripFoodDraft";
 import ConsumablesTimeline from "@/components/builder/ConsumablesTimeline";
 import FoodConsumablesPlanner from "@/components/builder/FoodConsumablesPlanner";
 import { analyzePack, type PackInputItem } from "@/lib/pack-analysis";
@@ -10,7 +12,6 @@ import { weatherPoints } from "@/lib/weather/locations";
 import TripSummaryCard from "./TripSummaryCard";
 import TripEditForm from "./TripEditForm";
 import TripPlanningWorkspace from "./TripPlanningWorkspace";
-import TripLogistics from "./TripLogistics";
 import { type PlannerBuild } from "@/lib/trip-planner";
 import type { CompatibilityIssue } from "@/lib/compatibility";
 
@@ -26,16 +27,18 @@ export default function TripPlanner({
   readOnly?: boolean;
 }) {
   const [editing, setEditing] = useState(!readOnly && !build.startDate);
+  const lastEpoch=useRef(build.draftEpoch);
+  useEffect(()=>{if(lastEpoch.current!==build.draftEpoch){lastEpoch.current=build.draftEpoch;setEditing(false);}},[build.draftEpoch]);
   // A full replace/restore invalidates editor defaults, including the
   // destination picker. Close that editor before the refreshed server props arrive.
   useEffect(() => {
     const onReplaced = (event: Event) => {
-      if ((event as CustomEvent<string>).detail !== build.id) return;
+      if (!isBuildReplacement(event,build.id,build.draftEpoch)) return;
       setEditing(false);
     };
     window.addEventListener("trailpicker:build-replaced", onReplaced);
     return () => window.removeEventListener("trailpicker:build-replaced", onReplaced);
-  }, [build.id]);
+  }, [build.id,build.draftEpoch]);
 
   const points = weatherPoints(build);
   const pack = useMemo(() => analyzePack(items), [items]);
@@ -52,6 +55,7 @@ export default function TripPlanner({
   };
 
   return (
+    <TripFoodDraftProvider key={`${build.id}:${build.draftEpoch ?? ""}`} trip={build} pack={pack} gear={readOnly?undefined:pack.lines}>
     <div className="mx-auto mt-4 max-w-screen-2xl space-y-8 px-4 pb-20">
       {/* Section navigation */}
       <nav
@@ -65,7 +69,6 @@ export default function TripPlanner({
             "analysis",
             "weather",
             "consumables",
-            ...(!readOnly ? ["logistics"] : []),
           ].map((section) => (
             <a
               key={section}
@@ -114,6 +117,7 @@ export default function TripPlanner({
         people={build.people}
         tripLogistics={build.tripLogistics}
         packLines={pack.lines}
+        editTokens={build.editTokens} draftEpoch={build.draftEpoch}
       />
 
       {/* Weather */}
@@ -136,18 +140,8 @@ export default function TripPlanner({
         {readOnly ? <ConsumablesTimeline pack={pack} trip={build} /> : <FoodConsumablesPlanner pack={pack} trip={build} />}
       </div>
 
-      {/* Logistics */}
-      {!readOnly && (
-        <TripLogistics
-          buildId={build.id}
-          value={build.tripLogistics}
-          days={build.days}
-          waypoints={build.routeWaypoints}
-        />
-      )}
     </div>
+    </TripFoodDraftProvider>
   );
 }
-
-
 

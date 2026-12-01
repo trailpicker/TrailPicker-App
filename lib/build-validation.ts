@@ -3,6 +3,8 @@ import { validatePrivateResources, type PrivateTripResources } from "./trip-reso
 import { validateFoodPlan, type FoodPlan } from "./food-plan";
 import { validateArrangements, type TripArrangement } from "./trip-arrangements";
 
+import { ROUTE_TIMING_KEY, validateRouteTimingPreferences, type RouteTimingPreferences } from "./route-timing-preferences";
+
 export const MAX_GEAR_QUANTITY = 999;
 
 export function formText(form: FormData, key: string, max: number, required = false): string | null {
@@ -38,13 +40,13 @@ export function parseBuildDetails(form: FormData) {
   };
 }
 
-export function parseLogistics(value: unknown, validDayIds: string[] = [], validCampIds: string[] = [], validResupplyIds: string[] = [], validWaterPoints: readonly {id: string; kind: string; dayId?: string | null}[] = []): (Logistics & { phase6?: PrivateTripResources; phase7?: FoodPlan; arrangements?: TripArrangement[] }) | null {
+export function parseLogistics(value: unknown, validDayIds: string[] = [], validCampIds: string[] = [], validResupplyIds: string[] = [], validWaterPoints?: readonly {id: string; kind: string; dayId?: string | null}[]): (Logistics & { phase6?: PrivateTripResources; phase7?: FoodPlan; arrangements?: TripArrangement[]; routeTiming?: RouteTimingPreferences }) | null {
   if (value == null) return null;
   if (!value || typeof value !== "object" || Array.isArray(value)) throw new Error("Invalid trip logistics.");
   const object = value as Record<string, unknown>;
   const result = { ...emptyLogistics };
   for (const key of Object.keys(object)) {
-    if (key !== "phase6" && key !== "phase7" && key !== "arrangements" && !Object.prototype.hasOwnProperty.call(result, key)) throw new Error(`Unknown trip logistics field: ${key}.`);
+    if (key !== "phase6" && key !== "phase7" && key !== "arrangements" && key !== ROUTE_TIMING_KEY && !Object.prototype.hasOwnProperty.call(result, key)) throw new Error(`Unknown trip logistics field: ${key}.`);
   }
   for (const key of Object.keys(result) as (keyof Logistics)[]) {
     const text = object[key];
@@ -53,10 +55,16 @@ export function parseLogistics(value: unknown, validDayIds: string[] = [], valid
     }
     result[key] = (text ?? "") as string;
   }
+  // Water settings used to be saved without creating a bookings array.
+  const phase6 = object.phase6 && typeof object.phase6 === "object" && !Array.isArray(object.phase6) && !("bookings" in object.phase6)
+    ? { ...object.phase6, bookings: [] } : object.phase6;
+  const points = validWaterPoints ?? [];
+  const actualPoints = new Set(points.map(p=>p.id));
   return { ...result,
-    ...(object.phase6 === undefined ? {} : { phase6: validatePrivateResources(object.phase6, validDayIds, validCampIds) }),
-    ...(object.phase7 === undefined ? {} : { phase7: validateFoodPlan(object.phase7, validDayIds, [...validResupplyIds.map(id=>({id,kind:"resupply" as const})),...validWaterPoints]) }),
-    ...(object.arrangements === undefined ? {} : { arrangements: validateArrangements(object.arrangements, validDayIds.length ? validDayIds : undefined, validCampIds.length ? validCampIds : undefined) }),
+    ...(object[ROUTE_TIMING_KEY] === undefined ? {} : { routeTiming: validateRouteTimingPreferences(object[ROUTE_TIMING_KEY]) }),
+    ...(object.phase6 === undefined ? {} : { phase6: validatePrivateResources(phase6, validDayIds, validCampIds) }),
+    ...(object.phase7 === undefined ? {} : { phase7: validateFoodPlan(object.phase7, validDayIds, [...validResupplyIds.filter(id=>!actualPoints.has(id)).map(id=>({id,kind:"resupply" as const})),...points]) }),
+    ...(object.arrangements === undefined ? {} : { arrangements: validateArrangements(object.arrangements, validDayIds, validWaterPoints !== undefined ? [...actualPoints] : [...new Set([...validCampIds.filter(id => typeof id === "string"), ...validResupplyIds])]) }),
   };
 }
 
@@ -66,6 +74,5 @@ export function combinedQuantity(current: number, incoming: number): number {
   }
   return current + incoming;
 }
-
 
 

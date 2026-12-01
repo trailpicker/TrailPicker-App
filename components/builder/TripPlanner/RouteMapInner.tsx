@@ -1,5 +1,7 @@
 "use client";
-import { Fragment, useEffect, useMemo, useRef, useState } from "react";
+
+import WaterWaypointPopup from "./WaterWaypointPopup";
+import { Fragment, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { MapContainer, TileLayer, Marker, Popup, Polyline, CircleMarker, Tooltip, ZoomControl, useMap, useMapEvents } from "react-leaflet";
 import { divIcon, DomEvent, type Marker as LeafletMarker } from "leaflet";
 import { LocateFixed } from "lucide-react";
@@ -10,7 +12,7 @@ import { MAX_ROUTE_SHAPING_WAYPOINTS, shapingInsertIndex, shapingInsertPositions
 import { coveredMapBottomPx, routeFitPadding } from "@/lib/route-visible-fit";
 import { routeLegStyle } from "@/lib/route-leg-style";
 import { isSharedOvernightStop } from "@/lib/shared-overnight-stop";
-import { clusterProjectedStops, displayStops, spiderfyOffset, type DisplayStop } from "@/lib/route-marker-clustering";
+import { clusterProjectedStops, displayStops, spiderfyOffsets, visibleInsertionIndices, INSERT_MARKER_MIN_ZOOM, type DisplayStop } from "@/lib/route-marker-clustering";
 import "leaflet/dist/leaflet.css";
 
 // Separate visuals: saved stops have numbered pins; route-shaping waypoints
@@ -34,6 +36,8 @@ type Props = {
   fallback: [number, number] | null;
   onPick?: (lat: number, lng: number) => void;
   onSelect?: (id: string) => void;
+  waterRefills?: Readonly<Record<string,number|'full'>>;
+  onWaterEdit?: (id:string)=>void;
   onMove?: (id: string, lat: number, lng: number) => void;
   onInsert?: (afterIndex: number, viaIndex: number, lat: number, lng: number) => void;
   onMoveVia?: (stopId: string, viaIndex: number, lat: number, lng: number) => void;
@@ -44,6 +48,7 @@ type Props = {
   editing?: boolean;
   compact?: boolean;
   profileDocked?: boolean;
+  profileOpen?: boolean;
   hoverLocation?: [number, number] | null;
   focus?: MapFocus | null;
 };
@@ -158,13 +163,13 @@ function RefreshMapOnResize() {
   return null;
 }
 
-function FitRoute({ points, fallback }: Pick<Props, "points" | "fallback">) {
+function FitRoute({ points, fallback, profileOpen = false }: Pick<Props, "points" | "fallback" | "profileOpen">) {
   const map = useMap();
   const toolbar = useRef<HTMLDivElement>(null);
   useEffect(() => {
     if (toolbar.current) { DomEvent.disableClickPropagation(toolbar.current); DomEvent.disableScrollPropagation(toolbar.current); }
   }, []);
-  function fit() {
+  const fit = useCallback(() => {
     // The elevation profile overlays (rather than resizes) the map. Leaflet's
     // default fitBounds otherwise centers part of the route behind the drawer.
     // Reading its rendered bounds also handles resizing and CSS height clamps.
@@ -174,8 +179,14 @@ function FitRoute({ points, fallback }: Pick<Props, "points" | "fallback">) {
       mapElement.getBoundingClientRect(), dock?.getBoundingClientRect() ?? null,
     );
     if (points.length > 1) {
-      map.fitBounds(points.map(p => [p.lat, p.lng]), {
-        ...routeFitPadding(coveredBottom), maxZoom: 14,
+      const coords: LatLng[] = points.map(p => [p.lat, p.lng]);
+      points.slice(0, -1).forEach((point, index) => {
+        const next = points[index + 1];
+        if (isSharedOvernightStop(point, next)) return;
+        coords.push(...(usableTrailSegment(point, next)?.geometry ?? point.viaToNext ?? []));
+      });
+      map.fitBounds(coords, {
+        ...routeFitPadding(coveredBottom), maxZoom: 14, animate: false,
       });
     } else if (points.length === 1 || fallback) {
       const center: [number, number] = points.length === 1
@@ -191,7 +202,22 @@ function FitRoute({ points, fallback }: Pick<Props, "points" | "fallback">) {
         map.setView(center, zoom);
       }
     }
-  }
+  }, [map, points, fallback]);
+  const latestFit = useRef(fit);
+  useEffect(() => { latestFit.current = fit; }, [fit]);
+  const previousProfileOpen = useRef(false);
+  useEffect(() => {
+    if (previousProfileOpen.current === profileOpen) return;
+    let frame = requestAnimationFrame(() => {
+      // Wait for the dock to mount/unmount and for its saved height to settle.
+      frame = requestAnimationFrame(() => {
+        previousProfileOpen.current = profileOpen;
+        map.invalidateSize({ pan: false });
+        latestFit.current();
+      });
+    });
+    return () => cancelAnimationFrame(frame);
+  }, [map, profileOpen]);
   return <div ref={toolbar} className="absolute right-3 top-3 z-[1000]">
     <button type="button" onClick={fit} disabled={!points.length && !fallback}
       aria-label="Fit route" title="Fit route"
@@ -201,7 +227,7 @@ function FitRoute({ points, fallback }: Pick<Props, "points" | "fallback">) {
   </div>;
 }
 
-function StopMarker({ stop, position, selectedId, activeDayId, expandedDayIds, onSelect, onMove, spiderfied = false, autoOpen = false }: {
+function StopMarker({ stop, position, selectedId, activeDayId, expandedDayIds, onSelect, onMove, waterRefills, onWaterEdit, spiderfied = false, autoOpen = false }: {
   stop: DisplayStop;
   position?: [number, number];
   selectedId?: string | null;
@@ -209,6 +235,8 @@ function StopMarker({ stop, position, selectedId, activeDayId, expandedDayIds, o
   expandedDayIds?: readonly string[];
   onSelect?: (id: string) => void;
   onMove?: (id: string, lat: number, lng: number) => void;
+  waterRefills?: Props["waterRefills"];
+  onWaterEdit?: Props["onWaterEdit"];
   spiderfied?: boolean;
   autoOpen?: boolean;
 }) {
@@ -247,9 +275,8 @@ function StopMarker({ stop, position, selectedId, activeDayId, expandedDayIds, o
         onMove?.(point.id, location.lat, location.lng);
       },
     }}>
-    <Popup>
-      <strong>{point.name}</strong><br />{waypointType(point.kind).label}
-      {point.elevationM != null && <> · {point.elevationM} m</>}
+    <Popup className={point.kind==='water'?'trailpicker-water-popup':undefined} minWidth={point.kind==='water'?182:50} maxWidth={point.kind==='water'?232:300}>
+      {point.kind==='water'?<WaterWaypointPopup point={point} refillLiters={waterRefills?.[point.id]} onEdit={onWaterEdit?()=>{marker.current?.closePopup();onWaterEdit(point.id);}:undefined}/>:<><strong>{point.name}</strong><br />{waypointType(point.kind).label}{point.elevationM != null && <> · {point.elevationM} m</>}</>}
       {stop.members.length > 1 && <div className="mt-2 space-y-1">
         <p className="text-xs text-gray-600">Shared overnight location. Choose the itinerary stop to edit:</p>
         {stop.members.map(member => <button key={member.point.id} type="button"
@@ -267,13 +294,13 @@ function markerClusterIcon(count: number) {
   const size = 36;
   return divIcon({
     className: "trailpicker-marker-cluster",
-    html: `<div style="box-sizing:border-box;display:flex;align-items:center;justify-content:center;width:${size}px;height:${size}px;border:3px solid white;border-radius:50%;background:#14532d;color:white;box-shadow:0 2px 7px #0005;font:700 13px system-ui">${count}</div>`,
+    html: `<div style="box-sizing:border-box;display:flex;align-items:center;justify-content:center;width:${size}px;height:${size}px;border:3px solid white;border-radius:50%;background:#14532d;color:white;box-shadow:0 2px 7px #0005;font:700 13px var(--font-geist-sans, system-ui), sans-serif">${count}</div>`,
     iconSize: [size, size], iconAnchor: [size / 2, size / 2], popupAnchor: [0, -size / 2],
   });
 }
 
 /** Clustering applies ONLY to the saved-stop display layer, never route geometry. */
-function StopMarkerLayer({ points, selectedId, activeDayId, expandedDayIds, onSelect, onMove }: Pick<Props, "points" | "selectedId" | "activeDayId" | "expandedDayIds" | "onSelect" | "onMove">) {
+function StopMarkerLayer({ points, selectedId, activeDayId, expandedDayIds, onSelect, onMove, onInsert, onMoveVia, waterRefills, onWaterEdit }: Pick<Props, "points" | "selectedId" | "activeDayId" | "expandedDayIds" | "onSelect" | "onMove" | "onInsert" | "onMoveVia" | "waterRefills" | "onWaterEdit">) {
   const map = useMap();
   const [zoom, setZoom] = useState(() => map.getZoom());
   const [spiderfied, setSpiderfied] = useState<string | null>(null);
@@ -281,6 +308,7 @@ function StopMarkerLayer({ points, selectedId, activeDayId, expandedDayIds, onSe
   useMapEvents({
     zoomend() { setZoom(map.getZoom()); setSpiderfied(null); },
     movestart() { setSpiderfied(null); },
+    click() { setSpiderfied(null); },
   });
   const visibleStops = useMemo(() => displayStops(points), [points]);
   const byKey = useMemo(() => new Map(visibleStops.map(stop => [stop.key, stop])), [visibleStops]);
@@ -291,8 +319,30 @@ function StopMarkerLayer({ points, selectedId, activeDayId, expandedDayIds, onSe
     .map(stop => {
       const projected = map.project([stop.lat, stop.lng], zoom);
       return { key: stop.key, x: projected.x, y: projected.y };
-    }), 39), [visibleStops, selectedStop?.key, zoom, map]);
+    }), 48), [visibleStops, selectedStop?.key, zoom, map]);
   const expanded = clusters.find(cluster => cluster.key === spiderfied && cluster.keys.length > 1);
+  const projectedSelected = selectedStop ? map.project([selectedStop.lat, selectedStop.lng], zoom) : null;
+  const otherMarkers = [...clusters.filter(cluster => cluster.key !== expanded?.key), ...(projectedSelected ? [projectedSelected] : [])];
+  const expandedOffsets = expanded ? spiderfyOffsets(expanded.keys.length, otherMarkers.map(marker => ({ x: marker.x - expanded.x, y: marker.y - expanded.y }))) : [];
+  const insertions = useMemo(() => {
+    if (!onInsert || zoom < INSERT_MARKER_MIN_ZOOM) return [];
+    return points.slice(0, -1).flatMap((point, afterIndex) => {
+      const next = points[afterIndex + 1];
+      const via = point.viaToNext ?? [];
+      if (isSharedOvernightStop(point, next) || via.length >= MAX_ROUTE_SHAPING_WAYPOINTS) return [];
+      const path: LatLng[] = usableTrailSegment(point, next)?.geometry ?? [[point.lat, point.lng], ...via, [next.lat, next.lng]];
+      return shapingInsertPositions(path, via).map((position, viaIndex) => ({ point, next, position, afterIndex, viaIndex }));
+    });
+  }, [points, zoom, onInsert]);
+  const insertionIndices = visibleInsertionIndices(
+    insertions.map(({ position }) => map.project(position, zoom)),
+    [
+      ...otherMarkers,
+      ...visibleStops.map(stop => map.project([stop.lat, stop.lng], zoom)),
+      ...(expanded ? expandedOffsets.map(([x, y]) => ({ x: expanded.x + x, y: expanded.y + y })) : []),
+      ...(onMoveVia ? points.flatMap(point => (point.viaToNext ?? []).map(position => map.project(position, zoom))) : []),
+    ], zoom,
+  );
 
   const selectStop = (id: string) => {
     setSpiderfied(null);
@@ -301,11 +351,20 @@ function StopMarkerLayer({ points, selectedId, activeDayId, expandedDayIds, onSe
   };
 
   return <>
+    {insertionIndices.map(index => {
+      const { point, next, position, afterIndex, viaIndex } = insertions[index];
+      return <Marker key={`insert-${point.id}-${viaIndex}`} position={position} icon={insertWaypointIcon}
+        zIndexOffset={-10000} title={`Add route-shaping waypoint ${viaIndex + 1} between ${point.name} and ${next.name}`}
+        alt="Add route-shaping waypoint" keyboard bubblingMouseEvents={false}
+        eventHandlers={{ click: () => onInsert?.(afterIndex, viaIndex, position[0], position[1]) }}>
+        <Tooltip direction="top" offset={[0, -16]}>Add route-shaping waypoint</Tooltip>
+      </Marker>;
+    })}
     {clusters.map(cluster => {
       if (cluster.keys.length === 1) {
         const stop = byKey.get(cluster.keys[0]);
         return stop && <StopMarker key={stop.key} stop={stop} selectedId={selectedId}
-          activeDayId={activeDayId} expandedDayIds={expandedDayIds} onSelect={selectStop} onMove={onMove} />;
+          activeDayId={activeDayId} expandedDayIds={expandedDayIds} onSelect={selectStop} onMove={onMove} waterRefills={waterRefills} onWaterEdit={onWaterEdit} />;
       }
       const center = map.unproject([cluster.x, cluster.y], zoom);
       if (expanded?.key === cluster.key) {
@@ -313,15 +372,15 @@ function StopMarkerLayer({ points, selectedId, activeDayId, expandedDayIds, onSe
           {cluster.keys.map((key, index) => {
             const stop = byKey.get(key);
             if (!stop) return null;
-            const [offsetX, offsetY] = spiderfyOffset(index);
+            const [offsetX, offsetY] = expandedOffsets[index];
             const separated = map.unproject([cluster.x + offsetX, cluster.y + offsetY], zoom);
             const position: [number, number] = [separated.lat, separated.lng];
             return <Fragment key={key}>
               <Polyline interactive={false} positions={[[stop.lat, stop.lng], position]}
-                pathOptions={{ color: "#64748b", weight: 1.5, opacity: 0.7, dashArray: "3 4" }} />
+                pathOptions={{ color: "#64748b", weight: 1.5, opacity: 0.85, dashArray: "3 3" }} />
               <StopMarker stop={stop} position={position} spiderfied selectedId={selectedId}
                 activeDayId={activeDayId} expandedDayIds={expandedDayIds} onSelect={selectStop}
-                onMove={undefined} />
+                onMove={undefined} waterRefills={waterRefills} onWaterEdit={onWaterEdit} />
             </Fragment>;
           })}
         </Fragment>;
@@ -340,11 +399,11 @@ function StopMarkerLayer({ points, selectedId, activeDayId, expandedDayIds, onSe
     })}
     {selectedStop && <StopMarker key={`selected-${selectedStop.key}`} stop={selectedStop}
       selectedId={selectedId} activeDayId={activeDayId} expandedDayIds={expandedDayIds}
-      onSelect={selectStop} onMove={onMove} autoOpen={openAfterSelection !== null && selectedStop.members.some(member => member.point.id === openAfterSelection)} />}
+      onSelect={selectStop} onMove={onMove} waterRefills={waterRefills} onWaterEdit={onWaterEdit} autoOpen={openAfterSelection !== null && selectedStop.members.some(member => member.point.id === openAfterSelection)} />}
   </>;
 }
 
-export default function RouteMapInner({ points, fallback, onPick, onSelect, onMove, onInsert, onMoveVia, onRemoveVia, selectedId, activeDayId, expandedDayIds, editing = false, compact = false, profileDocked = false, hoverLocation, focus }: Props) {
+export default function RouteMapInner({ points, fallback, onPick, onSelect, onMove, onInsert, onMoveVia, onRemoveVia, selectedId, activeDayId, expandedDayIds, editing = false, compact = false, profileDocked = false, profileOpen = false, hoverLocation, focus, waterRefills, onWaterEdit }: Props) {
   const [mapBlocked,setMapBlocked] = useState(false);
   const first = points[0] ? [points[0].lat,points[0].lng] : fallback;
   const external = first ? `https://www.openstreetmap.org/?mlat=${first[0]}&mlon=${first[1]}#map=12/${first[0]}/${first[1]}` : "https://www.openstreetmap.org/";
@@ -356,7 +415,7 @@ export default function RouteMapInner({ points, fallback, onPick, onSelect, onMo
     <RefreshMapOnResize />
     <CtrlWheelZoom />
     <ZoomControl position="bottomleft" />
-    <FitRoute points={points} fallback={fallback} />
+    <FitRoute points={points} fallback={fallback} profileOpen={profileOpen} />
     {points.slice(0, -1).map((point, i) => {
       const next = points[i + 1];
       if (isSharedOvernightStop(point, next)) return null;
@@ -364,8 +423,6 @@ export default function RouteMapInner({ points, fallback, onPick, onSelect, onMo
       const trail = usableTrailSegment(point, next);
       // Straight-line fallback still passes through the shaping waypoints.
       const path: LatLng[] = trail?.geometry ?? [[point.lat, point.lng], ...via, [next.lat, next.lng]];
-      const insertions = onInsert && via.length < MAX_ROUTE_SHAPING_WAYPOINTS
-        ? shapingInsertPositions(path, via) : [];
       return <Fragment key={`${point.id}-${next.id}`}>
       <Polyline key={trail ? "mapped" : "direct"} interactive={!!onInsert && via.length < MAX_ROUTE_SHAPING_WAYPOINTS}
         eventHandlers={onInsert && via.length < MAX_ROUTE_SHAPING_WAYPOINTS ? {
@@ -384,25 +441,12 @@ export default function RouteMapInner({ points, fallback, onPick, onSelect, onMo
           startDayId: point.kind === "camp" && next.kind !== "trailhead" && point.dayId !== next.dayId ? next.dayId : point.dayId,
           endDayId: next.dayId,
         })} />
-      {insertions.map((position, viaIndex) => (
-        <Marker
-          key={`insert-${point.id}-${viaIndex}`}
-          position={position}
-          icon={insertWaypointIcon}
-          title={`Add route-shaping waypoint ${viaIndex + 1} between ${point.name} and ${next.name}`}
-          alt="Add route-shaping waypoint"
-          keyboard
-          bubblingMouseEvents={false}
-          eventHandlers={{ click: () => onInsert?.(i, viaIndex, position[0], position[1]) }}
-        >
-          <Tooltip direction="top" offset={[0, -16]}>Add route-shaping waypoint</Tooltip>
-        </Marker>
-      ))}
       {onMoveVia && via.map((position, viaIndex) => (
         <Marker
           key={`via-${point.id}-${viaIndex}`}
           position={position}
           icon={shapingWaypointIcon}
+          zIndexOffset={-1000}
           title={`Route shaping waypoint ${viaIndex + 1}`}
           alt="Route-shaping waypoint; drag to change route"
           keyboard
@@ -432,10 +476,15 @@ export default function RouteMapInner({ points, fallback, onPick, onSelect, onMo
     })}
     {hoverLocation && <CircleMarker center={hoverLocation} radius={6} interactive={false}
       pathOptions={{ color: "#ffffff", weight: 2.5, fillColor: "#14532d", fillOpacity: 1, opacity: 1 }} />}
-    <StopMarkerLayer points={points} selectedId={selectedId} activeDayId={activeDayId} expandedDayIds={expandedDayIds} onSelect={onSelect} onMove={onMove} />
+    <StopMarkerLayer points={points} selectedId={selectedId} activeDayId={activeDayId} expandedDayIds={expandedDayIds} onSelect={onSelect} onMove={onMove} onInsert={onInsert} onMoveVia={onMoveVia} waterRefills={waterRefills} onWaterEdit={onWaterEdit} />
     {!points.length && fallback && <Marker position={fallback} icon={divIcon({ html: waypointMarkerHtml("waypoint", 1, false, 32), className: "trailpicker-stop-icon", iconSize: [32, 32], iconAnchor: [16, 16] })} title="Trip location"><Popup>Trip location · add your first route stop here or explore the map.</Popup></Marker>}
   </MapContainer>;
 }
+
+
+
+
+
 
 
 

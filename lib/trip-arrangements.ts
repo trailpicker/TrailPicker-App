@@ -1,7 +1,7 @@
 /** Private, structured permits and non-campsite bookings. Campsite bookings
  * continue using phase6.bookings so there is only one authoritative record. */
 export const ARRANGEMENT_KINDS = ["permit", "reservation", "other"] as const;
-export const ARRANGEMENT_CATEGORIES = ["other", "hut", "shuttle", "ferry", "parking", "rental"] as const;
+export const ARRANGEMENT_CATEGORIES = ["other", "hut", "shuttle", "ferry", "parking", "rental", "campsite", "transportation"] as const;
 // "cancelled" remains readable for older saved entries, but is not a choice
 // in the new four-stage booking progress control.
 export const ARRANGEMENT_STATUSES = ["not_required", "planned", "pending", "confirmed", "cancelled"] as const;
@@ -21,7 +21,7 @@ export type TripArrangement = {
   bookingUrl: string;
   notes: string;
   dayId: string;
-  /** Optional link to a real overnight waypoint for hut/shelter reservations. */
+  /** Optional link to any saved itinerary stop. */
   waypointId?: string;
 };
 const caps: Record<keyof TripArrangement, number> = {
@@ -33,7 +33,7 @@ const isDate = (s: string) => !s || /^\d{4}-\d{2}-\d{2}$/.test(s) && (() => {
   const date = new Date(`${s}T12:00:00Z`);
   return Number.isFinite(date.getTime()) && date.toISOString().slice(0, 10) === s;
 })();
-export function validateArrangements(input: unknown, validDayIds?: readonly string[], validCampIds?: readonly string[]): TripArrangement[] {
+export function validateArrangements(input: unknown, validDayIds?: readonly string[], validStopIds?: readonly string[]): TripArrangement[] {
   if (!Array.isArray(input) || input.length > 80) throw new Error("Up to 80 permits and reservations are supported.");
   const seen = new Set<string>();
   return input.map(value => {
@@ -58,8 +58,7 @@ export function validateArrangements(input: unknown, validDayIds?: readonly stri
       catch { throw new Error("Use an HTTPS booking URL."); }
     }
     if (validDayIds && entry.dayId && !validDayIds.includes(entry.dayId)) throw new Error("Reservation refers to a removed trip day.");
-    if (entry.waypointId && entry.category !== "hut") throw new Error("Only hut reservations may link to overnight stops.");
-    if (validCampIds && entry.waypointId && !validCampIds.includes(entry.waypointId)) throw new Error("Reservation refers to a removed overnight stop.");
+    if (validStopIds && entry.waypointId && !validStopIds.includes(entry.waypointId)) throw new Error("Reservation refers to a removed itinerary stop.");
     return entry;
   });
 }
@@ -69,3 +68,4 @@ export function readArrangements(logistics: unknown): TripArrangement[] {
   if (value === undefined) return [];
   try { return validateArrangements(value); } catch { return []; }
 }
+

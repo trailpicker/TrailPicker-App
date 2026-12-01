@@ -245,6 +245,8 @@ model Build {
 
   routeWaypoints Json?
   tripLogistics  Json?
+  // Changes only on full replacement/restore; never restored from history.
+  draftEpoch String @default("")
 
   destinationId String?
 
@@ -300,6 +302,10 @@ model BuildRevision {
   action   String
   summary  String
   snapshot Json
+  // Cheap history list metadata; full snapshot is fetched only to restore.
+  itemCount Int @default(0)
+  dayCount Int @default(0)
+  buildName String @default("Build")
 
   createdAt DateTime @default(now())
 
@@ -415,4 +421,12 @@ model MealTemplateRecord {
   data Json
   revision Int @default(1)
   updatedAt DateTime @updatedAt
+}
+
+model RequestBudget {
+  key     String   @id
+  count   Int
+  resetAt DateTime
+
+  @@index([resetAt])
 }

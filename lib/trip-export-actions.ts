@@ -5,6 +5,7 @@ import { requireBuildAccess } from "@/lib/build-access";
 import { analyzePack } from "@/lib/pack-analysis";
 import { readLogistics, readWaypoints } from "@/lib/trip-planner";
 import { readPrivateResources } from "@/lib/trip-resources";
+import { readArrangements } from "@/lib/trip-arrangements";
 import { readFoodPlan } from "@/lib/food-plan";
 import type { TripExport } from "@/lib/trip-resources-export";
 
@@ -28,11 +29,15 @@ export async function getTripExportData(buildId: string): Promise<TripExport> {
   return {
     name: build.name,
     people: build.people,
+    planningLogistics: build.tripLogistics,
     days: build.days,
     points: readWaypoints(build.routeWaypoints),
     logistics: readLogistics(build.tripLogistics),
     bookings: readPrivateResources(build.tripLogistics).bookings,
+    arrangements: readArrangements(build.tripLogistics),
     packLines: analyzePack(build.items).lines,
     foodPlan: readFoodPlan(build.tripLogistics),
   };
 }
+
+

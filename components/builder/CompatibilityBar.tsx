@@ -1,5 +1,5 @@
 "use client";
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import type { Waypoint } from "@/lib/trip-planner";
 import type { BreakSettings } from "@/lib/route-analysis-insights";
 import { evaluatePackIntelligence, type IntelligenceItem } from "@/lib/pack-intelligence";
@@ -7,6 +7,8 @@ import type { PlannerBuild } from "@/lib/trip-planner";
 import { useIgnoredFindings } from "./useIgnoredFindings";
 import BuildSaveStatus from "@/components/builder/BuildSaveStatus";
 import Link from "next/link";
+import type { ConsumablesReport } from "@/lib/consumables-report";
+import type { FoodPlan } from "@/lib/food-plan";
 import type { CompatItem } from "@/lib/compatibility";
 
 type Props = {
@@ -14,17 +16,18 @@ type Props = {
   trip: PlannerBuild;
   items: CompatItem[];
   totalWeight: number;
+  foodPlan?: FoodPlan;
 };
 
 const styles = {
   ok: { bar: "bg-emerald-50 border-emerald-200 text-emerald-900", dot: "bg-emerald-500", label: "No issues detected" },
   warning: { bar: "bg-amber-50 border-amber-200 text-amber-900", dot: "bg-amber-500", label: "Action recommended" },
   error: { bar: "bg-red-50 border-red-200 text-red-900", dot: "bg-red-500", label: "Fix compatibility issue" },
-  incomplete: { bar: "bg-slate-50 border-slate-200 text-slate-900", dot: "bg-slate-500", label: "Verify missing specs" },
+  incomplete: { bar: "bg-slate-50 border-slate-200 text-slate-900", dot: "bg-slate-500", label: "Missing information" },
   notes: { bar: "bg-sky-50 border-sky-200 text-sky-900", dot: "bg-sky-500", label: "Planning advice" },
 };
 
-export default function CompatibilityBar({ buildId, trip, items, totalWeight }: Props) {
+export default function CompatibilityBar({ buildId, trip, items, totalWeight, foodPlan }: Props) {
   const [live, setLive] = useState<{points:Waypoint[];paceKmh:number;breakSettings:BreakSettings}|null>(null);
   useEffect(() => {
     const handle = (event:Event) => {
@@ -36,11 +39,22 @@ export default function CompatibilityBar({ buildId, trip, items, totalWeight }: 
     window.addEventListener('trailpicker:route-timing',handle);
     return () => window.removeEventListener('trailpicker:route-timing',handle);
   },[buildId]);
-  const findings = evaluatePackIntelligence(
+  const [liveFood, setLiveFood] = useState<{buildId:string;plan:FoodPlan;report?:ConsumablesReport<Waypoint>}|null>(null);
+  useEffect(() => {
+    const handle = (event:Event) => {
+      const detail=(event as CustomEvent<{buildId:string;plan:FoodPlan|null;report?:ConsumablesReport<Waypoint>}>).detail;
+      if(detail && detail.buildId===buildId) setLiveFood(detail.plan?{buildId:detail.buildId,plan:detail.plan,report:detail.report}:null);
+    };
+    window.addEventListener('trailpicker:food-draft',handle);
+    return () => window.removeEventListener('trailpicker:food-draft',handle);
+  },[buildId]);
+  const findings = useMemo(()=>evaluatePackIntelligence(
     live ? {...trip,routeWaypoints:live.points} : trip,
     items as IntelligenceItem[], trip.days, null,
     live ? {paceKmh:live.paceKmh,breaks:live.breakSettings} : undefined,
-  ).findings;
+    liveFood?.buildId===buildId ? liveFood?.plan??foodPlan : foodPlan,
+    {savedRouteWaypoints:trip.routeWaypoints,report:liveFood?.buildId===buildId?liveFood?.report:undefined},
+  ).findings,[trip,items,live,liveFood,buildId,foodPlan]);
   const { ignoredIds } = useIgnoredFindings(buildId ?? "", findings, !!buildId);
   const active = findings.filter(f => !ignoredIds.has(f.id));
   const summary = {
@@ -62,7 +76,7 @@ export default function CompatibilityBar({ buildId, trip, items, totalWeight }: 
         <span className="text-xs opacity-80">
           {summary.errors > 0 ? `${summary.errors} issue${summary.errors === 1 ? "" : "s"} · ` : ""}
           {summary.warnings > 0 ? `${summary.warnings} warning${summary.warnings === 1 ? "" : "s"} · ` : ""}
-          {summary.unknowns > 0 ? `${summary.unknowns} unknown${summary.unknowns === 1 ? "" : "s"} · ` : ""}
+          {summary.unknowns > 0 ? `${summary.unknowns} missing information · ` : ""}
           {summary.total === 0 ? "No active findings (not a safety guarantee)" : `${summary.total} active finding${summary.total === 1 ? "" : "s"}`}
         </span>
         {ignoredIds.size > 0 && <span className="text-xs opacity-80">{ignoredIds.size} ignored</span>}
@@ -77,5 +91,3 @@ export default function CompatibilityBar({ buildId, trip, items, totalWeight }: 
     </div>
   );
 }
-
-

@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import type { FoodPlan } from "@/lib/food-plan";
 import type { CompatItem } from "@/lib/compatibility";
 import type { PlannerBuild } from "@/lib/trip-planner";
 import { evaluatePackIntelligence, type IntelligenceItem } from "@/lib/pack-intelligence";
@@ -12,10 +13,11 @@ type Props = {
   trip: PlannerBuild;
   items: CompatItem[];
   readOnly?: boolean;
+  foodPlan?: FoodPlan;
 };
 
-export default function CompatibilityDetails({ buildId, trip, items, readOnly = false }: Props) {
-  const findings = evaluatePackIntelligence(trip, items as IntelligenceItem[], trip.days).findings;
+export default function CompatibilityDetails({ buildId, trip, items, readOnly = false, foodPlan }: Props) {
+  const findings = evaluatePackIntelligence(trip, items as IntelligenceItem[], trip.days, null, undefined, readOnly?undefined:foodPlan).findings;
   const { ignoredIds, toggleIgnore, storageError } = useIgnoredFindings(buildId ?? "", findings, !!buildId && !readOnly);
   const [showIgnored, setShowIgnored] = useState(false);
   const active = findings.filter(f => !ignoredIds.has(f.id));
@@ -39,6 +41,7 @@ export default function CompatibilityDetails({ buildId, trip, items, readOnly = 
       {storageError && <p role="alert" className="mt-3 text-sm text-amber-800">Could not save ignored findings in this browser.</p>}
       <div className="mt-4">
         <FindingList
+          buildId={!readOnly?buildId:undefined}
           findings={shown}
           ignoredIds={ignoredIds}
           onToggleIgnore={!readOnly && buildId ? toggleIgnore : undefined}
@@ -48,3 +51,5 @@ export default function CompatibilityDetails({ buildId, trip, items, readOnly = 
     </section>
   );
 }
+
+

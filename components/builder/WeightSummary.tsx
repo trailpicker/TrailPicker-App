@@ -45,7 +45,7 @@ export default function WeightSummary({
 
             </div>
 
-            {(plannedConsumables > 0 || plannedUnknown) && <p className="mt-2 text-xs leading-5 text-gray-500">Includes additional food/fuel from your private trip plan, not added as Builder gear. {plannedUnknown ? "Some food has unknown weight; the total is known mass only." : ""}</p>}
+            {(plannedConsumables > 0 || plannedUnknown) && <p className="mt-2 text-xs leading-5 text-gray-500">Includes counted starting resources from your private trip plan, excluding linked container mass already in Builder. {plannedUnknown ? "Some starting mass or trip inputs are incomplete; the total is a known subtotal only." : ""}</p>}
 
             <div className="mt-4 flex h-2 w-full overflow-hidden rounded-full bg-gray-100">
                 <div
@@ -67,7 +67,7 @@ export default function WeightSummary({
                 <Stat dot="bg-blue-500" label="Base" grams={base} />
                 <Stat dot="bg-amber-400" label="Worn" grams={worn} />
                 <Stat dot="bg-emerald-400" label="Builder consumable" grams={consumable} />
-                {(plannedConsumables > 0 || plannedUnknown) && <Stat dot="bg-green-800" label="Additional planned food/fuel (known)" grams={plannedConsumables} />}
+                {(plannedConsumables > 0 || plannedUnknown) && <Stat dot="bg-green-800" label="Additional starting resources (known)" grams={plannedConsumables} />}
             </div>
         </section>
     );
@@ -91,6 +91,3 @@ function Stat({
         </div>
     );
 }
-
-
-

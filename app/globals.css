@@ -7,6 +7,7 @@
 
 html {
   overflow-y: scroll;
+  font-family: var(--font-geist-sans, system-ui), sans-serif;
 }
 
 @theme inline {
@@ -26,7 +27,19 @@ html {
 body {
   background: var(--background);
   color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  font-family: inherit;
+}
+
+/* Keep the app font in native controls and third-party map UI, even when
+   Leaflet's stylesheet is loaded later. Change family only, not size/weight. */
+button, input, select, textarea, optgroup, option {
+  font-family: inherit;
+}
+
+html .leaflet-container,
+html .leaflet-container .leaflet-control-zoom-in,
+html .leaflet-container .leaflet-control-zoom-out {
+  font-family: var(--font-geist-sans, system-ui), sans-serif;
 }
 
 .range-slider {
@@ -100,4 +113,134 @@ input:is([type="button"], [type="submit"], [type="reset"]):is(:disabled, [aria-d
 /* Keep attribution readable at the edge of the visible map, not below the drawer. */
 .leaflet-container.trailpicker-route-map .leaflet-control-attribution {
   background: rgb(255 255 255 / 85%);
+}
+
+
+/* Quantity limits are ordinary unavailable states, not forbidden actions. */
+.builder-quantity-stepper button:disabled { cursor: default; }
+
+
+/* Water waypoint popups use the same visual language as the itinerary.
+   Scope the Leaflet overrides to this popup, not every map in the app. */
+.trailpicker-water-popup .leaflet-popup-content-wrapper {
+  border-radius: 12px;
+  padding: 1px;
+}
+.trailpicker-water-popup .leaflet-popup-content {
+  margin: 13px 14px;
+  max-width: calc(100vw - 52px);
+  font-family: inherit;
+}
+.trailpicker-water-popup .leaflet-popup-close-button {
+  top: 5px !important;
+  right: 5px !important;
+  border-radius: 6px;
+}
+.trailpicker-water-popup .leaflet-popup-close-button:focus-visible {
+  outline: 2px solid #166534;
+  outline-offset: 1px;
+}
+
+
+/* TrailPicker design foundation — see DESIGN.md.
+   Opt-in tokens and reference styles. Existing pages keep their current styles
+   until they are migrated deliberately. Keep specialized visualization colors
+   separate from ordinary UI tokens. */
+:root {
+  --tp-brand: #14532d;
+  --tp-brand-hover: #166534;
+  --tp-brand-accent: #166534;
+  --tp-selected: #f0fdf4;
+  --tp-selected-border: #16a34a;
+  --tp-canvas: #f9fafb;
+  --tp-surface: #ffffff;
+  --tp-surface-subtle: #f3f4f6;
+  --tp-text: #111827;
+  --tp-text-secondary: #4b5563;
+  --tp-text-muted: #6b7280;
+  --tp-border: #e5e7eb;
+  --tp-control-border: #9ca3af;
+  --tp-focus: #166534;
+  --tp-food: #4b5563;
+  --tp-water: #0369a1;
+  --tp-fuel: #c2410c;
+  --tp-warning: #92400e;
+  --tp-warning-surface: #fffbeb;
+  --tp-warning-border: #fcd34d;
+  --tp-danger: #b91c1c;
+  --tp-danger-surface: #fef2f2;
+  --tp-danger-border: #fca5a5;
+  --tp-info: #1d4ed8;
+  --tp-info-surface: #eff6ff;
+  --tp-info-border: #bfdbfe;
+  --tp-space-1: 4px;
+  --tp-space-2: 8px;
+  --tp-space-3: 12px;
+  --tp-space-4: 16px;
+  --tp-space-5: 20px;
+  --tp-space-6: 24px;
+  --tp-space-8: 32px;
+  --tp-radius-control: 8px;
+  --tp-radius-card: 12px;
+  --tp-radius-dialog: 16px;
+  --tp-radius-pill: 999px;
+  --tp-control-height: 40px;
+  --tp-control-height-compact: 32px;
+  --tp-shadow-interactive: 0 1px 2px rgb(0 0 0 / 8%);
+  --tp-shadow-overlay: 0 8px 24px rgb(0 0 0 / 12%);
+  --tp-backdrop: rgb(17 24 39 / 40%);
+  --tp-font: var(--font-geist-sans, system-ui), sans-serif;
+  --tp-font-page: 30px;
+  --tp-font-section: 20px;
+  --tp-font-card: 16px;
+  --tp-font-body: 14px;
+  --tp-font-label: 12px;
+  --tp-font-meta: 11px;
+  --tp-font-stat: 32px;
+}
+
+/* Reference primitives for /dev. They are not a migration of existing UI. */
+@layer components {
+  .tp-card { background: var(--tp-surface); color: var(--tp-text); border: 1px solid var(--tp-border); border-radius: var(--tp-radius-card); padding: var(--tp-space-4); }
+  .tp-card-interactive { box-shadow: var(--tp-shadow-interactive); }
+  .tp-heading-page { font-size: var(--tp-font-page); font-weight: 700; line-height: 1.2; }
+  .tp-heading-section { font-size: var(--tp-font-section); font-weight: 600; line-height: 1.4; }
+  .tp-heading-card { font-size: var(--tp-font-card); font-weight: 600; line-height: 1.4; }
+  .tp-secondary { color: var(--tp-text-secondary); font-size: var(--tp-font-label); line-height: 1.5; }
+  .tp-meta { color: var(--tp-text-muted); font-size: var(--tp-font-meta); line-height: 1.5; }
+  .tp-stat { font-size: var(--tp-font-stat); font-weight: 700; line-height: 1.2; font-variant-numeric: tabular-nums; }
+  .tp-button { display: inline-flex; align-items: center; justify-content: center; gap: var(--tp-space-2); min-height: var(--tp-control-height); padding: var(--tp-space-2) var(--tp-space-3); border: 1px solid transparent; border-radius: var(--tp-radius-control); font-size: var(--tp-font-body); font-weight: 600; line-height: 1.4; background: var(--tp-surface); color: var(--tp-text); }
+  .tp-button-primary { background: var(--tp-brand); color: white; }
+  .tp-button-primary:hover:not(:disabled) { background: var(--tp-brand-hover); }
+  .tp-button-secondary { border-color: var(--tp-control-border); }
+  .tp-button-secondary:hover:not(:disabled), .tp-button-icon:hover:not(:disabled) { background: var(--tp-surface-subtle); }
+  .tp-button-text { color: var(--tp-brand-accent); background: transparent; }
+  .tp-button-text:hover:not(:disabled) { background: var(--tp-selected); }
+  .tp-button-danger { color: var(--tp-danger); border-color: var(--tp-danger-border); }
+  .tp-button-danger:hover:not(:disabled) { background: var(--tp-danger-surface); }
+  .tp-button-icon { width: var(--tp-control-height); padding: 0; border-color: var(--tp-border); }
+  .tp-button-compact { min-height: var(--tp-control-height-compact); padding: var(--tp-space-1) var(--tp-space-2); font-size: var(--tp-font-label); }
+  .tp-button:disabled, .tp-input:disabled { opacity: .55; }
+  .tp-input { width: 100%; min-height: var(--tp-control-height); padding: var(--tp-space-2) var(--tp-space-3); border: 1px solid var(--tp-control-border); border-radius: var(--tp-radius-control); background: var(--tp-surface); color: var(--tp-text); font-size: var(--tp-font-body); }
+  .tp-input[aria-invalid="true"] { border-color: var(--tp-danger); }
+  .tp-input::placeholder { color: var(--tp-text-muted); }
+  .tp-label { display: block; color: var(--tp-text-secondary); font-size: var(--tp-font-label); font-weight: 500; margin-bottom: var(--tp-space-1); }
+  .tp-button:focus-visible, .tp-input:focus-visible, .tp-disclosure > summary:focus-visible, .tp-choice:focus-within { outline: 2px solid var(--tp-focus); outline-offset: 2px; }
+  .tp-choice { display: flex; flex: 1; min-width: 0; align-items: center; justify-content: center; flex-direction: column; gap: var(--tp-space-1); border: 1px solid var(--tp-border); border-radius: var(--tp-radius-control); padding: var(--tp-space-3); cursor: pointer; }
+  .tp-choice:has(input:checked) { background: var(--tp-selected); border-color: var(--tp-selected-border); color: var(--tp-brand); }
+  .tp-choice:hover { border-color: var(--tp-selected-border); }
+  .tp-choice input { position: absolute; width: 1px; height: 1px; opacity: 0; }
+  .tp-switch { appearance: none; width: 40px; height: 24px; border-radius: var(--tp-radius-pill); background: var(--tp-text-muted); position: relative; flex-shrink: 0; cursor: pointer; }
+  .tp-switch:checked { background: var(--tp-brand-accent); }
+  .tp-switch::after { content: ""; position: absolute; width: 18px; height: 18px; top: 3px; left: 3px; border-radius: 50%; background: white; }
+  .tp-switch:checked::after { transform: translateX(16px); }
+  .tp-switch:focus-visible { outline: 2px solid var(--tp-focus); outline-offset: 2px; }
+  .tp-disclosure > summary { display: flex; align-items: center; justify-content: space-between; list-style: none; padding: var(--tp-space-3) 0; font-weight: 600; color: var(--tp-brand-accent); }
+  .tp-disclosure > summary::-webkit-details-marker { display: none; }
+  .tp-disclosure[open] > summary svg { transform: rotate(180deg); }
+  .tp-alert { border: 1px solid var(--tp-warning-border); border-radius: var(--tp-radius-control); background: var(--tp-warning-surface); color: var(--tp-warning); padding: var(--tp-space-3); font-size: var(--tp-font-body); }
+  .tp-alert-danger { background: var(--tp-danger-surface); border-color: var(--tp-danger-border); color: var(--tp-danger); }
+  .tp-alert-info { background: var(--tp-info-surface); border-color: var(--tp-info-border); color: var(--tp-info); }
+  .tp-dialog { position: fixed; inset: 0; margin: auto; width: min(480px, calc(100% - 32px)); max-height: calc(100dvh - 32px); overflow: auto; border: 1px solid var(--tp-border); border-radius: var(--tp-radius-dialog); background: var(--tp-surface); color: var(--tp-text); box-shadow: var(--tp-shadow-overlay); padding: var(--tp-space-4); }
+  .tp-dialog::backdrop { background: var(--tp-backdrop); }
 }

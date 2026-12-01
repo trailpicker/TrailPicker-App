@@ -65,13 +65,50 @@ export function clusterProjectedStops(stops: readonly ProjectedStop[], radiusPx 
   }));
 }
 
-/** Temporary offsets; geographic coordinates and saved tracks are unchanged. */
-export function spiderfyOffset(index: number): [number, number] {
-  if (!Number.isSafeInteger(index) || index < 0) return [0, 0];
+/** Leave room for the complete pin, including the numbered badge and selection ring. */
+export const STOP_MARKER_CLEARANCE = 58;
+export const INSERT_MARKER_MIN_ZOOM = 15;
+export type PixelPoint = { x: number; y: number };
+
+/** Stable, count-aware temporary offsets. Small clusters spread evenly around
+ * their center; larger ones use concentric rings. Existing visible markers
+ * are obstacles, not candidates for relocation. */
+export function spiderfyOffsets(count: number, obstacles: readonly PixelPoint[] = []): [number, number][] {
+  if (!Number.isSafeInteger(count) || count < 1) return [];
+  const offsets: [number, number][] = [];
   let ring = 1;
-  let slot = index;
-  while (slot >= ring * 8) { slot -= ring * 8; ring++; }
-  const angle = -Math.PI / 2 + (2 * Math.PI * slot) / (ring * 8);
-  const radius = ring * 42;
-  return [Math.round(Math.cos(angle) * radius), Math.round(Math.sin(angle) * radius)];
+  while (offsets.length < count) {
+    const slots = Math.min(count - offsets.length, ring * 6 + 2);
+    const radius = Math.max(ring * STOP_MARKER_CLEARANCE, slots > 1 ? (STOP_MARKER_CLEARANCE + 2) / (2 * Math.sin(Math.PI / slots)) : 0);
+    const start = slots === 2 ? 0 : -Math.PI / 2;
+    for (let i = 0; i < slots; i++) {
+      const angle = start + i * 2 * Math.PI / slots;
+      // Search outward along this ray when a neighboring marker occupies it.
+      let distance = radius;
+      let x: number, y: number;
+      do {
+        x = Math.round(Math.cos(angle) * distance);
+        y = Math.round(Math.sin(angle) * distance);
+        distance += STOP_MARKER_CLEARANCE;
+      } while (obstacles.some(o => Math.hypot(o.x - x, o.y - y) < STOP_MARKER_CLEARANCE) ||
+        offsets.some(([ox, oy]) => Math.hypot(ox - x, oy - y) < STOP_MARKER_CLEARANCE));
+      offsets.push([x, y]);
+    }
+    ring++;
+  }
+  return offsets;
+}
+
+/** Filter editor-only insertion handles by screen-space clearance. Preserve the
+ * candidate indices (the insertion index is part of the route editing contract). */
+export function visibleInsertionIndices(candidates: readonly PixelPoint[], obstacles: readonly PixelPoint[], zoom: number): number[] {
+  if (zoom < INSERT_MARKER_MIN_ZOOM) return [];
+  const occupied = [...obstacles];
+  const indices: number[] = [];
+  candidates.forEach((candidate, index) => {
+    if (occupied.some(point => Math.hypot(point.x - candidate.x, point.y - candidate.y) < STOP_MARKER_CLEARANCE)) return;
+    indices.push(index);
+    occupied.push(candidate);
+  });
+  return indices;
 }

@@ -1,5 +1,6 @@
 "use client";
 
+import FormSelect from "@/components/ui/FormSelect";
 import { useActionState, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
@@ -191,24 +192,24 @@ export default function SettingsClient({ user, initialPreferences }: {
               <div className="grid gap-5 px-5 py-6 sm:grid-cols-3 sm:px-6">
                 <label className="block text-sm font-semibold text-slate-800">
                   Weight
-                  <select name="weightUnit" className={selectClass} defaultValue={initialPreferences.weightUnit}>
+                  <FormSelect name="weightUnit" className={selectClass} defaultValue={initialPreferences.weightUnit}>
                     <option value="metric">Metric · kg / g</option>
                     <option value="imperial">Imperial · lb / oz</option>
-                  </select>
+                  </FormSelect>
                 </label>
                 <label className="block text-sm font-semibold text-slate-800">
                   Distance
-                  <select name="distanceUnit" className={selectClass} defaultValue={initialPreferences.distanceUnit}>
+                  <FormSelect name="distanceUnit" className={selectClass} defaultValue={initialPreferences.distanceUnit}>
                     <option value="metric">Metric · km</option>
                     <option value="imperial">Imperial · miles</option>
-                  </select>
+                  </FormSelect>
                 </label>
                 <label className="block text-sm font-semibold text-slate-800">
                   Temperature
-                  <select name="temperatureUnit" className={selectClass} defaultValue={initialPreferences.temperatureUnit}>
+                  <FormSelect name="temperatureUnit" className={selectClass} defaultValue={initialPreferences.temperatureUnit}>
                     <option value="c">Celsius · °C</option>
                     <option value="f">Fahrenheit · °F</option>
-                  </select>
+                  </FormSelect>
                 </label>
               </div>
               <p className="border-t border-slate-100 px-5 py-4 text-xs leading-relaxed text-slate-500 sm:px-6">
@@ -309,4 +310,6 @@ export default function SettingsClient({ user, initialPreferences }: {
     </div>
   );
 }
+
+
 

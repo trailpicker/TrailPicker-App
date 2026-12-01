@@ -23,13 +23,16 @@ export function iso(v: unknown): string | null {
   const s = text(v);
   return s && Number.isFinite(Date.parse(s)) ? new Date(s).toISOString() : null;
 }
+// Forecast aggregation maps hundreds of UTC steps to the same few time zones.
+const dayFormatters = new Map<string, Intl.DateTimeFormat>();
 export function dateKey(time: string | number, zone: string): string {
-  return new Intl.DateTimeFormat("en-CA", {
-    timeZone: zone,
-    year: "numeric",
-    month: "2-digit",
-    day: "2-digit",
-  }).format(new Date(time));
+  let formatter = dayFormatters.get(zone);
+  if (!formatter) {
+    formatter = new Intl.DateTimeFormat("en-CA", { timeZone: zone, year:"numeric", month:"2-digit", day:"2-digit" });
+    if (dayFormatters.size >= 64) dayFormatters.delete(dayFormatters.keys().next().value!);
+    dayFormatters.set(zone, formatter);
+  }
+  return formatter.format(new Date(time));
 }
 export function validDate(s: string): boolean {
   return (
@@ -374,32 +377,32 @@ export function modelValue(raw: unknown): {
     run: iso(p.dim_reference_time),
   };
 }
-export function modelTimes(xml: string): { times: string[]; run: string } {
-  const time =
-    xml.match(/<Dimension\b[^>]*name="time"[^>]*>([^<]+)<\/Dimension>/)?.[1] ||
-    "";
-  const run =
-    xml.match(
-      /<Dimension\b[^>]*name="reference_time"[^>]*default="([^"]+)"/,
-    )?.[1] || "";
-  const times: string[] = [];
-  for (const entry of time.trim().split(",")) {
+function expandModelTimes(dimension: string): string[] {
+  const times = new Set<string>();
+  for (const entry of dimension.trim().split(",")) {
+    if (times.size >= 500) break;
     if (!entry.includes("/")) {
-      if (iso(entry)) times.push(new Date(entry).toISOString());
+      const parsed = iso(entry.trim());
+      if (parsed) times.add(parsed);
       continue;
     }
-    const [start, end, step] = entry.split("/"),
-      hours = Number(step?.match(/^PT(\d+)H$/)?.[1]);
-    if (!hours || !iso(start) || !iso(end)) continue;
-    for (
-      let t = Date.parse(start);
-      t <= Date.parse(end) && times.length < 500;
-      t += hours * 3600000
-    )
-      times.push(new Date(t).toISOString());
+    const [start, end, step] = entry.trim().split("/");
+    const interval = step?.match(/^PT(?:(\d+)H)?(?:(\d+)M)?$/);
+    const ms = interval ? (Number(interval[1] ?? 0) * 60 + Number(interval[2] ?? 0)) * 60_000 : 0;
+    if (!ms || !iso(start) || !iso(end)) continue;
+    // Bound iteration independently of Set size for overlapping intervals.
+    for (let t = Date.parse(start), i = 0; t <= Date.parse(end) && times.size < 500 && i < 500; t += ms, i++) times.add(new Date(t).toISOString());
   }
-  if (!iso(run) || !times.length) throw Error("Model schedule unavailable.");
-  return { times, run: new Date(run).toISOString() };
+  return [...times].sort();
+}
+export function modelTimes(xml: string): { times: string[]; run: string; runs: string[] } {
+  const time = xml.match(/<Dimension\b[^>]*name="time"[^>]*>([^<]+)<\/Dimension>/)?.[1] || "";
+  const ref = xml.match(/<Dimension\b[^>]*name="reference_time"[^>]*default="([^"]+)"[^>]*>/);
+  const run = iso(ref?.[1]);
+  const times = expandModelTimes(time);
+  if (!run || !times.length) throw Error("Model schedule unavailable.");
+  const runs = expandModelTimes(xml.match(/<Dimension\b[^>]*name="reference_time"[^>]*>([^<]+)<\/Dimension>/)?.[1] || "");
+  return { times, run, runs: [...new Set([...runs, run])].sort() };
 }
 export function modelURL(
   layer: string,
@@ -429,3 +432,4 @@ export function modelURL(
     })
   );
 }
+

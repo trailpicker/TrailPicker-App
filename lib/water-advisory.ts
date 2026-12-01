@@ -48,7 +48,7 @@ export function reviewTreatmentGear(plan:WaterPlan|undefined,gear:readonly Water
   const gearById=new Map(gear.map(g=>[g.id,g]));
   const filters=new Map((plan.filters??[]).map(f=>[f.id,f]));
   for(const event of plan.events??[]){
-    if(event.kind!=="treat")continue;
+    if(event.kind!=="treat"&&!(event.kind==="refill"&&event.treatmentMethod))continue;
     const linked=event.treatmentGearItemId?gearById.get(event.treatmentGearItemId):undefined;
     if(event.treatmentGearItemId&&(!linked||linked.quantity<=0))
       results.push({eventId:event.id,message:"Treatment gear is missing or has zero quantity in Builder."});
@@ -69,4 +69,5 @@ export function reviewTreatmentGear(plan:WaterPlan|undefined,gear:readonly Water
 export function scenarioScheduledEvents(plan:WaterPlan|undefined,options:WaterWhatIf):readonly WaterEvent[]{
   return simulateMissedRefill(plan,options.missedSourceId)?.events??[];
 }
+
 

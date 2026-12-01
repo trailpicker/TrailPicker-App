@@ -45,7 +45,7 @@ export type FoodInventoryBalance = {
   supplyUncertain?:boolean;
 };
 /** Trip-wide allocation. Resupply amounts are NOT necessarily available on earlier days. */
-export function foodInventoryBalances(plan: Pick<FoodPlan, 'foods' | 'meals' | 'mealEvents' | 'activeMealScenarioId' | 'resupplyPlan'>): FoodInventoryBalance[] {
+export function foodInventoryBalances(plan: Pick<FoodPlan, 'foods' | 'meals' | 'mealEvents' | 'mealParticipants' | 'resupplyPlan'>): FoodInventoryBalance[] {
   const meals = new Map<string, number>();
   const resupply = new Map<string, number>();
   const uncertain=new Set(linkedFoodArrivals(plan.resupplyPlan).filter(a=>a.uncertain).map(a=>a.foodId));
@@ -161,6 +161,3 @@ export function restoreArchivedFood(
     restoredMeals:linkedMeals.length,skippedMeals:archive.meals.length-linkedMeals.length,
   };
 }
-
-
-

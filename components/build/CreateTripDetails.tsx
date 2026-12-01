@@ -1,6 +1,8 @@
 
 "use client";
 
+import { wildernessLocationLabel } from "@/lib/wilderness-location-label";
+
 import { useRef, useState } from "react";
 import { ArrowLeft, Check, MapPin, Pencil, Plus } from "lucide-react";
 import DestinationPicker from "./DestinationPicker";
@@ -24,7 +26,7 @@ const secondaryButton =
   "inline-flex items-center justify-center gap-2 rounded-lg border border-gray-200 bg-white px-3.5 py-2 text-sm font-semibold text-gray-800 transition hover:border-green-300 hover:bg-green-50 hover:text-green-900";
 
 const primaryButton =
-  "inline-flex items-center justify-center gap-2 rounded-lg bg-green-900 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-green-800";
+  "inline-flex items-center justify-center gap-2 rounded-lg bg-green-900 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-green-800 disabled:cursor-not-allowed disabled:opacity-50";
 
 const labelClass =
   "mb-1.5 block text-sm font-medium text-gray-700";
@@ -39,10 +41,12 @@ export default function CreateTripDetails() {
     useState<Destination>(emptyDestination);
   const [pickerSession, setPickerSession] = useState(0);
   const [pickerError, setPickerError] = useState("");
+  const [pickerReady, setPickerReady] = useState(false);
   const pickerContainer = useRef<HTMLDivElement>(null);
 
   function openPicker() {
     setPickerError("");
+    setPickerReady(false);
     setPickerSession((value) => value + 1);
     setChoosingDestination(true);
   }
@@ -171,8 +175,8 @@ export default function CreateTripDetails() {
                   />
 
                   <div className="min-w-0 flex-1">
-                    <p className="break-words text-sm font-semibold text-gray-900">
-                      {destination.name ||
+                    <p className="break-words text-sm font-semibold text-gray-900" title={destination.name || undefined}>
+                      {wildernessLocationLabel(destination.name, destination.id) ||
                         "No destination selected"}
                     </p>
 
@@ -273,6 +277,7 @@ export default function CreateTripDetails() {
                 <DestinationPicker
                   key={pickerSession}
                   destinationField="candidateDestinationId"
+                  onReadyChange={setPickerReady}
                   nameField="candidateLocation"
                   latField="candidateLat"
                   lngField="candidateLng"
@@ -315,6 +320,7 @@ export default function CreateTripDetails() {
                   <button
                     type="button"
                     onClick={confirmDestination}
+                    disabled={!pickerReady}
                     className={primaryButton}
                   >
                     <Check className="h-4 w-4" />
@@ -329,3 +335,5 @@ export default function CreateTripDetails() {
     </section>
   );
 }
+
+

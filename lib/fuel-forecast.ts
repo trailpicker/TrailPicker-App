@@ -47,11 +47,10 @@ function replay(fuel:FuelPlan,dayIds:readonly string[],pending:ReadonlyMap<strin
 }
 
 export function projectFuelOutlook(
-  food:Pick<FoodPlan,'mealEvents'|'mealParticipants'|'activeMealScenarioId'>,
-  fuel:FuelPlan,dayIds:readonly string[],
+  food:Pick<FoodPlan,'mealEvents'|'mealParticipants'>,
+  fuel:FuelPlan,dayIds:readonly string[],actual:ReturnType<typeof projectFuelPlan>=projectFuelPlan(fuel,dayIds),
 ):FuelOutlook {
-  const actual=projectFuelPlan(fuel,dayIds);
-  const meals=projectFuelMeals(food,fuel,dayIds);
+  const meals=projectFuelMeals(food,fuel,dayIds,[],actual);
   const mealEvents=new Map((food.mealEvents??[]).map(meal=>[meal.id,meal]));
   const pendingLower=new Map<string,number>(),pendingUpper=new Map<string,number>();
   const warnings:string[]=[];
@@ -62,7 +61,7 @@ export function projectFuelOutlook(
     const active=meals.rows.filter(row=>row.dayId===dayId);
     const meaningful=active.filter(row=>{
       const meal=mealEvents.get(row.mealEventId);
-      return !!meal&&(meal.heated||meal.requirements.includes('stove')||
+      return !!meal&&!meal.fuelFromMeal&&(meal.heated||meal.requirements.includes('stove')||
         !!fuel.mealBudgets?.some(b=>b.mealEventId===row.mealEventId));
     });
     const dayWarnings:string[]=[];
@@ -92,10 +91,10 @@ export function projectFuelOutlook(
     if(!canReplay&&(meaningful.length>0||!hasDetailed&&!hasDailyTotal))blockers.add(dayId);
     const tareUnknown=fuel.supplies.some(s=>s.countContainerInPack&&s.tareGrams===null);
     const carried=(fuelMass:number|null,tare:number)=>fuelMass===null||tareUnknown?null:
-      r3((fuel.countContentsInPack?fuelMass:0)+tare);
+      r3(fuelMass+tare);
     return {dayId,scheduledGrams:base?.requestedGrams??null,endGrams:base?.endGrams??null,
-      fuelCarriedStartGrams:carried(base?.startGrams??null,base?.tareMassStartGrams??0),
-      fuelCarriedEndGrams:carried(base?.endGrams??null,base?.tareMassEndGrams??0),
+      fuelCarriedStartGrams:carried(base?.startGrams==null?null:base.countedStartGrams,base?.tareMassStartGrams??0),
+      fuelCarriedEndGrams:carried(base?.endGrams==null?null:base.countedEndGrams,base?.tareMassEndGrams??0),
       peakFuelCarriedGrams:tareUnknown||base?.startGrams==null||base?.endGrams==null?null:base?.peakCarriedFuelMassGrams??null,
       reserveGapGrams:base?.reserveGapGrams??null,
       mealEstimateGrams:r3(meaningful.reduce((sum,row)=>sum+(row.estimatedGrams??0),0)),
@@ -127,7 +126,7 @@ export function projectFuelOutlook(
   if(meals.unknownMealEstimates)warnings.push('Some meal fuel estimates are unknown; no quantities have been invented.');
   const meaningfulRows=meals.rows.filter(r=>{
     const meal=mealEvents.get(r.mealEventId);
-    return !!meal&&(meal.heated||meal.requirements.includes('stove')||!!fuel.mealBudgets?.some(b=>b.mealEventId===r.mealEventId));
+    return !!meal&&!meal.fuelFromMeal&&(meal.heated||meal.requirements.includes('stove')||!!fuel.mealBudgets?.some(b=>b.mealEventId===r.mealEventId));
   });
   const allBounded=meaningfulRows.every(r=>r.estimatedMinGrams!==null&&r.estimatedMaxGrams!==null);
   return {days:rows,warnings,estimatedTotalKnownGrams:r3(meaningfulRows.reduce((n,row)=>n+(row.estimatedGrams??0),0)),
@@ -135,3 +134,5 @@ export function projectFuelOutlook(
     estimatedTotalMaxGrams:allBounded?r3(meaningfulRows.reduce((n,row)=>n+(row.estimatedMaxGrams??0),0)):null,
     modelledDayCount};
 }
+
+

@@ -7,44 +7,6 @@ import type { ResupplyChecklistItem, ResupplyEvent, ResupplyLine, ResupplyPlan }
 const round=(value:number)=>Math.round((value+Number.EPSILON)*1000)/1000;
 const active=(event:ResupplyEvent)=>!['draft','missed','cancelled'].includes(event.status);
 const received=(event:ResupplyEvent)=>['partially-collected','collected'].includes(event.status);
-const copyFields=(line:ResupplyLine):ResupplyLine=>({
-  id:line.id,category:line.category,description:line.description,quantity:line.quantity,unit:line.unit,
-  ...(line.foodId?{foodId:line.foodId}:{}),
-  ...(line.waterSourceQuality?{waterSourceQuality:line.waterSourceQuality}:{}),
-  ...(line.fuelType?{fuelType:line.fuelType}:{}),
-  ...(line.fuelContainerType?{fuelContainerType:line.fuelContainerType}:{}),
-  ...(line.fuelCapacityGrams!==undefined?{fuelCapacityGrams:line.fuelCapacityGrams}:{}),
-  ...(line.fuelTareGrams!==undefined?{fuelTareGrams:line.fuelTareGrams}:{})
-});
-
-/** Create a reusable *snapshot* of planned contents. Does not copy receipts or identity. */
-export function saveResupplyPackage(plan:ResupplyPlan,eventId:string,templateId:string,name:string):ResupplyPlan{
-  const event=plan.events.find(e=>e.id===eventId);
-  if(!event)throw Error('Pickup not found.');
-  if(!templateId||templateId.length>100||(plan.templates??[]).some(t=>t.id===templateId))throw Error('Duplicate or invalid template ID.');
-  if(!name.trim()||name.length>100)throw Error('Name the resupply package.');
-  if((plan.templates??[]).length>=60)throw Error('Maximum 60 package templates.');
-  return {...plan,templates:[...(plan.templates??[]),{id:templateId,name:name.trim(),notes:'',lines:event.lines.map(copyFields)}]};
-}
-/** Explicit replace: avoids appending the same food twice. New stable line IDs per application. */
-export function applyResupplyPackage(plan:ResupplyPlan,eventId:string,templateId:string,makeId:()=>string):ResupplyPlan{
-  const template=plan.templates?.find(t=>t.id===templateId);
-  if(!template)throw Error('Package template not found.');
-  const existing=new Set(plan.events.flatMap(e=>e.lines.map(l=>l.id)));
-  const nextLines=template.lines.map(l=>{
-    const id=makeId();
-    if(!id||id.length>100||existing.has(id))throw Error('Duplicate or invalid new supply line ID.');
-    existing.add(id);
-    return {...copyFields(l),id};
-  });
-  if(!plan.events.some(e=>e.id===eventId))throw Error('Pickup not found.');
-  return {...plan,events:plan.events.map(e=>e.id===eventId?{...e,lines:nextLines,templateId}:e)};
-}
-/** Never silently remove existing inventory lines when a template is deleted. */
-export function deleteResupplyPackage(plan:ResupplyPlan,templateId:string):ResupplyPlan{
-  return {...plan,templates:(plan.templates??[]).filter(t=>t.id!==templateId),
-    events:plan.events.map(e=>e.templateId===templateId?{...e,templateId:undefined}:e)};
-}
 export function preparationChecklist(event:ResupplyEvent,makeId:()=>string):ResupplyChecklistItem[]{
   const labels=['Confirm pickup location and access','Prepare and label resupply package',
     ...event.lines.map(l=>`Pack ${l.description}`),'Confirm pickup arrangements'];
@@ -110,4 +72,5 @@ export function pruneResupplyParticipants(plan:ResupplyPlan,validIds:ReadonlySet
     ...(line.allocations?{allocations:line.allocations.filter(a=>validIds.has(a.participantId))}:{})
   }))}))};
 }
+
 

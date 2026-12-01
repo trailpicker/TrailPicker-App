@@ -1,155 +1,152 @@
 "use client";
 
-import {useMemo,useState} from 'react';
-import {AlertTriangle,ChevronDown,ChevronUp,Layers3,Scale} from 'lucide-react';
-import type {FoodPlan} from '@/lib/food-plan';
-import type {PackAnalysis} from '@/lib/pack-analysis';
-import type {ResupplyLedgerStop} from '@/lib/resupply-ledger';
-import {MASS_COMPONENTS,projectUnifiedCarriedMass,type MassComponent} from '@/lib/unified-consumables-mass';
-import {normalizeConsumablesTimeline} from '@/lib/unified-consumables';
-import {explainUnifiedForecast} from '@/lib/unified-forecast-explain';
+import {useState} from 'react';
+import {ArrowUpRight,ChevronRight,Info} from 'lucide-react';
+import type {ConsumablesReport} from '@/lib/consumables-report';
+import type {MassComponent,MassSnapshot} from '@/lib/unified-consumables-mass';
+import {massGroups,VISUAL_GROUP_COMPONENTS,type VisualMassGroup} from '@/lib/unified-visual-analysis';
 import {weightText} from '@/lib/user-preferences';
 import {useDisplayPreferences} from '@/components/settings/DisplayPreferencesProvider';
+import StopSelectPicker from './TripPlanner/StopSelectPicker';
 
-type Day={id:string;date:Date|string};
 const labels:Record<MassComponent,string>={
- 'builder-base':'Builder base gear','builder-consumables':'Builder consumable gear',
- 'food-contents':'Food contents','food-packaging':'Food packaging (retained)',
- 'water-contents':'Water contents','fuel-contents':'Fuel contents','fuel-containers':'Fuel container tare',
- 'other-contents':'Other supply contents','other-packaging':'Other containers / packaging','other-waste':'Retained waste',
+  'builder-base':'Base gear','builder-consumables':'Consumable gear',
+  'food-contents':'Food contents','food-packaging':'Food packaging',
+  'water-contents':'Water contents','fuel-contents':'Fuel contents','fuel-containers':'Fuel container tare',
 };
-const signed=(n:number,format:(n:number)=>string)=>`${n>0?'+':n<0?'−':''}${format(Math.abs(n))}`;
-
-/** Source-audited read-only view; never edits consumables or creates a second stock ledger. */
-export default function UnifiedCarriedWeight({plan,days,route,pack}:{plan:FoodPlan;days:readonly Day[];
- route:readonly ResupplyLedgerStop[];pack:PackAnalysis}) {
-  const {weightUnit}=useDisplayPreferences();
-  const format=(g:number)=>weightText(Math.max(0,g),weightUnit);
-  const dayIds=useMemo(()=>days.map(d=>d.id),[days]);
-  const report=useMemo(()=>projectUnifiedCarriedMass(plan,dayIds,route,pack),[plan,dayIds,route,pack]);
-  const [selectedDay,setSelectedDay]=useState('');
-  const [expanded,setExpanded]=useState(false);
-  const [details,setDetails]=useState(false);
-  const [sourceDetails,setSourceDetails]=useState<string|null>(null);
-  const [allContributions,setAllContributions]=useState(false);
-  const explanation=useMemo(()=>explainUnifiedForecast(plan,report,normalizeConsumablesTimeline(plan,dayIds,route)),[plan,report,dayIds,route]);
-  const row=report.days.find(d=>d.dayId===selectedDay)??report.days[0];
-  const why=explanation.days.find(d=>d.dayId===row?.dayId);
-  const focus=why?.contributions.find(c=>c.id===sourceDetails);
-  const unknown=report.days.filter(d=>d.start.incomplete||d.end.incomplete).length;
-  const mismatches=report.issues.filter(i=>i.code.includes('mismatch')||i.code.includes('reconciliation')).length;
-  return <section className="min-w-0 space-y-3 border-t border-gray-200 pt-4" aria-label="Unified carried-weight accounting">
-    <div className="flex flex-wrap items-start justify-between gap-3">
-      <div>
-        <h4 className="flex items-center gap-2 text-sm font-bold text-gray-950"><Scale className="h-4 w-4 text-green-800" aria-hidden="true"/> Carried-weight breakdown</h4>
-        <p className="mt-1 text-xs leading-5 text-gray-500">One read-only breakdown of Builder gear, food, water, fuel, packaging and retained waste.</p>
-      </div>
-      <button type="button" aria-expanded={expanded} aria-controls="unified-mass-inspector" onClick={()=>setExpanded(v=>!v)}
-        className="inline-flex min-h-9 items-center gap-2 rounded-lg border border-gray-200 px-3 py-2 text-xs font-semibold text-gray-800 hover:border-green-400 hover:bg-green-50">
-        {expanded?'Hide breakdown':'Inspect weight'}{expanded?<ChevronUp className="h-4 w-4"/>:<ChevronDown className="h-4 w-4"/>}
-      </button>
-    </div>
-    <div className="flex flex-wrap gap-2 text-xs">
-      <span className="rounded-full bg-gray-100 px-3 py-1.5 text-gray-700">Starting known mass: {format(report.initial.knownGrams)}{report.initial.incomplete?' + unknown':''}</span>
-      {unknown>0&&<span className="rounded-full bg-amber-50 px-3 py-1.5 text-amber-900">{unknown} incomplete day{unknown===1?'':'s'}</span>}
-      {mismatches>0&&<span className="rounded-full bg-amber-50 px-3 py-1.5 text-amber-900">{mismatches} reconciliation notice{mismatches===1?'':'s'}</span>}
-    </div>
-    {expanded&&<div id="unified-mass-inspector" className="min-w-0 space-y-4 rounded-xl border border-gray-200 bg-white p-3 sm:p-4">
-      {row? <>
-        <label className="block max-w-xs space-y-1 text-xs font-semibold text-gray-700">Trip day
-          <select className="block w-full rounded-lg border border-gray-200 bg-white px-3 py-2 text-sm" value={dayIds.includes(selectedDay)?selectedDay:row.dayId} onChange={e=>{setSelectedDay(e.target.value);setDetails(false);setSourceDetails(null);setAllContributions(false);}}>
-            {days.map((d,i)=><option key={d.id} value={d.id}>Day {i+1}</option>)}
-          </select>
-        </label>
-        <div className="grid gap-2 sm:grid-cols-3">
-          {([{label:'Start of day',value:row.start.knownGrams,incomplete:row.start.incomplete},
-             {label:'End of day',value:row.end.knownGrams,incomplete:row.end.incomplete},
-             {label:'Conservative peak bound',value:row.peakUpperKnownGrams,incomplete:row.start.incomplete||row.end.incomplete}] as const).map(item=><div key={item.label} className="min-w-0 rounded-lg bg-gray-50 p-3">
-            <p className="text-xs font-medium text-gray-600">{item.label}</p>
-            <p className="mt-1 text-lg font-bold tabular-nums text-gray-950">{item.value===null?'Unavailable':format(item.value)}{item.incomplete?' +?':''}</p>
-          </div>)}
-        </div>
-        <p className="text-xs text-gray-600">Net known change since previous day end: <strong className="tabular-nums text-gray-900">{signed(row.netKnownChangeGrams,format)}</strong>. Unknown contributions remain excluded rather than assumed to be zero.</p>
-        {why&&<section aria-label="Explain this day's forecast" className="min-w-0 space-y-3 rounded-xl border border-green-200 bg-green-50/40 p-3 sm:p-4">
-          <div className="flex flex-wrap items-start justify-between gap-2">
-            <div>
-              <h5 className="text-sm font-bold text-gray-950">Why did the weight change?</h5>
-              <p className="mt-1 text-xs leading-5 text-gray-600">Trace each recorded change to its source item and event. No independent inventory deductions.</p>
-            </div>
-            <span className={`rounded-full px-2.5 py-1 text-xs font-semibold ${why.complete?'bg-green-100 text-green-900':'bg-amber-100 text-amber-950'}`}>{why.complete?'Measured inputs complete':'Known subtotal only'}</span>
-          </div>
-          <div className="grid gap-2 sm:grid-cols-3">
-            <div className="rounded-lg bg-white p-3"><p className="text-xs text-gray-500">Previous close / trip start</p><p className="mt-1 text-base font-bold tabular-nums">{format(why.knownOpeningGrams)}</p></div>
-            <div className="rounded-lg bg-white p-3"><p className="text-xs text-gray-500">Recorded net change</p><p className="mt-1 text-base font-bold tabular-nums">{signed(why.netKnownDeltaGrams,format)}</p></div>
-            <div className="rounded-lg bg-white p-3"><p className="text-xs text-gray-500">Day end</p><p className="mt-1 text-base font-bold tabular-nums">{format(why.knownClosingGrams)}</p></div>
-          </div>
-          {why.openingToStartKnownGrams!==0&&<p className="text-xs text-gray-700">Events before the day&apos;s opening snapshot: <strong>{signed(why.openingToStartKnownGrams,format)}</strong>. Those changes are included in the net change above.</p>}
-          <div className="space-y-1">
-            <div className="flex flex-wrap items-center justify-between gap-2">
-              <h6 className="text-xs font-semibold uppercase tracking-wide text-gray-600">Source-linked changes</h6>
-              {why.contributions.length>5&&<button type="button" className="text-xs font-semibold text-green-800 underline" onClick={()=>{setAllContributions(v=>!v);setSourceDetails(null);}}>{allContributions?'Show largest changes':'Show all events'}</button>}
-            </div>
-            {(allContributions?why.contributions:why.largestChanges).map(change=><button key={change.id} type="button" onClick={()=>setSourceDetails(sourceDetails===change.id?null:change.id)} aria-expanded={sourceDetails===change.id}
-              className={`flex min-h-11 w-full items-center justify-between gap-2 rounded-lg border px-3 py-2 text-left text-xs ${sourceDetails===change.id?'border-green-400 bg-white':'border-gray-200 bg-white/80 hover:border-green-300'}`}>
-              <span className="min-w-0 flex-1"><span className="block font-semibold text-gray-900">{change.itemName??change.label}</span><span className="mt-0.5 block text-gray-500">{change.label} · {change.sourceSystem}{change.incomplete?' · incomplete':''}</span></span>
-              <span className="shrink-0 font-bold tabular-nums text-gray-900">{signed(change.knownDeltaGrams,format)}{change.incomplete?' +?':''}</span>
-            </button>)}
-            {!why.contributions.length&&<p className="rounded-lg bg-white p-3 text-xs text-gray-600">No modeled mass-changing inventory events on this day.</p>}
-            {focus&&<div className="space-y-2 rounded-lg border border-green-300 bg-white p-3 text-xs leading-5" aria-label="Selected forecast contribution">
-              <div className="flex justify-between gap-3"><h6 className="font-bold text-gray-950">{focus.itemName??focus.label} · calculation</h6><button type="button" className="font-semibold text-green-900 underline" onClick={()=>setSourceDetails(null)}>Close</button></div>
-              <p className="text-gray-700">{focus.calculation}</p>
-              <dl className="grid gap-2 sm:grid-cols-2">
-                <div><dt className="text-gray-500">Original event</dt><dd className="break-all font-medium">{focus.sourceSystem} · {focus.sourceId}</dd></div>
-                <div><dt className="text-gray-500">Modeled mass change</dt><dd className="font-medium tabular-nums">{signed(focus.knownDeltaGrams,format)}{focus.incomplete?' (partial)':''}</dd></div>
-                {focus.requested!==null&&<div><dt className="text-gray-500">Requested</dt><dd className="font-medium">{focus.requested} {focus.unit}</dd></div>}
-                {focus.fulfilled!==null&&<div><dt className="text-gray-500">Fulfilled</dt><dd className="font-medium">{focus.fulfilled} {focus.unit}</dd></div>}
-                {focus.balanceAfter!==undefined&&<div><dt className="text-gray-500">Remaining {focus.balanceScope==='category'?'across category':'for item'}</dt><dd className="font-medium">{focus.balanceAfter===null?'Unknown':`${focus.balanceAfter} ${focus.unit}`}</dd></div>}
-                {focus.pickupId&&<div><dt className="text-gray-500">Resupply pickup</dt><dd className="break-all font-medium">{focus.pickupId}</dd></div>}
-                {focus.waypointId&&<div><dt className="text-gray-500">Itinerary waypoint</dt><dd className="break-all font-medium">{focus.waypointId}</dd></div>}
-                {focus.participantId&&<div><dt className="text-gray-500">Participant</dt><dd className="break-all font-medium">{focus.participantId}</dd></div>}
-              </dl>
-              {focus.warnings.map((warning,i)=><p key={i} className="text-amber-900">{warning}</p>)}
-              <p className="text-gray-500">Read-only inspection. Edit the source inventory or itinerary event to change this forecast.</p>
-            </div>}
-            {Math.abs(why.unattributedKnownDeltaGrams)>0.05&&<p className="rounded-lg border border-amber-200 bg-amber-50 p-3 text-xs text-amber-950">Unexplained known mass difference: <strong>{signed(why.unattributedKnownDeltaGrams,format)}</strong>. No invented transaction is used to fill the gap.</p>}
-          </div>
-          {why.diagnostics.length>0&&<div className="space-y-2">
-            <h6 className="text-xs font-semibold uppercase tracking-wide text-gray-600">Shortages and missing evidence ({why.diagnostics.length})</h6>
-            {why.diagnostics.filter(d=>d.severity==='blocking').map(d=><div key={d.id} className="rounded-lg border border-red-200 bg-red-50 p-3 text-xs text-red-950"><strong>{d.title}</strong><p className="mt-1">{d.description}</p><p className="mt-1">Next: {d.nextStep}</p></div>)}
-            <details className="rounded-lg border border-amber-200 bg-white p-3"><summary className="cursor-pointer text-xs font-semibold text-amber-900">Other notices ({why.diagnostics.filter(d=>d.severity!=='blocking').length})</summary>
-              <div className="mt-2 space-y-2">{why.diagnostics.filter(d=>d.severity!=='blocking').map(d=><div key={d.id} className="border-t border-gray-100 pt-2 text-xs text-gray-700"><p className="font-semibold text-gray-900">{d.title}</p><p className="mt-1">{d.description}</p><p className="mt-1 text-gray-500">Next: {d.nextStep}</p></div>)}</div>
-            </details>
-          </div>}
-          {why.partialOrder&&<p className="text-xs text-amber-900">Events from different inventories cannot all be placed on a verified clock timeline. These explanations describe recorded contributions, not their exact combined sequence.</p>}
-        </section>}
-        <div className="min-w-0 overflow-x-auto rounded-lg border border-gray-200">
-          <table className="w-full min-w-[380px] text-left text-xs">
-            <thead className="bg-gray-50 text-gray-600"><tr><th scope="col" className="px-3 py-2">Mass source</th><th scope="col" className="px-3 py-2 text-right">Day start</th><th scope="col" className="px-3 py-2 text-right">Day end</th></tr></thead>
-            <tbody className="divide-y divide-gray-100">{MASS_COMPONENTS.map(k=><tr key={k}><th scope="row" className="px-3 py-2 font-medium text-gray-800">{labels[k]}</th>
-              <td className="px-3 py-2 text-right tabular-nums text-gray-700">{format(row.start.components[k])}</td>
-              <td className="px-3 py-2 text-right tabular-nums text-gray-700">{format(row.end.components[k])}</td></tr>)}</tbody>
-            <tfoot className="border-t border-gray-200 bg-gray-50 font-bold text-gray-950"><tr><th scope="row" className="px-3 py-2">Known subtotal</th><td className="px-3 py-2 text-right tabular-nums">{format(row.start.knownGrams)}</td><td className="px-3 py-2 text-right tabular-nums">{format(row.end.knownGrams)}</td></tr></tfoot>
-          </table>
-        </div>
-        {row.start.missingReasons.length+row.end.missingReasons.length>0&&<div className="rounded-lg border border-amber-200 bg-amber-50 p-3 text-xs text-amber-900">
-          <p className="flex items-center gap-2 font-semibold"><AlertTriangle className="h-4 w-4" aria-hidden="true"/> Incomplete mass information</p>
-          <ul className="mt-2 list-disc space-y-1 pl-5">{[...new Set([...row.start.missingReasons,...row.end.missingReasons])].map(x=><li key={x}>{x}</li>)}</ul>
-        </div>}
-        <details open={details} onToggle={e=>setDetails(e.currentTarget.open)} className="rounded-lg border border-gray-200 p-3">
-          <summary className="cursor-pointer text-sm font-semibold text-gray-900">Source-linked mass changes ({row.changes.length})</summary>
-          <div className="mt-2 space-y-2">{row.changes.map(change=><div key={change.id} className="flex flex-wrap items-start justify-between gap-2 border-b border-gray-100 py-2 text-xs">
-            <div className="min-w-0 flex-1"><p className="font-semibold text-gray-900">{change.label}</p><p className="mt-1 text-gray-600">{change.reason}</p><p className="mt-1 break-all text-gray-400">{change.source} · {change.sourceId}{change.pickupId?` · pickup ${change.pickupId}`:''}</p></div>
-            <div className="text-right font-semibold tabular-nums text-gray-800">{signed(change.knownDeltaGrams,format)}{change.incomplete?' +?':''}</div>
-          </div>)}
-          {Math.abs(row.unattributedKnownDeltaGrams)>0.05&&<p className="rounded-lg bg-amber-50 p-2 text-xs text-amber-900">Unreconciled source difference: {signed(row.unattributedKnownDeltaGrams,format)}. This is flagged, not assigned to an imaginary event.</p>}
-          {!row.changes.length&&<p className="text-xs text-gray-500">No recorded supply events on this day.</p>}</div>
-        </details>
-        <p className="flex items-start gap-2 text-xs leading-5 text-gray-600"><Layers3 className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true"/> The peak is a day-level conservative estimate, not an exact clock-time load. Worn gear is excluded; linked Builder containers are deducted from overlapping tare only when their gear row is counted. Missing measurements make these subtotals incomplete.</p>
-      </> : <p className="text-sm text-gray-500">Add itinerary days to inspect mass changes.</p>}
-      {report.issues.length>0&&<details className="rounded-lg border border-amber-200 p-3"><summary className="cursor-pointer text-xs font-semibold text-amber-900">Mass accounting notices ({report.issues.length})</summary>
-        <ul className="mt-2 list-disc space-y-1 pl-5 text-xs text-amber-900">{report.issues.slice(0,50).map((issue,i)=><li key={i}>{issue.message}</li>)}</ul></details>}
-    </div>}
-  </section>;
+const groupNames:Record<VisualMassGroup,string>={builder:'Builder gear',food:'Food',water:'Water',fuel:'Fuel',retained:'Packaging & containers'};
+const groupColors:Record<VisualMassGroup,string>={builder:'#64748b',food:'#ce8a49',water:'#2c91b8',fuel:'#a36ab3',retained:'#aa7d59'};
+const modes=[{id:'weight',label:'Weight'},{id:'changes',label:'Changes'}] as const;
+type ChartMode=typeof modes[number]['id'];
+type FormatWeight=(grams:number)=>string;
+const signed=(n:number,format:FormatWeight)=>`${n>0?'+':n<0?'−':''}${format(Math.abs(n))}`;
+const pct=(n:number,max:number)=>`${Math.min(100,Math.max(0,n)/(max||1)*100)}%`;
+const componentWeight=(snapshot:MassSnapshot,parts:readonly MassComponent[],format:FormatWeight)=>{
+  const grams=parts.reduce((sum,key)=>sum+snapshot.components[key],0);
+  const incomplete=parts.some(key=>snapshot.incompleteComponents.includes(key));
+  return incomplete?(grams>0?`${format(grams)} (partial)`:'Unknown'):format(grams);
+};
+// A readable 4-interval weight scale or 2 intervals on each side of zero.
+function chartLimit(maximum:number,intervals:number){
+  const raw=Math.max(1,maximum/intervals);
+  const power=10**Math.floor(Math.log10(raw));
+  const step=([1,2,2.5,5,10].find(n=>n*power>=raw)??10)*power;
+  return step*intervals;
 }
 
+function WeightStack({snapshot,phase,max,format}:{snapshot:MassSnapshot;phase:'start'|'end';max:number;format:FormatWeight}){
+  return <div className="flex h-full min-w-0 flex-1 items-end justify-center">
+    <div data-weight-phase={phase} className="relative w-full max-w-8" style={{height:pct(snapshot.knownGrams,max)}}>
+      <span className="absolute bottom-full left-1/2 mb-1 -translate-x-1/2 whitespace-nowrap text-[11px] font-semibold tabular-nums text-gray-700">{snapshot.incomplete&&snapshot.knownGrams===0?'—':format(snapshot.knownGrams)}</span>
+      <div className="flex h-full flex-col-reverse overflow-hidden rounded-t-[3px]">
+      {massGroups(snapshot).map(group=><div key={group.key} data-weight-segment={group.key} className="shrink-0" title={`${groupNames[group.key]}: ${componentWeight(snapshot,VISUAL_GROUP_COMPONENTS[group.key],format)}`} style={{height:pct(group.grams,snapshot.knownGrams),backgroundColor:groupColors[group.key]}}/>)}
+      </div>
+    </div>
+  </div>;
+}
 
+/** One selected day for the two views. All values are projections of the shared report. */
+export default function UnifiedCarriedWeight({report:shared,onInspectEvents}:{report:ConsumablesReport;onInspectEvents:()=>void}){
+  const {weightUnit}=useDisplayPreferences();
+  const format:FormatWeight=g=>weightText(Math.max(0,g),weightUnit);
+  const {plan,mass,visual,explained}=shared;
+  const [selectedDay,setSelectedDay]=useState('');
+  const [chartMode,setChartMode]=useState<ChartMode>('weight');
+  const rowsById=new Map(mass.days.map(row=>[row.dayId,row]));
+  const day=visual.days.find(d=>d.dayId===selectedDay)??visual.days[0];
+  const row=day?rowsById.get(day.dayId):undefined;
+  const why=explained.days.find(d=>d.dayId===day?.dayId);
+  const groups=row?massGroups(row.end):[];
+  const initial=mass.initial,final=mass.days.at(-1)?.end;
+  const hasUnknown=initial.incomplete||visual.missingDayCount>0||!!final?.incomplete;
+  const changes=chartMode==='changes';
+  const hasWeightData=visual.days.some(d=>d.knownStartGrams>0||d.knownEndGrams>0||d.knownIncreaseGrams>0||d.knownDecreaseGrams>0);
+  const chartMaximum=Math.max(0,...visual.days.map(d=>changes?Math.max(d.knownIncreaseGrams,d.knownDecreaseGrams):Math.max(d.knownStartGrams,d.knownEndGrams)));
+  const max=chartLimit(chartMaximum,changes?2:4);
+  const ticks=changes?[max,max/2,0,-max/2,-max]:[max,max*.75,max*.5,max*.25,0];
+  const ledgerIds=new Set(shared.timeline.days.find(d=>d.dayId===day?.dayId)?.events.map(e=>e.id)??[]);
+  const massOnly=why?.contributions.filter(c=>!ledgerIds.has(c.eventId))??[];
+  const metric=(snapshot:MassSnapshot|undefined)=>snapshot?(snapshot.incomplete&&snapshot.knownGrams===0?'—':format(snapshot.knownGrams)):'Unavailable';
+  const tripChange=final?(!hasWeightData&&hasUnknown?'—':signed(final.knownGrams-initial.knownGrams,format)):'Unavailable';
+  const rowGrid='grid grid-cols-[minmax(0,1fr)_4.5rem_4.5rem] items-baseline gap-x-2 sm:grid-cols-[minmax(0,1fr)_5.75rem_5.75rem] sm:gap-x-3';
+  return <section className="min-w-0 space-y-4 rounded-xl border border-gray-200 bg-white p-4 sm:p-5" aria-label="Unified carried-weight accounting">
+    <div className="grid grid-cols-3 divide-x divide-gray-100 border-b border-gray-100 pb-4" aria-label="Trip weight summary">
+      {[{label:'Starting weight',value:metric(initial)},{label:'Ending weight',value:metric(final)},{label:'Net change',value:tripChange}].map(m=><div key={m.label} className="min-w-0 px-3 first:pl-0 sm:px-5"><p className="text-xs text-gray-500">{m.label}</p><p className="mt-1.5 break-words text-lg font-bold tabular-nums text-gray-950 sm:text-2xl">{m.value}</p></div>)}
+    </div>
+    {!day||!row?<p className="rounded-lg border border-dashed border-gray-200 p-3 text-sm text-gray-600">Add itinerary days in Overview to see how carried supplies change.</p>:<>
+      <div className="grid min-w-0 gap-4 xl:grid-cols-[minmax(0,1.65fr)_minmax(310px,1fr)]">
+        <div className="min-w-0 space-y-3">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <div role="group" aria-label="Weight chart view" className="inline-flex rounded-lg border border-gray-200 bg-gray-50 p-0.5">{modes.map(m=><button key={m.id} type="button" aria-pressed={chartMode===m.id} onClick={()=>setChartMode(m.id)} className={`rounded-md px-3 py-1.5 text-xs font-semibold focus-visible:outline-2 focus-visible:outline-green-700 ${chartMode===m.id?'bg-white text-green-900 shadow-sm':'text-gray-600 hover:text-gray-950'}`}>{m.label}</button>)}</div>
+            {chartMaximum>0&&<span className="text-xs text-gray-500">Select a day</span>}
+          </div>
+          {chartMaximum===0?<div data-weight-empty className="flex min-h-[260px] flex-col items-center justify-center gap-2 rounded-lg border border-dashed border-gray-200 bg-gray-50/50 p-6 text-center">
+            <svg className="h-8 w-8 text-gray-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M3 3v18h18M8 16v-4m5 4V8m5 8v-6"/></svg>
+            <p className="text-sm font-semibold text-gray-800">{!hasWeightData&&hasUnknown?'No weight data yet':changes?'No known weight changes':'No carried weight recorded'}</p>
+            <p className="max-w-xs text-xs leading-5 text-gray-500">{!hasWeightData&&hasUnknown?'Add known weights in Builder or Inventory to see how your carried weight changes.':hasUnknown?'Missing weights or quantities may affect this projection.':'The recorded quantities for this view are zero.'}</p>
+          </div>:<><div className="flex min-w-0 gap-2" role="group" aria-label={changes?'Daily recorded weight changes':'Daily carried weight chart'}>
+            <div className="relative mt-5 h-56 w-fit shrink-0 text-right text-[10px] tabular-nums text-gray-500" aria-hidden="true">
+              <span className="invisible">{signed(-max,format)}</span>
+              {ticks.map((t,i)=><span key={i} className="absolute right-0 whitespace-nowrap" style={{top:`${i*25}%`,transform:'translateY(-50%)'}}>{changes?signed(t,format):format(t)}</span>)}
+            </div>
+            <div className="min-w-0 flex-1 overflow-x-auto pb-1 pt-5">
+              <div className="relative flex gap-1" style={{minWidth:`${visual.days.length*148}px`}}>
+                <div className="pointer-events-none absolute inset-x-0 top-0 h-56" aria-hidden="true">{ticks.map((t,i)=><div key={i} className={`absolute inset-x-0 border-t ${changes&&t===0?'border-gray-300':'border-gray-100'}`} style={{top:`${i*25}%`}}/>)}</div>
+                {visual.days.map(d=>{
+                  const m=rowsById.get(d.dayId);if(!m)return null;
+                  const peak=m.peakUpperKnownGrams===null?'':`; estimated peak upper bound of known weight ${format(m.peakUpperKnownGrams)} (not a timed maximum)`;
+                  const description=`Day ${d.dayNumber}: ${changes?`added ${format(d.knownIncreaseGrams)}, removed ${format(d.knownDecreaseGrams)}, net change ${signed(d.netKnownDeltaGrams,format)}`:`start ${metric(m.start)}, end ${metric(m.end)}`}${d.incomplete?'; incomplete estimate':''}${peak}`;
+                  return <button key={d.dayId} type="button" aria-pressed={d.dayId===day.dayId} aria-label={description} title={description} onClick={()=>setSelectedDay(d.dayId)} className={`relative flex min-w-[144px] flex-1 flex-col items-center rounded-md px-2 focus-visible:outline-2 focus-visible:outline-green-700 ${d.dayId===day.dayId?'':'hover:bg-gray-50/50'}`}>
+                    <div className="flex h-56 w-full justify-center gap-2" aria-hidden="true">
+                      {changes?<div className="flex h-full w-full max-w-24 flex-col">
+                        <div className="flex h-1/2 items-end justify-center border-b border-gray-300"><div data-weight-change="added" className="relative w-8 max-w-full rounded-t bg-[#278cac]" style={{height:pct(d.knownIncreaseGrams,max)}}>{d.knownIncreaseGrams>0&&<span className="absolute bottom-full left-1/2 mb-1 -translate-x-1/2 whitespace-nowrap text-[11px] font-semibold tabular-nums text-[#278cac]">{signed(d.knownIncreaseGrams,format)}</span>}</div></div>
+                        <div className="flex h-1/2 items-start justify-center"><div data-weight-change="removed" className="w-8 max-w-full rounded-b bg-[#c47860]" style={{height:pct(d.knownDecreaseGrams,max)}}/></div>
+                      </div>:<div className="flex h-full w-full max-w-32 justify-center gap-2"><WeightStack snapshot={m.start} phase="start" max={max} format={format}/><WeightStack snapshot={m.end} phase="end" max={max} format={format}/></div>}
+                    </div>
+                    {changes?<span className="mt-1.5 text-[11px] font-medium tabular-nums text-gray-700">{signed(d.netKnownDeltaGrams,format)}</span>:<span className="mt-1.5 grid w-full max-w-32 grid-cols-2 gap-2 text-[10px] leading-4 text-gray-500" aria-hidden="true"><span>Start</span><span>End</span></span>}
+                    <span className={`mt-2 rounded-md px-4 py-1.5 text-xs font-semibold ${d.dayId===day.dayId?'bg-green-50 text-green-800':'text-gray-500'}`}>Day {d.dayNumber}</span>
+                  </button>;
+                })}
+              </div>
+            </div>
+          </div>
+          <div className="flex flex-wrap items-center justify-center gap-x-4 gap-y-1 text-xs text-gray-600">
+            {changes?<><span className="inline-flex items-center gap-1.5"><span className="h-2.5 w-2.5 rounded-sm bg-[#278cac]"/>Added</span><span className="inline-flex items-center gap-1.5"><span className="h-2.5 w-2.5 rounded-sm bg-[#c47860]"/>Removed</span></>:Object.entries(groupNames).map(([key,name])=><span key={key} className="inline-flex items-center gap-1.5"><span className="h-2.5 w-2.5 rounded-sm" style={{backgroundColor:groupColors[key as VisualMassGroup]}}/>{name}</span>)}
+          </div>
+          <p className="text-center text-xs text-gray-500">{changes?'Day labels show net change since the previous day end (or trip start).':'Start and end of each day.'}</p></>}
+
+        </div>
+        <div className="min-w-0 space-y-3 border-t border-gray-100 pt-3 xl:border-l xl:border-t-0 xl:pl-4 xl:pt-0">
+          <div className="flex flex-wrap items-center justify-between gap-2"><h5 className="text-sm font-bold text-gray-950">Daily breakdown</h5><div className="w-32"><StopSelectPicker label="Trip day" hideLabel value={day.dayId} options={visual.days.map(d=>({value:d.dayId,label:`Day ${d.dayNumber}`}))} onChange={setSelectedDay}/></div></div>
+          <div className="space-y-1 text-sm" role="group" aria-label={`Day ${day.dayNumber} weight breakdown`}>
+            <div className={`${rowGrid} pb-1 text-gray-500`}><span>Weight source</span><span className="text-right">Start</span><span className="text-right">End</span></div>
+            {groups.map(g=>{
+              const parts=VISUAL_GROUP_COMPONENTS[g.key];
+              const values=<><span className="text-right font-medium tabular-nums">{componentWeight(row.start,parts,format)}</span><span className="text-right font-medium tabular-nums">{componentWeight(row.end,parts,format)}</span></>;
+              const name=<span className="flex min-w-0 items-center gap-1.5"><span className="h-2 w-2 shrink-0 rounded-sm" style={{backgroundColor:groupColors[g.key]}}/>{groupNames[g.key]}</span>;
+              return parts.length>1?<details key={g.key} data-weight-group={g.key} className="group text-gray-700"><summary className={`${rowGrid} cursor-pointer list-none py-1.5 [&::-webkit-details-marker]:hidden`}><span className="flex min-w-0 items-center gap-0.5">{name}<ChevronRight className="h-3 w-3 shrink-0 text-gray-400 group-open:rotate-90" aria-hidden="true"/></span>{values}</summary><div className="space-y-1 pb-1 pl-3 text-[11px] text-gray-500">{parts.map(k=><div key={k} className={rowGrid}><span>{labels[k]}</span><span className="text-right tabular-nums">{componentWeight(row.start,[k],format)}</span><span className="text-right tabular-nums">{componentWeight(row.end,[k],format)}</span></div>)}</div></details>:<div key={g.key} data-weight-group={g.key} className={`${rowGrid} py-1.5 text-gray-700`}>{name}{values}</div>;
+            })}
+            <div className={`${rowGrid} border-t border-gray-200 pt-2 font-bold text-gray-950`}><span>{row.start.incomplete||row.end.incomplete?'Known total':'Total'}</span><span className="text-right tabular-nums">{metric(row.start)}</span><span className="text-right tabular-nums">{metric(row.end)}</span></div>
+          </div>
+          <div className="border-t border-gray-100 pt-2">
+            <dl className="grid grid-cols-3 gap-2 text-xs"><div><dt className="text-gray-500">Added</dt><dd className="mt-0.5 font-semibold tabular-nums text-[#278cac]">{signed(day.knownIncreaseGrams,format)}</dd></div><div><dt className="text-gray-500">Removed</dt><dd className="mt-0.5 font-semibold tabular-nums text-[#c47860]">{signed(-day.knownDecreaseGrams,format)}</dd></div><div><dt className="text-gray-500">Net change</dt><dd className="mt-0.5 font-semibold tabular-nums text-gray-900" title="Net known change since the previous day end, or trip start">{signed(day.netKnownDeltaGrams,format)}</dd></div></dl>
+            <button type="button" onClick={onInspectEvents} className="mt-2 inline-flex items-center gap-1 text-xs font-semibold text-green-800 hover:underline focus-visible:outline-2 focus-visible:outline-green-700">Inspect events in itinerary <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true"/></button>
+            {(massOnly.length>0||day.participantChanges.length>0||Math.abs(day.unattributedKnownDeltaGrams)>0.05||(why?.openingToStartKnownGrams??0)!==0)&&<details key={day.dayId} className="mt-2 text-xs text-gray-600"><summary className="cursor-pointer font-medium text-gray-700">Weight adjustments</summary><div className="mt-2 space-y-2">
+              {(why?.openingToStartKnownGrams??0)!==0&&<p>Before day start: {signed(why!.openingToStartKnownGrams,format)} (included in net change).</p>}
+              {Math.abs(day.unattributedKnownDeltaGrams)>0.05&&<p>Unattributed change: {signed(day.unattributedKnownDeltaGrams,format)}. Check the underlying inventory and events.</p>}
+              {massOnly.length>0&&<div className="space-y-1"><h6 className="font-semibold">Mass-only adjustments ({massOnly.length})</h6>{massOnly.map(c=><div key={c.id} className="border-t border-gray-100 pt-1"><div className="flex justify-between gap-2"><strong>{c.label}</strong><span>{c.incomplete&&c.knownDeltaGrams===0?'Unknown':signed(c.knownDeltaGrams,format)}</span></div><p>{c.calculation}</p></div>)}</div>}
+              {day.participantChanges.length>0&&<div><h6 className="font-semibold">Participant-linked changes</h6><p>Assigned changes, not individual pack weights.</p>{day.participantChanges.map(p=><div key={p.participantId} className="flex justify-between gap-2"><span>{plan.mealParticipants?.find(x=>x.id===p.participantId)?.name??'Unnamed participant'} ({p.count} events)</span><strong>{signed(p.grams,format)}</strong></div>)}</div>}
+            </div></details>}
+          </div>
+        </div>
+      </div>
+    </>}
+    <div className="flex flex-wrap items-start justify-between gap-x-6 gap-y-3 border-t border-gray-100 pt-3 text-xs leading-5 text-gray-500">
+      <div className="flex min-w-0 flex-1 items-start gap-2">
+        <Info className={`mt-0.5 h-4 w-4 shrink-0 ${hasUnknown?'text-amber-700':'text-gray-400'}`} aria-hidden="true"/>
+        <span>{hasUnknown?<><strong className="font-semibold text-amber-800">Partial estimate.</strong> Missing weights and quantities are excluded from the totals; projected balances may differ.</>:'Worn gear is excluded from carried weight.'}</span>
+      </div>
+      <details className="group max-w-full sm:max-w-[46%]"><summary className="flex cursor-pointer list-none items-center gap-1.5 font-medium text-gray-700 sm:justify-end [&::-webkit-details-marker]:hidden">How weight is calculated <ChevronRight className="h-3.5 w-3.5 text-gray-400 group-open:rotate-90" aria-hidden="true"/></summary><p className="mt-2 max-w-xl">Carried weight includes packed gear, consumables and their containers. Worn equipment is excluded, and linked equipment is counted only once. Daily weights represent start and end snapshots, not the maximum weight between stops. Net change is measured from the previous day end (or trip start).</p>{mass.untrackedSystemNotes.map(note=><p key={note} className="mt-1">{note}</p>)}</details>
+    </div>
+  </section>;
+}

@@ -21,3 +21,4 @@ export default function DiscoverHeader({active="home",back=false}: {active?: Sec
     </nav>
   </div>;
 }
+

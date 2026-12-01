@@ -2,14 +2,14 @@ import Link from "next/link";
 import { ArrowLeft, ArrowRight, CalendarDays, Compass, ExternalLink, Footprints, MapPin, Mountain, Tent, Users } from "lucide-react";
 import type {Destination} from "@/lib/destinations";
 import {getDiscoverPhoto, discoverPhotoUrl, discoverPhotoSource} from "@/lib/discover-photos";
-import {openStreetMapLink, validCoordinates} from "@/lib/destination-detail";
+import {openStreetMapLink, validCoordinates, destinationHref} from "@/lib/destination-detail";
 import {publicTripDay, summarizeTripDays, tripDate, tripDayTitle, type TripDayPublic} from "@/lib/discover-trips";
 import TripActions from "./TripActions";
 import DiscoverLocationMap from "./DiscoverLocationMap";
 import {publicRouteWaypoints} from "@/lib/discover-public-route";
 import RelatedDiscover from "./RelatedDiscover";
 import DiscoverSectionNav from "./DiscoverSectionNav";
-import {relatedPackHref,relatedDestinationHref,type RelatedPublicContent} from "@/lib/discover-related";
+import {relatedPackHref,type RelatedPublicContent} from "@/lib/discover-related";
 
 type Props={
   id:string; name:string;location:string|null;author:string;destination:Destination|null;
@@ -62,7 +62,7 @@ export default function PublicTripDetail({id,name,location,author,destination,st
           <section className="rounded-2xl border border-amber-200 bg-amber-50 p-5 text-sm text-amber-950"><h2 className="font-bold">Use this as a starting point</h2><p className="mt-2 leading-6">This is a community-contributed plan. Trip information and distances may be incomplete or outdated. Confirm current access, park restrictions, route suitability, permits, and weather before travelling.</p>{(stats.measuredDistanceDays!==stats.dayCount||stats.measuredGainDays!==stats.dayCount)&&<p className="mt-2 text-xs">* Total route statistics only include days with recorded values; they are not complete trip totals.</p>}</section>
         </div>
         <aside className="space-y-4 lg:sticky lg:top-6 lg:self-start"><section className="rounded-2xl border border-slate-200 bg-white p-5"><h2 className="text-lg font-bold">Make this trip yours</h2><p className="mt-2 text-sm leading-6 text-slate-600">Copy this trip to create your own private, editable itinerary and gear list.</p><div className="mt-4"><TripActions id={id} saved={saved} signedIn={signedIn}/></div><div className="mt-4 border-t border-slate-100 pt-4">{gearCount>0?<Link href={relatedPackHref(id)} className="inline-flex items-center gap-2 text-sm font-semibold text-green-900 hover:underline">View this trip’s gear list <ArrowRight size={15}/></Link>:<p className="text-xs text-slate-500">No public gear list attached to this trip.</p>}</div></section>
-          <section className="rounded-2xl border border-slate-200 bg-white p-5"><h2 className="text-base font-bold">Trip details</h2><dl className="mt-3 space-y-3 text-sm"><div className="flex justify-between gap-3"><dt className="text-slate-500">Start</dt><dd className="text-right font-semibold">{tripDate(startDate)}</dd></div><div className="flex justify-between gap-3"><dt className="text-slate-500">End</dt><dd className="text-right font-semibold">{tripDate(endDate)}</dd></div><div className="flex justify-between gap-3"><dt className="text-slate-500">Gear entries</dt><dd className="font-semibold">{gearCount}</dd></div><div className="flex justify-between gap-3"><dt className="text-slate-500">Campsite entries</dt><dd className="font-semibold">{stats.campsites}</dd></div></dl>{destination&&<Link href={relatedDestinationHref(destination.id)} className="mt-5 inline-flex items-center gap-2 text-sm font-semibold text-green-900 hover:underline">Explore the destination <ArrowRight size={15}/></Link>}</section>
+          <section className="rounded-2xl border border-slate-200 bg-white p-5"><h2 className="text-base font-bold">Trip details</h2><dl className="mt-3 space-y-3 text-sm"><div className="flex justify-between gap-3"><dt className="text-slate-500">Start</dt><dd className="text-right font-semibold">{tripDate(startDate)}</dd></div><div className="flex justify-between gap-3"><dt className="text-slate-500">End</dt><dd className="text-right font-semibold">{tripDate(endDate)}</dd></div><div className="flex justify-between gap-3"><dt className="text-slate-500">Gear entries</dt><dd className="font-semibold">{gearCount}</dd></div><div className="flex justify-between gap-3"><dt className="text-slate-500">Campsite entries</dt><dd className="font-semibold">{stats.campsites}</dd></div></dl>{destination&&<Link href={destinationHref(destination.id)} className="mt-5 inline-flex items-center gap-2 text-sm font-semibold text-green-900 hover:underline">Explore the destination <ArrowRight size={15}/></Link>}</section>
         </aside>
       </div>
     </div>

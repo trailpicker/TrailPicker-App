@@ -1,20 +1,31 @@
+import { osmSourceReliability, parseOsmWaterSource, type OsmWaterSource } from "./osm-water-source";
 /** Private trip logistics and public-safe route resource annotations.
  * Water estimates are planning prompts, not proof of an available or potable water supply.
  */
-import { usableTrailSegment } from "./trail-routing";
-import type { Waypoint } from "./trip-planner";
 
-export type ResourceKind = "camp" | "water" | "resupply";
-export type WaterReliability = "unknown" | "reported" | "seasonal" | "unavailable";
+export type WaterReliability = "unknown" | "reliable" | "seasonal" | "unavailable";
+/** A past observation is not evidence of year-round reliability. */
+export function normalizeWaterReliability(value: unknown): WaterReliability {
+  return value === "reliable" || value === "seasonal" || value === "unavailable" ? value : "unknown";
+}
 export type ResourceAnnotation = {
   detail?: string;
   access?: string;
   waterReliability?: WaterReliability;
+  reliabilityOrigin?: "manual" | "osm";
+  osmSource?: OsmWaterSource;
   refillConfirmed?: boolean;
   checkedOn?: string;
   sourceName?: string;
   sourceUrl?: string;
 };
+/** The OSM-default category is a map assumption, not a confirmed refill. */
+export function isAssumedWaterReliability(resource?: {waterReliability?:string;reliabilityOrigin?:string;osmSource?:{basis?:string}}): boolean {
+  return resource?.waterReliability==='reliable'&&resource.reliabilityOrigin==='osm'&&resource.osmSource?.basis==='osm_default';
+}
+export function forecastWaterReliability(resource?: {waterReliability?:string;reliabilityOrigin?:string;osmSource?:{basis?:string}}): WaterReliability {
+  return isAssumedWaterReliability(resource)?'unknown':normalizeWaterReliability(resource?.waterReliability);
+}
 export type BookingStatus = "to_book" | "requested" | "confirmed" | "cancelled" | "not_required";
 export type CampBooking = {
   id: string;
@@ -29,9 +40,11 @@ export type CampBooking = {
   notes: string;
   bookingUrl?: string;
 };
-export type ResourceSettings = { rateLph: number; reserveL: number; capacityL: number };
+export type ResourceSettings = { rateLpkm: number | null; automaticDrinking?: boolean; reserveL: number; capacityL: number };
 export type PrivateTripResources = { settings: ResourceSettings; bookings: CampBooking[] };
-export const defaultResourceSettings: ResourceSettings = { rateLph: 0.6, reserveL: 0.75, capacityL: 3 };
+export const defaultResourceSettings: ResourceSettings = { rateLpkm: null, automaticDrinking: true, reserveL: 0.75, capacityL: 3 };
+// Numeric validation only; this is not a recommended hydration range.
+export const isWaterDistanceRate = (value: unknown): value is number => typeof value === "number" && Number.isFinite(value) && value >= 0.001 && value <= 10;
 export const BOOKING_STATUSES: BookingStatus[] = ["to_book", "requested", "confirmed", "cancelled", "not_required"];
 const short = (value: unknown, limit: number): string => typeof value === "string" ? value.trim().slice(0, limit) : "";
 const validIso = (value: string) => {
@@ -46,19 +59,26 @@ export function parseResourceAnnotation(value: unknown): ResourceAnnotation | nu
   if (value == null) return null;
   if (typeof value !== "object" || Array.isArray(value)) throw new Error("Invalid stop resource information.");
   const obj = value as Record<string, unknown>;
-  const allowed = new Set(["detail","access","waterReliability","refillConfirmed","checkedOn","sourceName","sourceUrl"]);
+  const allowed = new Set(["detail","access","waterReliability","refillConfirmed","checkedOn","sourceName","sourceUrl","reliabilityOrigin","osmSource"]);
   if (Object.keys(obj).some(key => !allowed.has(key))) throw new Error("Unsupported stop resource field.");
   for (const key of ["detail", "access", "checkedOn", "sourceName", "sourceUrl"] as const) {
     if (obj[key] !== undefined && (typeof obj[key] !== "string" || obj[key].length > (key === "detail" ? 750 : key === "access" ? 350 : 300))) throw new Error(`Invalid resource ${key}.`);
   }
-  if (obj.waterReliability !== undefined && !["unknown", "reported", "seasonal", "unavailable"].includes(String(obj.waterReliability))) throw new Error("Invalid water-source reliability.");
+  if (obj.waterReliability !== undefined && !["unknown", "reliable", "reported", "seasonal", "unavailable"].includes(String(obj.waterReliability))) throw new Error("Invalid water-source reliability.");
   if (obj.refillConfirmed !== undefined && typeof obj.refillConfirmed !== "boolean") throw new Error("Invalid refill confirmation.");
+  if (obj.reliabilityOrigin !== undefined && obj.reliabilityOrigin !== "manual" && obj.reliabilityOrigin !== "osm") throw new Error("Invalid reliability origin.");
+  const osmSource = parseOsmWaterSource(obj.osmSource);
+  if (obj.osmSource !== undefined && !osmSource) throw new Error("Invalid OSM water-source metadata.");
+  if (obj.reliabilityOrigin === "osm" && (!osmSource || osmSourceReliability(osmSource) !== obj.waterReliability)) throw new Error("OSM source reliability does not match its tags.");
+  if (obj.osmSource !== undefined && obj.reliabilityOrigin === undefined) throw new Error("Missing reliability origin.");
   const checkedOn = short(obj.checkedOn, 20), sourceUrl = short(obj.sourceUrl, 300);
   if (!validIso(checkedOn) || !validHttps(sourceUrl)) throw new Error("Check the source date and HTTPS URL.");
   const result: ResourceAnnotation = {
     ...(short(obj.detail, 750) ? { detail: short(obj.detail, 750) } : {}),
     ...(short(obj.access, 350) ? { access: short(obj.access, 350) } : {}),
-    ...(obj.waterReliability !== undefined ? { waterReliability: obj.waterReliability as WaterReliability } : {}),
+    ...(obj.waterReliability !== undefined ? { waterReliability: normalizeWaterReliability(obj.waterReliability) } : {}),
+    ...(obj.reliabilityOrigin !== undefined ? { reliabilityOrigin: obj.reliabilityOrigin as "manual" | "osm" } : {}),
+    ...(osmSource ? { osmSource } : {}),
     ...(obj.refillConfirmed === true ? { refillConfirmed: true } : {}),
     ...(checkedOn ? { checkedOn } : {}),
     ...(short(obj.sourceName, 120) ? { sourceName: short(obj.sourceName, 120) } : {}),
@@ -74,7 +94,8 @@ export function readPrivateResources(value: unknown): PrivateTripResources {
   const n = (value: unknown, fallback: number, min: number, max: number) => typeof value === "number" && Number.isFinite(value) && value >= min && value <= max ? value : fallback;
   return {
     settings: {
-      rateLph: n(settings.rateLph, defaultResourceSettings.rateLph, 0.1, 2),
+      rateLpkm: isWaterDistanceRate(settings.rateLpkm) ? settings.rateLpkm : null,
+      automaticDrinking: settings.automaticDrinking !== false,
       reserveL: n(settings.reserveL, defaultResourceSettings.reserveL, 0, 5),
       capacityL: n(settings.capacityL, defaultResourceSettings.capacityL, 0.25, 20),
     },
@@ -100,7 +121,9 @@ export function validatePrivateResources(value: unknown, validDays: readonly str
   const settings = raw.settings;
   if (!settings || typeof settings !== "object" || Array.isArray(settings)) throw new Error("Missing water settings.");
   const config = settings as Record<string, unknown>;
-  const bounds: [keyof ResourceSettings, number, number][] = [["rateLph",0.1,2],["reserveL",0,5],["capacityL",0.25,20]];
+  if (config.rateLpkm != null && !isWaterDistanceRate(config.rateLpkm)) throw new Error("Water rateLpkm must be a finite positive distance rate (0.001–10 L/km/person).");
+  if (config.automaticDrinking !== undefined && typeof config.automaticDrinking !== "boolean") throw new Error("Invalid automatic drinking setting.");
+  const bounds: ["reserveL" | "capacityL", number, number][] = [["reserveL",0,5],["capacityL",0.25,20]];
   for (const [key,min,max] of bounds) if (typeof config[key] !== "number" || !Number.isFinite(config[key]) || (config[key] as number) < min || (config[key] as number) > max) throw new Error(`Water ${key} must be between ${min} and ${max}.`);
   if (!Array.isArray(raw.bookings) || raw.bookings.length > 40) throw new Error("A trip can store up to 40 campsite reservations.");
   const bookings: CampBooking[] = [];
@@ -123,32 +146,6 @@ export function validatePrivateResources(value: unknown, validDays: readonly str
     bookings.push({ ...(Object.fromEntries(required.map(key => [key, (b as unknown as Record<string,string>)[key].trim()])) as CampBooking),
       ...(typeof row.bookingUrl === "string" && row.bookingUrl.trim() ? { bookingUrl: row.bookingUrl.trim() } : {}) });
   }
-  return { settings: { rateLph: config.rateLph as number, reserveL: config.reserveL as number, capacityL: config.capacityL as number }, bookings };
-}
-
-export type WaterLeg = { from: string; to: string; distanceKm: number | null; movingHours: number | null; requiredL: number | null; exceedsCapacity: boolean; incomplete: boolean; note: string };
-export function calculateWaterLegs(points: readonly Waypoint[], settings: ResourceSettings, paceKmh = 3.5): WaterLeg[] {
-  if (!points.length || !Number.isFinite(paceKmh) || paceKmh <= 0) return [];
-  const segments: WaterLeg[] = [];
-  let origin = points[0].name, km = 0, hours = 0, incomplete = false;
-  for (let i = 0; i < points.length - 1; i++) {
-    const from = points[i], to = points[i + 1];
-    const trail = from.manualToNext ? null : usableTrailSegment(from, to);
-    if (!trail) incomplete = true;
-    else {
-      km += trail.distanceM / 1000;
-      if (trail.ascentM !== undefined && trail.elevationsM && trail.elevationsM.length === trail.geometry.length) {
-        hours += trail.distanceM / 1000 / paceKmh + trail.ascentM / 600;
-      } else incomplete = true;
-    }
-    const refill = to.kind === "water" && to.resource?.refillConfirmed && to.resource.waterReliability !== "unavailable";
-    const final = i === points.length - 2;
-    if (refill || final) {
-      const required = incomplete ? null : Number((hours * settings.rateLph + settings.reserveL).toFixed(2));
-      segments.push({ from: origin, to: to.name, distanceKm: incomplete ? null : Number(km.toFixed(2)), movingHours: incomplete ? null : Number(hours.toFixed(2)), requiredL: required, exceedsCapacity: required !== null && required > settings.capacityL, incomplete, note: refill ? "Planned refill, availability must be rechecked" : "End of route or no later confirmed refill" });
-      origin = to.name; km = 0; hours = 0; incomplete = false;
-    }
-  }
-  return segments;
+  return { settings: { rateLpkm: isWaterDistanceRate(config.rateLpkm) ? config.rateLpkm : null, automaticDrinking: config.automaticDrinking !== false, reserveL: config.reserveL as number, capacityL: config.capacityL as number }, bookings };
 }
 

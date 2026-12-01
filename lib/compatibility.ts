@@ -327,7 +327,7 @@ function shelterChecks(build: BuildForCompat, items: CompatItem[], days: readonl
   return issues;
 }
 
-function waterChecks(build: BuildForCompat, items: CompatItem[], days: readonly TripDayForCompat[]): CompatibilityIssue[] {
+function waterChecks(items: CompatItem[], days: readonly TripDayForCompat[]): CompatibilityIssue[] {
   const water = active(items).filter(item => categoryOf(item) === "water");
   const containers = water.filter(item => ["bottle", "reservoir", "bladder", "water-bottle", "hydration-reservoir", "hydration-bladder", "canteen"].includes(slugOf(item)));
   const verifiedContainers = containers.filter(item => positiveVolume(item.gear?.capacity_l));
@@ -445,7 +445,7 @@ export function evaluateCompatibility(
     ...essentialChecks(build, items, days),
     ...sleepChecks(build, items, days),
     ...shelterChecks(build, items, days),
-    ...waterChecks(build, items, days),
+    ...waterChecks(items, days),
     ...equipmentChecks(build, items, days),
   ];
   const order: Record<CompatibilitySeverity, number> = { error: 0, warning: 1, info: 2 };
@@ -462,4 +462,3 @@ export function summarizeCompatibility(issues: readonly CompatibilityIssue[]) {
     errors ? "error" : warnings ? "warning" : unknowns ? "incomplete" : infos ? "notes" : "ok";
   return { status, errors, warnings, infos, unknowns, total: issues.length };
 }
-

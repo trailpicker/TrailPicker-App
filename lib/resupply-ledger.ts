@@ -7,7 +7,7 @@ import type {ResupplyPlan,ResupplyEvent,ResupplyLine} from './resupply-plan';
 import type {WaterPlan,WaterEvent} from './water-system';
 import {validateWaterPlan,projectWaterPlan} from './water-system';
 import type {FuelPlan,FuelSupply,FuelEvent} from './fuel-system';
-import {validateFuelPlan,projectFuelPlan} from './fuel-system';
+import {validateFuelPlan,projectFuelPlan,isSpecificFuelType} from './fuel-system';
 
 export type ResupplyLedgerStop={id:string;kind:string;dayId?:string|null;resource?:{refillConfirmed?:boolean;waterReliability?:string}};
 export type ResupplyLedgerIssue={eventId:string;lineId?:string;category:'water'|'fuel';code:string;message:string};
@@ -37,12 +37,14 @@ export function unifiedWaterId(lineId:string):string{return `rwe-${lineId.slice(
 /** Returns a NEW projection. Invalid linked lines generate explicit issues, not phantom inventory.
  * Validate with assertResupplyLedgerLinks before saving. Unlinked pickup lines are logistics-only.
  */
+export type CapturedLedgerProjections={water?:ReturnType<typeof projectWaterPlan>;fuel?:ReturnType<typeof projectFuelPlan>};
 export function materializeResupplyLedgers(plan:ResupplyPlan|undefined,water:WaterPlan|undefined,
-  fuel:FuelPlan|undefined,dayIds:readonly string[],stops:readonly ResupplyLedgerStop[]=[]):UnifiedLedgers{
+  fuel:FuelPlan|undefined,dayIds:readonly string[],stops:readonly ResupplyLedgerStop[]=[],capture?:CapturedLedgerProjections,projectedWater?:(water:WaterPlan)=>WaterPlan,projectedFuel?:(fuel:FuelPlan)=>FuelPlan):UnifiedLedgers{
   const issues:ResupplyLedgerIssue[]=[];
   const receipts:ResupplyLedgerReceipt[]=[];
   const waterEvents:WaterEvent[]=[];const fuelEvents:FuelEvent[]=[];const fuelSupplies:FuelSupply[]=[];
   let waterQuantityUncertain=false;
+  const fullRefills=new Set<string>();
   const daySet=new Set(dayIds),stopSet=new Set(stops.map(s=>s.id));
   const containerMap=new Map((water?.containers??[])?.map(c=>[c.id,c])??[]);
   const waterOrders=new Set((water?.events??[])?.map(e=>`${e.dayId}:${e.position}`)??[]);
@@ -55,16 +57,18 @@ export function materializeResupplyLedgers(plan:ResupplyPlan|undefined,water:Wat
     if(!daySet.has(e.dayId))continue;
     for(const l of e.lines){
       if(l.category==='water'&&e.waterInventoryLinked){
-        if(!statusActive(e)||resupplyReceipt(e,l)===0){
+        const plannedFull=l.waterAllocation==='full'&&e.status!=='collected'&&e.status!=='partially-collected';
+        if(!statusActive(e)||(!plannedFull&&resupplyReceipt(e,l)===0)){
           receipts.push({eventId:e.id,lineId:l.id,category:'water',requested:0,credited:0,fulfilled:0,remaining:null,warnings:[]});continue;
         }
         if(!water){warn(e,l,'water-inventory','Create a water inventory before linking water pickups.');continue;}
         const target=containerMap.get(l.waterContainerId??'');
-        if(!target){warn(e,l,'water-container','Select an existing water container.');continue;}
+        const pooled=!!l.waterAllocation&&!l.waterContainerId;
+        if(pooled?!water.containers.some(c=>c.kind==='clean'):!target){warn(e,l,'water-container','Select an existing water container.');continue;}
         if(l.waterPosition===undefined){warn(e,l,'water-order','Set an explicit position in the water event timeline.');continue;}
         if(!l.waterSourceQuality){warn(e,l,'water-quality','Record the source classification before linking.');continue;}
-        if((target.kind==='clean'&&l.waterSourceQuality!=='verified-potable')||
-           (target.kind==='untreated'&&l.waterSourceQuality==='verified-potable')){
+        if(((pooled||target?.kind==='clean')&&l.waterSourceQuality!=='verified-potable')||
+           (target?.kind==='untreated'&&l.waterSourceQuality==='verified-potable')){
           warn(e,l,'water-quality-mismatch','Clean containers require an explicitly verified potable source. Untreated containers cannot receive water classified as potable in this model.');continue;
         }
         if((resupplyReceipt(e,l)??0)>100){warn(e,l,'water-event-limit','One water event can receive at most 100 L; split the pickup.');continue;}
@@ -73,16 +77,18 @@ export function materializeResupplyLedgers(plan:ResupplyPlan|undefined,water:Wat
         if(waterOrders.has(orderKey)){warn(e,l,'water-order-collision','Water event position is already used. Choose a distinct position.');continue;}
         const id=unifiedWaterId(l.id);
         if(existingWaterIds.has(id)){warn(e,l,'water-duplicate','A water event already uses the unified transaction ID. Remove the duplicate.');continue;}
-        if(e.waypointId&&(water.events??[]).some(x=>x.kind==='refill'&&x.dayId===e.dayId&&x.waypointId===e.waypointId&&x.containerId===target.id)){
+        if(e.waypointId&&(water.events??[]).some(x=>x.kind==='refill'&&x.dayId===e.dayId&&x.waypointId===e.waypointId&&(pooled?(!!x.allocation&&!x.containerId||containerMap.get(x.containerId)?.kind==='clean'):(x.containerId===target?.id||!!x.allocation&&!x.containerId&&target?.kind==='clean')))){
           warn(e,l,'water-refill-duplicate','An existing water refill already targets this container at this stop. Remove the duplicate before linking.');continue;
         }
-        const requested=resupplyReceipt(e,l);
+        const requested=plannedFull?0:resupplyReceipt(e,l);
         if(requested===null){waterQuantityUncertain=true;warn(e,l,'water-quantity-unknown','Water receipt is unknown; no volume was credited. Water forecast is incomplete.');
           receipts.push({eventId:e.id,lineId:l.id,category:'water',requested:null,credited:null,fulfilled:null,remaining:null,warnings:['Unknown quantity.']});continue;}
         receipts.push({eventId:e.id,lineId:l.id,category:'water',requested,credited:requested,fulfilled:0,remaining:null,warnings:[]});
-        if(requested>0){waterOrders.add(orderKey);existingWaterIds.add(id);
+        if(plannedFull||requested>0){waterOrders.add(orderKey);existingWaterIds.add(id);
+          if(plannedFull)fullRefills.add(l.id);
           waterEvents.push({id,dayId:e.dayId,position:l.waterPosition,kind:'refill',liters:requested,
-            containerId:target.id,sourceQuality:l.waterSourceQuality,
+            containerId:pooled?'':target!.id,sourceQuality:l.waterSourceQuality,
+            ...(plannedFull?{allocation:'full' as const}:pooled?{allocation:'amount' as const}:{}),
             ...(e.waypointId?{waypointId:e.waypointId}:{}),note:`Unified resupply: ${e.name}`});}
       }
       if(l.category==='fuel'&&e.fuelInventoryLinked){
@@ -95,13 +101,13 @@ export function materializeResupplyLedgers(plan:ResupplyPlan|undefined,water:Wat
         // Only reject when ALL recorded stoves declare compatibility and none permits
         // this fuel/container pair. Missing declarations cannot establish a mismatch.
         const stoves=fuel.stoves??[];
-        if(stoves.length>0&&stoves.every(stove=>stove.compatibleFuelTypes.length>0)&&
-          !stoves.some(stove=>stove.compatibleFuelTypes.includes(l.fuelType!)&&
+        if(isSpecificFuelType(l.fuelType)&&stoves.length>0&&stoves.every(stove=>stove.compatibleFuelTypes.length>0)&&
+          !stoves.some(stove=>stove.compatibleFuelTypes.includes(l.fuelType as import('./fuel-system').FuelType)&&
             (!stove.compatibleContainerTypes?.length||stove.compatibleContainerTypes.includes(l.fuelContainerType!)))){
           warn(e,l,'fuel-stove-compatibility','No recorded stove declares compatibility with this fuel and container combination. Verify the equipment specifications.');continue;
         }
         if(e.waypointId&&!stopSet.has(e.waypointId)){warn(e,l,'fuel-stop','Resupply itinerary stop no longer exists.');continue;}
-        if(fuel.days.some(d=>d.dayId===e.dayId&&d.gramsUsed!==null&&d.gramsUsed>0&&!fuel.events?.some(x=>x.dayId===e.dayId&&x.kind==='consume'))){
+        if(!fuel.dailyPlanning&&fuel.days.some(d=>d.dayId===e.dayId&&d.gramsUsed!==null&&d.gramsUsed>0&&!fuel.events?.some(x=>x.dayId===e.dayId&&x.kind==='consume'))){
           warn(e,l,'fuel-daily-order','Convert this day’s nonzero manual fuel total into events before linking an intra-day arrival.');continue;
         }
         const orderKey=`${e.dayId}:${l.fuelOrder}`;
@@ -124,24 +130,28 @@ export function materializeResupplyLedgers(plan:ResupplyPlan|undefined,water:Wat
           ...(l.fuelLinkedGearItemId?{linkedGearItemId:l.fuelLinkedGearItemId}:{}),
           ...(l.assignedParticipantId?{participantId:l.assignedParticipantId}:{}),arrivalEventId:eventId});
         fuelEvents.push({id:eventId,dayId:e.dayId,order:l.fuelOrder,kind:'resupply',supplyId,
-          ...(e.waypointId?{waypointId:e.waypointId}:{}),...(e.time?{time:e.time}:{}),notes:`Unified resupply: ${e.name}`});
+          ...(e.waypointId?{waypointId:e.waypointId}:{}),notes:`Unified resupply: ${e.name}`});
       }
     }
   }
-  const newWater=water?{...water,events:[...water.events,...waterEvents]}:undefined;
-  const newFuel=fuel?{...fuel,supplies:[...fuel.supplies,...fuelSupplies],events:[...(fuel.events??[]),...fuelEvents]}:fuel;
+  const linkedWater=water?{...water,events:[...water.events,...waterEvents]}:undefined;
+  const newWater=linkedWater&&projectedWater?projectedWater(linkedWater):linkedWater;
+  const linkedFuel=fuel?{...fuel,supplies:[...fuel.supplies,...fuelSupplies],events:[...(fuel.events??[]),...fuelEvents]}:fuel;
+  const newFuel=linkedFuel&&projectedFuel?projectedFuel(linkedFuel):linkedFuel;
   // Trace actual fulfillment, not only requested additions; detect container overflow.
   if(newWater&&waterEvents.length){
     const projected=projectWaterPlan(newWater,dayIds,stops);
+    if(capture)capture.water=projected;
     const balances=new Map((projected.eventBalances??[]).map(b=>[b.id,b]));
-    for(const r of receipts.filter(r=>r.category==='water'&&r.requested!==null&&r.requested>0)){
+    for(const r of receipts.filter(r=>r.category==='water'&&(fullRefills.has(r.lineId)||r.requested!==null&&r.requested>0))){
       const b=balances.get(unifiedWaterId(r.lineId));
-      if(b){r.fulfilled=b.fulfilledLiters;r.remaining=b.totalAfterLiters;
+      if(b){if(fullRefills.has(r.lineId)){r.requested=b.requestedLiters;r.credited=b.requestedLiters;}r.fulfilled=b.fulfilledLiters;r.remaining=b.totalAfterLiters;
         r.warnings=[...b.warnings,...(b.overflowLiters>0?[`${b.overflowLiters} L could not fit in the target container.`]:[])];}
     }
   }
   if(newFuel&&fuelEvents.length){
     const projected=projectFuelPlan(newFuel,dayIds);
+    if(capture)capture.fuel=projected;
     const results=new Map((projected.eventResults??[]).map(b=>[b.eventId,b]));
     for(const r of receipts.filter(r=>r.category==='fuel'&&r.requested!==0)){
       const {eventId}=unifiedFuelIds(r.lineId),result=results.get(eventId);
@@ -162,5 +172,7 @@ export function assertResupplyLedgerLinks(plan:ResupplyPlan|undefined,water:Wate
   if(resolved.water)validateWaterPlan(resolved.water,dayIds,stops);
   if(resolved.fuel)validateFuelPlan(resolved.fuel,dayIds,stops.map(s=>s.id));
 }
+
+
 
 

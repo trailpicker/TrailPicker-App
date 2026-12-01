@@ -6,7 +6,8 @@ import { prisma } from "@/lib/prisma";
 import { findAccessibleBuild } from "@/lib/build-access";
 import { evaluateCompatibility, type BuildForCompat, type CompatItem } from "@/lib/compatibility";
 import { comparisonPrice, getComparisonRows, parseCompareIds, type CompareProduct } from "@/lib/gear-comparison";
-import { gearMoney, safeGearUrl } from "@/lib/gear-display";
+import { gearMoney } from "@/lib/gear-display";
+import { safeImageUrl } from "@/lib/image-hosts";
 import { RemoveFromComparison, ReplaceComparedGear } from "@/components/gear/ComparisonActions";
 import type { SelectedGear } from "@/components/gear/GearCompareSelection";
 import ComparisonTable from "@/components/gear/ComparisonTable";
@@ -75,7 +76,7 @@ export default async function CompareGearPage({ searchParams }: { searchParams: 
         <section aria-label="Compared products" className="mt-7 overflow-x-auto pb-2">
           <div className="grid gap-4" style={{ minWidth: `${Math.max(730, products.length * 255)}px`, gridTemplateColumns: `repeat(${products.length}, minmax(0, 1fr))` }}>
             {products.map(product => {
-              const url = safeGearUrl(product.images[0]?.url);
+              const url = safeImageUrl(product.images[0]?.url);
               const image = url && (url.startsWith("https://") || url.startsWith("/")) ? url : null;
               const replaceable = build?.items.filter(item => item.gear?.categoryId === product.categoryId && item.gearId !== product.id).map(item => ({ id: item.id, name: item.gear?.name ?? item.gearNameSnapshot ?? "Gear item" })) ?? [];
               const oneExisting = build?.items.filter(item => item.gear?.categoryId === product.categoryId);

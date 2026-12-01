@@ -1,5 +1,6 @@
 "use client";
 
+import RemoveItemControl from "@/components/builder/RemoveItemControl";
 import { removeGear } from "@/lib/tracked-build-actions";
 
 type Props = {
@@ -16,20 +17,8 @@ export default function RemoveGearButton({
       <input type="hidden" name="itemId" value={itemId} />
       <input type="hidden" name="buildId" value={buildId} />
 
-      <button
-        className="
-          ml-2
-          text-gray-400
-          hover:text-red-600
-          text-2xl
-          font-semibold
-          cursor-pointer
-          transition
-        "
-        title="Remove item"
-      >
-        ×
-      </button>
+      <RemoveItemControl type="submit" />
     </form>
   );
 }
+

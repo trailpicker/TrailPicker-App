@@ -27,3 +27,4 @@ export default function DestinationSaveButton({ destinationId, saved, signedIn, 
     <SaveSubmit saved={saved} compact={compact}/>
   </form>;
 }
+

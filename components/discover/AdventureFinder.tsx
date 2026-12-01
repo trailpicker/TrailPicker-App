@@ -1,3 +1,4 @@
+import FormSelect from "@/components/ui/FormSelect";
 import Link from "next/link";
 import type {ReactNode} from "react";
 import {ArrowRight, Backpack, Check, Compass, Footprints, Info, MapPin, Mountain, Search, Sparkles, Tent, WandSparkles, Waves} from "lucide-react";
@@ -82,7 +83,7 @@ export default function AdventureFinder({preferences,matches,showResults}:{prefe
           <fieldset><legend className="mb-3 text-sm font-semibold">Activity</legend>
             <div className="flex flex-wrap gap-2">{activities.map(({value,label,Icon})=><ActivityTile key={value} value={value} label={label} Icon={Icon} selected={(preferences.activity??(preferences.style==="day"?"hiking":preferences.style==="overnight"?"backpacking":"any"))===value}/>)}</div>
           </fieldset>
-          <div className="mt-6 max-w-md"><Field label="Region"><select name="area" defaultValue={preferences.area} className={inputClass}><option value="any">Anywhere in BC</option><option value="vancouver">Vancouver-area regions</option><option value="sea-to-sky">Sea to Sky</option><option value="island">Vancouver Island</option><option value="rockies">Canadian &amp; Northern Rockies</option><option value="interior">BC Interior</option><option value="north">Northern BC &amp; Haida Gwaii</option></select></Field></div>
+          <div className="mt-6 max-w-md"><Field label="Region"><FormSelect name="area" defaultValue={preferences.area} className={inputClass}><option value="any">Anywhere in BC</option><option value="vancouver">Vancouver-area regions</option><option value="sea-to-sky">Sea to Sky</option><option value="island">Vancouver Island</option><option value="rockies">Canadian &amp; Northern Rockies</option><option value="interior">BC Interior</option><option value="north">Northern BC &amp; Haida Gwaii</option></FormSelect></Field></div>
           <fieldset className="mt-6"><legend className="mb-3 text-sm font-semibold">Scenery</legend><div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
             {(["any","lakes","summits","forest","coast","meadows"] as const).map(scene=><SceneryTile key={scene} scene={scene} selected={preferences.scenery===scene}/>)}</div>
           </fieldset>
@@ -98,12 +99,12 @@ export default function AdventureFinder({preferences,matches,showResults}:{prefe
           </summary>
           <div className="space-y-6 border-t border-slate-100 px-5 pb-6 pt-5 sm:px-7">
             <div className="grid gap-4 sm:grid-cols-3">
-              <Field label="Difficulty"><select name="difficulty" defaultValue={preferences.difficulty} className={inputClass}><option value="any">Any difficulty</option><option value="easy">Easy</option><option value="moderate">Moderate</option><option value="hard">Challenging</option></select></Field>
-              <Field label="Maximum listed distance" hint="Catalog distance may be one-way, return, or unspecified."><select name="distance" defaultValue={preferences.distance??"any"} className={inputClass}><option value="any">No preference</option><option value="5">Up to 5 km</option><option value="10">Up to 10 km</option><option value="15">Up to 15 km</option><option value="25">Up to 25 km</option></select></Field>
-              <Field label="Maximum recorded gain" hint="Gain is missing for many catalog entries."><select name="gain" defaultValue={preferences.gain??"any"} className={inputClass}><option value="any">No preference</option><option value="300">Up to 300 m</option><option value="600">Up to 600 m</option><option value="1000">Up to 1,000 m</option></select></Field>
-              <Field label="Bringing a dog?" hint="Only explicitly allowed policies qualify."><select name="dogs" defaultValue={preferences.dogs??"any"} className={inputClass}><option value="any">No requirement</option><option value="yes">Confirmed dog access</option></select></Field>
-              <Field label="Need toilets?"><select name="toilets" defaultValue={preferences.toilets??"any"} className={inputClass}><option value="any">No requirement</option><option value="yes">Confirmed toilets</option></select></Field>
-              <Field label="Need food storage?"><select name="storage" defaultValue={preferences.storage??"any"} className={inputClass}><option value="any">No requirement</option><option value="yes">Confirmed food storage</option></select></Field>
+              <Field label="Difficulty"><FormSelect name="difficulty" defaultValue={preferences.difficulty} className={inputClass}><option value="any">Any difficulty</option><option value="easy">Easy</option><option value="moderate">Moderate</option><option value="hard">Challenging</option></FormSelect></Field>
+              <Field label="Maximum listed distance" hint="Catalog distance may be one-way, return, or unspecified."><FormSelect name="distance" defaultValue={preferences.distance??"any"} className={inputClass}><option value="any">No preference</option><option value="5">Up to 5 km</option><option value="10">Up to 10 km</option><option value="15">Up to 15 km</option><option value="25">Up to 25 km</option></FormSelect></Field>
+              <Field label="Maximum recorded gain" hint="Gain is missing for many catalog entries."><FormSelect name="gain" defaultValue={preferences.gain??"any"} className={inputClass}><option value="any">No preference</option><option value="300">Up to 300 m</option><option value="600">Up to 600 m</option><option value="1000">Up to 1,000 m</option></FormSelect></Field>
+              <Field label="Bringing a dog?" hint="Only explicitly allowed policies qualify."><FormSelect name="dogs" defaultValue={preferences.dogs??"any"} className={inputClass}><option value="any">No requirement</option><option value="yes">Confirmed dog access</option></FormSelect></Field>
+              <Field label="Need toilets?"><FormSelect name="toilets" defaultValue={preferences.toilets??"any"} className={inputClass}><option value="any">No requirement</option><option value="yes">Confirmed toilets</option></FormSelect></Field>
+              <Field label="Need food storage?"><FormSelect name="storage" defaultValue={preferences.storage??"any"} className={inputClass}><option value="any">No requirement</option><option value="yes">Confirmed food storage</option></FormSelect></Field>
             </div>
             <fieldset><legend className="mb-3 text-sm font-semibold">What matters most?</legend><div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-4">
               <RadioTile name="priority" value="balanced" title="Balanced matches" desc="A bit of everything" selected={preferences.priority==="balanced"}/>
@@ -122,4 +123,6 @@ export default function AdventureFinder({preferences,matches,showResults}:{prefe
     </div>
   </main>;
 }
+
+
 

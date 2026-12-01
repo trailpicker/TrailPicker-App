@@ -21,3 +21,4 @@ export default function ReviewEditor({ gearId, review }: { gearId: string; revie
     </fieldset>{error&&<p role="alert" className="mt-3 text-sm text-red-700">{error}</p>}{saved&&<p role="status" className="mt-3 text-sm text-green-800">Review saved.</p>}
   </form>;
 }
+

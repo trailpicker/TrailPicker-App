@@ -60,7 +60,6 @@ export type RouteMetrics = {
 };
 
 export const DEFAULT_HIKING_PACE_KMH = 4;
-export const CLIMB_METRES_PER_HOUR = 600;
 
 /**
  * Fallback when a routed segment provides valid sampled altitudes but no provider
@@ -249,5 +248,24 @@ export function completeDaySummaries(metrics: RouteMetrics) {
 }
 
 
-
-
+/** Complete verified geometry replaces the day summary. When coverage is lost,
+ * clear only values that match the previous derived summary. Existing records
+ * have no provenance flag: distinct manually edited values are preserved. */
+export function routeDaySummaryUpdates(previous: readonly Waypoint[], next: readonly Waypoint[], days: readonly (Pick<PlannerDay,"id"> & Partial<Pick<PlannerDay,"distanceKm"|"elevationGainM"|"elevationLossM"|"durationMinutes">>)[], previousDays: readonly Pick<PlannerDay,"id">[] = days) {
+  const before = new Map(completeDaySummaries(computeRouteMetrics([...previous], [...previousDays], DEFAULT_HIKING_PACE_KMH)).map(s=>[s.dayId,s]));
+  const after = new Map(completeDaySummaries(computeRouteMetrics([...next], [...days], DEFAULT_HIKING_PACE_KMH)).map(s=>[s.dayId,s]));
+  const keys = ["distanceKm","elevationGainM","elevationLossM","durationMinutes"] as const;
+  const updates: {dayId:string; values:Partial<Record<typeof keys[number],number|null>>}[] = [];
+  for (const day of days) {
+    const old=before.get(day.id), current=after.get(day.id);
+    if (current) {
+      const {dayId,...values}=current;
+      if (keys.some(k=>day[k]!==values[k])) updates.push({dayId,values});
+    } else if (old) {
+      const values:Partial<Record<typeof keys[number],number|null>>={};
+      for(const key of keys) if(day[key]===old[key]) values[key]=null;
+      if(Object.keys(values).length) updates.push({dayId:day.id,values});
+    }
+  }
+  return updates;
+}

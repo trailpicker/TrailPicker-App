@@ -18,15 +18,7 @@ export function pruneFuelPlanDays(plan:FuelPlan,removedDayIds:ReadonlySet<string
   const days=plan.days.filter(d=>!removedDayIds.has(d.dayId)).map(d=>
     d.preferredSupplyId&&!supplyIds.has(d.preferredSupplyId)
       ? {dayId:d.dayId,gramsUsed:d.gramsUsed}:d);
-  const activeResupplies=new Set(events.filter(e=>e.kind==='resupply').map(e=>e.id));
-  const scenarios=plan.scenarios?.map(s=>({
-    ...s,
-    startingOverrides:s.startingOverrides.filter(o=>supplyIds.has(o.supplyId)),
-    omitResupplyEventId:s.omitResupplyEventId&&activeResupplies.has(s.omitResupplyEventId)?s.omitResupplyEventId:undefined,
-    moveResupply:s.moveResupply&&activeResupplies.has(s.moveResupply.eventId)&&!removedDayIds.has(s.moveResupply.dayId)?s.moveResupply:undefined,
-  }));
   return {...plan,supplies,days,...(plan.events?{events}:{}),
-    ...(scenarios?{scenarios}:{}),
     ...(plan.forecastSettings?{forecastSettings:{...plan.forecastSettings,
       days:plan.forecastSettings.days.filter(d=>!removedDayIds.has(d.dayId))}}:{}),
     ...(plan.mealBudgets&&retainedMealIds?{mealBudgets:plan.mealBudgets.filter(b=>retainedMealIds.has(b.mealEventId))}:{})};
@@ -37,10 +29,6 @@ export function remapFuelPlanDays(plan:FuelPlan,mapping:ReadonlyMap<string,strin
     days:plan.days.map(d=>({...d,dayId:mapping.get(d.dayId)??d.dayId})),
     ...(plan.forecastSettings?{forecastSettings:{...plan.forecastSettings,
       days:plan.forecastSettings.days.map(d=>({...d,dayId:mapping.get(d.dayId)??d.dayId}))}}:{}),
-    ...(plan.scenarios?{scenarios:plan.scenarios.map(s=>({...s,
-      ...(s.moveResupply?{moveResupply:{...s.moveResupply,
-        dayId:mapping.get(s.moveResupply.dayId)??s.moveResupply.dayId}}:{})
-    }))}:{}),
     supplies:plan.supplies.map(s=>{
       const copy={...s,...(s.availableDayId?{availableDayId:mapping.get(s.availableDayId)??s.availableDayId}:{})};
       if(clearGearLinks)delete copy.linkedGearItemId;
@@ -52,3 +40,4 @@ export function remapFuelPlanDays(plan:FuelPlan,mapping:ReadonlyMap<string,strin
     })}:{}) ,
   };
 }
+

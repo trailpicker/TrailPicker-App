@@ -1,7 +1,10 @@
 "use client";
+import FormSelect from "@/components/ui/FormSelect";
+import { MAX_BUILD_IMPORT_BYTES } from "@/lib/request-limits";
 
 import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
+import { notifyBuildReplacement } from "@/lib/build-save-status";
 import {
   AlertTriangle,
   Backpack,
@@ -32,7 +35,7 @@ import { GPX_TOOLBAR_PING, GPX_TOOLBAR_READY, GPX_TOOLBAR_IMPORT, GPX_TOOLBAR_EX
 import { getBuildHistory, restoreBuildRevision, undoLastBuildChange } from "@/lib/tracked-build-actions";
 import { getTripExportData } from "@/lib/trip-export-actions";
 import {
-  exportLogisticsCsv, exportCampsitesCsv, exportWaterPlanCsv, exportFuelPlanCsv, exportResupplyPlanCsv, exportOtherConsumablesCsv, exportPackCsv, printableTripHtml,
+  exportLogisticsCsv, exportCampsitesCsv, exportWaterPlanCsv, exportFuelPlanCsv, exportResupplyPlanCsv, exportPackCsv, printableTripHtml,
   type TripExport, type TripDocumentSection, type TripDocumentOptions,
 } from "@/lib/trip-resources-export";
 import { TRIP_EXPORT_REQUEST, type TripExportRequest } from "@/lib/trip-export-events";
@@ -47,7 +50,7 @@ import {
 import type { FoodItem } from "@/lib/food-plan";
 
 type Tool = "import" | "export" | "history" | "gpx-import" | "gpx-export" | "trip-document" | "csv-export" | "food-export" | "food-import-error" | "meal-export" | "meal-import-error";
-type CsvKind = "logistics" | "campsites" | "packing" | "food" | "water" | "fuel" | "resupply" | "other";
+type CsvKind = "logistics" | "campsites" | "packing" | "food" | "water" | "fuel" | "resupply";
 type ImportMode = "merge" | "replace";
 import { inspectImport, bytes, safeFileName, relativeTime, historyGroups, type SelectedImport, type HistoryEntry } from "./build-data-utils";
 
@@ -119,17 +122,20 @@ export default function BuildDataTools({
   const [mealCount, setMealCount] = useState<number | null>(null);
   const [history, setHistory] = useState<HistoryEntry[]>([]);
   const [historyLoading, setHistoryLoading] = useState(false);
+  const [historyHasMore,setHistoryHasMore]=useState(false);
   const [historyError, setHistoryError] = useState<string | null>(null);
   const [historyNotice, setHistoryNotice] = useState<string | null>(null);
   const [confirmRestore, setConfirmRestore] = useState<string | null>(null);
   const [restoring, setRestoring] = useState<string | null>(null);
 
-  async function loadHistory() {
+  async function loadHistory(append=false) {
+    const cursor = append ? history.at(-1) : undefined;
     setHistoryLoading(true);
     setHistoryError(null);
     try {
-      const entries = await getBuildHistory(buildId);
-      setHistory(entries);
+      const entries = await getBuildHistory(buildId,cursor?{id:cursor.id,createdAt:cursor.createdAt}:undefined);
+      setHistory(previous=>append?[...previous,...entries.filter(entry=>!previous.some(old=>old.id===entry.id))]:entries);
+      setHistoryHasMore(entries.length===60);
     } catch {
       setHistoryError("Couldn’t load history.");
     } finally {
@@ -214,10 +220,9 @@ export default function BuildDataTools({
       const payload: FoodInventoryImportRequest = { buildId, fileName: file.name, text: await file.text() };
       if (activeTab === "trip") {
         window.dispatchEvent(new CustomEvent(FOOD_INVENTORY_IMPORT, { detail: payload }));
-        document.getElementById("food-inventory")?.scrollIntoView({ behavior: "smooth", block: "start" });
       } else {
         sessionStorage.setItem(`${FOOD_INVENTORY_PENDING_PREFIX}${buildId}`, JSON.stringify(payload));
-        router.push(`/build/${encodeURIComponent(buildId)}?tab=trip#food-inventory`);
+        router.push(`/build/${encodeURIComponent(buildId)}?tab=trip#consumables`);
       }
     } catch (error) {
       open("food-import-error");
@@ -242,7 +247,7 @@ export default function BuildDataTools({
       const payload: MealTemplateImportRequest = { fileName: file.name, text: contents };
       if (activeTab === "trip") {
         window.dispatchEvent(new CustomEvent(MEAL_TEMPLATE_IMPORT, { detail: payload }));
-        document.getElementById("meal-planning")?.scrollIntoView({ behavior: "smooth", block: "start" });
+        document.getElementById("route")?.scrollIntoView({ behavior: "smooth", block: "start" });
       } else {
         sessionStorage.setItem(`${MEAL_TEMPLATE_PENDING_PREFIX}${buildId}`, JSON.stringify(payload));
         router.push(`/build/${encodeURIComponent(buildId)}?tab=trip#meal-planning`);
@@ -256,17 +261,19 @@ export default function BuildDataTools({
   }
 
   async function currentMealLibrary(): Promise<MealLibrary> {
+    // My Meals is now account-owned. Prefer the latest server version over
+    // a stale trip-page copy when exporting after edits on another tab.
+    const remote = await getRemoteMealLibrary().catch(() => null);
+    if (remote) return remote.library;
     let live: MealLibrary | null = null;
     const detail: MealTemplateExportRequest = { respond: library => { live = library; } };
     window.dispatchEvent(new CustomEvent(MEAL_TEMPLATE_EXPORT_REQUEST, { detail }));
     if (live !== null) return live;
-    const remote = await getRemoteMealLibrary();
-    if (remote) return remote.library;
     try {
       const saved = localStorage.getItem("trailpicker:meal-templates:v112");
       return saved ? validateMealLibrary(JSON.parse(saved)) : emptyMealLibrary();
     } catch {
-      throw Error("Could not read local meal templates. Open Meal Planning to check the library.");
+      throw Error("Could not read local meal templates. Open My Meals to check the library.");
     }
   }
 
@@ -435,7 +442,7 @@ export default function BuildDataTools({
   async function readImportFile(file: File) {
     setImportError(null);
     setImportNotice(null);
-    if (file.size > 2_000_000) {
+    if (file.size > MAX_BUILD_IMPORT_BYTES) {
       setSelectedImport(null);
       setImportError("File is too large. Maximum size is 2 MB.");
       return;
@@ -470,7 +477,7 @@ export default function BuildDataTools({
       setSelectedImport(null);
       if (fileInput.current) fileInput.current.value = "";
       setHistory([]);
-      if (result.mode === "replace") window.dispatchEvent(new CustomEvent("trailpicker:build-replaced", { detail: buildId }));
+      if (result.mode === "replace" && result.draftEpoch) notifyBuildReplacement(buildId,result.draftEpoch);
       router.refresh();
     } catch (error) {
       setImportError(error instanceof Error ? error.message : "Import failed.");
@@ -545,7 +552,6 @@ export default function BuildDataTools({
         : csvKind === "water" ? exportWaterPlanCsv(data!, includePrivate)
         : csvKind === "fuel" ? exportFuelPlanCsv(data!, includePrivate)
         : csvKind === "resupply" ? exportResupplyPlanCsv(data!, includePrivate)
-        : csvKind === "other" ? exportOtherConsumablesCsv(data!, includePrivate)
         : exportPackCsv(data!);
       const name = buildName.replace(/[^a-zA-Z0-9_-]+/g, "-").slice(0, 50) || "trailpicker";
       const url = URL.createObjectURL(new Blob([text], { type: "text/csv;charset=utf-8" }));
@@ -572,9 +578,9 @@ export default function BuildDataTools({
       const result = await restoreBuildRevision(buildId, entry.id);
       setConfirmRestore(null);
       setHistoryNotice(`Version restored.${result.unassignedStops ? ` ${result.unassignedStops} route stop${result.unassignedStops === 1 ? " is" : "s are"} now unassigned (older history without day IDs).` : ""}`);
-      await loadHistory();
-      window.dispatchEvent(new CustomEvent("trailpicker:build-replaced", { detail: buildId }));
+      notifyBuildReplacement(buildId,result.draftEpoch);
       router.refresh();
+      await loadHistory();
     } catch {
       setHistoryError("Couldn’t restore that version.");
     } finally {
@@ -590,9 +596,9 @@ export default function BuildDataTools({
     try {
       const result = await undoLastBuildChange(buildId);
       setHistoryNotice(`Last change undone.${result.unassignedStops ? ` ${result.unassignedStops} route stop${result.unassignedStops === 1 ? " is" : "s are"} now unassigned.` : ""}`);
-      await loadHistory();
-      window.dispatchEvent(new CustomEvent("trailpicker:build-replaced", { detail: buildId }));
+      notifyBuildReplacement(buildId,result.draftEpoch);
       router.refresh();
+      await loadHistory();
     } catch (error) {
       setHistoryError(error instanceof Error ? error.message : "Couldn’t undo the last change.");
     } finally {
@@ -707,13 +713,13 @@ export default function BuildDataTools({
                 <p className="text-sm text-gray-600">Import a GPX track into the working route. Review the track before replacing the route; saving is a separate step.</p>
                 <label className="block space-y-1.5 text-sm font-medium text-gray-700">
                   Assign imported track to a day
-                  <select value={gpxDayId} onChange={event => chooseGpxDay(event.target.value)}
+                  <FormSelect value={gpxDayId} onChange={event => chooseGpxDay(event.target.value)}
                     className="block w-full rounded-lg border border-gray-300 bg-white px-3 py-2.5 text-sm">
                     <option value="">Unassigned</option>
                     {gpxDays.map((day, index) => (
                       <option key={day.id} value={day.id}>Day {index + 1} · {new Date(day.date).toLocaleDateString("en-CA", { month: "short", day: "numeric", timeZone: "UTC" })}</option>
                     ))}
-                  </select>
+                  </FormSelect>
                 </label>
                 <input ref={gpxFileInput} type="file" accept=".gpx,application/gpx+xml,application/xml,text/xml"
                   aria-label="Choose GPX track" onChange={event => { const file=event.target.files?.[0]; if(file) void readGpxFile(file); }} className="hidden" />
@@ -903,7 +909,7 @@ export default function BuildDataTools({
                     {([
                       ["itinerary", "Day-by-day itinerary"],
                       ["resources", "Waypoint resources & water sources"],
-                      ["logistics", "Transportation & logistics"],
+                      ["logistics", "Trip information & reservations"],
                       ["packing", "Packing checklist & food"],
                       ["resupply", "Unified resupply pickups (private details)"],
                     ] as [TripDocumentSection, string][]).map(([key,label]) => (
@@ -1006,14 +1012,13 @@ export default function BuildDataTools({
                   <fieldset className="mt-5 space-y-2 border-t border-gray-100 pt-4">
                     <legend className="mb-2 text-xs font-semibold uppercase tracking-wide text-gray-500">Export data</legend>
                     {([
-                      ["logistics", "Trip logistics", "Transportation, parking, permits and bookings"],
+                      ["logistics", "Trip information", "Trip notes, permits and bookings"],
                       ["campsites", "Campsites", "Campsite stops, coordinates and booking status"],
                       ["packing", "Packing checklist", "Gear, weights, quantities and planned food"],
                       ["food", "Food inventory", "Individual foods, quantities, weights and packaging"],
                       ["water", "Water planning", "Daily clean/untreated balances and optional event details"],
                       ["fuel", "Fuel planning", "Daily fuel balances and optional event-level details"],
                       ["resupply", "Resupply planning", "Daily pickup totals and optional private package details"],
-                      ["other", "Other consumables", "Daily usage/weight subtotals and optional private supply records"],
                     ] as [CsvKind,string,string][]).map(([key,label,description]) => (
                       <label key={key} className={`flex cursor-pointer items-start gap-3 rounded-lg border px-3 py-3 ${csvKind===key?"border-green-600 bg-green-50/50":"border-gray-200 hover:bg-gray-50"}`}>
                         <input type="radio" name="csv-kind" value={key} checked={csvKind===key} onChange={() => setCsvKind(key)} className="mt-1 h-4 w-4 accent-green-800" />
@@ -1024,7 +1029,7 @@ export default function BuildDataTools({
                   {csvKind !== "packing" && csvKind !== "food" && (
                     <label className="mt-5 flex items-start gap-3 text-sm text-gray-800">
                       <input type="checkbox" checked={includePrivate} onChange={event=>setIncludePrivate(event.target.checked)} className="mt-0.5 h-4 w-4 accent-green-800" />
-                      <span>{csvKind === "campsites" ? "Include booking confirmation numbers" : csvKind === "water" ? "Include water-event details and notes" : csvKind === "fuel" ? "Include fuel events, container names and notes" : csvKind === "resupply" ? "Include pickup names, contents, contacts and checklists" : csvKind === "other" ? "Include supply names, owners, event details and notes" : "Include private reservation and emergency details"}<span className="block text-xs text-gray-500">Off by default.</span></span>
+                      <span>{csvKind === "campsites" ? "Include booking confirmation numbers" : csvKind === "water" ? "Include water-event details and notes" : csvKind === "fuel" ? "Include fuel events, container names and notes" : csvKind === "resupply" ? "Include pickup names, contents, contacts and checklists" : "Include private reservation and emergency details"}<span className="block text-xs text-gray-500">Off by default.</span></span>
                     </label>
                   )}
                   <button type="button" onClick={() => void runCsvExport()} disabled={exporting}
@@ -1199,6 +1204,8 @@ export default function BuildDataTools({
                     </div>
                   </section>
                 ))}
+                {historyHasMore && <button type="button" disabled={historyLoading||!!restoring} onClick={()=>void loadHistory(true)} className="w-full rounded-lg border border-gray-200 py-2.5 text-sm font-semibold text-gray-700 hover:bg-gray-50 disabled:opacity-50">{historyLoading?"Loading…":"Load older versions"}</button>}
+                <p className="text-xs text-gray-500">Recent 120 routine revisions are retained alongside creation, import, restore and other checkpoints. Privacy settings are not restored with trip content.</p>
               </div>
             )}
           </div>
@@ -1207,8 +1214,6 @@ export default function BuildDataTools({
     </>
   );
 }
-
-
 
 
 

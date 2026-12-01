@@ -2,14 +2,12 @@
  * Source projections are authoritative: never persist these events or re-credit a unified pickup.
  * Sort order is deterministic for display, but NOT necessarily a cross-system clock order.
  */
-import {scheduledMeals, type FoodPlan, type MealSlot} from './food-plan';
-import {linkedFoodArrivals, foodPositionIndex} from './resupply-food';
-import {materializeResupplyLedgers, unifiedFuelIds, unifiedWaterId, type ResupplyLedgerStop} from './resupply-ledger';
-import { projectWaterPlan } from './water-system';
-import { projectFuelPlan } from './fuel-system';
-import {projectOtherConsumables} from './other-consumables';
+import {projectFoodPlan,type FoodPlan,type FoodTransactionTrace} from './food-plan';
+import {mealWaterQuantity,mealFuelCoverage} from './meal-resources';
+import {createConsumablesSources,type ConsumablesSources} from './consumables-sources';
+import {unifiedFuelIds, unifiedWaterId, type ResupplyLedgerStop} from './resupply-ledger';
 
-export type UnifiedCategory='food'|'water'|'fuel'|'other'|'resupply';
+export type UnifiedCategory='food'|'water'|'fuel'|'resupply';
 export type UnifiedEventKind='add'|'consume'|'discard'|'transfer'|'treat'|'handoff'|'pickup'|'unknown';
 export type UnifiedTiming='day-start'|'meal-slot'|'local-order'|'clock'|'day-only';
 export type UnifiedEvidence='recorded'|'planned'|'estimated'|'unknown';
@@ -18,14 +16,16 @@ export type UnifiedEvent = {
   id:string; sourceId:string; category:UnifiedCategory; origin:string;
   dayId:string; label:string; kind:UnifiedEventKind;
   /** References the same stock identity used by the source system, if applicable. */
-  itemId?:string; waypointId?:string; pickupId?:string; participantId?:string;
+  itemId?:string; waypointId?:string; afterWaypointId?:string; pickupId?:string; participantId?:string; mealEventId?:string; waterEventId?:string; amountBasis?:import("./fuel-planning").FuelAmountBasis;
   unit:string; requested:number|null; fulfilled:number|null; delta:number|null;
+  /** Change to the known source subtotal, even when full fulfillment is uncertain. */
+  knownDeltaUnits?:number;
   /** After-event quantity in item's unit. null = not knowable, undefined = not exposed. */
   balanceAfter?:number|null;
+  /** Water-only clean inventory after this transaction. */
+  cleanBalanceAfter?:number;
   /** 'item' refers to the individual supply; 'category' to total category stock. */
   balanceScope?:'item'|'category';
-  /** Other Consumables source provides known event mass deltas already; others wait for v135. */
-  knownMassDeltaGrams?:number|null;
   timing:UnifiedTiming; localPosition:number; clock?:string;
   evidence:UnifiedEvidence; warnings:string[];
   /** Cross-ledger tie-break is display only; never a dependency rule. */
@@ -39,13 +39,12 @@ export type UnifiedConsumablesTimeline={version:1;days:UnifiedDay[];events:Unifi
   eventCount:number;unknownCount:number;sourceCounts:Record<UnifiedCategory,number>};
 
 const r=(n:number)=>Math.round((n+Number.EPSILON)*100000)/100000;
-const categories:UnifiedCategory[]=['food','water','fuel','other','resupply'];
+const categories:UnifiedCategory[]=['food','water','fuel','resupply'];
 const dayOrder=(ids:readonly string[])=>new Map(ids.map((id,index)=>[id,index]));
-const mealPosition:Record<MealSlot,number>={snacks:-1,breakfast:1,lunch:3,dinner:5};
 const noTime='Cross-system order is unresolved for at least one event on this day. Local ledger positions and meal slots are preserved, not converted to invented clock times.';
 
 /** No mutations to the caller's FoodPlan, sub-ledgers, or resupply events. */
-export function normalizeConsumablesTimeline(plan:FoodPlan,dayIds:readonly string[],route:readonly ResupplyLedgerStop[]=[]):UnifiedConsumablesTimeline {
+export function normalizeConsumablesTimeline(plan:FoodPlan,dayIds:readonly string[],route:readonly ResupplyLedgerStop[]=[],sources:ConsumablesSources=createConsumablesSources(plan,dayIds,route),foodTrace?:FoodTransactionTrace):UnifiedConsumablesTimeline {
   const order=dayOrder(dayIds),knownDays=new Set(dayIds);
   const issues:UnifiedIssue[]=[],all:UnifiedEvent[]=[],ids=new Set<string>();
   let seq=0;
@@ -60,56 +59,23 @@ export function normalizeConsumablesTimeline(plan:FoodPlan,dayIds:readonly strin
   const evidencePickup=(status:string):UnifiedEvidence=>['collected','partially-collected'].includes(status)?'recorded':'planned';
 
   const foods=new Map(plan.foods.map(f=>[f.id,f]));
-  const foodStock=new Map(plan.foods.map(f=>[f.id,f.startingUnits as number|null]));
   const linkedPickupIndex=new Map((plan.resupplyPlan?.events??[]).map(e=>[e.id,e]));
-  const foodArrivals=linkedFoodArrivals(plan.resupplyPlan);
-  const scheduled=scheduledMeals(plan);
-  const foodAction=(dayId:string,id:string,origin:string,kind:'add'|'consume'|'unknown',foodId:string,requested:number|null,
-    position:number,evidence:UnifiedEvidence,pickupId?:string,waypointId?:string,warnings:string[]=[])=>{
-    if(ids.has(id)){issue('duplicate-source',`Duplicate food transaction ${id} was ignored rather than debited twice.`,dayId,id);return;}
-    const food=foods.get(foodId);
-    if(!food){issue('missing-food',`Food event ${id} references a removed inventory item.`,dayId,id);return;}
-    const before=foodStock.get(foodId)??null;
-    let fulfilled:number|null=null,balanceAfter:number|null=null,delta:number|null=null;
-    const currentWarnings=[...warnings];
-    if(requested===null||before===null){
-      if(requested===null)currentWarnings.push('Quantity unknown; later balance cannot be verified.');
-      else currentWarnings.push('Earlier unknown receipt or consumption prevents a confirmed balance.');
-      foodStock.set(foodId,null);
-    } else if(kind==='consume') {
-      fulfilled=r(Math.min(before,requested));delta=-fulfilled;balanceAfter=r(before-fulfilled);foodStock.set(foodId,balanceAfter);
-      if(fulfilled<requested)currentWarnings.push(`Insufficient stock: ${r(requested-fulfilled)} ${food.unitType==='g'?'g':'units'} missing.`);
-    } else {
-      fulfilled=requested;delta=requested;balanceAfter=r(before+requested);foodStock.set(foodId,balanceAfter);
-    }
-    push({id,sourceId:id.split(':').slice(2).join(':'),category:'food',origin,dayId,label:food.name,kind,
-      itemId:foodId,...(pickupId?{pickupId}:{}),...(waypointId?{waypointId}:{}),unit:food.unitType==='g'?'g':'units',
-      requested,fulfilled,delta,balanceAfter,balanceScope:'item',timing:'meal-slot',
-      localPosition:position,evidence:requested===null?'unknown':evidence,warnings:currentWarnings});
-  };
-  for(const dayId of dayIds){
-    type FoodTask={pos:number;secondary:number;id:string;run:()=>void};
-    const tasks:FoodTask[]=[];
-    for(const arrival of foodArrivals.filter(a=>a.dayId===dayId)){
-      const pickup=linkedPickupIndex.get(arrival.eventId);
-      const pos=foodPositionIndex(arrival.position);
-      const id=source('food','unified-line',arrival.lineId);
-      tasks.push({pos,secondary:pickup?.order??0,id,run:()=>foodAction(dayId,id,'unified-line',arrival.quantity===null?'unknown':'add',
-        arrival.foodId,arrival.quantity,pos,arrival.uncertain?'unknown':evidencePickup(arrival.status),arrival.eventId,pickup?.waypointId,
-        arrival.uncertain?['Pickup receipt quantity is unconfirmed.']:[])});
-    }
-    for(const meal of scheduled.filter(m=>m.dayId===dayId)){
-      const id=source('food','meal-ingredient',meal.id);
-      const pos=mealPosition[meal.slot];
-      tasks.push({pos,secondary:0,id,run:()=>foodAction(dayId,id,'meal-ingredient','consume',meal.foodId,meal.units,pos,'planned')});
-    }
-    tasks.sort((a,b)=>a.pos-b.pos||a.secondary-b.secondary||a.id.localeCompare(b.id));
-    tasks.forEach(t=>t.run());
+  // The forecast's own trace is the authority for ingredient-level outcomes.
+  // Standalone callers still use the same engine; shared reports supply its trace.
+  const trace=foodTrace??{entries:[],issues:[]};
+  if(!foodTrace)projectFoodPlan(plan,dayIds,route,0,0,sources,trace);
+  for(const problem of trace.issues)issue(problem.code,problem.message,problem.dayId,problem.eventId);
+  for(const entry of trace.entries){
+    const food=foods.get(entry.foodId);if(!food)continue;
+    const origin=entry.pickupId?'unified-line':'meal-ingredient';
+    const fulfilled=entry.fulfilled===null?null:r(entry.fulfilled);
+    const delta=fulfilled===null?null:entry.kind==='consume'?-fulfilled:fulfilled;
+    push({id:entry.id,sourceId:entry.id.split(':').slice(2).join(':'),category:'food',origin,dayId:entry.dayId,label:food.name,kind:entry.kind,itemId:entry.foodId,
+      ...(entry.pickupId?{pickupId:entry.pickupId}:{}),...(entry.waypointId?{waypointId:entry.waypointId}:{}),
+      unit:food.unitType==='g'?'g':'units',requested:entry.requested,fulfilled,delta,knownDeltaUnits:entry.knownDeltaUnits,balanceAfter:entry.after===null?null:r(entry.after),balanceScope:'item',timing:entry.routeOrdered?'local-order':'meal-slot',localPosition:entry.position,
+      evidence:entry.requested===null?'unknown':entry.pickupId?evidencePickup(linkedPickupIndex.get(entry.pickupId)?.status??'planned'):'planned',warnings:entry.warnings});
   }
-  for(const meal of scheduled)if(!knownDays.has(meal.dayId))issue('orphaned-meal',`Meal ingredient ${meal.id} refers to a removed day.`);
-
-  // Reuse specialized, status-aware Water/Fuel ledger projections (never add independent credits).
-  const linked=materializeResupplyLedgers(plan.resupplyPlan,plan.water,plan.fuelPlan,dayIds,route);
+  const linked=sources.linked;
   for(const v of linked.issues)issue(`resupply-${v.code}`,v.message,linkedPickupIndex.get(v.eventId)?.dayId,v.lineId);
   const waterPickupByVirtual=new Map<string,{pickupId:string;lineId:string}>();
   const fuelPickupByVirtual=new Map<string,{pickupId:string;lineId:string}>();
@@ -117,23 +83,23 @@ export function normalizeConsumablesTimeline(plan:FoodPlan,dayIds:readonly strin
     if(line.category==='water'&&pickup.waterInventoryLinked)waterPickupByVirtual.set(unifiedWaterId(line.id),{pickupId:pickup.id,lineId:line.id});
     if(line.category==='fuel'&&pickup.fuelInventoryLinked)fuelPickupByVirtual.set(unifiedFuelIds(line.id).eventId,{pickupId:pickup.id,lineId:line.id});
   }
-  const water=linked.water??plan.water;
+  const water=sources.waterPlan;
   if(water){
-    const projection=projectWaterPlan(water,dayIds,route);
+    const projection=sources.water;
       const byId=new Map((projection.eventBalances??[]).map(b=>[b.id,b]));
       for(const item of water.events??[]){
         const b=byId.get(item.id);if(!b)continue;
         const virtual=waterPickupByVirtual.get(item.id);
         const kind:UnifiedEventKind=item.kind==='refill'?'add':item.kind==='consume'?'consume':item.kind==='discard'?'discard':item.kind==='treat'?'treat':'transfer';
         const delta=kind==='add'?b.fulfilledLiters:kind==='consume'||kind==='discard'?-b.fulfilledLiters:0;
-        push({id:source('water',virtual?'unified-line':'event',virtual?.lineId??item.id),sourceId:item.id,
-          category:'water',origin:virtual?'unified-line':'water-event',dayId:item.dayId,
-          label:(water.containers??[]).find(c=>c.id===item.containerId)?.name??'Water container',kind,
-          itemId:item.containerId,...(item.waypointId?{waypointId:item.waypointId}:{}),
+        push({id:source('water',virtual?'unified-line':item.automatic?.kind==='meal'?'meal-water':item.automatic?'automatic-water':'event',virtual?.lineId??item.id),sourceId:item.id,
+          category:'water',origin:virtual?'unified-line':item.automatic?.kind==='meal'?'meal-water':item.automatic?'automatic-water':'water-event',dayId:item.dayId,
+          ...(item.automatic?.mealEventId?{mealEventId:item.automatic.mealEventId}:{}),label:item.automatic?.label??(item.allocation&&!item.containerId?'Shared water':undefined)??(water.containers??[]).find(c=>c.id===item.containerId)?.name??'Water container',kind,
+          ...(item.automatic||item.allocation&&!item.containerId?{}:{itemId:item.containerId}),...(item.waypointId?{waypointId:item.waypointId}:{}),...(item.afterWaypointId?{afterWaypointId:item.afterWaypointId}:{}),
           ...(virtual?{pickupId:virtual.pickupId}:{}),...(item.participantId?{participantId:item.participantId}:{}),
-          unit:'L',requested:item.liters,fulfilled:b.fulfilledLiters,delta,balanceAfter:b.totalAfterLiters,balanceScope:'category',
+          unit:'L',requested:b.requestedLiters,fulfilled:b.fulfilledLiters,delta,balanceAfter:b.totalAfterLiters,cleanBalanceAfter:b.cleanAfterLiters,balanceScope:'category',
           timing:'local-order',localPosition:item.position,
-          evidence:virtual?evidencePickup(linkedPickupIndex.get(virtual.pickupId)?.status??'planned'):'planned',warnings:[...b.warnings]});
+          evidence:virtual?evidencePickup(linkedPickupIndex.get(virtual.pickupId)?.status??'planned'):item.automatic?.kind==='drinking'?'estimated':'planned',warnings:[...b.warnings]});
       }
   }
   for(const receipt of linked.receipts.filter(r=>r.category==='water'&&r.requested===null)){
@@ -143,11 +109,21 @@ export function normalizeConsumablesTimeline(plan:FoodPlan,dayIds:readonly strin
       delta:null,balanceAfter:null,timing:pickup.time?'clock':'day-only',localPosition:pickup.order,
       ...(pickup.time?{clock:pickup.time}:{}),pickupId:pickup.id,evidence:'unknown',warnings:['Water arrival is not confirmed; no water was credited.']});
   }
+  for(const meal of plan.mealEvents??[]){
+    if(!knownDays.has(meal.dayId))continue;
+    const liters=meal.waterFromMeal?mealWaterQuantity(plan,meal):0;
+    if(meal.waterFromMeal&&(liters===null||(!water&&liters>0)))push({id:source('water','meal-unknown',meal.id),sourceId:meal.id,category:'water',origin:'meal-water',mealEventId:meal.id,dayId:meal.dayId,label:meal.label,kind:'unknown',unit:'L',requested:liters,fulfilled:null,delta:null,timing:'day-only',localPosition:9999,evidence:'unknown',warnings:[liters===null?'Meal water quantity unknown.':'Water inventory not configured.']});
+    if(mealFuelCoverage(plan,meal)==='meal'&&meal.fuelGrams!==0&&!sources.fuelPlan)push({id:source('fuel','meal-unknown',meal.id),sourceId:meal.id,category:'fuel',origin:'meal-fuel',mealEventId:meal.id,amountBasis:meal.fuelAmountBasis,dayId:meal.dayId,label:meal.label,kind:'unknown',unit:'g',requested:meal.fuelGrams??null,fulfilled:null,delta:null,timing:'day-only',localPosition:9999,evidence:'unknown',warnings:['Fuel inventory not configured.']});
+  }
   if(linked.waterQuantityUncertain)issue('unknown-water-receipt','At least one linked water arrival has unknown quantity. Totals after that arrival are incomplete.');
 
-  const fuel=linked.fuel??plan.fuelPlan;
-  if(fuel){
-    const report=projectFuelPlan(fuel,dayIds);
+  const fuel=sources.fuelPlan;
+  if(!fuel)for(const w of plan.water?.events??[]){
+    if(w.kind!=='treat'||w.treatmentMethod!=='boil'||w.treatmentFuelGrams===undefined)continue;
+    push({id:source('fuel','water-unknown',w.id),sourceId:w.id,category:'fuel',origin:'water-fuel',waterEventId:w.id,amountBasis:w.treatmentFuelAmountBasis,dayId:w.dayId,label:'Water treatment fuel',kind:'unknown',unit:'g',requested:w.treatmentFuelGrams,fulfilled:null,delta:null,timing:'day-only',localPosition:9999,evidence:'unknown',warnings:['Fuel inventory not configured.']});
+  }
+  if(fuel&&sources.fuel){
+    const report=sources.fuel;
     const results=new Map((report.eventResults??[]).map(row=>[row.eventId,row]));
     const supplies=new Map(fuel.supplies.map(s=>[s.id,s]));
     const consumeDaySet=new Set((fuel.events??[]).filter(e=>e.kind==='consume').map(e=>e.dayId));
@@ -158,6 +134,7 @@ export function normalizeConsumablesTimeline(plan:FoodPlan,dayIds:readonly strin
         requested:supply.startingGrams,fulfilled:supply.startingGrams,delta:supply.startingGrams,
         timing:'day-start',localPosition:-1,evidence:supply.startingGrams===null?'unknown':'planned',warnings:supply.startingGrams===null?['Fuel amount unknown.']:[]});
     }
+    const nativeFuelIds=new Set((plan.fuelPlan?.events??[]).map(e=>e.id));
     for(const event of fuel.events??[]){
       const result=results.get(event.id);if(!result)continue;
       const supply=supplies.get(event.supplyId);
@@ -167,9 +144,11 @@ export function normalizeConsumablesTimeline(plan:FoodPlan,dayIds:readonly strin
       const fulfilled=kind==='add'?requested:kind==='consume'?result.shortfallGrams===null?null:result.fulfilledGrams:0;
       const delta=kind==='add'?fulfilled:kind==='consume'?(fulfilled===null?null:-fulfilled):0;
       push({id:source('fuel',virtual?'unified-line':'event',virtual?.lineId??event.id),sourceId:event.id,
-        category:'fuel',origin:virtual?'unified-line':'fuel-event',dayId:event.dayId,
-        label:supply?.name??(event.supplyId==='auto'?'Automatic fuel allocation':'Fuel supply'),kind,
-        itemId:event.supplyId,...(event.waypointId?{waypointId:event.waypointId}:{}),
+        category:'fuel',origin:virtual?'unified-line':event.waterEventId?'water-fuel':event.mealEventId&&!nativeFuelIds.has(event.id)?'meal-fuel':'fuel-event',dayId:event.dayId,
+        ...(event.waterEventId?{waterEventId:event.waterEventId}:{}),...(event.amountBasis?{amountBasis:event.amountBasis}:{}),
+        ...(event.mealEventId&&!nativeFuelIds.has(event.id)&&!virtual?{mealEventId:event.mealEventId}:{}),
+        label:event.waterEventId?'Water treatment fuel':!nativeFuelIds.has(event.id)&&event.mealEventId&&!virtual?(plan.mealEvents?.find(m=>m.id===event.mealEventId)?.label??'Meal fuel'):supply?.name??(event.supplyId==='auto'?'Automatic fuel allocation':'Fuel supply'),kind,
+        itemId:event.supplyId,...(event.waypointId?{waypointId:event.waypointId}:{}),...(event.afterWaypointId?{afterWaypointId:event.afterWaypointId}:{}),
         ...(virtual?{pickupId:virtual.pickupId}:{}),...(event.participantId?{participantId:event.participantId}:{}),
         unit:'g',requested,fulfilled,delta,balanceAfter:result.remainingTotalGrams,balanceScope:'category',
         timing:event.time?'clock':'local-order',localPosition:event.order,
@@ -198,29 +177,9 @@ export function normalizeConsumablesTimeline(plan:FoodPlan,dayIds:readonly strin
       ...(pickup.time?{clock:pickup.time}:{}),pickupId:pickup.id,evidence:'unknown',warnings:['Fuel receipt quantity is unknown.']});
   }
 
-  const other=projectOtherConsumables(plan.otherConsumables,dayIds,plan.resupplyPlan?.events??[]);
-  const otherSupplies=new Map((plan.otherConsumables?.supplies??[]).map(s=>[s.id,s]));
-  const otherEvents=new Map((plan.otherConsumables?.events??[]).map(e=>[e.id,e]));
-  for(const trace of other.trace){
-    const event=otherEvents.get(trace.eventId),supply=otherSupplies.get(trace.supplyId);
-    const kind:UnifiedEventKind=trace.kind==='use'?'consume':trace.kind==='replenish'?'add':'discard';
-    const delta=trace.kind==='use'?(trace.fulfilled===null?null:-trace.fulfilled):trace.kind==='replenish'?trace.fulfilled:0;
-    push({id:source('other','event',trace.eventId),sourceId:trace.eventId,category:'other',origin:'other-event',
-      dayId:trace.dayId,label:supply?.name??'Other supply',kind,itemId:trace.supplyId,
-      ...(event?.waypointId?{waypointId:event.waypointId}:{}),...(event?.resupplyEventId?{pickupId:event.resupplyEventId}:{}),
-      ...(supply?.participantId?{participantId:supply.participantId}:{}),
-      unit:trace.kind==='discard-waste'?'g':supply?.unit==='custom'?supply.customUnit??'custom':supply?.unit??'units',
-      requested:trace.requested,fulfilled:trace.fulfilled,delta,balanceAfter:trace.after,balanceScope:'item',
-      knownMassDeltaGrams:trace.knownMassDeltaGrams,
-      timing:event?.time?'clock':'local-order',localPosition:event?.order??0,
-      ...(event?.time?{clock:event.time}:{}),evidence:trace.uncertain?'unknown':'planned',
-      warnings:other.issues.filter(i=>i.eventId===trace.eventId).map(i=>i.message)});
-  }
-  for(const i of other.issues){
-    const event=otherEvents.get(i.eventId);issue(`other-${i.code}`,i.message,event?.dayId,i.eventId);
-  }
   // Pickup marker is an annotation ONLY. Its three inventory lines are already represented above.
   for(const pickup of plan.resupplyPlan?.events??[]){
+    if(!pickup.dayId)continue;
     push({id:source('resupply','pickup',pickup.id),sourceId:pickup.id,category:'resupply',origin:'pickup-marker',
       dayId:pickup.dayId,label:pickup.name,kind:'pickup',unit:'',requested:0,fulfilled:0,delta:0,
       ...(pickup.waypointId?{waypointId:pickup.waypointId}:{}),pickupId:pickup.id,
@@ -250,5 +209,11 @@ export function normalizeConsumablesTimeline(plan:FoodPlan,dayIds:readonly strin
   return {version:1,days,events:all,issues,eventCount:all.length,
     unknownCount:all.filter(e=>e.delta===null||e.evidence==='unknown').length,sourceCounts};
 }
+
+
+
+
+
+
 
 

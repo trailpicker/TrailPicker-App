@@ -1,5 +1,4 @@
 /** Stable Discover routes and backwards-compatible links for the previous ?view= pages. */
-export type DiscoverLegacyView = "destinations" | "trips" | "packs" | "saved";
 export type UrlValues = Record<string, string | string[] | undefined>;
 const allowed = new Set([
   "q", "location", "region", "sort", "difficulty", "activity", "category", "page", "feature",

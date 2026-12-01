@@ -25,3 +25,4 @@ export default function TripActions({id, saved, signedIn}: {id: string; saved: b
     {!signedIn && <p className="w-full text-xs text-slate-500">Sign in to save or copy. Copies are private and editable.</p>}
   </div>;
 }
+

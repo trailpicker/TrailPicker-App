@@ -226,3 +226,23 @@ export function templateKeyForImport(f:FoodTemplate):string {
   return `${normalizeFoodName(f.name)}\u0000${f.unitType??'item'}\u0000${normalizeFoodName(f.customUnit??'')}`;
 }
 
+/** Merge reusable snapshots without touching trip IDs or existing kits. */
+export function mergeReusableFoods(current:FoodLibrary,incoming:FoodLibrary,replace=false):FoodLibrary {
+  const foods=[...current.foods];
+  for(const food of incoming.foods){
+    const index=foods.findIndex(f=>templateKeyForImport(f)===templateKeyForImport(food));
+    if(index>=0){if(replace)foods[index]=food;continue;}
+    if(foods.length>=150)throw Error('My Foods is full (150 foods).');
+    foods.push(food);
+  }
+  const bundles=[...current.bundles];
+  for(const bundle of incoming.bundles){
+    if(bundles.some(b=>b.id===bundle.id||normalizeFoodName(b.name)===normalizeFoodName(bundle.name))) {
+      if(replace)throw Error('A kit with that name already exists in My Foods.');
+      continue;
+    }
+    if(bundles.length>=60)throw Error('My Foods is full (60 kits).');
+    bundles.push(bundle);
+  }
+  return readFoodLibraryJSON(JSON.stringify({version:1,foods,bundles}));
+}

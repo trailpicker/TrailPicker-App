@@ -2,18 +2,18 @@
  * This module never simulates a second ledger, applies a pickup, or infers clock order.
  * Known mass bars are subtotals when source weight/quantity is missing.
  */
-import type {UnifiedMassReport,MassSnapshot} from './unified-consumables-mass';
+import type {UnifiedMassReport,MassSnapshot,MassComponent} from './unified-consumables-mass';
 import type {ExplainedForecast,ExplainedContribution,ForecastDiagnostic} from './unified-forecast-explain';
 import type {UnifiedConsumablesTimeline,UnifiedCategory,UnifiedEvent} from './unified-consumables';
 
-export const VISUAL_MASS_GROUPS=['builder','food','water','fuel','other','retained'] as const;
+export const VISUAL_MASS_GROUPS=['builder','food','water','fuel','retained'] as const;
 export type VisualMassGroup=typeof VISUAL_MASS_GROUPS[number];
 export type VisualWaypoint={id:string;name?:string;dayId?:string|null};
 export type VisualMassGroupItem={key:VisualMassGroup;grams:number};
 export type VisualEvent={
   id:string;dayId:string;category:UnifiedCategory|'builder';kind:string;label:string;
   sourceId:string;sourceSystem:string;displayPosition:number;timing:string;
-  clock?:string;waypointId?:string;waypointName?:string;pickupId?:string;participantId?:string;
+  clock?:string;waypointId?:string;afterWaypointId?:string;waypointName?:string;pickupId?:string;participantId?:string;
   deltaGrams:number;massIncomplete:boolean;inventoryDelta:number|null;unit:string;
   requested:number|null;fulfilled:number|null;balanceAfter:number|null|undefined;
   evidence:string;warnings:string[];calculation:string;isPickupMarker:boolean;
@@ -29,15 +29,17 @@ export type VisualDay={
 export type VisualAnalysis={version:1;days:VisualDay[];events:VisualEvent[];maxKnownGrams:number;
   missingDayCount:number;ambiguousDayCount:number;pickupMarkerCount:number};
 const r=(value:number)=>Math.round((value+Number.EPSILON)*1000)/1000;
-const massGroups=(snapshot:MassSnapshot):VisualMassGroupItem[]=>[
-  {key:'builder',grams:r(snapshot.components['builder-base']+snapshot.components['builder-consumables'])},
-  {key:'food',grams:r(snapshot.components['food-contents'])},
-  {key:'water',grams:r(snapshot.components['water-contents'])},
-  {key:'fuel',grams:r(snapshot.components['fuel-contents'])},
-  {key:'other',grams:r(snapshot.components['other-contents'])},
-  {key:'retained',grams:r(snapshot.components['food-packaging']+snapshot.components['fuel-containers']+
-     snapshot.components['other-packaging']+snapshot.components['other-waste'])}
-];
+/** Shared presentation grouping for start and end snapshots. No inventory math. */
+export const VISUAL_GROUP_COMPONENTS:Record<VisualMassGroup,readonly MassComponent[]>={
+  builder:['builder-base','builder-consumables'],
+  food:['food-contents'],
+  water:['water-contents'],
+  fuel:['fuel-contents'],
+  retained:['food-packaging','fuel-containers'],
+};
+export const massGroups=(snapshot:MassSnapshot):VisualMassGroupItem[]=>VISUAL_MASS_GROUPS.map(key=>({
+  key,grams:r(VISUAL_GROUP_COMPONENTS[key].reduce((sum,component)=>sum+snapshot.components[component],0)),
+}));
 /** Read-only visual model. Event order is for navigation only, not a global time sequence. */
 export function createUnifiedVisualAnalysis(mass:UnifiedMassReport,explanation:ExplainedForecast,
  timeline:UnifiedConsumablesTimeline,route:readonly VisualWaypoint[]=[]):VisualAnalysis {
@@ -50,6 +52,7 @@ export function createUnifiedVisualAnalysis(mass:UnifiedMassReport,explanation:E
     const contributions=new Map((explain?.contributions??[]).map(c=>[c.id,c]));
     const make=(sourceEvent:UnifiedEvent|undefined,contribution:ExplainedContribution|undefined,displayPosition:number):VisualEvent=>{
       const waypointId=sourceEvent?.waypointId??contribution?.waypointId;
+      const afterWaypointId=sourceEvent?.afterWaypointId??contribution?.afterWaypointId;
       const isPickupMarker=sourceEvent?.category==='resupply' || contribution?.sourceSystem==='pickup-marker';
       return {
         id:sourceEvent?.id??contribution!.id,dayId:source.dayId,
@@ -60,6 +63,7 @@ export function createUnifiedVisualAnalysis(mass:UnifiedMassReport,explanation:E
         displayPosition,timing:sourceEvent?.timing??'unresolved',
         ...(sourceEvent?.clock?{clock:sourceEvent.clock}:{}),
         ...(waypointId?{waypointId,waypointName:waypoints.get(waypointId)?.name}:{}),
+        ...(afterWaypointId?{afterWaypointId,waypointName:waypoints.get(afterWaypointId)?.name}:{}),
         ...((sourceEvent?.pickupId??contribution?.pickupId)?{pickupId:sourceEvent?.pickupId??contribution?.pickupId}:{}),
         ...((sourceEvent?.participantId??contribution?.participantId)?{participantId:sourceEvent?.participantId??contribution?.participantId}:{}),
         deltaGrams:isPickupMarker?0:r(contribution?.knownDeltaGrams??0),

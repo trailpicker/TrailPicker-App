@@ -12,3 +12,4 @@ export default function DiscoverError({reset}:{error:Error & {digest?:string};re
     <div className="mt-6 flex flex-wrap justify-center gap-3"><button onClick={reset} className="inline-flex min-h-11 items-center gap-2 rounded-xl bg-green-900 px-5 text-sm font-bold text-white hover:bg-green-800"><RefreshCw size={16}/> Retry</button><Link href="/discover" className="inline-flex min-h-11 items-center gap-2 rounded-xl border border-slate-300 px-5 text-sm font-bold text-slate-700 hover:bg-slate-50"><ArrowLeft size={16}/> Back to Discover</Link></div>
   </main>;
 }
+

@@ -31,3 +31,4 @@ export default function BuildCard({ build, weightUnit = "metric" }: { build: Pro
     </article>
   );
 }
+
