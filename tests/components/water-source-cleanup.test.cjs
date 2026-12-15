@@ -7,6 +7,8 @@ const jsx=(type,props)=>({type,props:props??{}});
 const mocks={react:{},'react/jsx-runtime':{jsx,jsxs:jsx},'lucide-react':{},'next/navigation':{},
  './StopSelectPicker':{default:'StopSelectPicker'},'@/components/build/DateRangePicker':{default:'DateRangePicker'}};
 for(const spec of ['@/components/builder/WaterRateSettings','@/lib/tracked-build-actions','./WeatherPanel','@/lib/weather/locations','@/lib/waypoint-map','@/lib/overnight-handoffs','@/lib/itinerary-timing','@/lib/route-analysis-insights','./WaypointIcon','./WaypointSearch','./StopTimePicker','@/lib/itinerary-stop-distance','@/lib/water-itinerary','@/lib/route-day-summary','@/components/builder/TripFoodDraft','@/components/builder/MealPlanningSection','@/lib/meal-template-toolbar-events','@/lib/meal-itinerary','./ConsumablesItinerary','./ItineraryWarnings','./PermitReservationManager','./TripInformation'])mocks[spec]={};
+mocks["react-dom"]={createPortal:node=>node};
+mocks["../workspace/WorkspaceContext"]={useWorkspace:()=>null};
 const {WaterSourceEditor,StopTimingDisplay}=loadSource('components/builder/TripPlanner/DayStopsItinerary.tsx',mocks);
 const nodes=n=>Array.isArray(n)?n.flatMap(nodes):n&&typeof n==='object'&&n.props?[n,...nodes(n.props.children)]:[];
 const resource={detail:'Old observation',access:'Old access note',checkedOn:'2026-11-20',sourceUrl:'https://example.org/source',sourceName:'Old source',refillConfirmed:true};
@@ -87,4 +89,5 @@ test('source editor keeps the menu descriptions but compacts the selected value 
  assert.ok(tree.some(n=>n.type==='a'&&textOf(n)==='OpenStreetMap data'&&n.props.href==='https://www.openstreetmap.org/copyright'));
  assert.ok(!tree.some(n=>n.type==='p'&&textOf(n).includes('Save route to keep source details')));
 });
+
 

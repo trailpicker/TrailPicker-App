@@ -1,5 +1,7 @@
 "use client";
 
+import {createPortal} from "react-dom";
+import {useWorkspace} from "./workspace/WorkspaceContext";
 import { useCallback, useMemo, useState } from "react";
 import {
   Check, Save,
@@ -30,6 +32,7 @@ const defaultWater = { startingLiters:0, countInPack:true, reserveLiters:0, cont
 
 
 export default function FoodConsumablesPlanner({ pack, trip }: { pack: PackAnalysis; trip: PlannerBuild }) {
+  const workspace=useWorkspace();
   const { weightUnit } = useDisplayPreferences();
   const format = (grams: number) => weightText(Math.max(0, grams), weightUnit);
   const {plan,report,dirty,saving,status,updatePlan,save}=useTripFoodDraft();
@@ -96,6 +99,16 @@ export default function FoodConsumablesPlanner({ pack, trip }: { pack: PackAnaly
   // Use the normal report pipeline for draft previews, including automatic and meal water.
   const editorReport=useMemo(()=>editorDraft?createConsumablesReport(editorDraft.value,dayIds,route,pack,report.waterContext):report,[editorDraft,pack,dayIds,route,report]);
 
+  const carriedWeight = <div className="mt-8 space-y-5">
+        <section id="carried-weight" className="min-w-0 space-y-4" aria-labelledby="consumable-analysis-heading">
+          <h3 id="consumable-analysis-heading" className="text-lg font-bold text-gray-950">Carried weight</h3>
+
+          <UnifiedCarriedWeight report={report} onInspectEvents={()=>openChronology("all")} />
+
+
+        </section>
+      </div>;
+
   return (
     <section aria-labelledby="food-consumables-heading" className="min-w-0 scroll-mt-20 border-b border-gray-200 pb-6 text-gray-800">
       <header className="mb-4 flex flex-wrap items-start justify-between gap-3">
@@ -130,18 +143,11 @@ export default function FoodConsumablesPlanner({ pack, trip }: { pack: PackAnaly
               </UnifiedInventory>
       </section>
 
-      <div className="mt-8 space-y-5">
-        <section className="min-w-0 space-y-4" aria-labelledby="consumable-analysis-heading">
-          <h3 id="consumable-analysis-heading" className="text-lg font-bold text-gray-950">Carried weight</h3>
-
-          <UnifiedCarriedWeight report={report} onInspectEvents={()=>openChronology("all")} />
-
-
-        </section>
-      </div>
+      {!workspace ? carriedWeight : workspace.analysisHost ? createPortal(carriedWeight,workspace.analysisHost) : null}
     </section>
   );
 }
+
 
 
 

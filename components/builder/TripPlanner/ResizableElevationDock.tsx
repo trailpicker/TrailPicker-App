@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState, type ReactNode } from "react";
-import { GripHorizontal } from "lucide-react";
+import ResizeGrip, { resizeSeparatorClass } from "../../ui/ResizeGrip";
 
 const DEFAULT_HEIGHT = 235;
 const MIN_HEIGHT = 185;
@@ -99,14 +99,11 @@ export default function ResizableElevationDock({ children, onHeightChange }: {
             update(MAX_HEIGHT, true);
           }
         }}
-        className={`group flex h-3 w-full shrink-0 cursor-row-resize touch-none select-none items-center justify-center border-b border-gray-100 focus-visible:outline-2 focus-visible:outline-green-700 ${resizing ? "bg-green-50" : "hover:bg-gray-50"}`}
+        className={resizeSeparatorClass("horizontal", resizing)}
       >
-        <span className="flex h-2.5 w-12 items-center justify-center rounded-full bg-white text-gray-400 group-hover:text-green-800 group-focus-visible:text-green-800">
-          <GripHorizontal className="h-3 w-5" aria-hidden="true" />
-        </span>
+        <ResizeGrip orientation="horizontal" />
       </div>
       <div className="min-h-0 flex-1 overflow-hidden">{children}</div>
     </div>
   );
 }
-

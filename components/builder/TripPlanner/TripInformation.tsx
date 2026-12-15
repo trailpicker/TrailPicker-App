@@ -5,11 +5,13 @@ import { useRouter } from "next/navigation";
 import PlannerDialog, { plannerDialogHeader, plannerDialogClose } from "@/components/ui/PlannerDialog";
 import { tripNotesText } from "@/lib/trip-planner";
 import { saveTripLogistics } from "@/lib/tracked-build-actions";
+import {useWorkspace} from "../workspace/WorkspaceContext";
 import { BookingList } from "./PermitReservationManager";
 
 export default function TripInformation({buildId,value,editToken}:{buildId:string;value:unknown;editToken?:string}) {
   const router=useRouter(), titleId=useId();
-  const [open,setOpen]=useState(false);
+  const workspace=useWorkspace();
+  const [open,setOpen]=useState(Boolean(workspace));
   const [draft,setDraft]=useState<string|null>(null);
   const [viewing,setViewing]=useState(false);
   const [busy,setBusy]=useState(false);
@@ -77,5 +79,6 @@ export default function TripInformation({buildId,value,editToken}:{buildId:strin
     </PlannerDialog>}
   </section>;
 }
+
 
 

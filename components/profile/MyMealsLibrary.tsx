@@ -15,11 +15,15 @@ const requirementTitles:Record<MealRequirement,string>={stove:'Stove',pot:'Cookw
 const newIngredient=():MealRecipeIngredient=>({foodName:'',unitType:'g',units:50,gramsPerUnit:1});
 const newMeal=():MealRecipe=>({id:crypto.randomUUID(),name:'',label:'',slot:'lunch',notes:'',audience:'group',serves:1,portionMode:'total',heated:false,requirements:[],ingredients:[newIngredient()]});
 
-export default function MyMealsLibrary({initialLibrary}:{initialLibrary:MealLibrary}){
+export default function MyMealsLibrary({initialLibrary,recipeId,createMeal}:{initialLibrary:MealLibrary;recipeId?:string;createMeal?:boolean}){
  const [library,setLibrary]=useState(initialLibrary);
  const [query,setQuery]=useState('');
  const [slot,setSlot]=useState('all');
- const [editing,setEditing]=useState<MealRecipe|null>(null);
+ const [editing,setEditing]=useState<MealRecipe|null>(() => {
+   const recipe = initialLibrary.recipes.find(r=>r.id===recipeId);
+   if (recipe) return structuredClone(recipe);
+   return createMeal && initialLibrary.recipes.length<80 ? newMeal() : null;
+ });
  const [busy,setBusy]=useState(false);
  const [message,setMessage]=useState('');
  const [error,setError]=useState('');
@@ -63,7 +67,7 @@ export default function MyMealsLibrary({initialLibrary}:{initialLibrary:MealLibr
 
  return <div className="space-y-6">
   <div className="flex flex-wrap items-end justify-between gap-4">
-   <div><p className="text-sm font-semibold text-green-700">Your recipe library</p><h2 className="mt-1 text-3xl font-bold tracking-tight text-slate-950">My Meals</h2>
+   <div><h2 className="text-xl font-bold tracking-tight text-slate-950">Meals</h2>
     <p className="mt-2 max-w-2xl text-sm leading-6 text-slate-500">Save your trail meals once, then add a copy to any trip. Trip-specific portions and ingredients won&apos;t change your saved recipes.</p></div>
    <button type="button" className={primary} onClick={()=>{setEditing(newMeal());setError('');}}><Plus className="h-4 w-4"/> Create meal</button>
   </div>
@@ -116,5 +120,6 @@ export default function MyMealsLibrary({initialLibrary}:{initialLibrary:MealLibr
    </>}
  </div>;
 }
+
 
 

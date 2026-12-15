@@ -162,6 +162,8 @@ const suiteRequire = createSuiteRequire(new URL('../suite.cjs', import.meta.url)
       '@/components/settings/DisplayPreferencesProvider':{useDisplayPreferences:()=>({weightUnit:'metric'})},
     };
     for(const name of ['WaterSystemSection','WaterRateSettings','FuelSettingsSection','FuelPlanningSection','ResupplyPlanningSection','UnifiedCarriedWeight','UnifiedInventory','FoodInventorySection']) mocks[`@/components/builder/${name}`]={default:name};
+    mocks['react-dom']={createPortal:node=>node};
+    mocks['./workspace/WorkspaceContext']={useWorkspace:()=>null};
     const Planner = loadSource('components/builder/FoodConsumablesPlanner.tsx',mocks).default;
     const tree = Planner({pack,trip:{id:'build',days,people:1,tripLogistics:{}}});
     const weight = children(tree).find(n=>n.type==='UnifiedCarriedWeight');
@@ -198,5 +200,6 @@ const suiteRequire = createSuiteRequire(new URL('../suite.cjs', import.meta.url)
     assert.match(source,/if \(readOnly\) return day.activities/);
   });
 }
+
 
 

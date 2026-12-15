@@ -1,7 +1,7 @@
 "use client";
 
 import { Children, useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
-import { GripVertical } from "lucide-react";
+import ResizeGrip, { resizeSeparatorClass } from "../../ui/ResizeGrip";
 
 const DEFAULT_MAP_WIDTH = 58;
 const MIN_MAP_WIDTH = 45;
@@ -16,9 +16,11 @@ function clamp(value: number) {
 export default function ResizableRouteLayout({
   children,
   enabled = true,
+  expanded = false,
 }: {
   children: ReactNode;
   enabled?: boolean;
+  expanded?: boolean;
 }) {
   const [mapWidth, setMapWidth] = useState(DEFAULT_MAP_WIDTH);
   const currentWidth = useRef(DEFAULT_MAP_WIDTH);
@@ -62,12 +64,16 @@ export default function ResizableRouteLayout({
   return (
     <div
       ref={container}
+      data-expanded={expanded}
+      data-route-layout
       style={{ "--trailpicker-map-width": `${mapWidth}%` } as CSSProperties}
-      className={`grid min-w-0 grid-cols-1 items-start gap-y-5 xl:grid-cols-[minmax(0,var(--trailpicker-map-width))_14px_minmax(0,1fr)] xl:gap-y-0 motion-reduce:transition-none ${isResizing ? "" : "xl:transition-[grid-template-columns] xl:duration-200 xl:ease-out"}`}
+      className={`grid min-w-0 grid-cols-1 items-start gap-y-5 xl:grid-cols-[minmax(0,var(--trailpicker-map-width))_12px_minmax(0,1fr)] xl:gap-y-0 motion-reduce:transition-none ${isResizing ? "" : "xl:transition-[grid-template-columns] xl:duration-200 xl:ease-out"}`}
     >
-      <div id="trip-route-map-pane" className="min-w-0 xl:pr-2">{map}</div>
+      <div id="trip-route-map-pane" hidden={expanded} className="min-w-0 xl:pr-2">{map}</div>
 
       <div
+        hidden={expanded}
+        data-resizing={isResizing}
         role="separator"
         aria-label="Resize map and itinerary panels"
         aria-orientation="vertical"
@@ -115,15 +121,14 @@ export default function ResizableRouteLayout({
             applyWidth(MAX_MAP_WIDTH, true);
           }
         }}
-        className="group relative hidden min-h-[420px] cursor-col-resize touch-none select-none items-center justify-center rounded-md focus-visible:outline-2 focus-visible:outline-green-700 xl:flex"
+        className={resizeSeparatorClass("vertical", isResizing) + " relative min-h-[420px] max-xl:!hidden"}
       >
-        <div className="h-full w-px bg-gray-200 transition-colors group-hover:bg-green-700 group-focus-visible:bg-green-700" />
-        <span className="absolute flex h-11 w-5 items-center justify-center rounded-md border border-gray-200 bg-white text-gray-400 shadow-sm transition-colors group-hover:border-green-700 group-hover:text-green-800 group-focus-visible:border-green-700 group-focus-visible:text-green-800">
-          <GripVertical aria-hidden="true" className="h-4 w-4" />
-        </span>
+        <ResizeGrip orientation="vertical" />
       </div>
 
-      <div className="min-w-0 xl:pl-2">{itinerary}</div>
+      <div className="min-w-0 xl:pl-2 tp-route-right">{itinerary}</div>
     </div>
   );
 }
+
+

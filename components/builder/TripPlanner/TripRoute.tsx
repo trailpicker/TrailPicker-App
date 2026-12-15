@@ -1,6 +1,9 @@
 "use client";
 
 import dynamic from "next/dynamic";
+import { useWorkspace } from "../workspace/WorkspaceContext";
+import WeatherPanel from "./WeatherPanel";
+import type { WeatherPoint } from "@/lib/weather/locations";
 import { useEffect, useMemo, useRef, useState, useTransition, type CSSProperties, type ReactNode, type SetStateAction } from "react";
 import { useRouter } from "next/navigation";
 import {
@@ -133,6 +136,7 @@ export default function TripRoute({
   readOnly = false,
   days = [],
   renderItinerary,
+  weatherPoints = [], tripStart, tripEnd,
   header, buildName = "Trip", people = 1, tripLogistics = null, packLines = [], editTokens, draftEpoch,
 }: {
   buildId: string;
@@ -143,6 +147,9 @@ export default function TripRoute({
   days?: PlannerDay[];
   renderItinerary?: (route: RouteWorkspaceControls) => ReactNode;
   header?: ReactNode;
+  weatherPoints?: WeatherPoint[];
+  tripStart?: string;
+  tripEnd?: string;
   buildName?: string;
   people?: number;
   tripLogistics?: unknown;
@@ -152,6 +159,9 @@ export default function TripRoute({
 }) {
   // Server props can change after import, restore, undo, or a route save.
   // Keep a stable fingerprint so unrelated router refreshes do not reset edits.
+  const workspace=useWorkspace();
+  const [weatherVisited,setWeatherVisited]=useState(false);
+  useEffect(()=>{if(workspace?.active==="route"&&workspace.routePanel==="weather")setWeatherVisited(true);},[workspace?.active,workspace?.routePanel]);
   const {plan:foodDraft,report,runRouteSave}=useTripFoodDraft();
   const [mode,setMode]=useState<"itinerary"|"consumables">("itinerary");
   const [resourceFilter,setResourceFilter]=useState<ResourceFilter>("all");
@@ -1291,7 +1301,8 @@ export default function TripRoute({
     setElevationOpen(true);
     setProfileMode("gradient");
     setFocus(previous => ({ lat: position.lat, lng: position.lng, request: (previous?.request ?? 0) + 1 }));
-    document.getElementById("route")?.scrollIntoView({ behavior: "smooth", block: "start" });
+    if(workspace) workspace.setExpanded(false);
+    else document.getElementById("route")?.scrollIntoView({ behavior: "smooth", block: "start" });
   }
 
   function replaceFromGpx(next: Waypoint[]): boolean {
@@ -1388,23 +1399,40 @@ export default function TripRoute({
   }, [buildId, readOnly]);
 
 
+  const analysisPanel = <RouteAnalysisSection points={points} days={days} working={dirty} readOnly={readOnly}
+      busy={pending || routing || snappingCount > 0 || outdated}
+      outdated={outdated} reloadDisabled={pending} onReloadSavedRoute={cancel}
+      paceKmh={paceKmh} onPaceChange={setPaceKmh} breaks={breakSettings} onBreaksChange={setBreakSettings} onSave={()=>save()}
+      activeDayId={activeDayId} onDayChange={(id) => { setActiveDayId(id); setSelectedId(null); setHoverProfile(null); setFocusedTerrainRange(null); }}
+      onInspectTerrain={inspectTerrainSection} />;
+  const liveWeatherPoints:WeatherPoint[] = [
+    ...weatherPoints.filter(p=>p.id==="trip-location"),
+    ...points.map(p=>({id:p.id,name:p.name,lat:p.lat,lng:p.lng,elevationM:p.elevationM,kind:p.kind})),
+  ];
+  const selectedWeatherPoint=liveWeatherPoints.some(p=>p.id===selectedId)?selectedId??undefined:undefined;
+  const weatherPanel=<WeatherPanel points={liveWeatherPoints} tripStart={tripStart} tripEnd={tripEnd}
+    controlledPointId={selectedWeatherPoint} onLocationChange={p=>{
+      const stop=points.find(v=>v.id===p.id);
+      if(stop) select(stop); else {setSelectedId(null);setFocus(previous=>({lat:p.lat,lng:p.lng,request:(previous?.request??0)+1}));}
+    }}/>;
+
   return (
     <>
     {switchTarget&&<RouteModeSwitchDialog busy={pending} routing={routing||snappingCount>0} outdated={outdated} error={switchError}
       onCancel={()=>{if(!savingRoute.current&&!pending)closeModeDialog();}}
       onDiscard={discardAndSwitch} onSave={()=>save(switchTarget)}/>}
     <section id="route" data-route-unsaved={dirty ? "true" : "false"} aria-label="Route map and stops" className="min-w-0 scroll-mt-20 border-b border-gray-200 pb-6">
-      <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
-        <div className="min-w-0 flex-1">{header}</div>
-        {renderItinerary&&<div role="group" aria-label="Itinerary viewing mode" className="flex shrink-0 items-center gap-1 rounded-lg border border-gray-200 bg-white p-1">
+      {!workspace && <div className="mb-5 flex flex-wrap items-center justify-between gap-3 tp-route-heading">
+        <div className="min-w-0 flex-1 tp-route-title">{header}</div>
+        {renderItinerary&&!workspace&&<div role="group" aria-label="Itinerary viewing mode" className="flex shrink-0 items-center gap-1 rounded-lg border border-gray-200 bg-white p-1">
           {([['itinerary','Itinerary',Route],['consumables','Consumables',Package]] as const).map(([value,label,Icon])=><button key={value} type="button" aria-pressed={mode===value} disabled={pending||Boolean(switchTarget)} onClick={()=>requestMode({mode:value})} className={`inline-flex min-h-9 items-center gap-1.5 rounded-md px-3 py-2 text-xs font-semibold focus-visible:outline-2 focus-visible:outline-green-700 ${mode===value?'bg-green-50 text-green-900':'text-gray-600 hover:bg-gray-50'}`}><Icon className="h-4 w-4" aria-hidden="true"/>{label}</button>)}
         </div>}
-      </div>
-      <ResizableRouteLayout enabled={Boolean(renderItinerary)}>
-      <div className="min-w-0">
+      </div>}
+      <ResizableRouteLayout enabled={Boolean(renderItinerary)} expanded={Boolean(workspace?.expanded && workspace.routePanel!=="itinerary")}>
+      <div className="min-w-0 tp-map-column">
       {/* One full-height map pane. Isolate its high-z-index Leaflet layers and elevation drawer so they cannot paint over the sticky navbar. */}
       <div
-        className="relative isolate z-0 min-w-0 overflow-hidden rounded-xl border border-gray-200 bg-white xl:h-[min(82vh,870px)]"
+        className="tp-map-surface relative isolate z-0 min-w-0 overflow-hidden rounded-xl border border-gray-200 bg-white xl:h-[min(82vh,870px)]"
         style={{ "--route-profile-inset": elevationOpen ? `min(${elevationHeight + 12}px, calc(100% - 170px))` : "0px" } as CSSProperties}
       >
       <div className="pointer-events-none absolute left-3 right-28 top-3 z-[1100] flex flex-col items-start gap-2">
@@ -1582,7 +1610,7 @@ export default function TripRoute({
         </ResizableElevationDock>}
       </div>
 
-      <footer className="space-y-2 pt-3">
+      <footer className="space-y-2 pt-3" style={workspace ? { "--route-profile-inset": elevationOpen ? `min(${elevationHeight + 12}px, calc(100% - 170px))` : "0px" } as CSSProperties : undefined}>
         {canEdit && (
         <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
           {WAYPOINT_TYPES.map((type) => (
@@ -1602,11 +1630,22 @@ export default function TripRoute({
         </div>
         )}
 
-        <p className="text-xs leading-5 text-gray-500">
+        {workspace ? <details className="tp-map-legend">
+          <summary aria-label="Route legend and verification details">
+            <span><i aria-hidden="true" />Mapped route</span>
+            <span><i aria-hidden="true" />Unverified connection</span>
+            <span className="tp-legend-info" aria-hidden="true">ⓘ</span>
+          </summary>
+          <div className="tp-map-legend-detail">        <p className="text-xs leading-5 text-gray-500">
           Solid green sections are mapped hiking paths or imported GPX tracks (not independently verified).
           Dashed sections are direct connections, not verified trails.
           {canEdit ? " Click + or a route line to add a shaping waypoint, drag blue diamond handles, or drag saved stops." : ""}
-        </p>
+        </p></div>
+        </details> :         <p className="text-xs leading-5 text-gray-500">
+          Solid green sections are mapped hiking paths or imported GPX tracks (not independently verified).
+          Dashed sections are direct connections, not verified trails.
+          {canEdit ? " Click + or a route line to add a shaping waypoint, drag blue diamond handles, or drag saved stops." : ""}
+        </p>}
         {canEdit && (routing || snappingCount > 0 || routingMessage) && (
           <p role="status" aria-live="polite" className="text-xs text-amber-800">
             {snappingCount > 0 ? "Snapping route handles and stops to nearby trails…" : routing ? "Finding hiking paths between stops…" : routingMessage}
@@ -1634,19 +1673,22 @@ export default function TripRoute({
         </p>
       </footer>
       </div>
-      <ItineraryContent render={renderItinerary} controls={routeControls} />
+      {workspace ? <div className="tp-route-inspector" data-panel={workspace.routePanel}>
+        <header className="tp-inspector-header"><div className="tp-route-tabs" role="group" aria-label="Route tools">
+          {([['itinerary','Itinerary'],['consumables','Events']] as const).map(([value,label])=><button key={value} type="button" className="tp-control" aria-pressed={workspace.routePanel==="itinerary"&&mode===value} disabled={pending||Boolean(switchTarget)} onClick={()=>{workspace.navigate({workspace:"route",panel:"itinerary"});requestMode({mode:value});}}>{label}</button>)}
+          {([ ["terrain","Terrain"],["weather","Weather"] ] as const).map(([panel,label])=><button key={panel} className="tp-control" aria-pressed={workspace.routePanel===panel} onClick={()=>workspace.navigate({workspace:"route",panel})} type="button">{label}</button>)}
+
+        </div><div className="tp-inspector-actions">{workspace.routePanel!=="itinerary"&&<button type="button" className="tp-inspector-expand tp-control" aria-pressed={workspace.expanded} onClick={()=>workspace.setExpanded(v=>!v)}>{workspace.expanded?"Show map":"Expand"}</button>}</div></header>
+        <div className="tp-inspector-body">
+        <div className="tp-itinerary-panel" hidden={workspace.routePanel!=="itinerary"}><ItineraryContent render={renderItinerary} controls={routeControls} /></div>
+        <div className="tp-context-panel" hidden={workspace.routePanel!=="terrain"}>{analysisPanel}</div>
+        <div className="tp-context-panel" hidden={workspace.routePanel!=="weather"}>{(weatherVisited||workspace.routePanel==="weather") && weatherPanel}</div>
+        </div>
+      </div> : <ItineraryContent render={renderItinerary} controls={routeControls} />}
       </ResizableRouteLayout>
     </section>
-    <RouteAnalysisSection points={points} days={days} working={dirty} readOnly={readOnly}
-      busy={pending || routing || snappingCount > 0 || outdated}
-      outdated={outdated} reloadDisabled={pending} onReloadSavedRoute={cancel}
-      paceKmh={paceKmh} onPaceChange={setPaceKmh} breaks={breakSettings} onBreaksChange={setBreakSettings} onSave={()=>save()}
-      activeDayId={activeDayId} onDayChange={(id) => { setActiveDayId(id); setSelectedId(null); setHoverProfile(null); setFocusedTerrainRange(null); }}
-      onInspectTerrain={inspectTerrainSection} />
+    {!workspace && analysisPanel}
+
     </>
   );
 }
-
-
-
-

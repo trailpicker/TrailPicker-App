@@ -41,6 +41,7 @@ export async function changeSavedBuild(formData: FormData): Promise<void> {
   revalidatePath("/discover");
   revalidatePath("/discover/community");
   revalidatePath("/discover/saved");
+  revalidatePath("/profile/templates", "layout");
   revalidatePath(`/discover/trips/${encodeURIComponent(id)}`);
   revalidatePath(`/discover/packs/${encodeURIComponent(id)}`);
 }
@@ -186,5 +187,6 @@ export async function startDestinationPlan(formData: FormData): Promise<void> {
   if (formData.get("seedItinerary") === "1") values.set("seedItinerary", "1");
   await createBuild(values);
 }
+
 
 

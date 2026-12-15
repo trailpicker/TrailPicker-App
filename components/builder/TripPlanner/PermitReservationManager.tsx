@@ -1,6 +1,8 @@
 "use client";
 
 import { createContext, useContext, useEffect, useId, useRef, useState, type ReactNode } from "react";
+import {createPortal} from "react-dom";
+import {useWorkspace} from "../workspace/WorkspaceContext";
 import { useRouter } from "next/navigation";
 import { Check, ChevronDown, Pencil, Plus, Ticket, Trash2, X } from "lucide-react";
 import PlannerDialog, { plannerDialogHeader, plannerDialogClose } from "@/components/ui/PlannerDialog";
@@ -28,6 +30,7 @@ type Context = { rows:Row[]; points:readonly Waypoint[]; days:PlannerDay[]; disa
 const BookingContext=createContext<Context|null>(null);
 
 export function BookingProvider({buildId,value,days,points,editToken,disabled,children}:{buildId:string;value:unknown;days:PlannerDay[];points:readonly Waypoint[];editToken?:string;disabled:boolean;children:ReactNode}) {
+ const workspace=useWorkspace();
  const router=useRouter(); const titleId=useId();
  const readRows=():Row[]=>[...readArrangements(value).map(entry=>({source:"arrangement" as const,entry})),...readPrivateResources(value).bookings.map(b=>({source:"camp" as const,entry:fromCamp(b)}))];
  const [rows,setRows]=useState(readRows); const [token,setToken]=useState(editToken);
@@ -61,8 +64,7 @@ export function BookingProvider({buildId,value,days,points,editToken,disabled,ch
    }catch(e){setError(e instanceof Error?e.message:"Could not save entry.");}finally{setBusy(false);}
  }
  const stop=draft?.waypointId?points.find(p=>p.id===draft.waypointId):undefined;
- return <BookingContext.Provider value={{rows,points,days,disabled:disabled||busy,open}}>{children}
- {draft&&<PlannerDialog labelledBy={titleId} onDismiss={close} size="lg"><header className={plannerDialogHeader}><div><h3 id={titleId} className="text-base font-bold text-gray-950">{selected?"Edit":"Add"} {draft.kind==="permit"?"permit":"reservation"}</h3><p className="mt-1 text-xs text-gray-500">{stop?.name??"Trip-wide"}</p></div><button type="button" disabled={busy} onClick={close} className={plannerDialogClose} aria-label="Close"><X className="h-4 w-4"/></button></header>
+ const dialog=draft?<PlannerDialog labelledBy={titleId} onDismiss={close} size="lg"><header className={plannerDialogHeader}><div><h3 id={titleId} className="text-base font-bold text-gray-950">{selected?"Edit":"Add"} {draft.kind==="permit"?"permit":"reservation"}</h3><p className="mt-1 text-xs text-gray-500">{stop?.name??"Trip-wide"}</p></div><button type="button" disabled={busy} onClick={close} className={plannerDialogClose} aria-label="Close"><X className="h-4 w-4"/></button></header>
  <div className="space-y-4 p-5">
  <StopSelectPicker label="Type" value={draft.kind==="permit"?"permit":draft.category} disabled={busy||selected?.source==="camp"} options={types} onChange={v=>setDraft(d=>d?{...d,kind:v==="permit"?"permit":"reservation",category:(v==="permit"?"other":v) as ArrangementCategory}:d)}/>
  <label className={label}>Name<input className={field} value={draft.name} maxLength={200} onChange={e=>update("name",e.target.value)} placeholder={draft.kind==="permit"?"Permit name":"Reservation name"}/></label>
@@ -72,7 +74,9 @@ export function BookingProvider({buildId,value,days,points,editToken,disabled,ch
  <button type="button" className="flex w-full items-center justify-between border-t border-gray-100 pt-3 text-sm font-medium text-gray-700" onClick={()=>setDetails(!details)} aria-expanded={details}>More options<ChevronDown className={`h-4 w-4 ${details?"rotate-180":""}`}/></button>
  {details&&<div className="space-y-3"><label className={label}>Provider<input className={field} value={draft.provider} maxLength={150} onChange={e=>update("provider",e.target.value)}/></label>{draft.status!=="confirmed"&&<label className={label}>Confirmation number<input className={field} value={draft.confirmation} maxLength={120} onChange={e=>update("confirmation",e.target.value)}/></label>}<label className={label}>Booking website<input className={field} type="url" value={draft.bookingUrl} maxLength={500} onChange={e=>update("bookingUrl",e.target.value)} placeholder="https://"/></label><label className={label}>Notes<textarea className={field} rows={3} value={draft.notes} maxLength={750} onChange={e=>update("notes",e.target.value)}/></label></div>}</>}
  <p className="text-xs text-gray-500">Private when sharing. This records your plans; it does not book or verify a permit.</p>{error&&<p role="alert" className="text-xs text-red-700">{error}</p>}</div>
- <footer className="flex items-center justify-between gap-2 border-t border-gray-100 p-4"><div>{selected&&<button className="flex items-center gap-1 text-xs font-medium text-red-700" type="button" disabled={busy||disabled} onClick={()=>void save("delete")}><Trash2 className="h-4 w-4"/> Remove</button>}</div><div className="flex gap-2"><button type="button" className={btn} disabled={busy} onClick={close}>Cancel</button><button type="button" className="flex items-center gap-1.5 rounded-lg bg-green-900 px-4 py-2 text-sm font-semibold text-white disabled:opacity-50" disabled={busy||disabled||!draft.name.trim()} onClick={()=>void save("upsert")}><Check className="h-4 w-4"/>{busy?"Saving…":"Save entry"}</button></div></footer></PlannerDialog>}
+ <footer className="flex items-center justify-between gap-2 border-t border-gray-100 p-4"><div>{selected&&<button className="flex items-center gap-1 text-xs font-medium text-red-700" type="button" disabled={busy||disabled} onClick={()=>void save("delete")}><Trash2 className="h-4 w-4"/> Remove</button>}</div><div className="flex gap-2"><button type="button" className={btn} disabled={busy} onClick={close}>Cancel</button><button type="button" className="flex items-center gap-1.5 rounded-lg bg-green-900 px-4 py-2 text-sm font-semibold text-white disabled:opacity-50" disabled={busy||disabled||!draft.name.trim()} onClick={()=>void save("upsert")}><Check className="h-4 w-4"/>{busy?"Saving…":"Save entry"}</button></div></footer></PlannerDialog>:null;
+ return <BookingContext.Provider value={{rows,points,days,disabled:disabled||busy,open}}>{children}
+ {dialog&&(workspace?createPortal(dialog,document.body):dialog)}
  </BookingContext.Provider>;
 }
 function scoped(ctx:Context, stop?:Waypoint){return ctx.rows.filter(r=>stop?r.entry.waypointId===stop.id:!r.entry.waypointId||!ctx.points.some(p=>p.id===r.entry.waypointId));}
@@ -90,5 +94,6 @@ export function BookingList({stop}:{stop?:Waypoint}){const ctx=useContext(Bookin
   <div className="border-t border-gray-100 px-3 py-1.5"><button type="button" disabled={ctx.disabled||ctx.rows.filter(r=>r.source==="arrangement").length>=80} onClick={()=>ctx.open()} className="inline-flex min-h-8 items-center gap-1 rounded-md px-2 py-1 text-xs font-semibold text-green-800 hover:bg-green-50 focus-visible:outline-2 focus-visible:outline-green-700 disabled:opacity-40"><Plus className="h-4 w-4" aria-hidden="true"/> Add permit or reservation</button>{ctx.disabled&&<p className="px-2 pb-1 text-xs text-gray-500">Save route changes before editing bookings.</p>}</div>
  </div>;
  return <div className="space-y-2" data-permit-reservations><div className="flex items-center justify-between gap-2"><span className="flex items-center gap-1.5 text-xs font-semibold text-gray-700"><Ticket className="h-4 w-4"/>Permits &amp; reservations</span></div>{rows.map(r=><button type="button" key={`${r.source}:${r.entry.id}`} disabled={ctx.disabled} onClick={()=>ctx.open(stop,r)} className="flex w-full items-center gap-2 rounded-lg border border-gray-200 bg-white p-2.5 text-left hover:bg-gray-50 disabled:opacity-50"><span className="min-w-0 flex-1"><span className="block truncate text-sm font-medium text-gray-900">{r.entry.name}</span><span className="block text-xs text-gray-500">{typeText(r.entry)}{r.entry.startDate?` · ${r.entry.startDate}${r.entry.endDate&&r.entry.endDate!==r.entry.startDate?` – ${r.entry.endDate}`:""}`:""}</span>{review(ctx,r,stop)&&<span className="block text-xs text-amber-800">Review booking dates</span>}</span><span className={`text-xs ${r.entry.status==="confirmed"?"text-green-800":"text-gray-600"}`}>{statusText(r.entry.status)}</span><Pencil className="h-3.5 w-3.5 shrink-0 text-gray-500"/></button>)}<button type="button" disabled={ctx.disabled||ctx.rows.filter(r=>r.source==="arrangement").length>=80} onClick={()=>ctx.open(stop)} className="inline-flex items-center gap-1 text-xs font-semibold text-green-800 hover:underline disabled:opacity-50"><Plus className="h-4 w-4"/> Add permit or reservation</button>{ctx.disabled&&<p className="text-xs text-gray-500">Save route changes before editing bookings.</p>}</div>;}
+
 
 

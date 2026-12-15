@@ -86,10 +86,11 @@ function SkyIcon({ kind, className = "h-8 w-8", night = false }: { kind: SkyKind
   }
 }
 
-export default function WeatherPanel({ points, date, defaultPointId, tripStart, tripEnd, daylight, gearIssueCount = 0, onLocationChange }: {
+export default function WeatherPanel({ points, date, defaultPointId, controlledPointId, tripStart, tripEnd, daylight, gearIssueCount = 0, onLocationChange }: {
   points: WeatherPoint[];
   date?: string;
   defaultPointId?: string;
+  controlledPointId?: string;
   tripStart?: string;
   tripEnd?: string;
   planning?: PlanningInputs;
@@ -120,7 +121,7 @@ export default function WeatherPanel({ points, date, defaultPointId, tripStart, 
   const [rangeLoading, setRangeLoading] = useState(false);
   const detailController = useRef<AbortController | null>(null);
 
-  const point = points.find(p => p.id === selected) ||
+  const point = points.find(p => p.id === controlledPointId) || points.find(p => p.id === selected) ||
     points.find(p => p.id === defaultPointId) || points[0];
   const coordinates = point ? new URLSearchParams({
     lat: String(point.lat), lng: String(point.lng), ...(date ? { date } : {}),
@@ -476,7 +477,7 @@ export default function WeatherPanel({ points, date, defaultPointId, tripStart, 
             {isTripDay(selectedDay.date)&&<span className="inline-flex items-center gap-1.5 rounded-full bg-green-50 px-2.5 py-1 text-xs font-medium text-green-800"><span className="h-1.5 w-1.5 rounded-full bg-green-700"/>Trip day</span>}
           </div>
           {dayCoverage(selectedDay,engine)==="unavailable" ? <p className="text-sm text-gray-600">No model data is available for this day.</p> : <>
-            <div className={`grid grid-cols-2 gap-y-4 border-y sm:grid-cols-3 border-gray-100 py-4 ${engine?"lg:grid-cols-6":"lg:grid-cols-4"}`}>
+            <div className={`tp-weather-metrics grid grid-cols-2 gap-y-4 border-y sm:grid-cols-3 border-gray-100 py-4 ${engine?"lg:grid-cols-6":"lg:grid-cols-4"}`}>
               {[
                 {label:engine?"Precipitation":"Precip. chance",value:engine?dailyPrecip(selectedDay):number(selectedDay.pop,"%"),note:engine?"Daily total":"Daily maximum",Icon:Droplets},
                 {label:"Wind",value:wind(selectedDay.wind),note:"Maximum",Icon:Wind},
@@ -605,6 +606,8 @@ function TemperatureCurve({slots,precipScale,hourly,completeDay,zone,unit,select
     </>}
   </div>;
 }
+
+
 
 
 

@@ -8,6 +8,8 @@ import DayStopsItinerary from "./DayStopsItinerary";
 import TripRoute from "./TripRoute";
 
 type Props = {
+  tripStart?: string;
+  tripEnd?: string;
   buildId: string;
   days: PlannerDay[];
   waypoints: unknown;
@@ -24,7 +26,7 @@ type Props = {
 };
 
 export default function TripPlanningWorkspace({
-  buildId, days, waypoints, lat, lng,
+  tripStart, tripEnd, buildId, days, waypoints, lat, lng,
   weatherPoints, readOnly = false, buildName, people, tripLogistics, packLines, editTokens, draftEpoch,
 }: Props) {
   const sortedDays = [...days].sort((a, b) => +new Date(a.date) - +new Date(b.date));
@@ -46,6 +48,7 @@ export default function TripPlanningWorkspace({
         packLines={packLines}
         editTokens={editTokens} draftEpoch={draftEpoch}
         days={sortedDays}
+        weatherPoints={weatherPoints} tripStart={tripStart} tripEnd={tripEnd}
         renderItinerary={(route) => (
           <DayStopsItinerary
             route={route}
@@ -58,5 +61,6 @@ export default function TripPlanningWorkspace({
       />
   );
 }
+
 
 

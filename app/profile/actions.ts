@@ -22,6 +22,7 @@ export async function deleteBuild(formData: FormData) {
   await prisma.build.deleteMany({ where: { id: buildId, userId: user.id } });
   revalidatePath("/profile");
   revalidatePath("/profile/builds");
+  revalidatePath("/profile/templates");
 }
 
 export async function renameBuild(formData: FormData) {
@@ -35,6 +36,7 @@ export async function renameBuild(formData: FormData) {
   });
   revalidatePath("/profile");
   revalidatePath("/profile/builds");
+  revalidatePath("/profile/templates");
 }
 
 export async function duplicateProfileBuild(formData: FormData) {
@@ -60,4 +62,5 @@ export async function updateProfile(formData: FormData) {
   revalidatePath("/profile", "layout");
   redirect("/profile");
 }
+
 

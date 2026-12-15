@@ -41,8 +41,10 @@ export default function ConsumablesItinerary({buildId,route,days,packLines,peopl
  const [settingsOpen,setSettingsOpen]=useState(true);
  const [collapsedUnplaced,setCollapsedUnplaced]=useState<ReadonlySet<string>>(()=>new Set());
  const [search,setSearch]=useState('');
+ const [searchOpen,setSearchOpen]=useState(false);
  const [requestedDay,setRequestedDay]=useState('all');
  const searchInput=useRef<HTMLInputElement>(null);
+ useEffect(()=>{if(searchOpen)searchInput.current?.focus();},[searchOpen]);
  const scroll=useRef<HTMLDivElement>(null);
  const selectedNode=useRef<HTMLDivElement>(null);
  const orderedDays=useMemo(()=>[...days].sort((a,b)=>+new Date(a.date)-+new Date(b.date)),[days]);
@@ -163,32 +165,25 @@ export default function ConsumablesItinerary({buildId,route,days,packLines,peopl
  }
 
  return <div ref={scroll} className="min-w-0 space-y-3 xl:h-full xl:overflow-y-auto xl:overscroll-contain xl:pr-2" aria-label="Consumables itinerary">
-  <div className="sticky top-0 z-10 space-y-2 border-b border-gray-200 bg-[#f6f7f8] pb-2.5 pt-1">
-    <div className="flex flex-wrap items-center gap-1 rounded-lg border border-gray-200 bg-white p-1" role="group" aria-label="Resource filter">
-      {shownFilters.map(([id,label,Icon])=>(
-        <button type="button" key={id} aria-pressed={filter===id}
-          className={`inline-flex min-h-8 flex-1 items-center justify-center gap-1.5 whitespace-nowrap rounded-md px-2 py-1.5 text-xs font-medium transition-colors focus-visible:outline-2 focus-visible:outline-green-700 ${filter===id?'bg-green-50 font-semibold text-green-900':'text-gray-600 hover:bg-gray-100 hover:text-gray-900'}`}
-          onClick={()=>route.setResourceFilter(id as ResourceFilter)}>
-          <Icon className="h-3.5 w-3.5 shrink-0" aria-hidden="true"/>{label}
-        </button>
-      ))}
+  <div className="sticky top-0 z-10 space-y-2 border-b border-gray-200 bg-white py-2">
+    <div className="grid min-w-0 grid-cols-[minmax(0,1fr)_minmax(0,1fr)_38px] items-center gap-2">
+      <StopSelectPicker label="Trip day" hideLabel value={dayFilter}
+        options={[{value:'all',label:'All days'},...orderedDays.map((day,index)=>({value:day.id,label:`Day ${index+1}`}))]}
+        onChange={next=>{setRequestedDay(next);if(next!=='all')route.setDayExpanded(next,true);}}/>
+      <StopSelectPicker label="Resource filter" hideLabel value={filter}
+        options={shownFilters.map(([id,label,Icon])=>({value:id,label:id==='all'?'All events':label,icon:<Icon className="h-3.5 w-3.5 shrink-0" aria-hidden="true"/>}))}
+        onChange={next=>route.setResourceFilter(next as ResourceFilter)}/>
+      <button type="button" aria-label={searchOpen?'Close event search':'Search events'} aria-expanded={searchOpen} title={searchOpen?'Close search':'Search events'}
+        className="flex h-[38px] w-[38px] items-center justify-center rounded-lg border border-gray-200 bg-white text-gray-600 hover:bg-gray-50 focus-visible:outline-2 focus-visible:outline-green-700"
+        onClick={()=>{if(searchOpen)setSearch('');setSearchOpen(!searchOpen);}}>{searchOpen?<X className="h-4 w-4"/>:<Search className="h-4 w-4"/>}</button>
     </div>
-    <div className="flex flex-wrap items-center gap-2">
-      <div className="min-w-[112px] flex-[1]">
-        <StopSelectPicker label="Trip day" hideLabel value={dayFilter}
-          options={[{value:'all',label:'All days'},...orderedDays.map((day,index)=>({value:day.id,label:`Day ${index+1}`}))]}
-          onChange={next=>{setRequestedDay(next);if(next!=='all')route.setDayExpanded(next,true);}}/>
-      </div>
-      <div className="flex h-[38px] min-w-[160px] flex-[2] items-center gap-2 rounded-lg border border-gray-200 bg-white px-3 focus-within:border-green-600 focus-within:ring-1 focus-within:ring-green-600">
-        <Search className="h-4 w-4 shrink-0 text-gray-400" aria-hidden="true"/>
-        <input ref={searchInput} type="search" aria-label="Find event" placeholder="Search events" value={search}
-          onChange={event=>setSearch(event.target.value)}
-          className="min-w-0 flex-1 bg-transparent text-sm text-gray-900 outline-none placeholder:text-gray-400 [&::-webkit-search-cancel-button]:appearance-none [&::-webkit-search-decoration]:appearance-none"/>
-        {search.length>0&&<button type="button" aria-label="Clear search" title="Clear search"
-          className="-mr-1 inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-md text-gray-500 hover:bg-gray-100 hover:text-gray-900 focus-visible:outline-2 focus-visible:outline-green-700"
-          onClick={()=>{setSearch('');searchInput.current?.focus();}}><X className="h-4 w-4" aria-hidden="true"/></button>}
-      </div>
-    </div>
+    {searchOpen&&<div className="flex h-[38px] min-w-0 items-center gap-2 rounded-lg border border-gray-200 bg-white px-3 focus-within:border-green-600 focus-within:ring-1 focus-within:ring-green-600">
+      <Search className="h-4 w-4 shrink-0 text-gray-400" aria-hidden="true"/>
+      <input ref={searchInput} type="search" aria-label="Find event" placeholder="Search events" value={search}
+        onChange={event=>setSearch(event.target.value)}
+        className="min-w-0 flex-1 bg-transparent text-sm text-gray-900 outline-none placeholder:text-gray-400 [&::-webkit-search-cancel-button]:appearance-none"/>
+      {search.length>0&&<button type="button" aria-label="Clear search" className="flex h-7 w-7 shrink-0 items-center justify-center rounded-md text-gray-500 hover:bg-gray-100" onClick={()=>{setSearch('');searchInput.current?.focus();}}><X className="h-4 w-4"/></button>}
+    </div>}
 
   {status&&!route.readOnly&&<div role="alert" className="flex items-center gap-2 text-xs text-red-700"><span>{status}</span><button type="button" className={small} disabled={saving} onClick={()=>void save()}>Retry</button></div>}{!status&&(saving||dirty)&&!route.readOnly&&<p className="text-xs text-gray-500" role="status">{saving?'Saving supplies…':'Unsaved supplies'}</p>}</div>
   {!searching&&!route.readOnly&&(filter==='all'||filter==='water'||filter==='fuel')&&<section aria-label="Trip resource settings" className="min-w-0 overflow-hidden rounded-xl border border-gray-200 bg-white shadow-[0_2px_5px_#11182706]">
@@ -242,6 +237,7 @@ export default function ConsumablesItinerary({buildId,route,days,packLines,peopl
  {editor?.category==='resupply'&&!blocked&&<ResupplyPickupDialog key={`${editor.scope.dayId}:${editor.scope.stopId}:${editor.scope.eventId??'new'}`} scope={editor.scope} days={orderedDays} report={report} plan={plan} commitEventPlan={commitEventPlan} dirty={dirty} saving={saving} save={save} onClose={()=>setEditor(null)}/>}
  </div>;
 }
+
 
 
 

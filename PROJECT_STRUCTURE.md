@@ -125,6 +125,12 @@
 │   │   │   ├── WaypointIcon.tsx
 │   │   │   ├── WaypointSearch.tsx
 │   │   │   └── WeatherPanel.tsx
+│   │   ├── workspace/
+│   │   │   ├── ExperimentalEntry.tsx
+│   │   │   ├── ExperimentalWorkspace.tsx
+│   │   │   ├── workspace-navigation.ts
+│   │   │   ├── workspace.css
+│   │   │   └── WorkspaceContext.tsx
 │   │   ├── AddCustomItemForm.tsx
 │   │   ├── AddGearButton.tsx
 │   │   ├── AnalysisFindingCard.tsx
@@ -380,7 +386,8 @@
 │   │   ├── discovery.test.cjs
 │   │   ├── module-boundaries.test.cjs
 │   │   ├── shared-color-palette.test.cjs
-│   │   └── shared-select.test.cjs
+│   │   ├── shared-select.test.cjs
+│   │   └── workspace-style-isolation.test.cjs
 │   ├── components/
 │   │   ├── carried-weight.dom.test.mjs
 │   │   ├── carried-weight.test.cjs
@@ -494,8 +501,10 @@
 │   │   ├── weather-day-view.test.ts
 │   │   ├── weather-engine.test.ts
 │   │   ├── weather-ui.test.ts
-│   │   └── wilderness-location-label.test.cjs
-│   └── README.md
+│   │   ├── wilderness-location-label.test.cjs
+│   │   └── workspace-navigation.test.cjs
+│   ├── README.md
+│   └── unified-forecast-explain-v136.test.mjs
 ├── tools/
 │   ├── dev-with-weather.cjs
 │   ├── generate-docs.ts
@@ -524,7 +533,7 @@
 - `app/api/trails/snap/route.ts` (1.4 KB, 30 lines)
 - `app/api/water-source/route.ts` (3.8 KB, 47 lines)
 - `app/api/weather/route.ts` (2.0 KB, 45 lines)
-- `app/build/[id]/page.tsx` (13.4 KB, 293 lines)
+- `app/build/[id]/page.tsx` (14.4 KB, 289 lines)
 - `app/build/actions.ts` (20.7 KB, 459 lines)
 - `app/build/page.tsx` (4.2 KB, 117 lines)
 - `app/community/page.tsx` (207 B, 6 lines)
@@ -578,11 +587,11 @@
 - `components/builder/BuildRow.tsx` (10.0 KB, 210 lines)
 - `components/builder/BuildSaveStatus.tsx` (1.1 KB, 20 lines)
 - `components/builder/BuildSettings.tsx` (5.8 KB, 119 lines)
-- `components/builder/CompatibilityBar.tsx` (5.5 KB, 94 lines)
+- `components/builder/CompatibilityBar.tsx` (5.7 KB, 97 lines)
 - `components/builder/CompatibilityDetails.tsx` (2.5 KB, 56 lines)
 - `components/builder/ConsumablesTimeline.tsx` (19.7 KB, 458 lines)
 - `components/builder/CostSummary.tsx` (839 B, 23 lines)
-- `components/builder/FoodConsumablesPlanner.tsx` (10.2 KB, 149 lines)
+- `components/builder/FoodConsumablesPlanner.tsx` (10.4 KB, 155 lines)
 - `components/builder/FoodInventorySection.tsx` (50.1 KB, 501 lines)
 - `components/builder/FuelMealsSection.tsx` (12.9 KB, 130 lines)
 - `components/builder/FuelPlanningSection.tsx` (6.0 KB, 66 lines)
@@ -602,12 +611,12 @@
 - `components/builder/TripPlanner/ConsumableEventDialog.tsx` (57.2 KB, 310 lines)
 - `components/builder/TripPlanner/ConsumablesItinerary.tsx` (31.3 KB, 251 lines)
 - `components/builder/TripPlanner/DailyResourceSummary.tsx` (11.3 KB, 108 lines)
-- `components/builder/TripPlanner/DayStopsItinerary.tsx` (55.8 KB, 970 lines)
+- `components/builder/TripPlanner/DayStopsItinerary.tsx` (56.2 KB, 974 lines)
 - `components/builder/TripPlanner/EventAddMenu.tsx` (3.1 KB, 19 lines)
 - `components/builder/TripPlanner/ItineraryWarnings.tsx` (1.3 KB, 20 lines)
-- `components/builder/TripPlanner/PermitReservationManager.tsx` (14.7 KB, 95 lines)
+- `components/builder/TripPlanner/PermitReservationManager.tsx` (14.9 KB, 100 lines)
 - `components/builder/TripPlanner/ResizableElevationDock.tsx` (4.4 KB, 113 lines)
-- `components/builder/TripPlanner/ResizableRouteLayout.tsx` (5.4 KB, 130 lines)
+- `components/builder/TripPlanner/ResizableRouteLayout.tsx` (5.5 KB, 136 lines)
 - `components/builder/TripPlanner/ResupplyPickupDialog.tsx` (23.3 KB, 174 lines)
 - `components/builder/TripPlanner/RouteAnalysisSection.tsx` (4.7 KB, 84 lines)
 - `components/builder/TripPlanner/RouteElevationPanel.tsx` (23.5 KB, 308 lines)
@@ -618,21 +627,26 @@
 - `components/builder/TripPlanner/StopTimePicker.tsx` (11.4 KB, 217 lines)
 - `components/builder/TripPlanner/TripDateShorteningDialog.tsx` (4.3 KB, 24 lines)
 - `components/builder/TripPlanner/TripEditForm.tsx` (15.0 KB, 499 lines)
-- `components/builder/TripPlanner/TripInformation.tsx` (6.2 KB, 82 lines)
-- `components/builder/TripPlanner/TripPlanner.tsx` (4.9 KB, 148 lines)
-- `components/builder/TripPlanner/TripPlanningWorkspace.tsx` (1.9 KB, 63 lines)
-- `components/builder/TripPlanner/TripRoute.tsx` (76.5 KB, 1653 lines)
+- `components/builder/TripPlanner/TripInformation.tsx` (6.3 KB, 85 lines)
+- `components/builder/TripPlanner/TripPlanner.tsx` (5.9 KB, 135 lines)
+- `components/builder/TripPlanner/TripPlanningWorkspace.tsx` (2.1 KB, 67 lines)
+- `components/builder/TripPlanner/TripRoute.tsx` (79.4 KB, 1687 lines)
 - `components/builder/TripPlanner/TripSummaryCard.tsx` (6.7 KB, 208 lines)
 - `components/builder/TripPlanner/WaterWaypointPopup.tsx` (2.5 KB, 26 lines)
 - `components/builder/TripPlanner/WaypointIcon.tsx` (463 B, 8 lines)
 - `components/builder/TripPlanner/WaypointSearch.tsx` (5.0 KB, 81 lines)
-- `components/builder/TripPlanner/WeatherPanel.tsx` (46.3 KB, 611 lines)
+- `components/builder/TripPlanner/WeatherPanel.tsx` (46.4 KB, 613 lines)
 - `components/builder/UnifiedCarriedWeight.tsx` (18.2 KB, 153 lines)
 - `components/builder/UnifiedInventory.tsx` (31.5 KB, 317 lines)
 - `components/builder/useIgnoredFindings.ts` (2.4 KB, 52 lines)
 - `components/builder/WaterRateSettings.tsx` (12.0 KB, 123 lines)
 - `components/builder/WaterSystemSection.tsx` (12.1 KB, 132 lines)
 - `components/builder/WeightSummary.tsx` (3.5 KB, 94 lines)
+- `components/builder/workspace/ExperimentalEntry.tsx` (677 B, 9 lines)
+- `components/builder/workspace/ExperimentalWorkspace.tsx` (6.2 KB, 97 lines)
+- `components/builder/workspace/workspace-navigation.ts` (1.3 KB, 20 lines)
+- `components/builder/workspace/workspace.css` (7.6 KB, 86 lines)
+- `components/builder/workspace/WorkspaceContext.tsx` (668 B, 17 lines)
 - `components/dev/DesignPlayground.tsx` (12.3 KB, 124 lines)
 - `components/discover/AdventureFinder.tsx` (16.2 KB, 129 lines)
 - `components/discover/CtrlWheelZoom.tsx` (1.2 KB, 29 lines)
@@ -687,7 +701,7 @@
 - `components/ui/Select.tsx` (14.3 KB, 234 lines)
 - `data/destination-coordinate-sources.json` (47.1 KB, 1194 lines)
 - `data/destination-verified-metrics.json` (54.8 KB, 1496 lines)
-- `data/destinations.json` (157.6 KB, 4928 lines)
+- `data/destinations.json` (151.8 KB, 4710 lines)
 - `DESIGN.md` (7.0 KB, 81 lines)
 - `docs.config.json` (609 B, 20 lines)
 - `eslint.config.mjs` (617 B, 21 lines)
@@ -834,7 +848,7 @@
 - `lib/weather/service.ts` (16.6 KB, 249 lines)
 - `lib/weather/tz-lookup.d.ts` (101 B, 4 lines)
 - `lib/wilderness-location-label.ts` (2.1 KB, 32 lines)
-- `next-env.d.ts` (288 B, 8 lines)
+- `next-env.d.ts` (296 B, 8 lines)
 - `next.config.ts` (389 B, 13 lines)
 - `package.json` (2.0 KB, 66 lines)
 - `postcss.config.mjs` (94 B, 8 lines)
@@ -848,10 +862,11 @@
 - `tests/architecture/module-boundaries.test.cjs` (3.5 KB, 71 lines)
 - `tests/architecture/shared-color-palette.test.cjs` (2.9 KB, 33 lines)
 - `tests/architecture/shared-select.test.cjs` (1.7 KB, 21 lines)
+- `tests/architecture/workspace-style-isolation.test.cjs` (1.1 KB, 22 lines)
 - `tests/components/carried-weight.dom.test.mjs` (4.8 KB, 49 lines)
 - `tests/components/carried-weight.test.cjs` (7.5 KB, 58 lines)
 - `tests/components/consumable-event-dialog.test.cjs` (31.5 KB, 123 lines)
-- `tests/components/consumables.test.mjs` (31.0 KB, 203 lines)
+- `tests/components/consumables.test.mjs` (31.1 KB, 206 lines)
 - `tests/components/draft.dom.test.mjs` (4.0 KB, 37 lines)
 - `tests/components/filter-inventory-advanced.test.cjs` (3.1 KB, 12 lines)
 - `tests/components/food.dom.test.mjs` (3.7 KB, 40 lines)
@@ -863,12 +878,12 @@
 - `tests/components/inventory.dom.test.mjs` (8.1 KB, 71 lines)
 - `tests/components/inventory.test.mjs` (25.7 KB, 206 lines)
 - `tests/components/itinerary-presentation.test.cjs` (21.1 KB, 157 lines)
-- `tests/components/route-mode-switch.test.cjs` (23.3 KB, 159 lines)
+- `tests/components/route-mode-switch.test.cjs` (24.4 KB, 168 lines)
 - `tests/components/select.dom.test.mjs` (6.3 KB, 74 lines)
 - `tests/components/trip-management.dom.test.mjs` (4.9 KB, 59 lines)
-- `tests/components/trip-notes-preview.test.cjs` (5.0 KB, 29 lines)
+- `tests/components/trip-notes-preview.test.cjs` (5.1 KB, 30 lines)
 - `tests/components/water-allowance.test.cjs` (11.2 KB, 89 lines)
-- `tests/components/water-source-cleanup.test.cjs` (10.4 KB, 91 lines)
+- `tests/components/water-source-cleanup.test.cjs` (10.5 KB, 94 lines)
 - `tests/contracts/consumables-layout.test.cjs` (2.1 KB, 33 lines)
 - `tests/contracts/consumables.test.mjs` (6.2 KB, 120 lines)
 - `tests/contracts/design-foundation.test.cjs` (1.9 KB, 33 lines)
@@ -917,6 +932,7 @@
 - `tests/integration/weather-performance.test.ts` (11.1 KB, 156 lines)
 - `tests/integration/weather.test.ts` (13.1 KB, 388 lines)
 - `tests/README.md` (4.0 KB, 40 lines)
+- `tests/unified-forecast-explain-v136.test.mjs` (13.7 KB, 185 lines)
 - `tests/unit/automatic-water.test.cjs` (20.0 KB, 163 lines)
 - `tests/unit/carried-weight.test.mjs` (38.0 KB, 537 lines)
 - `tests/unit/compatibility.test.mjs` (18.4 KB, 298 lines)
@@ -956,6 +972,7 @@
 - `tests/unit/weather-engine.test.ts` (7.2 KB, 99 lines)
 - `tests/unit/weather-ui.test.ts` (2.1 KB, 34 lines)
 - `tests/unit/wilderness-location-label.test.cjs` (2.8 KB, 26 lines)
+- `tests/unit/workspace-navigation.test.cjs` (1.5 KB, 22 lines)
 - `tools/dev-with-weather.cjs` (5.6 KB, 141 lines)
 - `tools/generate-docs.ts` (16.1 KB, 428 lines)
 - `tools/run-tests.cjs` (1.4 KB, 25 lines)

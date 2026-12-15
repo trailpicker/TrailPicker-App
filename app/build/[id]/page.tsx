@@ -24,6 +24,9 @@ import CompatibilityDetails from "@/components/builder/CompatibilityDetails";
 import {
   evaluateCompatibility,
 } from "@/lib/compatibility";
+import ExperimentalWorkspace from "@/components/builder/workspace/ExperimentalWorkspace";
+import { initialWorkspace } from "@/components/builder/workspace/workspace-navigation";
+import ExperimentalEntry from "@/components/builder/workspace/ExperimentalEntry";
 import TripPlanner from "@/components/builder/TripPlanner/TripPlanner";
 import { evaluatePackIntelligence, type IntelligenceItem } from "@/lib/pack-intelligence";
 
@@ -32,7 +35,7 @@ export default async function BuildPage({
   searchParams,
 }: {
   params: Promise<{ id: string }>;
-  searchParams: Promise<{ tab?: string }>;
+  searchParams: Promise<{ tab?: string; workspace?: string; view?: string }>;
 }) {
   const { id } = await params;
   const view = await getBuildViewAccess(id);
@@ -40,7 +43,7 @@ export default async function BuildPage({
   if (view.status === "private") return <PrivateBuildNotice buildId={id} />;
   const access = view.access;
   const canClaim = view.canEdit && access?.userId === null && !!(await currentBuildUserId());
-  const { tab } = await searchParams;
+  const { tab, workspace, view: requestedView } = await searchParams;
 
   const activeTab = tab === "trip" ? "trip" : "gear";
 
@@ -165,25 +168,15 @@ export default async function BuildPage({
       issueCount={analysisReviewCount} />;
   }
 
-  return (
-    <div className="min-h-screen bg-gray-50">
-      {canClaim && (
+  const experimental = workspace === "experimental";
+  const claim = canClaim && (
         <form action={claimCurrentBuild} className="mx-5 mt-4 flex items-center justify-between gap-3 max-md:flex-wrap rounded-md border border-green-200 bg-green-50 p-3 text-sm">
           <input type="hidden" name="buildId" value={build.id} />
           <span>This guest build is saved in this browser for 30 days.</span>
           <button type="submit" className="rounded-md bg-green-800 px-3 py-2 font-medium text-white">Save to my account</button>
         </form>
-      )}
-      <BuildHeader
-        buildId={build.id}
-        name={build.name}
-        active={activeTab}
-        issueCount={analysisReviewCount}
-      />
-
-      <div className="mx-auto mt-4 max-w-screen-2xl px-4">
-        <div className="relative overflow-visible rounded-2xl border border-gray-200 bg-white shadow-sm">
-
+  );
+  const compatibility = (
           <CompatibilityBar
             buildId={build.id}
             trip={build}
@@ -191,28 +184,23 @@ export default async function BuildPage({
             totalWeight={total}
             foodPlan={plannedFood}
           />
-
-          <div className="border-t border-gray-100">
+  );
+  const toolbar = (
             <ShareBar
               buildId={build.id}
               buildName={build.name}
               isPublic={build.isPublic}
               createdAt={build.createdAt}
               updatedAt={build.updatedAt}
-              activeTab={activeTab}
+              activeTab={experimental ? "trip" : activeTab}
               gpxDays={build.days.map(day => ({ id: day.id, date: day.date }))}
             />
-          </div>
-
-        </div>
-      </div>
-      <main className="max-w-screen-2xl mx-auto p-2">
-
-        {activeTab === "trip" ? (
-
-          <TripPlanner
+  );
+  const trip = (
+<TripPlanner
             build={{
               id: build.id,
+              name: build.name,
               draftEpoch: build.draftEpoch,
               editTokens: buildEditTokens(build),
               destinationId: build.destinationId,
@@ -231,10 +219,9 @@ export default async function BuildPage({
             issues={issues}
             items={compatItems}
           />
-
-        ) : (
-
-          <>
+  );
+  const gear = (
+<>
             <div className="mt-10 overflow-hidden rounded-xl bg-white">
               <div className="grid max-md:hidden grid-cols-[180px_minmax(0,1fr)_100px_100px_100px] p-3 text-xs bg-gray-50 font-light text-gray-600">
                 <div>Component</div>
@@ -280,13 +267,22 @@ export default async function BuildPage({
               foodPlan={plannedFood}
             />
           </>
-
-        )}
-
-      </main>
-
-    </div>
   );
+
+  if (experimental) return <ExperimentalWorkspace key={build.id} buildId={build.id} name={build.name}
+    description={[build.location, build.days.length ? `${build.days.length} days` : "Gear-only build", `${build.people} participants`].filter(Boolean).join(" · ")}
+    initialView={initialWorkspace(tab, requestedView)} compatibility={compatibility} toolbar={toolbar} claim={claim} gear={gear} trip={trip} />;
+
+  return <div className="min-h-screen bg-gray-50">
+    {claim}
+    <BuildHeader buildId={build.id} name={build.name} active={activeTab} issueCount={analysisReviewCount} />
+    <div className="mx-auto mt-4 max-w-screen-2xl px-4">
+      <div className="relative overflow-visible rounded-2xl border border-gray-200 bg-white shadow-sm">
+        {compatibility}
+        <div className="border-t border-gray-100">{toolbar}</div>
+      </div>
+      <div className="mt-2 flex justify-end"><ExperimentalEntry buildId={build.id} tab={activeTab}/></div>
+    </div>
+    <main className="max-w-screen-2xl mx-auto p-2">{activeTab === "trip" ? trip : gear}</main>
+  </div>;
 }
-
-

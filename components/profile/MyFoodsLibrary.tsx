@@ -15,14 +15,21 @@ const primary='inline-flex min-h-10 items-center justify-center gap-2 rounded-lg
 const blankFood=():FoodTemplate=>({name:'',startingUnits:1,unitType:'item',gramsPerUnit:null,countInPack:true});
 const numberValue=(s:string,max:number)=>Math.min(max,Math.max(0,Number(s)||0));
 
-export default function MyFoodsLibrary({initial}:{initial:RemoteFoodLibrary}){
+export default function MyFoodsLibrary({initial,foodIndex,kitId,create}:{initial:RemoteFoodLibrary;foodIndex?:number;kitId?:string;create?:string}){
   const [remote,setRemote]=useState(initial);
   const [query,setQuery]=useState('');
   const [notice,setNotice]=useState('');
   const [busy,setBusy]=useState(false);
   const busyRef=useRef(false);
-  const [foodDraft,setFoodDraft]=useState<{index:number;food:FoodTemplate}|null>(null);
-  const [kitDraft,setKitDraft]=useState<FoodBundle|null>(null);
+  const [foodDraft,setFoodDraft]=useState<{index:number;food:FoodTemplate}|null>(() => {
+    if (foodIndex !== undefined && initial.library.foods[foodIndex]) return {index:foodIndex,food:{...initial.library.foods[foodIndex]}};
+    return create==="food" && initial.library.foods.length<150 ? {index:-1,food:blankFood()} : null;
+  });
+  const [kitDraft,setKitDraft]=useState<FoodBundle|null>(() => {
+    const kit = initial.library.bundles.find(b=>b.id===kitId);
+    if (kit) return structuredClone(kit);
+    return create==="kit" && initial.library.bundles.length<60 ? {id:crypto.randomUUID(),name:"",items:[]} : null;
+  });
   const [kitFood,setKitFood]=useState('');
   const [browserLibrary,setBrowserLibrary]=useState<FoodLibrary>(emptyFoodLibrary);
   const upload=useRef<HTMLInputElement>(null);
@@ -87,7 +94,7 @@ export default function MyFoodsLibrary({initial}:{initial:RemoteFoodLibrary}){
   const matches=(text:string)=>normalizeFoodName(text).includes(normalizeFoodName(query));
   const editing=!!foodDraft||!!kitDraft;
   return <section className="min-w-0 space-y-5">
-    <header className="flex flex-wrap items-end justify-between gap-3"><div><h2 className="text-3xl font-bold tracking-tight text-slate-950">My Foods</h2><p className="mt-1 text-sm text-slate-500">Reusable foods and kits for your trips.</p></div><div className="flex flex-wrap gap-2"><button type="button" className={button} disabled={busy||editing||library.bundles.length>=60} onClick={()=>{setKitDraft({id:crypto.randomUUID(),name:'',items:[]});setKitFood('');}}><Library className="h-4 w-4"/> Create kit</button><button type="button" className={primary} disabled={busy||editing||library.foods.length>=150} onClick={()=>setFoodDraft({index:-1,food:blankFood()})}><Plus className="h-4 w-4"/> Add food</button></div></header>
+    <header className="flex flex-wrap items-end justify-between gap-3"><div><h2 className="text-xl font-bold tracking-tight text-slate-950">Food &amp; kits</h2><p className="mt-1 text-sm text-slate-500">Reusable foods and kits for your trips.</p></div><div className="flex flex-wrap gap-2"><button type="button" className={button} disabled={busy||editing||library.bundles.length>=60} onClick={()=>{setKitDraft({id:crypto.randomUUID(),name:'',items:[]});setKitFood('');}}><Library className="h-4 w-4"/> Create kit</button><button type="button" className={primary} disabled={busy||editing||library.foods.length>=150} onClick={()=>setFoodDraft({index:-1,food:blankFood()})}><Plus className="h-4 w-4"/> Add food</button></div></header>
     {notice&&<p role="status" className="rounded-lg border border-slate-200 bg-white px-4 py-3 text-sm text-slate-700">{notice}</p>}
     {foodDraft&&<div className="space-y-4 rounded-2xl border border-slate-200 bg-white p-5"><h3 className="text-lg font-semibold">{foodDraft.index<0?'New food':'Edit saved food'}</h3><fieldset disabled={busy} className="grid gap-4 sm:grid-cols-2">
       <label className={`${label} sm:col-span-2`}>Food name<input className={field} maxLength={120} value={foodDraft.food.name} onChange={e=>patchFood({name:e.target.value})}/></label>
@@ -110,4 +117,5 @@ export default function MyFoodsLibrary({initial}:{initial:RemoteFoodLibrary}){
     <div className="divide-y divide-slate-100">{library.bundles.filter(b=>matches(b.name)).map(b=><div key={b.id} className="flex flex-wrap items-center gap-3 py-3"><Library className="h-5 w-5 text-slate-400"/><div className="min-w-0 flex-1"><p className="text-sm font-semibold">{b.name}</p><p className="text-xs text-slate-500">{b.items.length} foods</p></div><button type="button" className={button} disabled={busy||editing} onClick={()=>{setKitDraft({...b,items:b.items.map(f=>({...f}))});setKitFood('');}}>Edit</button><button type="button" className={button} disabled={busy||editing} aria-label={`Delete kit ${b.name}`} onClick={()=>{if(window.confirm(`Remove kit ${b.name}? Existing trips are unchanged.`))void save({...library,bundles:library.bundles.filter(x=>x.id!==b.id)});}}><Trash2 className="h-4 w-4"/></button></div>)}</div></div>
   </section>;
 }
+
 

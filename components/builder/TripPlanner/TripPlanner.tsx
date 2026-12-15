@@ -13,6 +13,7 @@ import TripSummaryCard from "./TripSummaryCard";
 import TripEditForm from "./TripEditForm";
 import TripPlanningWorkspace from "./TripPlanningWorkspace";
 import { type PlannerBuild } from "@/lib/trip-planner";
+import { useWorkspace } from "../workspace/WorkspaceContext";
 import type { CompatibilityIssue } from "@/lib/compatibility";
 
 export default function TripPlanner({
@@ -26,6 +27,7 @@ export default function TripPlanner({
   items: PackInputItem[];
   readOnly?: boolean;
 }) {
+  const workspace = useWorkspace();
   const [editing, setEditing] = useState(!readOnly && !build.startDate);
   const lastEpoch=useRef(build.draftEpoch);
   useEffect(()=>{if(lastEpoch.current!==build.draftEpoch){lastEpoch.current=build.draftEpoch;setEditing(false);}},[build.draftEpoch]);
@@ -54,36 +56,7 @@ export default function TripPlanner({
       : null,
   };
 
-  return (
-    <TripFoodDraftProvider key={`${build.id}:${build.draftEpoch ?? ""}`} trip={build} pack={pack} gear={readOnly?undefined:pack.lines}>
-    <div className="mx-auto mt-4 max-w-screen-2xl space-y-8 px-4 pb-20">
-      {/* Section navigation */}
-      <nav
-        aria-label="Trip sections"
-        className="border-b border-gray-200"
-      >
-        <div className="flex items-center gap-8 overflow-x-auto whitespace-nowrap [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
-          {[
-            "overview",
-            "route",
-            "analysis",
-            "weather",
-            "consumables",
-          ].map((section) => (
-            <a
-              key={section}
-              href={`#${section}`}
-              className="shrink-0 border-b-2 border-transparent px-1 py-3 text-sm font-medium capitalize text-gray-600 transition-colors hover:border-green-700 hover:text-green-900"
-            >
-              {section === "route" ? "Route & itinerary" : section === "analysis" ? "Route analysis" : section}
-            </a>
-          ))}
-        </div>
-      </nav>
-
-      {/* Overview */}
-      <div id="overview" className="scroll-mt-20">
-        {editing ? (
+  const overview = <>{editing ? (
           <TripEditForm
             build={build}
             onSaved={() => setEditing(false)}
@@ -101,11 +74,10 @@ export default function TripPlanner({
               readOnly ? undefined : () => setEditing(true)
             }
           />
-        )}
-      </div>
-
-      {/* One connected route and day-planning workspace */}
-      <TripPlanningWorkspace
+        )}</>;
+  const route = <TripPlanningWorkspace
+        tripStart={build.startDate ? new Date(build.startDate).toISOString().slice(0, 10) : undefined}
+        tripEnd={build.endDate ? new Date(build.endDate).toISOString().slice(0, 10) : undefined}
         buildId={build.id}
         waypoints={build.routeWaypoints}
         lat={build.locationLat}
@@ -118,10 +90,8 @@ export default function TripPlanner({
         tripLogistics={build.tripLogistics}
         packLines={pack.lines}
         editTokens={build.editTokens} draftEpoch={build.draftEpoch}
-      />
-
-      {/* Weather */}
-      <WeatherPanel
+      />;
+  const forecast = <WeatherPanel
         points={points}
         tripStart={
           build.startDate
@@ -133,15 +103,32 @@ export default function TripPlanner({
             ? new Date(build.endDate).toISOString().slice(0, 10)
             : undefined
         }
-      />
+      />;
+  const supplies = readOnly ? <ConsumablesTimeline pack={pack} trip={build} /> : <FoodConsumablesPlanner pack={pack} trip={build} />;
 
-      {/* Consumables */}
-      <div id="consumables" className="scroll-mt-20">
-        {readOnly ? <ConsumablesTimeline pack={pack} trip={build} /> : <FoodConsumablesPlanner pack={pack} trip={build} />}
-      </div>
-
-    </div>
+  return (
+    <TripFoodDraftProvider key={`${build.id}:${build.draftEpoch ?? ""}`} trip={build} pack={pack} gear={readOnly?undefined:pack.lines}>
+      {workspace && !readOnly ? <>
+        <div className="tp-route-workspace" hidden={workspace.active!=="route"}>{route}</div>
+        <div id="consumables" className="tp-full-workspace" hidden={workspace.active!=="supplies"}>{supplies}</div>
+        <div className="tp-full-workspace" hidden={workspace.active!=="analysis"}>
+          <div className="tp-section-heading"><div><h2 className="text-xl font-bold text-gray-950">Trip analysis</h2><p className="text-sm text-gray-500">Carried weight and resource changes throughout the trip.</p></div><button className="tp-control" type="button" onClick={()=>workspace.navigate({workspace:"route",panel:"terrain"})}>Terrain & hiking time</button></div>
+          <div ref={workspace.setAnalysisHost}/>
+        </div>
+        <div id="overview" className="tp-full-workspace" hidden={workspace.active!=="info"}>
+          <div className="mx-auto max-w-5xl space-y-5">{overview}<div id="trip-information" ref={workspace.setInfoHost}/></div>
+        </div>
+      </> : <div className="mx-auto mt-4 max-w-screen-2xl space-y-8 px-4 pb-20">
+        <nav aria-label="Trip sections" className="border-b border-gray-200">
+          <div className="flex items-center gap-8 overflow-x-auto whitespace-nowrap [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+            {["overview","route","analysis","weather","consumables"].map(section=><a key={section} href={`#${section}`} className="shrink-0 border-b-2 border-transparent px-1 py-3 text-sm font-medium capitalize text-gray-600 transition-colors hover:border-green-700 hover:text-green-900">{section === "route" ? "Route & itinerary" : section === "analysis" ? "Route analysis" : section}</a>)}
+          </div>
+        </nav>
+        <div id="overview" className="scroll-mt-20">{overview}</div>
+        {route}
+        {forecast}
+        <div id="consumables" className="scroll-mt-20">{supplies}</div>
+      </div>}
     </TripFoodDraftProvider>
   );
 }
-

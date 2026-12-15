@@ -1,8 +1,9 @@
-import MyFoodsLibrary from '@/components/profile/MyFoodsLibrary';
-import { getRemoteFoodLibrary } from '@/lib/food-library-actions';
-
-export default async function MyFoodsPage(){
-  const remote=await getRemoteFoodLibrary();
-  if(!remote)return <p>Sign in to manage My Foods.</p>;
-  return <MyFoodsLibrary initial={remote}/>;
+import { redirect } from "next/navigation";
+export default async function LegacyPage({searchParams}: {searchParams: Promise<Record<string, string | string[] | undefined>>}) {
+  const query = new URLSearchParams();
+  for (const [key, value] of Object.entries(await searchParams)) {
+    if (typeof value === "string") query.set(key, value);
+    else if (Array.isArray(value)) value.forEach(item => query.append(key, item));
+  }
+  redirect("/profile/templates/food" + (query.size ? "?" + query.toString() : ""));
 }

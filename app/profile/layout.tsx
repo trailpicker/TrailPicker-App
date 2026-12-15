@@ -3,14 +3,13 @@ import Image from "next/image";
 import { redirect } from "next/navigation";
 import { auth } from "@/auth";
 import { prisma } from "@/lib/prisma";
-import { Backpack, Heart, LayoutDashboard, Settings, Star, UserRound, UtensilsCrossed, ShoppingBasket } from "lucide-react";
+import { Backpack, Library, Heart, LayoutDashboard, Settings, Star, UserRound } from "lucide-react";
 
 const links = [
   { href: "/profile", label: "Overview", icon: LayoutDashboard },
   { href: "/profile/builds", label: "My Builds", icon: Backpack },
+  { href: "/profile/templates", label: "My Templates", icon: Library },
   { href: "/profile/gear", label: "My Gear", icon: UserRound },
-  { href: "/profile/meals", label: "My Meals", icon: UtensilsCrossed },
-  { href: "/profile/foods", label: "My Foods", icon: ShoppingBasket },
   { href: "/profile/favorites", label: "Favorites", icon: Heart },
   { href: "/profile/reviews", label: "Reviews", icon: Star, disabled: false },
 ];
@@ -94,9 +93,10 @@ export default async function ProfileLayout({ children }: { children: React.Reac
             </Link>
           </nav>
         </aside>
-        <main>{children}</main>
+        <main className="min-w-0">{children}</main>
       </div>
     </div>
   );
 }
+
 

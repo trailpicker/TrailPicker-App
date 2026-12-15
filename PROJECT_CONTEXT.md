@@ -2,12 +2,12 @@
 
 > Generated automatically. Treat source files as authoritative; summaries are derived metadata.
 
-- Generated: 2026-12-01T06:50:40.642Z
+- Generated: 2026-12-15T20:13:50.806Z
 - Root: `trailpicker`
-- Files scanned: 444
-- Files included with readable text: 443
-- Total included source lines: 65,241
-- Total scanned size: 5.5 MB
+- Files scanned: 452
+- Files included with readable text: 451
+- Total included source lines: 65,547
+- Total scanned size: 5.6 MB
 - Max file size: 293.0 KB
 
 
@@ -136,6 +136,12 @@
 │   │   │   ├── WaypointIcon.tsx
 │   │   │   ├── WaypointSearch.tsx
 │   │   │   └── WeatherPanel.tsx
+│   │   ├── workspace/
+│   │   │   ├── ExperimentalEntry.tsx
+│   │   │   ├── ExperimentalWorkspace.tsx
+│   │   │   ├── workspace-navigation.ts
+│   │   │   ├── workspace.css
+│   │   │   └── WorkspaceContext.tsx
 │   │   ├── AddCustomItemForm.tsx
 │   │   ├── AddGearButton.tsx
 │   │   ├── AnalysisFindingCard.tsx
@@ -391,7 +397,8 @@
 │   │   ├── discovery.test.cjs
 │   │   ├── module-boundaries.test.cjs
 │   │   ├── shared-color-palette.test.cjs
-│   │   └── shared-select.test.cjs
+│   │   ├── shared-select.test.cjs
+│   │   └── workspace-style-isolation.test.cjs
 │   ├── components/
 │   │   ├── carried-weight.dom.test.mjs
 │   │   ├── carried-weight.test.cjs
@@ -505,8 +512,10 @@
 │   │   ├── weather-day-view.test.ts
 │   │   ├── weather-engine.test.ts
 │   │   ├── weather-ui.test.ts
-│   │   └── wilderness-location-label.test.cjs
-│   └── README.md
+│   │   ├── wilderness-location-label.test.cjs
+│   │   └── workspace-navigation.test.cjs
+│   ├── README.md
+│   └── unified-forecast-explain-v136.test.mjs
 ├── tools/
 │   ├── dev-with-weather.cjs
 │   ├── generate-docs.ts
@@ -544,8 +553,10 @@
 - `components/build/LocationPicker.tsx` → `components/build/LocationMap.tsx` (import: `./LocationMap`)
 - `components/builder/BuildDataTools.tsx` → `components/builder/build-data-utils.ts` (import: `./build-data-utils`)
 - `components/builder/CompatibilityBar.tsx` → `components/builder/useIgnoredFindings.ts` (import: `./useIgnoredFindings`)
+- `components/builder/CompatibilityBar.tsx` → `components/builder/workspace/WorkspaceContext.tsx` (import: `./workspace/WorkspaceContext`)
 - `components/builder/CompatibilityDetails.tsx` → `components/builder/AnalysisFindingCard.tsx` (import: `./AnalysisFindingCard`)
 - `components/builder/CompatibilityDetails.tsx` → `components/builder/useIgnoredFindings.ts` (import: `./useIgnoredFindings`)
+- `components/builder/FoodConsumablesPlanner.tsx` → `components/builder/workspace/WorkspaceContext.tsx` (import: `./workspace/WorkspaceContext`)
 - `components/builder/FoodInventorySection.tsx` → `components/builder/InventoryEditorStyles.ts` (import: `./InventoryEditorStyles`)
 - `components/builder/FuelPlanningSection.tsx` → `components/builder/InventoryEditorStyles.ts` (import: `./InventoryEditorStyles`)
 - `components/builder/MealPlanningSection.tsx` → `components/ui/Select.tsx` (import: `../ui/Select`)
@@ -571,6 +582,8 @@
 - `components/builder/TripPlanner/DayStopsItinerary.tsx` → `components/builder/TripPlanner/ItineraryWarnings.tsx` (import: `./ItineraryWarnings`)
 - `components/builder/TripPlanner/DayStopsItinerary.tsx` → `components/builder/TripPlanner/PermitReservationManager.tsx` (import: `./PermitReservationManager`)
 - `components/builder/TripPlanner/DayStopsItinerary.tsx` → `components/builder/TripPlanner/TripInformation.tsx` (import: `./TripInformation`)
+- `components/builder/TripPlanner/DayStopsItinerary.tsx` → `components/builder/workspace/WorkspaceContext.tsx` (import: `../workspace/WorkspaceContext`)
+- `components/builder/TripPlanner/PermitReservationManager.tsx` → `components/builder/workspace/WorkspaceContext.tsx` (import: `../workspace/WorkspaceContext`)
 - `components/builder/TripPlanner/PermitReservationManager.tsx` → `components/builder/TripPlanner/StopSelectPicker.tsx` (import: `./StopSelectPicker`)
 - `components/builder/TripPlanner/RouteAnalysisSection.tsx` → `components/builder/TripPlanner/StopSelectPicker.tsx` (import: `./StopSelectPicker`)
 - `components/builder/TripPlanner/RouteAnalysisSection.tsx` → `components/builder/TripPlanner/RouteElevationPanel.tsx` (import: `./RouteElevationPanel`)
@@ -578,13 +591,17 @@
 - `components/builder/TripPlanner/StopSelectPicker.tsx` → `components/ui/Select.tsx` (import: `../../ui/Select`)
 - `components/builder/TripPlanner/StopSelectPicker.tsx` → `components/ui/Select.tsx` (import: `../../ui/Select`)
 - `components/builder/TripPlanner/TripEditForm.tsx` → `components/builder/TripPlanner/TripDateShorteningDialog.tsx` (import: `./TripDateShorteningDialog`)
+- `components/builder/TripPlanner/TripInformation.tsx` → `components/builder/workspace/WorkspaceContext.tsx` (import: `../workspace/WorkspaceContext`)
 - `components/builder/TripPlanner/TripInformation.tsx` → `components/builder/TripPlanner/PermitReservationManager.tsx` (import: `./PermitReservationManager`)
 - `components/builder/TripPlanner/TripPlanner.tsx` → `components/builder/TripPlanner/WeatherPanel.tsx` (import: `./WeatherPanel`)
 - `components/builder/TripPlanner/TripPlanner.tsx` → `components/builder/TripPlanner/TripSummaryCard.tsx` (import: `./TripSummaryCard`)
 - `components/builder/TripPlanner/TripPlanner.tsx` → `components/builder/TripPlanner/TripEditForm.tsx` (import: `./TripEditForm`)
 - `components/builder/TripPlanner/TripPlanner.tsx` → `components/builder/TripPlanner/TripPlanningWorkspace.tsx` (import: `./TripPlanningWorkspace`)
+- `components/builder/TripPlanner/TripPlanner.tsx` → `components/builder/workspace/WorkspaceContext.tsx` (import: `../workspace/WorkspaceContext`)
 - `components/builder/TripPlanner/TripPlanningWorkspace.tsx` → `components/builder/TripPlanner/DayStopsItinerary.tsx` (import: `./DayStopsItinerary`)
 - `components/builder/TripPlanner/TripPlanningWorkspace.tsx` → `components/builder/TripPlanner/TripRoute.tsx` (import: `./TripRoute`)
+- `components/builder/TripPlanner/TripRoute.tsx` → `components/builder/workspace/WorkspaceContext.tsx` (import: `../workspace/WorkspaceContext`)
+- `components/builder/TripPlanner/TripRoute.tsx` → `components/builder/TripPlanner/WeatherPanel.tsx` (import: `./WeatherPanel`)
 - `components/builder/TripPlanner/TripRoute.tsx` → `components/builder/TripPlanner/WaypointIcon.tsx` (import: `./WaypointIcon`)
 - `components/builder/TripPlanner/TripRoute.tsx` → `components/builder/TripPlanner/RouteMapInner.tsx` (import: `./RouteMapInner`)
 - `components/builder/TripPlanner/TripRoute.tsx` → `components/builder/TripPlanner/ResizableRouteLayout.tsx` (import: `./ResizableRouteLayout`)
@@ -597,6 +614,10 @@
 - `components/builder/TripPlanner/WeatherPanel.tsx` → `components/builder/TripPlanner/WaypointIcon.tsx` (import: `./WaypointIcon`)
 - `components/builder/UnifiedCarriedWeight.tsx` → `components/builder/TripPlanner/StopSelectPicker.tsx` (import: `./TripPlanner/StopSelectPicker`)
 - `components/builder/WaterSystemSection.tsx` → `components/builder/InventoryEditorStyles.ts` (import: `./InventoryEditorStyles`)
+- `components/builder/workspace/ExperimentalWorkspace.tsx` → `components/builder/workspace/WorkspaceContext.tsx` (import: `./WorkspaceContext`)
+- `components/builder/workspace/ExperimentalWorkspace.tsx` → `components/builder/workspace/workspace-navigation.ts` (import: `./workspace-navigation`)
+- `components/builder/workspace/ExperimentalWorkspace.tsx` → `components/builder/workspace/workspace.css` (import: `./workspace.css`)
+- `components/builder/workspace/WorkspaceContext.tsx` → `components/builder/workspace/workspace-navigation.ts` (import: `./workspace-navigation`)
 - `components/discover/AdventureFinder.tsx` → `components/discover/SceneryIcon.tsx` (import: `./SceneryIcon`)
 - `components/discover/AdventureFinder.tsx` → `components/discover/DiscoverHeader.tsx` (import: `./DiscoverHeader`)
 - `components/discover/DestinationDetail.tsx` → `components/discover/DestinationTripForm.tsx` (import: `./DestinationTripForm`)
@@ -1026,6 +1047,10 @@
 - `tests/integration/weather.test.ts` → `lib/weather/locations.ts` (import: `../../lib/weather/locations`)
 - `tests/integration/weather.test.ts` → `lib/weather/service.ts` (import: `../../lib/weather/service`)
 - `tests/integration/weather.test.ts` → `tests/helpers/load-source.cjs` (import: `../helpers/load-source.cjs`)
+- `tests/unified-forecast-explain-v136.test.mjs` → `lib/food-plan.ts` (import: `../lib/food-plan.ts`)
+- `tests/unified-forecast-explain-v136.test.mjs` → `lib/unified-consumables-mass.ts` (import: `../lib/unified-consumables-mass.ts`)
+- `tests/unified-forecast-explain-v136.test.mjs` → `lib/unified-consumables.ts` (import: `../lib/unified-consumables.ts`)
+- `tests/unified-forecast-explain-v136.test.mjs` → `lib/unified-forecast-explain.ts` (import: `../lib/unified-forecast-explain.ts`)
 - `tests/unit/automatic-water.test.cjs` → `tests/helpers/load-source.cjs` (import: `../helpers/load-source.cjs`)
 - `tests/unit/carried-weight.test.mjs` → `lib/food-plan.ts` (import: `../../lib/food-plan.ts`)
 - `tests/unit/carried-weight.test.mjs` → `lib/unified-consumables-mass.ts` (import: `../../lib/unified-consumables-mass.ts`)
@@ -1124,14 +1149,15 @@
 - `tests/unit/weather-ui.test.ts` → `lib/weather/presentation.ts` (import: `../../lib/weather/presentation`)
 - `tests/unit/weather-ui.test.ts` → `lib/weather/service.ts` (import: `../../lib/weather/service`)
 - `tests/unit/wilderness-location-label.test.cjs` → `tests/helpers/load-source.cjs` (import: `../helpers/load-source.cjs`)
+- `tests/unit/workspace-navigation.test.cjs` → `tests/helpers/load-source.cjs` (import: `../helpers/load-source.cjs`)
 - `tools/run-tests.cjs` → `tests/helpers/discovery.cjs` (import: `../tests/helpers/discovery.cjs`)
 - `tools/weather-smoke.ts` → `lib/weather/service.ts` (import: `../lib/weather/service`)
 - `tools/weather-smoke.ts` → `lib/weather/merge.ts` (import: `../lib/weather/merge`)
 
 ## UNRESOLVED RELATIVE IMPORTS
 
-- `next-env.d.ts` → `./.next/types/routes.d.ts`
-- `next-env.d.ts` → `./.next/types/root-params.d.ts`
+- `next-env.d.ts` → `./.next/dev/types/routes.d.ts`
+- `next-env.d.ts` → `./.next/dev/types/root-params.d.ts`
 - `prisma/seed-compatibility-specs.ts` → `../app/generated/prisma/client`
 - `prisma/seed.ts` → `../app/generated/prisma/client`
 - `tests/components/consumables.test.mjs` → `./helpers/load-source.cjs`
@@ -1248,7 +1274,7 @@
 | `app/api/trails/snap/route.ts` | 1.4 KB | 30 | Included |
 | `app/api/water-source/route.ts` | 3.8 KB | 47 | Included |
 | `app/api/weather/route.ts` | 2.0 KB | 45 | Included |
-| `app/build/[id]/page.tsx` | 13.4 KB | 293 | Included |
+| `app/build/[id]/page.tsx` | 14.4 KB | 289 | Included |
 | `app/build/actions.ts` | 20.7 KB | 459 | Included |
 | `app/build/page.tsx` | 4.2 KB | 117 | Included |
 | `app/community/page.tsx` | 207 B | 6 | Included |
@@ -1302,11 +1328,11 @@
 | `components/builder/BuildRow.tsx` | 10.0 KB | 210 | Included |
 | `components/builder/BuildSaveStatus.tsx` | 1.1 KB | 20 | Included |
 | `components/builder/BuildSettings.tsx` | 5.8 KB | 119 | Included |
-| `components/builder/CompatibilityBar.tsx` | 5.5 KB | 94 | Included |
+| `components/builder/CompatibilityBar.tsx` | 5.7 KB | 97 | Included |
 | `components/builder/CompatibilityDetails.tsx` | 2.5 KB | 56 | Included |
 | `components/builder/ConsumablesTimeline.tsx` | 19.7 KB | 458 | Included |
 | `components/builder/CostSummary.tsx` | 839 B | 23 | Included |
-| `components/builder/FoodConsumablesPlanner.tsx` | 10.2 KB | 149 | Included |
+| `components/builder/FoodConsumablesPlanner.tsx` | 10.4 KB | 155 | Included |
 | `components/builder/FoodInventorySection.tsx` | 50.1 KB | 501 | Included |
 | `components/builder/FuelMealsSection.tsx` | 12.9 KB | 130 | Included |
 | `components/builder/FuelPlanningSection.tsx` | 6.0 KB | 66 | Included |
@@ -1326,12 +1352,12 @@
 | `components/builder/TripPlanner/ConsumableEventDialog.tsx` | 57.2 KB | 310 | Included |
 | `components/builder/TripPlanner/ConsumablesItinerary.tsx` | 31.3 KB | 251 | Included |
 | `components/builder/TripPlanner/DailyResourceSummary.tsx` | 11.3 KB | 108 | Included |
-| `components/builder/TripPlanner/DayStopsItinerary.tsx` | 55.8 KB | 970 | Included |
+| `components/builder/TripPlanner/DayStopsItinerary.tsx` | 56.2 KB | 974 | Included |
 | `components/builder/TripPlanner/EventAddMenu.tsx` | 3.1 KB | 19 | Included |
 | `components/builder/TripPlanner/ItineraryWarnings.tsx` | 1.3 KB | 20 | Included |
-| `components/builder/TripPlanner/PermitReservationManager.tsx` | 14.7 KB | 95 | Included |
+| `components/builder/TripPlanner/PermitReservationManager.tsx` | 14.9 KB | 100 | Included |
 | `components/builder/TripPlanner/ResizableElevationDock.tsx` | 4.4 KB | 113 | Included |
-| `components/builder/TripPlanner/ResizableRouteLayout.tsx` | 5.4 KB | 130 | Included |
+| `components/builder/TripPlanner/ResizableRouteLayout.tsx` | 5.5 KB | 136 | Included |
 | `components/builder/TripPlanner/ResupplyPickupDialog.tsx` | 23.3 KB | 174 | Included |
 | `components/builder/TripPlanner/RouteAnalysisSection.tsx` | 4.7 KB | 84 | Included |
 | `components/builder/TripPlanner/RouteElevationPanel.tsx` | 23.5 KB | 308 | Included |
@@ -1342,21 +1368,26 @@
 | `components/builder/TripPlanner/StopTimePicker.tsx` | 11.4 KB | 217 | Included |
 | `components/builder/TripPlanner/TripDateShorteningDialog.tsx` | 4.3 KB | 24 | Included |
 | `components/builder/TripPlanner/TripEditForm.tsx` | 15.0 KB | 499 | Included |
-| `components/builder/TripPlanner/TripInformation.tsx` | 6.2 KB | 82 | Included |
-| `components/builder/TripPlanner/TripPlanner.tsx` | 4.9 KB | 148 | Included |
-| `components/builder/TripPlanner/TripPlanningWorkspace.tsx` | 1.9 KB | 63 | Included |
-| `components/builder/TripPlanner/TripRoute.tsx` | 76.5 KB | 1653 | Included |
+| `components/builder/TripPlanner/TripInformation.tsx` | 6.3 KB | 85 | Included |
+| `components/builder/TripPlanner/TripPlanner.tsx` | 5.9 KB | 135 | Included |
+| `components/builder/TripPlanner/TripPlanningWorkspace.tsx` | 2.1 KB | 67 | Included |
+| `components/builder/TripPlanner/TripRoute.tsx` | 79.4 KB | 1687 | Included |
 | `components/builder/TripPlanner/TripSummaryCard.tsx` | 6.7 KB | 208 | Included |
 | `components/builder/TripPlanner/WaterWaypointPopup.tsx` | 2.5 KB | 26 | Included |
 | `components/builder/TripPlanner/WaypointIcon.tsx` | 463 B | 8 | Included |
 | `components/builder/TripPlanner/WaypointSearch.tsx` | 5.0 KB | 81 | Included |
-| `components/builder/TripPlanner/WeatherPanel.tsx` | 46.3 KB | 611 | Included |
+| `components/builder/TripPlanner/WeatherPanel.tsx` | 46.4 KB | 613 | Included |
 | `components/builder/UnifiedCarriedWeight.tsx` | 18.2 KB | 153 | Included |
 | `components/builder/UnifiedInventory.tsx` | 31.5 KB | 317 | Included |
 | `components/builder/useIgnoredFindings.ts` | 2.4 KB | 52 | Included |
 | `components/builder/WaterRateSettings.tsx` | 12.0 KB | 123 | Included |
 | `components/builder/WaterSystemSection.tsx` | 12.1 KB | 132 | Included |
 | `components/builder/WeightSummary.tsx` | 3.5 KB | 94 | Included |
+| `components/builder/workspace/ExperimentalEntry.tsx` | 677 B | 9 | Included |
+| `components/builder/workspace/ExperimentalWorkspace.tsx` | 6.2 KB | 97 | Included |
+| `components/builder/workspace/workspace-navigation.ts` | 1.3 KB | 20 | Included |
+| `components/builder/workspace/workspace.css` | 7.6 KB | 86 | Included |
+| `components/builder/workspace/WorkspaceContext.tsx` | 668 B | 17 | Included |
 | `components/dev/DesignPlayground.tsx` | 12.3 KB | 124 | Included |
 | `components/discover/AdventureFinder.tsx` | 16.2 KB | 129 | Included |
 | `components/discover/CtrlWheelZoom.tsx` | 1.2 KB | 29 | Included |
@@ -1411,7 +1442,7 @@
 | `components/ui/Select.tsx` | 14.3 KB | 234 | Included |
 | `data/destination-coordinate-sources.json` | 47.1 KB | 1194 | Included |
 | `data/destination-verified-metrics.json` | 54.8 KB | 1496 | Included |
-| `data/destinations.json` | 157.6 KB | 4928 | Included |
+| `data/destinations.json` | 151.8 KB | 4710 | Included |
 | `DESIGN.md` | 7.0 KB | 81 | Included |
 | `docs.config.json` | 609 B | 20 | Included |
 | `eslint.config.mjs` | 617 B | 21 | Included |
@@ -1558,7 +1589,7 @@
 | `lib/weather/service.ts` | 16.6 KB | 249 | Included |
 | `lib/weather/tz-lookup.d.ts` | 101 B | 4 | Included |
 | `lib/wilderness-location-label.ts` | 2.1 KB | 32 | Included |
-| `next-env.d.ts` | 288 B | 8 | Included |
+| `next-env.d.ts` | 296 B | 8 | Included |
 | `next.config.ts` | 389 B | 13 | Included |
 | `package.json` | 2.0 KB | 66 | Included |
 | `postcss.config.mjs` | 94 B | 8 | Included |
@@ -1572,10 +1603,11 @@
 | `tests/architecture/module-boundaries.test.cjs` | 3.5 KB | 71 | Included |
 | `tests/architecture/shared-color-palette.test.cjs` | 2.9 KB | 33 | Included |
 | `tests/architecture/shared-select.test.cjs` | 1.7 KB | 21 | Included |
+| `tests/architecture/workspace-style-isolation.test.cjs` | 1.1 KB | 22 | Included |
 | `tests/components/carried-weight.dom.test.mjs` | 4.8 KB | 49 | Included |
 | `tests/components/carried-weight.test.cjs` | 7.5 KB | 58 | Included |
 | `tests/components/consumable-event-dialog.test.cjs` | 31.5 KB | 123 | Included |
-| `tests/components/consumables.test.mjs` | 31.0 KB | 203 | Included |
+| `tests/components/consumables.test.mjs` | 31.1 KB | 206 | Included |
 | `tests/components/draft.dom.test.mjs` | 4.0 KB | 37 | Included |
 | `tests/components/filter-inventory-advanced.test.cjs` | 3.1 KB | 12 | Included |
 | `tests/components/food.dom.test.mjs` | 3.7 KB | 40 | Included |
@@ -1587,12 +1619,12 @@
 | `tests/components/inventory.dom.test.mjs` | 8.1 KB | 71 | Included |
 | `tests/components/inventory.test.mjs` | 25.7 KB | 206 | Included |
 | `tests/components/itinerary-presentation.test.cjs` | 21.1 KB | 157 | Included |
-| `tests/components/route-mode-switch.test.cjs` | 23.3 KB | 159 | Included |
+| `tests/components/route-mode-switch.test.cjs` | 24.4 KB | 168 | Included |
 | `tests/components/select.dom.test.mjs` | 6.3 KB | 74 | Included |
 | `tests/components/trip-management.dom.test.mjs` | 4.9 KB | 59 | Included |
-| `tests/components/trip-notes-preview.test.cjs` | 5.0 KB | 29 | Included |
+| `tests/components/trip-notes-preview.test.cjs` | 5.1 KB | 30 | Included |
 | `tests/components/water-allowance.test.cjs` | 11.2 KB | 89 | Included |
-| `tests/components/water-source-cleanup.test.cjs` | 10.4 KB | 91 | Included |
+| `tests/components/water-source-cleanup.test.cjs` | 10.5 KB | 94 | Included |
 | `tests/contracts/consumables-layout.test.cjs` | 2.1 KB | 33 | Included |
 | `tests/contracts/consumables.test.mjs` | 6.2 KB | 120 | Included |
 | `tests/contracts/design-foundation.test.cjs` | 1.9 KB | 33 | Included |
@@ -1641,6 +1673,7 @@
 | `tests/integration/weather-performance.test.ts` | 11.1 KB | 156 | Included |
 | `tests/integration/weather.test.ts` | 13.1 KB | 388 | Included |
 | `tests/README.md` | 4.0 KB | 40 | Included |
+| `tests/unified-forecast-explain-v136.test.mjs` | 13.7 KB | 185 | Included |
 | `tests/unit/automatic-water.test.cjs` | 20.0 KB | 163 | Included |
 | `tests/unit/carried-weight.test.mjs` | 38.0 KB | 537 | Included |
 | `tests/unit/compatibility.test.mjs` | 18.4 KB | 298 | Included |
@@ -1680,6 +1713,7 @@
 | `tests/unit/weather-engine.test.ts` | 7.2 KB | 99 | Included |
 | `tests/unit/weather-ui.test.ts` | 2.1 KB | 34 | Included |
 | `tests/unit/wilderness-location-label.test.cjs` | 2.8 KB | 26 | Included |
+| `tests/unit/workspace-navigation.test.cjs` | 1.5 KB | 22 | Included |
 | `tools/dev-with-weather.cjs` | 5.6 KB | 141 | Included |
 | `tools/generate-docs.ts` | 16.1 KB | 428 | Included |
 | `tools/run-tests.cjs` | 1.4 KB | 25 | Included |
@@ -1994,6 +2028,9 @@ import CompatibilityDetails from "@/components/builder/CompatibilityDetails";
 import {
   evaluateCompatibility,
 } from "@/lib/compatibility";
+import ExperimentalWorkspace from "@/components/builder/workspace/ExperimentalWorkspace";
+import { initialWorkspace } from "@/components/builder/workspace/workspace-navigation";
+import ExperimentalEntry from "@/components/builder/workspace/ExperimentalEntry";
 import TripPlanner from "@/components/builder/TripPlanner/TripPlanner";
 import { evaluatePackIntelligence, type IntelligenceItem } from "@/lib/pack-intelligence";
 
@@ -2002,7 +2039,7 @@ export default async function BuildPage({
   searchParams,
 }: {
   params: Promise<{ id: string }>;
-  searchParams: Promise<{ tab?: string }>;
+  searchParams: Promise<{ tab?: string; workspace?: string; view?: string }>;
 }) {
   const { id } = await params;
   const view = await getBuildViewAccess(id);
@@ -2010,7 +2047,7 @@ export default async function BuildPage({
   if (view.status === "private") return <PrivateBuildNotice buildId={id} />;
   const access = view.access;
   const canClaim = view.canEdit && access?.userId === null && !!(await currentBuildUserId());
-  const { tab } = await searchParams;
+  const { tab, workspace, view: requestedView } = await searchParams;
 
   const activeTab = tab === "trip" ? "trip" : "gear";
 
@@ -2135,25 +2172,15 @@ export default async function BuildPage({
       issueCount={analysisReviewCount} />;
   }
 
-  return (
-    <div className="min-h-screen bg-gray-50">
-      {canClaim && (
+  const experimental = workspace === "experimental";
+  const claim = canClaim && (
         <form action={claimCurrentBuild} className="mx-5 mt-4 flex items-center justify-between gap-3 max-md:flex-wrap rounded-md border border-green-200 bg-green-50 p-3 text-sm">
           <input type="hidden" name="buildId" value={build.id} />
           <span>This guest build is saved in this browser for 30 days.</span>
           <button type="submit" className="rounded-md bg-green-800 px-3 py-2 font-medium text-white">Save to my account</button>
         </form>
-      )}
-      <BuildHeader
-        buildId={build.id}
-        name={build.name}
-        active={activeTab}
-        issueCount={analysisReviewCount}
-      />
-
-      <div className="mx-auto mt-4 max-w-screen-2xl px-4">
-        <div className="relative overflow-visible rounded-2xl border border-gray-200 bg-white shadow-sm">
-
+  );
+  const compatibility = (
           <CompatibilityBar
             buildId={build.id}
             trip={build}
@@ -2161,28 +2188,23 @@ export default async function BuildPage({
             totalWeight={total}
             foodPlan={plannedFood}
           />
-
-          <div className="border-t border-gray-100">
+  );
+  const toolbar = (
             <ShareBar
               buildId={build.id}
               buildName={build.name}
               isPublic={build.isPublic}
               createdAt={build.createdAt}
               updatedAt={build.updatedAt}
-              activeTab={activeTab}
+              activeTab={experimental ? "trip" : activeTab}
               gpxDays={build.days.map(day => ({ id: day.id, date: day.date }))}
             />
-          </div>
-
-        </div>
-      </div>
-      <main className="max-w-screen-2xl mx-auto p-2">
-
-        {activeTab === "trip" ? (
-
-          <TripPlanner
+  );
+  const trip = (
+<TripPlanner
             build={{
               id: build.id,
+              name: build.name,
               draftEpoch: build.draftEpoch,
               editTokens: buildEditTokens(build),
               destinationId: build.destinationId,
@@ -2201,10 +2223,9 @@ export default async function BuildPage({
             issues={issues}
             items={compatItems}
           />
-
-        ) : (
-
-          <>
+  );
+  const gear = (
+<>
             <div className="mt-10 overflow-hidden rounded-xl bg-white">
               <div className="grid max-md:hidden grid-cols-[180px_minmax(0,1fr)_100px_100px_100px] p-3 text-xs bg-gray-50 font-light text-gray-600">
                 <div>Component</div>
@@ -2250,16 +2271,25 @@ export default async function BuildPage({
               foodPlan={plannedFood}
             />
           </>
-
-        )}
-
-      </main>
-
-    </div>
   );
+
+  if (experimental) return <ExperimentalWorkspace key={build.id} buildId={build.id} name={build.name}
+    description={[build.location, build.days.length ? `${build.days.length} days` : "Gear-only build", `${build.people} participants`].filter(Boolean).join(" · ")}
+    initialView={initialWorkspace(tab, requestedView)} compatibility={compatibility} toolbar={toolbar} claim={claim} gear={gear} trip={trip} />;
+
+  return <div className="min-h-screen bg-gray-50">
+    {claim}
+    <BuildHeader buildId={build.id} name={build.name} active={activeTab} issueCount={analysisReviewCount} />
+    <div className="mx-auto mt-4 max-w-screen-2xl px-4">
+      <div className="relative overflow-visible rounded-2xl border border-gray-200 bg-white shadow-sm">
+        {compatibility}
+        <div className="border-t border-gray-100">{toolbar}</div>
+      </div>
+      <div className="mt-2 flex justify-end"><ExperimentalEntry buildId={build.id} tab={activeTab}/></div>
+    </div>
+    <main className="max-w-screen-2xl mx-auto p-2">{activeTab === "trip" ? trip : gear}</main>
+  </div>;
 }
-
-
 
 ```
 
@@ -8252,6 +8282,7 @@ import type { PlannerBuild } from "@/lib/trip-planner";
 import { useIgnoredFindings } from "./useIgnoredFindings";
 import BuildSaveStatus from "@/components/builder/BuildSaveStatus";
 import Link from "next/link";
+import {useWorkspace} from "./workspace/WorkspaceContext";
 import type { ConsumablesReport } from "@/lib/consumables-report";
 import type { FoodPlan } from "@/lib/food-plan";
 import type { CompatItem } from "@/lib/compatibility";
@@ -8273,6 +8304,7 @@ const styles = {
 };
 
 export default function CompatibilityBar({ buildId, trip, items, totalWeight, foodPlan }: Props) {
+  const workspace=useWorkspace();
   const [live, setLive] = useState<{points:Waypoint[];paceKmh:number;breakSettings:BreakSettings}|null>(null);
   useEffect(() => {
     const handle = (event:Event) => {
@@ -8325,7 +8357,7 @@ export default function CompatibilityBar({ buildId, trip, items, totalWeight, fo
           {summary.total === 0 ? "No active findings (not a safety guarantee)" : `${summary.total} active finding${summary.total === 1 ? "" : "s"}`}
         </span>
         {ignoredIds.size > 0 && <span className="text-xs opacity-80">{ignoredIds.size} ignored</span>}
-        {findings.length > 0 && <Link href={detailsHref} className="font-semibold underline underline-offset-2">See what to fix</Link>}
+        {findings.length > 0 && <Link href={workspace?"#compatibility-details":detailsHref} onClick={workspace?event=>{event.preventDefault();workspace.navigate({workspace:"gear",anchor:"compatibility-details"});}:undefined} className="font-semibold underline underline-offset-2">See what to fix</Link>}
       </div>
       <div className="flex flex-wrap items-center gap-3">
         <span className="rounded-md bg-white/60 px-3 py-1 text-xs font-semibold">
@@ -8336,6 +8368,7 @@ export default function CompatibilityBar({ buildId, trip, items, totalWeight, fo
     </div>
   );
 }
+
 
 ```
 
@@ -8896,6 +8929,8 @@ export default function CostSummary({ totalCost, costToBuy }: Props) {
 ```typescript
 "use client";
 
+import {createPortal} from "react-dom";
+import {useWorkspace} from "./workspace/WorkspaceContext";
 import { useCallback, useMemo, useState } from "react";
 import {
   Check, Save,
@@ -8926,6 +8961,7 @@ const defaultWater = { startingLiters:0, countInPack:true, reserveLiters:0, cont
 
 
 export default function FoodConsumablesPlanner({ pack, trip }: { pack: PackAnalysis; trip: PlannerBuild }) {
+  const workspace=useWorkspace();
   const { weightUnit } = useDisplayPreferences();
   const format = (grams: number) => weightText(Math.max(0, grams), weightUnit);
   const {plan,report,dirty,saving,status,updatePlan,save}=useTripFoodDraft();
@@ -8992,6 +9028,16 @@ export default function FoodConsumablesPlanner({ pack, trip }: { pack: PackAnaly
   // Use the normal report pipeline for draft previews, including automatic and meal water.
   const editorReport=useMemo(()=>editorDraft?createConsumablesReport(editorDraft.value,dayIds,route,pack,report.waterContext):report,[editorDraft,pack,dayIds,route,report]);
 
+  const carriedWeight = <div className="mt-8 space-y-5">
+        <section id="carried-weight" className="min-w-0 space-y-4" aria-labelledby="consumable-analysis-heading">
+          <h3 id="consumable-analysis-heading" className="text-lg font-bold text-gray-950">Carried weight</h3>
+
+          <UnifiedCarriedWeight report={report} onInspectEvents={()=>openChronology("all")} />
+
+
+        </section>
+      </div>;
+
   return (
     <section aria-labelledby="food-consumables-heading" className="min-w-0 scroll-mt-20 border-b border-gray-200 pb-6 text-gray-800">
       <header className="mb-4 flex flex-wrap items-start justify-between gap-3">
@@ -9026,18 +9072,11 @@ export default function FoodConsumablesPlanner({ pack, trip }: { pack: PackAnaly
               </UnifiedInventory>
       </section>
 
-      <div className="mt-8 space-y-5">
-        <section className="min-w-0 space-y-4" aria-labelledby="consumable-analysis-heading">
-          <h3 id="consumable-analysis-heading" className="text-lg font-bold text-gray-950">Carried weight</h3>
-
-          <UnifiedCarriedWeight report={report} onInspectEvents={()=>openChronology("all")} />
-
-
-        </section>
-      </div>
+      {!workspace ? carriedWeight : workspace.analysisHost ? createPortal(carriedWeight,workspace.analysisHost) : null}
     </section>
   );
 }
+
 
 
 
@@ -11931,6 +11970,8 @@ import ConsumablesItinerary from "./ConsumablesItinerary";
 import ItineraryWarnings from "./ItineraryWarnings";
 import { BookingProvider, BookingList, BookingSummary, useHasStopBooking } from "./PermitReservationManager";
 import TripInformation from "./TripInformation";
+import {createPortal} from "react-dom";
+import {useWorkspace} from "../workspace/WorkspaceContext";
 
 const STOP_DRAG_TYPE = "application/x-trailpicker-stop";
 
@@ -12638,6 +12679,7 @@ export default function DayStopsItinerary({
   weatherPoints: WeatherPoint[];
   people:number; packLines:PackLine[]; tripLogistics?:unknown; waterEditToken?:string; bookingEditToken?:string; logisticsEditToken?:string; draftEpoch?:string;
 }) {
+  const workspace=useWorkspace();
   const allowance=useWaterAllowance({buildId,logistics:tripLogistics,editToken:waterEditToken,draftEpoch});
   const {plan:foodPlan,report,updatePlan}=useTripFoodDraft();
   const updateMeals=useCallback((next:FoodPlan)=>updatePlan(next,true),[updatePlan]);
@@ -12776,14 +12818,14 @@ export default function DayStopsItinerary({
         <MealPlanningSection buildId={buildId} plan={foodPlan} projection={report.food} fuelProjection={report.sources.fuel??undefined} projectedFuel={report.sources.linked.fuel} onChange={updateMeals} days={days} route={route.points} gear={packLines} people={people} selectedDayId={editorDay??undefined} onClose={()=>setEditorDay(null)}/>
       </dialog></>}
       {route.mode==="consumables"&&<ConsumablesItinerary rateLpkmOverride={allowance.rateLpkm} rateEditor={route.readOnly?undefined:({dayIds,label})=><WaterRateSettings people={people} allowance={allowance} disabled={route.dirty||route.pending} days={(report.sources.automation?.days??[]).filter(day=>dayIds.includes(day.dayId))} expectedDays={dayIds.length} scopeLabel={label}/>} rateAdvancedEditor={route.readOnly?undefined:<WaterRateAdvanced allowance={allowance} disabled={route.dirty||route.pending}/>} tripLogistics={tripLogistics} buildId={buildId} route={route} days={orderedDays} packLines={packLines} people={people} renderDaySummary={day=><InlineDaySummary key={day.id} day={day} buildId={buildId} readOnly={route.readOnly} idPrefix="consumables-day-summary"/>}/>}
-      <BookingProvider key={`${buildId}:${draftEpoch??""}`} buildId={buildId} value={route.readOnly?null:tripLogistics} days={orderedDays} points={itineraryPoints} editToken={bookingEditToken} disabled={route.readOnly||route.dirty||route.pending||route.mode==="consumables"}>
+      <BookingProvider key={`${buildId}:${draftEpoch??""}`} buildId={buildId} value={route.readOnly?null:tripLogistics} days={orderedDays} points={itineraryPoints} editToken={bookingEditToken} disabled={route.readOnly||route.dirty||route.pending||(route.mode==="consumables"&&workspace?.active!=="info")}>
       <div hidden={route.mode==="consumables"} className="min-w-0 xl:h-full">
         <div
           ref={scroller} tabIndex={0}
           aria-label="Daily itinerary. Scroll to explore days. Drag stops between days to reorganize your route."
           className="xl:h-full xl:overflow-y-auto xl:overscroll-contain xl:pr-2 focus-visible:outline-2 focus-visible:outline-green-700"
         >
-          {!route.readOnly&&<TripInformation key={`${buildId}:${draftEpoch??""}`} buildId={buildId} value={tripLogistics} editToken={logisticsEditToken}/>}
+          {!route.readOnly&&(!workspace?<TripInformation key={`${buildId}:${draftEpoch??""}`} buildId={buildId} value={tripLogistics} editToken={logisticsEditToken}/>:workspace.infoHost?createPortal(<TripInformation key={`${buildId}:${draftEpoch??""}`} buildId={buildId} value={tripLogistics} editToken={logisticsEditToken}/>,workspace.infoHost):null)}
           {orderedDays.map((day, index) => (
             <div key={day.id} ref={(node) => { dayNodes.current[day.id] = node; }}>
               <DaySection
@@ -12862,6 +12904,7 @@ export default function DayStopsItinerary({
 
 
 
+
 ```
 
 ### `components/builder/TripPlanner/EventAddMenu.tsx`
@@ -12919,6 +12962,8 @@ export default function ItineraryWarnings({ warnings }: { warnings: readonly Iti
 "use client";
 
 import { createContext, useContext, useEffect, useId, useRef, useState, type ReactNode } from "react";
+import {createPortal} from "react-dom";
+import {useWorkspace} from "../workspace/WorkspaceContext";
 import { useRouter } from "next/navigation";
 import { Check, ChevronDown, Pencil, Plus, Ticket, Trash2, X } from "lucide-react";
 import PlannerDialog, { plannerDialogHeader, plannerDialogClose } from "@/components/ui/PlannerDialog";
@@ -12946,6 +12991,7 @@ type Context = { rows:Row[]; points:readonly Waypoint[]; days:PlannerDay[]; disa
 const BookingContext=createContext<Context|null>(null);
 
 export function BookingProvider({buildId,value,days,points,editToken,disabled,children}:{buildId:string;value:unknown;days:PlannerDay[];points:readonly Waypoint[];editToken?:string;disabled:boolean;children:ReactNode}) {
+ const workspace=useWorkspace();
  const router=useRouter(); const titleId=useId();
  const readRows=():Row[]=>[...readArrangements(value).map(entry=>({source:"arrangement" as const,entry})),...readPrivateResources(value).bookings.map(b=>({source:"camp" as const,entry:fromCamp(b)}))];
  const [rows,setRows]=useState(readRows); const [token,setToken]=useState(editToken);
@@ -12979,8 +13025,7 @@ export function BookingProvider({buildId,value,days,points,editToken,disabled,ch
    }catch(e){setError(e instanceof Error?e.message:"Could not save entry.");}finally{setBusy(false);}
  }
  const stop=draft?.waypointId?points.find(p=>p.id===draft.waypointId):undefined;
- return <BookingContext.Provider value={{rows,points,days,disabled:disabled||busy,open}}>{children}
- {draft&&<PlannerDialog labelledBy={titleId} onDismiss={close} size="lg"><header className={plannerDialogHeader}><div><h3 id={titleId} className="text-base font-bold text-gray-950">{selected?"Edit":"Add"} {draft.kind==="permit"?"permit":"reservation"}</h3><p className="mt-1 text-xs text-gray-500">{stop?.name??"Trip-wide"}</p></div><button type="button" disabled={busy} onClick={close} className={plannerDialogClose} aria-label="Close"><X className="h-4 w-4"/></button></header>
+ const dialog=draft?<PlannerDialog labelledBy={titleId} onDismiss={close} size="lg"><header className={plannerDialogHeader}><div><h3 id={titleId} className="text-base font-bold text-gray-950">{selected?"Edit":"Add"} {draft.kind==="permit"?"permit":"reservation"}</h3><p className="mt-1 text-xs text-gray-500">{stop?.name??"Trip-wide"}</p></div><button type="button" disabled={busy} onClick={close} className={plannerDialogClose} aria-label="Close"><X className="h-4 w-4"/></button></header>
  <div className="space-y-4 p-5">
  <StopSelectPicker label="Type" value={draft.kind==="permit"?"permit":draft.category} disabled={busy||selected?.source==="camp"} options={types} onChange={v=>setDraft(d=>d?{...d,kind:v==="permit"?"permit":"reservation",category:(v==="permit"?"other":v) as ArrangementCategory}:d)}/>
  <label className={label}>Name<input className={field} value={draft.name} maxLength={200} onChange={e=>update("name",e.target.value)} placeholder={draft.kind==="permit"?"Permit name":"Reservation name"}/></label>
@@ -12990,7 +13035,9 @@ export function BookingProvider({buildId,value,days,points,editToken,disabled,ch
  <button type="button" className="flex w-full items-center justify-between border-t border-gray-100 pt-3 text-sm font-medium text-gray-700" onClick={()=>setDetails(!details)} aria-expanded={details}>More options<ChevronDown className={`h-4 w-4 ${details?"rotate-180":""}`}/></button>
  {details&&<div className="space-y-3"><label className={label}>Provider<input className={field} value={draft.provider} maxLength={150} onChange={e=>update("provider",e.target.value)}/></label>{draft.status!=="confirmed"&&<label className={label}>Confirmation number<input className={field} value={draft.confirmation} maxLength={120} onChange={e=>update("confirmation",e.target.value)}/></label>}<label className={label}>Booking website<input className={field} type="url" value={draft.bookingUrl} maxLength={500} onChange={e=>update("bookingUrl",e.target.value)} placeholder="https://"/></label><label className={label}>Notes<textarea className={field} rows={3} value={draft.notes} maxLength={750} onChange={e=>update("notes",e.target.value)}/></label></div>}</>}
  <p className="text-xs text-gray-500">Private when sharing. This records your plans; it does not book or verify a permit.</p>{error&&<p role="alert" className="text-xs text-red-700">{error}</p>}</div>
- <footer className="flex items-center justify-between gap-2 border-t border-gray-100 p-4"><div>{selected&&<button className="flex items-center gap-1 text-xs font-medium text-red-700" type="button" disabled={busy||disabled} onClick={()=>void save("delete")}><Trash2 className="h-4 w-4"/> Remove</button>}</div><div className="flex gap-2"><button type="button" className={btn} disabled={busy} onClick={close}>Cancel</button><button type="button" className="flex items-center gap-1.5 rounded-lg bg-green-900 px-4 py-2 text-sm font-semibold text-white disabled:opacity-50" disabled={busy||disabled||!draft.name.trim()} onClick={()=>void save("upsert")}><Check className="h-4 w-4"/>{busy?"Saving…":"Save entry"}</button></div></footer></PlannerDialog>}
+ <footer className="flex items-center justify-between gap-2 border-t border-gray-100 p-4"><div>{selected&&<button className="flex items-center gap-1 text-xs font-medium text-red-700" type="button" disabled={busy||disabled} onClick={()=>void save("delete")}><Trash2 className="h-4 w-4"/> Remove</button>}</div><div className="flex gap-2"><button type="button" className={btn} disabled={busy} onClick={close}>Cancel</button><button type="button" className="flex items-center gap-1.5 rounded-lg bg-green-900 px-4 py-2 text-sm font-semibold text-white disabled:opacity-50" disabled={busy||disabled||!draft.name.trim()} onClick={()=>void save("upsert")}><Check className="h-4 w-4"/>{busy?"Saving…":"Save entry"}</button></div></footer></PlannerDialog>:null;
+ return <BookingContext.Provider value={{rows,points,days,disabled:disabled||busy,open}}>{children}
+ {dialog&&(workspace?createPortal(dialog,document.body):dialog)}
  </BookingContext.Provider>;
 }
 function scoped(ctx:Context, stop?:Waypoint){return ctx.rows.filter(r=>stop?r.entry.waypointId===stop.id:!r.entry.waypointId||!ctx.points.some(p=>p.id===r.entry.waypointId));}
@@ -13008,6 +13055,7 @@ export function BookingList({stop}:{stop?:Waypoint}){const ctx=useContext(Bookin
   <div className="border-t border-gray-100 px-3 py-1.5"><button type="button" disabled={ctx.disabled||ctx.rows.filter(r=>r.source==="arrangement").length>=80} onClick={()=>ctx.open()} className="inline-flex min-h-8 items-center gap-1 rounded-md px-2 py-1 text-xs font-semibold text-green-800 hover:bg-green-50 focus-visible:outline-2 focus-visible:outline-green-700 disabled:opacity-40"><Plus className="h-4 w-4" aria-hidden="true"/> Add permit or reservation</button>{ctx.disabled&&<p className="px-2 pb-1 text-xs text-gray-500">Save route changes before editing bookings.</p>}</div>
  </div>;
  return <div className="space-y-2" data-permit-reservations><div className="flex items-center justify-between gap-2"><span className="flex items-center gap-1.5 text-xs font-semibold text-gray-700"><Ticket className="h-4 w-4"/>Permits &amp; reservations</span></div>{rows.map(r=><button type="button" key={`${r.source}:${r.entry.id}`} disabled={ctx.disabled} onClick={()=>ctx.open(stop,r)} className="flex w-full items-center gap-2 rounded-lg border border-gray-200 bg-white p-2.5 text-left hover:bg-gray-50 disabled:opacity-50"><span className="min-w-0 flex-1"><span className="block truncate text-sm font-medium text-gray-900">{r.entry.name}</span><span className="block text-xs text-gray-500">{typeText(r.entry)}{r.entry.startDate?` · ${r.entry.startDate}${r.entry.endDate&&r.entry.endDate!==r.entry.startDate?` – ${r.entry.endDate}`:""}`:""}</span>{review(ctx,r,stop)&&<span className="block text-xs text-amber-800">Review booking dates</span>}</span><span className={`text-xs ${r.entry.status==="confirmed"?"text-green-800":"text-gray-600"}`}>{statusText(r.entry.status)}</span><Pencil className="h-3.5 w-3.5 shrink-0 text-gray-500"/></button>)}<button type="button" disabled={ctx.disabled||ctx.rows.filter(r=>r.source==="arrangement").length>=80} onClick={()=>ctx.open(stop)} className="inline-flex items-center gap-1 text-xs font-semibold text-green-800 hover:underline disabled:opacity-50"><Plus className="h-4 w-4"/> Add permit or reservation</button>{ctx.disabled&&<p className="text-xs text-gray-500">Save route changes before editing bookings.</p>}</div>;}
+
 
 
 
@@ -13152,9 +13200,11 @@ function clamp(value: number) {
 export default function ResizableRouteLayout({
   children,
   enabled = true,
+  expanded = false,
 }: {
   children: ReactNode;
   enabled?: boolean;
+  expanded?: boolean;
 }) {
   const [mapWidth, setMapWidth] = useState(DEFAULT_MAP_WIDTH);
   const currentWidth = useRef(DEFAULT_MAP_WIDTH);
@@ -13198,12 +13248,15 @@ export default function ResizableRouteLayout({
   return (
     <div
       ref={container}
+      data-expanded={expanded}
+      data-route-layout
       style={{ "--trailpicker-map-width": `${mapWidth}%` } as CSSProperties}
       className={`grid min-w-0 grid-cols-1 items-start gap-y-5 xl:grid-cols-[minmax(0,var(--trailpicker-map-width))_14px_minmax(0,1fr)] xl:gap-y-0 motion-reduce:transition-none ${isResizing ? "" : "xl:transition-[grid-template-columns] xl:duration-200 xl:ease-out"}`}
     >
-      <div id="trip-route-map-pane" className="min-w-0 xl:pr-2">{map}</div>
+      <div id="trip-route-map-pane" hidden={expanded} className="min-w-0 xl:pr-2">{map}</div>
 
       <div
+        hidden={expanded}
         role="separator"
         aria-label="Resize map and itinerary panels"
         aria-orientation="vertical"
@@ -13259,10 +13312,11 @@ export default function ResizableRouteLayout({
         </span>
       </div>
 
-      <div className="min-w-0 xl:pl-2">{itinerary}</div>
+      <div className="min-w-0 xl:pl-2 tp-route-right">{itinerary}</div>
     </div>
   );
 }
+
 
 ```
 
@@ -15404,11 +15458,13 @@ import { useRouter } from "next/navigation";
 import PlannerDialog, { plannerDialogHeader, plannerDialogClose } from "@/components/ui/PlannerDialog";
 import { tripNotesText } from "@/lib/trip-planner";
 import { saveTripLogistics } from "@/lib/tracked-build-actions";
+import {useWorkspace} from "../workspace/WorkspaceContext";
 import { BookingList } from "./PermitReservationManager";
 
 export default function TripInformation({buildId,value,editToken}:{buildId:string;value:unknown;editToken?:string}) {
   const router=useRouter(), titleId=useId();
-  const [open,setOpen]=useState(false);
+  const workspace=useWorkspace();
+  const [open,setOpen]=useState(Boolean(workspace));
   const [draft,setDraft]=useState<string|null>(null);
   const [viewing,setViewing]=useState(false);
   const [busy,setBusy]=useState(false);
@@ -15479,6 +15535,7 @@ export default function TripInformation({buildId,value,editToken}:{buildId:strin
 
 
 
+
 ```
 
 ### `components/builder/TripPlanner/TripPlanner.tsx`
@@ -15499,6 +15556,7 @@ import TripSummaryCard from "./TripSummaryCard";
 import TripEditForm from "./TripEditForm";
 import TripPlanningWorkspace from "./TripPlanningWorkspace";
 import { type PlannerBuild } from "@/lib/trip-planner";
+import { useWorkspace } from "../workspace/WorkspaceContext";
 import type { CompatibilityIssue } from "@/lib/compatibility";
 
 export default function TripPlanner({
@@ -15512,6 +15570,7 @@ export default function TripPlanner({
   items: PackInputItem[];
   readOnly?: boolean;
 }) {
+  const workspace = useWorkspace();
   const [editing, setEditing] = useState(!readOnly && !build.startDate);
   const lastEpoch=useRef(build.draftEpoch);
   useEffect(()=>{if(lastEpoch.current!==build.draftEpoch){lastEpoch.current=build.draftEpoch;setEditing(false);}},[build.draftEpoch]);
@@ -15540,36 +15599,7 @@ export default function TripPlanner({
       : null,
   };
 
-  return (
-    <TripFoodDraftProvider key={`${build.id}:${build.draftEpoch ?? ""}`} trip={build} pack={pack} gear={readOnly?undefined:pack.lines}>
-    <div className="mx-auto mt-4 max-w-screen-2xl space-y-8 px-4 pb-20">
-      {/* Section navigation */}
-      <nav
-        aria-label="Trip sections"
-        className="border-b border-gray-200"
-      >
-        <div className="flex items-center gap-8 overflow-x-auto whitespace-nowrap [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
-          {[
-            "overview",
-            "route",
-            "analysis",
-            "weather",
-            "consumables",
-          ].map((section) => (
-            <a
-              key={section}
-              href={`#${section}`}
-              className="shrink-0 border-b-2 border-transparent px-1 py-3 text-sm font-medium capitalize text-gray-600 transition-colors hover:border-green-700 hover:text-green-900"
-            >
-              {section === "route" ? "Route & itinerary" : section === "analysis" ? "Route analysis" : section}
-            </a>
-          ))}
-        </div>
-      </nav>
-
-      {/* Overview */}
-      <div id="overview" className="scroll-mt-20">
-        {editing ? (
+  const overview = <>{editing ? (
           <TripEditForm
             build={build}
             onSaved={() => setEditing(false)}
@@ -15587,11 +15617,10 @@ export default function TripPlanner({
               readOnly ? undefined : () => setEditing(true)
             }
           />
-        )}
-      </div>
-
-      {/* One connected route and day-planning workspace */}
-      <TripPlanningWorkspace
+        )}</>;
+  const route = <TripPlanningWorkspace
+        tripStart={build.startDate ? new Date(build.startDate).toISOString().slice(0, 10) : undefined}
+        tripEnd={build.endDate ? new Date(build.endDate).toISOString().slice(0, 10) : undefined}
         buildId={build.id}
         waypoints={build.routeWaypoints}
         lat={build.locationLat}
@@ -15604,10 +15633,8 @@ export default function TripPlanner({
         tripLogistics={build.tripLogistics}
         packLines={pack.lines}
         editTokens={build.editTokens} draftEpoch={build.draftEpoch}
-      />
-
-      {/* Weather */}
-      <WeatherPanel
+      />;
+  const forecast = <WeatherPanel
         points={points}
         tripStart={
           build.startDate
@@ -15619,18 +15646,35 @@ export default function TripPlanner({
             ? new Date(build.endDate).toISOString().slice(0, 10)
             : undefined
         }
-      />
+      />;
+  const supplies = readOnly ? <ConsumablesTimeline pack={pack} trip={build} /> : <FoodConsumablesPlanner pack={pack} trip={build} />;
 
-      {/* Consumables */}
-      <div id="consumables" className="scroll-mt-20">
-        {readOnly ? <ConsumablesTimeline pack={pack} trip={build} /> : <FoodConsumablesPlanner pack={pack} trip={build} />}
-      </div>
-
-    </div>
+  return (
+    <TripFoodDraftProvider key={`${build.id}:${build.draftEpoch ?? ""}`} trip={build} pack={pack} gear={readOnly?undefined:pack.lines}>
+      {workspace && !readOnly ? <>
+        <div className="tp-route-workspace" hidden={workspace.active!=="route"}>{route}</div>
+        <div id="consumables" className="tp-full-workspace" hidden={workspace.active!=="supplies"}>{supplies}</div>
+        <div className="tp-full-workspace" hidden={workspace.active!=="analysis"}>
+          <div className="tp-section-heading"><div><h2 className="text-xl font-bold text-gray-950">Trip analysis</h2><p className="text-sm text-gray-500">Carried weight and resource changes throughout the trip.</p></div><button className="tp-control" type="button" onClick={()=>workspace.navigate({workspace:"route",panel:"terrain"})}>Terrain & hiking time</button></div>
+          <div ref={workspace.setAnalysisHost}/>
+        </div>
+        <div id="overview" className="tp-full-workspace" hidden={workspace.active!=="info"}>
+          <div className="mx-auto max-w-5xl space-y-5">{overview}<div id="trip-information" ref={workspace.setInfoHost}/></div>
+        </div>
+      </> : <div className="mx-auto mt-4 max-w-screen-2xl space-y-8 px-4 pb-20">
+        <nav aria-label="Trip sections" className="border-b border-gray-200">
+          <div className="flex items-center gap-8 overflow-x-auto whitespace-nowrap [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+            {["overview","route","analysis","weather","consumables"].map(section=><a key={section} href={`#${section}`} className="shrink-0 border-b-2 border-transparent px-1 py-3 text-sm font-medium capitalize text-gray-600 transition-colors hover:border-green-700 hover:text-green-900">{section === "route" ? "Route & itinerary" : section === "analysis" ? "Route analysis" : section}</a>)}
+          </div>
+        </nav>
+        <div id="overview" className="scroll-mt-20">{overview}</div>
+        {route}
+        {forecast}
+        <div id="consumables" className="scroll-mt-20">{supplies}</div>
+      </div>}
     </TripFoodDraftProvider>
   );
 }
-
 
 ```
 
@@ -15647,6 +15691,8 @@ import DayStopsItinerary from "./DayStopsItinerary";
 import TripRoute from "./TripRoute";
 
 type Props = {
+  tripStart?: string;
+  tripEnd?: string;
   buildId: string;
   days: PlannerDay[];
   waypoints: unknown;
@@ -15663,7 +15709,7 @@ type Props = {
 };
 
 export default function TripPlanningWorkspace({
-  buildId, days, waypoints, lat, lng,
+  tripStart, tripEnd, buildId, days, waypoints, lat, lng,
   weatherPoints, readOnly = false, buildName, people, tripLogistics, packLines, editTokens, draftEpoch,
 }: Props) {
   const sortedDays = [...days].sort((a, b) => +new Date(a.date) - +new Date(b.date));
@@ -15685,6 +15731,7 @@ export default function TripPlanningWorkspace({
         packLines={packLines}
         editTokens={editTokens} draftEpoch={draftEpoch}
         days={sortedDays}
+        weatherPoints={weatherPoints} tripStart={tripStart} tripEnd={tripEnd}
         renderItinerary={(route) => (
           <DayStopsItinerary
             route={route}
@@ -15700,6 +15747,7 @@ export default function TripPlanningWorkspace({
 
 
 
+
 ```
 
 ### `components/builder/TripPlanner/TripRoute.tsx`
@@ -15708,6 +15756,9 @@ export default function TripPlanningWorkspace({
 "use client";
 
 import dynamic from "next/dynamic";
+import { useWorkspace } from "../workspace/WorkspaceContext";
+import WeatherPanel from "./WeatherPanel";
+import type { WeatherPoint } from "@/lib/weather/locations";
 import { useEffect, useMemo, useRef, useState, useTransition, type CSSProperties, type ReactNode, type SetStateAction } from "react";
 import { useRouter } from "next/navigation";
 import {
@@ -15840,6 +15891,7 @@ export default function TripRoute({
   readOnly = false,
   days = [],
   renderItinerary,
+  weatherPoints = [], tripStart, tripEnd,
   header, buildName = "Trip", people = 1, tripLogistics = null, packLines = [], editTokens, draftEpoch,
 }: {
   buildId: string;
@@ -15850,6 +15902,9 @@ export default function TripRoute({
   days?: PlannerDay[];
   renderItinerary?: (route: RouteWorkspaceControls) => ReactNode;
   header?: ReactNode;
+  weatherPoints?: WeatherPoint[];
+  tripStart?: string;
+  tripEnd?: string;
   buildName?: string;
   people?: number;
   tripLogistics?: unknown;
@@ -15859,6 +15914,9 @@ export default function TripRoute({
 }) {
   // Server props can change after import, restore, undo, or a route save.
   // Keep a stable fingerprint so unrelated router refreshes do not reset edits.
+  const workspace=useWorkspace();
+  const [weatherVisited,setWeatherVisited]=useState(false);
+  useEffect(()=>{if(workspace?.active==="route"&&workspace.routePanel==="weather")setWeatherVisited(true);},[workspace?.active,workspace?.routePanel]);
   const {plan:foodDraft,report,runRouteSave}=useTripFoodDraft();
   const [mode,setMode]=useState<"itinerary"|"consumables">("itinerary");
   const [resourceFilter,setResourceFilter]=useState<ResourceFilter>("all");
@@ -16998,7 +17056,8 @@ export default function TripRoute({
     setElevationOpen(true);
     setProfileMode("gradient");
     setFocus(previous => ({ lat: position.lat, lng: position.lng, request: (previous?.request ?? 0) + 1 }));
-    document.getElementById("route")?.scrollIntoView({ behavior: "smooth", block: "start" });
+    if(workspace) workspace.setExpanded(false);
+    else document.getElementById("route")?.scrollIntoView({ behavior: "smooth", block: "start" });
   }
 
   function replaceFromGpx(next: Waypoint[]): boolean {
@@ -17095,23 +17154,45 @@ export default function TripRoute({
   }, [buildId, readOnly]);
 
 
+  const analysisPanel = <RouteAnalysisSection points={points} days={days} working={dirty} readOnly={readOnly}
+      busy={pending || routing || snappingCount > 0 || outdated}
+      outdated={outdated} reloadDisabled={pending} onReloadSavedRoute={cancel}
+      paceKmh={paceKmh} onPaceChange={setPaceKmh} breaks={breakSettings} onBreaksChange={setBreakSettings} onSave={()=>save()}
+      activeDayId={activeDayId} onDayChange={(id) => { setActiveDayId(id); setSelectedId(null); setHoverProfile(null); setFocusedTerrainRange(null); }}
+      onInspectTerrain={inspectTerrainSection} />;
+  const liveWeatherPoints:WeatherPoint[] = [
+    ...weatherPoints.filter(p=>p.id==="trip-location"),
+    ...points.map(p=>({id:p.id,name:p.name,lat:p.lat,lng:p.lng,elevationM:p.elevationM,kind:p.kind})),
+  ];
+  const selectedWeatherPoint=liveWeatherPoints.some(p=>p.id===selectedId)?selectedId??undefined:undefined;
+  const weatherPanel=<WeatherPanel points={liveWeatherPoints} tripStart={tripStart} tripEnd={tripEnd}
+    controlledPointId={selectedWeatherPoint} onLocationChange={p=>{
+      const stop=points.find(v=>v.id===p.id);
+      if(stop) select(stop); else {setSelectedId(null);setFocus(previous=>({lat:p.lat,lng:p.lng,request:(previous?.request??0)+1}));}
+    }}/>;
+
   return (
     <>
     {switchTarget&&<RouteModeSwitchDialog busy={pending} routing={routing||snappingCount>0} outdated={outdated} error={switchError}
       onCancel={()=>{if(!savingRoute.current&&!pending)closeModeDialog();}}
       onDiscard={discardAndSwitch} onSave={()=>save(switchTarget)}/>}
     <section id="route" data-route-unsaved={dirty ? "true" : "false"} aria-label="Route map and stops" className="min-w-0 scroll-mt-20 border-b border-gray-200 pb-6">
-      <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
+      <div className="mb-5 flex flex-wrap items-center justify-between gap-3 tp-route-heading">
         <div className="min-w-0 flex-1">{header}</div>
-        {renderItinerary&&<div role="group" aria-label="Itinerary viewing mode" className="flex shrink-0 items-center gap-1 rounded-lg border border-gray-200 bg-white p-1">
+        {workspace&&<div className="tp-route-tabs" role="group" aria-label="Route tools">
+          {([['itinerary','Itinerary'],['consumables','Events']] as const).map(([value,label])=><button key={value} type="button" className="tp-control" aria-pressed={workspace.routePanel==="itinerary"&&mode===value} disabled={pending||Boolean(switchTarget)} onClick={()=>{workspace.navigate({workspace:"route",panel:"itinerary"});requestMode({mode:value});}}>{label}</button>)}
+          {([ ["terrain","Terrain"],["weather","Weather"] ] as const).map(([panel,label])=><button key={panel} className="tp-control" aria-pressed={workspace.routePanel===panel} onClick={()=>workspace.navigate({workspace:"route",panel})} type="button">{label}</button>)}
+          {workspace.routePanel!=="itinerary"&&<button type="button" className="tp-control" aria-pressed={workspace.expanded} onClick={()=>workspace.setExpanded(v=>!v)}>{workspace.expanded?"Show map":"Expand"}</button>}
+        </div>}
+        {renderItinerary&&!workspace&&<div role="group" aria-label="Itinerary viewing mode" className="flex shrink-0 items-center gap-1 rounded-lg border border-gray-200 bg-white p-1">
           {([['itinerary','Itinerary',Route],['consumables','Consumables',Package]] as const).map(([value,label,Icon])=><button key={value} type="button" aria-pressed={mode===value} disabled={pending||Boolean(switchTarget)} onClick={()=>requestMode({mode:value})} className={`inline-flex min-h-9 items-center gap-1.5 rounded-md px-3 py-2 text-xs font-semibold focus-visible:outline-2 focus-visible:outline-green-700 ${mode===value?'bg-green-50 text-green-900':'text-gray-600 hover:bg-gray-50'}`}><Icon className="h-4 w-4" aria-hidden="true"/>{label}</button>)}
         </div>}
       </div>
-      <ResizableRouteLayout enabled={Boolean(renderItinerary)}>
-      <div className="min-w-0">
+      <ResizableRouteLayout enabled={Boolean(renderItinerary)} expanded={Boolean(workspace?.expanded && workspace.routePanel!=="itinerary")}>
+      <div className="min-w-0 tp-map-column">
       {/* One full-height map pane. Isolate its high-z-index Leaflet layers and elevation drawer so they cannot paint over the sticky navbar. */}
       <div
-        className="relative isolate z-0 min-w-0 overflow-hidden rounded-xl border border-gray-200 bg-white xl:h-[min(82vh,870px)]"
+        className="tp-map-surface relative isolate z-0 min-w-0 overflow-hidden rounded-xl border border-gray-200 bg-white xl:h-[min(82vh,870px)]"
         style={{ "--route-profile-inset": elevationOpen ? `min(${elevationHeight + 12}px, calc(100% - 170px))` : "0px" } as CSSProperties}
       >
       <div className="pointer-events-none absolute left-3 right-28 top-3 z-[1100] flex flex-col items-start gap-2">
@@ -17341,18 +17422,19 @@ export default function TripRoute({
         </p>
       </footer>
       </div>
-      <ItineraryContent render={renderItinerary} controls={routeControls} />
+      {workspace ? <div className="tp-route-inspector" data-panel={workspace.routePanel}>
+        <div className="tp-itinerary-panel" hidden={workspace.routePanel!=="itinerary"}><ItineraryContent render={renderItinerary} controls={routeControls} /></div>
+        <div className="tp-context-panel" hidden={workspace.routePanel!=="terrain"}>{analysisPanel}</div>
+        <div className="tp-context-panel" hidden={workspace.routePanel!=="weather"}>{(weatherVisited||workspace.routePanel==="weather") && weatherPanel}</div>
+      </div> : <ItineraryContent render={renderItinerary} controls={routeControls} />}
       </ResizableRouteLayout>
     </section>
-    <RouteAnalysisSection points={points} days={days} working={dirty} readOnly={readOnly}
-      busy={pending || routing || snappingCount > 0 || outdated}
-      outdated={outdated} reloadDisabled={pending} onReloadSavedRoute={cancel}
-      paceKmh={paceKmh} onPaceChange={setPaceKmh} breaks={breakSettings} onBreaksChange={setBreakSettings} onSave={()=>save()}
-      activeDayId={activeDayId} onDayChange={(id) => { setActiveDayId(id); setSelectedId(null); setHoverProfile(null); setFocusedTerrainRange(null); }}
-      onInspectTerrain={inspectTerrainSection} />
+    {!workspace && analysisPanel}
+
     </>
   );
 }
+
 
 
 
@@ -17794,10 +17876,11 @@ function SkyIcon({ kind, className = "h-8 w-8", night = false }: { kind: SkyKind
   }
 }
 
-export default function WeatherPanel({ points, date, defaultPointId, tripStart, tripEnd, daylight, gearIssueCount = 0, onLocationChange }: {
+export default function WeatherPanel({ points, date, defaultPointId, controlledPointId, tripStart, tripEnd, daylight, gearIssueCount = 0, onLocationChange }: {
   points: WeatherPoint[];
   date?: string;
   defaultPointId?: string;
+  controlledPointId?: string;
   tripStart?: string;
   tripEnd?: string;
   planning?: PlanningInputs;
@@ -17828,7 +17911,7 @@ export default function WeatherPanel({ points, date, defaultPointId, tripStart, 
   const [rangeLoading, setRangeLoading] = useState(false);
   const detailController = useRef<AbortController | null>(null);
 
-  const point = points.find(p => p.id === selected) ||
+  const point = points.find(p => p.id === controlledPointId) || points.find(p => p.id === selected) ||
     points.find(p => p.id === defaultPointId) || points[0];
   const coordinates = point ? new URLSearchParams({
     lat: String(point.lat), lng: String(point.lng), ...(date ? { date } : {}),
@@ -18313,6 +18396,7 @@ function TemperatureCurve({slots,precipScale,hourly,completeDay,zone,unit,select
     </>}
   </div>;
 }
+
 
 
 
@@ -19217,6 +19301,260 @@ function Stat({
         </div>
     );
 }
+
+```
+
+### `components/builder/workspace/ExperimentalEntry.tsx`
+
+```typescript
+"use client";
+import {getSaveStatus} from "@/lib/build-save-status";
+export default function ExperimentalEntry({buildId,tab}:{buildId:string;tab:"gear"|"trip"}) {
+  return <button type="button" onClick={()=>{
+    if((getSaveStatus(buildId).state!=="saved"||document.querySelector('[data-route-unsaved="true"]'))&&!window.confirm("Switch layout? Unsaved changes may be lost."))return;
+    window.location.assign(`/build/${encodeURIComponent(buildId)}?workspace=experimental&view=${tab==="trip"?"route":"gear"}`);
+  }} className="rounded-md border border-green-200 bg-white px-3 py-2 text-xs font-semibold text-green-800 hover:bg-green-50">Try experimental workspace</button>;
+}
+
+```
+
+### `components/builder/workspace/ExperimentalWorkspace.tsx`
+
+```typescript
+"use client";
+
+import { useCallback, useEffect, useState, type ReactNode } from "react";
+import { Route, Backpack, Package, ChartColumn, Info, ChevronDown, FlaskConical } from "lucide-react";
+import { getSaveStatus } from "@/lib/build-save-status";
+import { CONSUMABLE_MODE_REQUEST } from "@/lib/itinerary-consumables";
+import { FOOD_INVENTORY_IMPORT } from "@/lib/food-inventory-toolbar-events";
+import { MEAL_TEMPLATE_IMPORT } from "@/lib/meal-template-toolbar-events";
+import { GPX_TOOLBAR_IMPORT } from "@/lib/gpx-toolbar-events";
+import { WATER_REFILL_EDIT_REQUEST } from "@/lib/route-water-events";
+import { WorkspaceContext } from "./WorkspaceContext";
+import { initialWorkspace, workspaceForAnchor, type Workspace, type WorkspaceTarget, type RoutePanel } from "./workspace-navigation";
+import "./workspace.css";
+
+const navigation = [
+  {id:"route",label:"Route",Icon:Route},
+  {id:"gear",label:"Gear",Icon:Backpack},
+  {id:"supplies",label:"Supplies",Icon:Package},
+  {id:"analysis",label:"Analysis",Icon:ChartColumn},
+  {id:"info",label:"Trip info",Icon:Info},
+] as const;
+
+/** Navigation never unmounts the live route or food draft provider. */
+export default function ExperimentalWorkspace({buildId,name,description,initialView,compatibility,toolbar,gear,trip,claim}: {
+  buildId:string; name:string; description:string; initialView:Workspace;
+  compatibility:ReactNode; toolbar:ReactNode; gear:ReactNode; trip:ReactNode; claim?:ReactNode;
+}) {
+  const [active,setActive]=useState(initialView);
+  const [routePanel,setRoutePanel]=useState<RoutePanel>("itinerary");
+  const [expanded,setExpanded]=useState(false);
+  const [infoHost,setInfoHost]=useState<HTMLDivElement|null>(null);
+  const [analysisHost,setAnalysisHost]=useState<HTMLDivElement|null>(null);
+  const [toolsOpen,setToolsOpen]=useState(false);
+  const navigate=useCallback((target:WorkspaceTarget)=>{
+    setActive(target.workspace);
+    if(target.panel){setRoutePanel(target.panel);setExpanded(false);}
+    const url=new URL(window.location.href);
+    url.searchParams.set("workspace","experimental");
+    url.searchParams.set("view",target.workspace);
+    url.hash=target.anchor??"";
+    // Replace rather than push: existing Next router state remains valid and
+    // local editor navigation does not create a stack of stale route drafts.
+    window.history.replaceState(window.history.state,"",url);
+    if(target.anchor) window.requestAnimationFrame(()=>window.requestAnimationFrame(()=>document.getElementById(target.anchor!)?.scrollIntoView({block:"nearest"})));
+  },[]);
+  useEffect(()=>{
+    const restore=()=>{
+      const target=workspaceForAnchor(window.location.hash);
+      if(target) navigate(target);
+      else {const params=new URLSearchParams(window.location.search);setActive(initialWorkspace(params.get("tab")??undefined,params.get("view")??undefined));}
+    };
+    restore();
+    window.addEventListener("hashchange",restore);window.addEventListener("popstate",restore);
+    // Existing toolbar and analysis actions keep their own validation and draft handling.
+    const route=(event:Event)=>{const detail=(event as CustomEvent<{buildId?:string}>).detail;if(detail?.buildId===buildId) navigate({workspace:"route",panel:"itinerary"});};
+    const supplies=(event:Event)=>{if((event as CustomEvent<{buildId?:string}>).detail?.buildId===buildId)navigate({workspace:"supplies"});};
+    const meal=()=>navigate({workspace:"route",panel:"itinerary"});
+    const routeEvents=[CONSUMABLE_MODE_REQUEST,GPX_TOOLBAR_IMPORT,WATER_REFILL_EDIT_REQUEST];
+    routeEvents.forEach(event=>window.addEventListener(event,route));
+    window.addEventListener(FOOD_INVENTORY_IMPORT,supplies);window.addEventListener(MEAL_TEMPLATE_IMPORT,meal);
+    return ()=>{window.removeEventListener("hashchange",restore);window.removeEventListener("popstate",restore);routeEvents.forEach(event=>window.removeEventListener(event,route));window.removeEventListener(FOOD_INVENTORY_IMPORT,supplies);window.removeEventListener(MEAL_TEMPLATE_IMPORT,meal);};
+  },[buildId,navigate]);
+  function classic(){
+    const status=getSaveStatus(buildId);
+    if(status.state!=="saved"||document.querySelector('[data-route-unsaved="true"]')) {
+      if(!window.confirm("Leave the experimental workspace? Unsaved changes may be lost."))return;
+    }
+    window.location.assign(`/build/${encodeURIComponent(buildId)}${active==="gear"?"":"?tab=trip"}`);
+  }
+  return <WorkspaceContext.Provider value={{active,routePanel,expanded,setExpanded,navigate,infoHost,setInfoHost,analysisHost,setAnalysisHost}}>
+    <div className="tp-workspace" data-workspace={active}>
+      <header className="tp-workspace-header">
+        <div className="min-w-0"><h1 className="truncate text-base font-bold text-gray-950 sm:text-lg">{name}</h1><p className="truncate text-xs text-gray-500">{description}</p></div>
+        <div className="flex shrink-0 flex-wrap items-center justify-end gap-2">
+          <span className="hidden items-center gap-1 text-[11px] font-medium text-gray-500 sm:inline-flex"><FlaskConical className="h-3.5 w-3.5"/> Experimental</span>
+          <button type="button" className="tp-control" onClick={()=>setToolsOpen(v=>!v)} aria-expanded={toolsOpen} aria-controls="tp-management">Build tools <ChevronDown className="h-4 w-4"/></button>
+          <button type="button" className="tp-control" onClick={classic}>Classic layout</button>
+        </div>
+      </header>
+      <div className="tp-compatibility">{compatibility}</div>
+      <div id="tp-management" className="tp-management" data-expanded={toolsOpen}>
+        {toolbar}
+      </div>
+      {claim}
+      <div className="tp-workspace-body">
+        <nav aria-label="Trip workspaces" className="tp-workspace-nav">
+          {navigation.map(({id,label,Icon})=><button key={id} type="button" className="tp-workspace-nav-item" aria-current={active===id?"page":undefined} onClick={()=>navigate({workspace:id})}><Icon aria-hidden="true" className="h-5 w-5"/><span>{label}</span></button>)}
+        </nav>
+        <div role="region" className="tp-workspace-content" aria-label={`${navigation.find(v=>v.id===active)?.label} workspace`}>
+          <div className="tp-full-workspace" hidden={active!=="gear"}>{gear}</div>
+          {trip}
+        </div>
+      </div>
+    </div>
+  </WorkspaceContext.Provider>;
+}
+
+```
+
+### `components/builder/workspace/workspace-navigation.ts`
+
+```typescript
+export const WORKSPACES = ["route", "gear", "supplies", "analysis", "info"] as const;
+export type Workspace = typeof WORKSPACES[number];
+export type RoutePanel = "itinerary" | "terrain" | "weather";
+export type WorkspaceTarget = { workspace: Workspace; panel?: RoutePanel; anchor?: string };
+
+export function initialWorkspace(tab?: string, view?: string): Workspace {
+  return WORKSPACES.includes(view as Workspace) ? view as Workspace : tab === "trip" ? "route" : "gear";
+}
+
+export function workspaceForAnchor(hash: string): WorkspaceTarget | undefined {
+  const anchor = hash.replace(/^#/, "");
+  if (anchor === "compatibility-details") return {workspace:"gear",anchor};
+  if (anchor === "overview" || anchor === "trip-information") return {workspace:"info",anchor};
+  if (anchor === "consumables" || anchor === "food-consumables-heading") return {workspace:"supplies",anchor};
+  if (anchor === "carried-weight" || anchor === "consumable-analysis-heading") return {workspace:"analysis",anchor};
+  if (anchor === "weather") return {workspace:"route",panel:"weather",anchor};
+  if (anchor === "analysis") return {workspace:"route",panel:"terrain",anchor};
+  if (anchor === "route" || anchor === "itinerary" || anchor === "meal-planning") return {workspace:"route",panel:"itinerary",anchor};
+}
+
+```
+
+### `components/builder/workspace/workspace.css`
+
+```css
+/* Scoped to the opt-in workspace: classic and public views are unaffected. */
+.tp-workspace { --tp-line:#dfe5e1; --tp-surface:#fff; --tp-muted:#f5f7f6; --tp-accent:#14532d; display:flex; flex-direction:column; min-width:0; min-height:0; background:var(--tp-muted); }
+.tp-workspace [hidden] { display:none !important; }
+.tp-workspace-header { display:flex; align-items:center; justify-content:space-between; gap:12px; flex-wrap:wrap; padding:10px 16px; border-bottom:1px solid var(--tp-line); background:var(--tp-surface); }
+.tp-workspace-header>div:first-child { flex:1; }
+.tp-control { display:inline-flex; align-items:center; justify-content:center; gap:6px; min-height:34px; padding:5px 10px; border:1px solid var(--tp-line); border-radius:6px; background:white; color:#374151; font-size:12px; font-weight:600; cursor:pointer; white-space:nowrap; }
+.tp-control:hover,.tp-control[aria-pressed=true] { background:#ecf5ee; color:var(--tp-accent); border-color:#a6c5ae; }
+.tp-workspace button:focus-visible { outline:2px solid #15803d; outline-offset:2px; }
+.tp-compatibility>div { padding:6px 16px; border-left:0; border-right:0; border-top:0; font-size:12px; }
+.tp-management { background:white; border-bottom:1px solid var(--tp-line); }
+.tp-management[data-expanded=false] { display:none; }
+.tp-management>div { padding:8px 16px; }
+.tp-workspace-body { display:flex; flex:1; min-width:0; min-height:0; }
+.tp-workspace-nav { display:flex; flex-direction:column; flex:0 0 82px; gap:4px; padding:8px 5px; border-right:1px solid var(--tp-line); background:white; }
+.tp-workspace-nav-item { display:flex; flex-direction:column; justify-content:center; align-items:center; gap:5px; min-height:62px; padding:6px 2px; border-radius:7px; font-size:11px; font-weight:550; color:#52605a; text-align:center; cursor:pointer; }
+.tp-workspace-nav-item:hover { background:#f4f6f4; }
+.tp-workspace-nav-item[aria-current=page] { background:#eaf3ed; color:var(--tp-accent); font-weight:650; box-shadow:inset 3px 0 #217044; }
+.tp-workspace-content { min-width:0; min-height:0; flex:1; overflow:auto; overscroll-behavior:contain; }
+.tp-full-workspace { padding:16px 20px 28px; min-width:0; }
+.tp-full-workspace>div.mt-10 { margin-top:0; }
+.tp-section-heading { display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:12px; margin-bottom:16px; }
+.tp-route-workspace { min-width:0; padding:12px; }
+.tp-route-workspace #route { border:0; padding:0; }
+.tp-route-heading { margin-bottom:10px; }
+.tp-route-heading h2 { font-size:16px; }
+.tp-route-heading p { display:none; }
+.tp-route-tabs { display:flex; flex-wrap:wrap; align-items:center; gap:5px; }
+.tp-route-inspector { min-width:0; }
+.tp-context-panel { min-width:0; padding:10px; border:1px solid var(--tp-line); background:white; border-radius:8px; }
+.tp-context-panel #analysis,.tp-context-panel #weather { border:0; padding-bottom:0; }
+.tp-context-panel #analysis [aria-label="Hiking time and settings"] { grid-template-columns:minmax(0,1fr); }
+.tp-context-panel [aria-label="Hiking time and settings"]>div { min-height:0; }
+.tp-route-workspace [data-route-layout][data-expanded=true] { grid-template-columns:minmax(0,1fr); }
+.tp-route-workspace [data-route-layout][data-expanded=true]>.tp-route-right { padding:0; }
+.tp-route-workspace [data-route-layout][data-expanded=true] [aria-label="Hiking time and settings"] { grid-template-columns:repeat(2,minmax(0,1fr)); }
+@media (min-width:1280px) {
+  /* The global website header is a measured, normal-flow sibling, not an estimated offset. */
+  body:has(.tp-workspace) { height:100dvh; min-height:0; overflow:hidden; }
+  body:has(.tp-workspace)>header { flex:none; }
+  body:has(.tp-workspace)>main { display:flex; flex-direction:column; min-height:0; min-width:0; }
+  .tp-workspace { flex:1; overflow:hidden; }
+  .tp-workspace-content[data-view=route],.tp-workspace[data-workspace=route] .tp-workspace-content { overflow:hidden; }
+  .tp-route-workspace { height:100%; display:flex; flex-direction:column; overflow:hidden; }
+  .tp-route-workspace #route { display:flex; flex-direction:column; flex:1; min-height:0; }
+  .tp-route-workspace [data-route-layout] { position:relative; flex:1; min-height:0; align-items:stretch; overflow:hidden; }
+  .tp-route-workspace #trip-route-map-pane { min-height:0; display:flex; height:100%; padding-right:0; }
+  .tp-map-column { position:relative; flex:1; display:flex; flex-direction:column; min-height:0; width:100%; height:100%; }
+  .tp-map-surface { flex:1; height:auto !important; min-height:260px; border-radius:18px; }
+  .tp-route-workspace [role=separator] { display:none; min-height:0; }
+  .tp-route-right { position:absolute; top:0; right:0; bottom:0; z-index:1200; display:flex; width:min(430px, calc(100% - 32px)); min-height:0; padding:16px 16px 16px 0 !important; }
+  .tp-route-inspector,.tp-itinerary-panel { height:100%; min-height:0; width:100%; }
+  .tp-context-panel { height:100%; overflow:auto; overscroll-behavior:contain; border-radius:16px; background:rgb(255 255 255 / 0.96); box-shadow:0 18px 40px rgb(15 23 42 / 0.12); backdrop-filter:blur(10px) saturate(140%); }
+  .tp-itinerary-panel { min-height:0; overflow:hidden; border:1px solid var(--tp-line); border-radius:16px; background:rgb(255 255 255 / 0.96); box-shadow:0 18px 40px rgb(15 23 42 / 0.12); backdrop-filter:blur(10px) saturate(140%); }
+  .tp-itinerary-panel #itinerary { height:100% !important; }
+  .tp-route-workspace [data-route-layout][data-expanded=false] .tp-map-column footer { position:absolute; left:16px; bottom:16px; z-index:1150; max-width:min(68ch, calc(100% - 478px)); max-height:136px; overflow:auto; padding:12px 14px; border:1px solid var(--tp-line); border-radius:14px; background:rgb(255 255 255 / 0.94); box-shadow:0 10px 28px rgb(15 23 42 / 0.10); }
+  .tp-map-column footer p { font-size:11px; line-height:1.4; }
+  .tp-route-workspace [data-route-layout][data-expanded=true] { overflow:visible; }
+  .tp-route-workspace [data-route-layout][data-expanded=true]>.tp-route-right { position:relative; inset:auto; width:auto; padding:0 !important; }
+  .tp-route-workspace [data-route-layout][data-expanded=true] .tp-map-column footer { position:static; max-width:none; max-height:115px; padding:8px 0 0; border:0; border-radius:0; background:transparent; box-shadow:none; }
+}
+@media (max-width:1279px) {
+  .tp-workspace-body { flex-direction:column; }
+  .tp-workspace-nav { flex:0 0 auto; flex-direction:row; justify-content:space-around; position:sticky; top:64px; z-index:30; border-right:0; border-bottom:1px solid var(--tp-line); gap:2px; padding:4px; }
+  .tp-workspace-nav-item { flex:1; min-height:48px; }
+  .tp-workspace-nav-item[aria-current=page] { box-shadow:inset 0 -2px #217044; }
+  .tp-workspace-content { overflow:visible; }
+  .tp-route-workspace [data-route-layout][data-expanded=true] [aria-label="Hiking time and settings"] { grid-template-columns:minmax(0,1fr); }
+  .tp-full-workspace { padding:12px 10px 24px; }
+}
+@media (max-width:600px) {
+  .tp-workspace-header { padding:8px 10px; }
+  .tp-route-workspace { padding:8px; }
+  .tp-route-heading { gap:8px; }
+  .tp-route-tabs { width:100%; }
+  .tp-control { min-height:36px; padding-inline:8px; }
+  .tp-compatibility>div { padding:6px 10px; }
+}
+.tp-context-panel:not([hidden]) [aria-label="Selected day forecast"] { padding:12px; }
+.tp-context-panel:not([hidden]) [aria-label="Select forecast day"]>button { min-height:126px; }
+@media(min-width:1280px) {
+  .tp-route-workspace [data-route-layout] { grid-template-rows:minmax(0,1fr); }
+  .tp-route-workspace [data-route-layout][data-expanded=true] { grid-template-rows:minmax(0,1fr); }
+  .tp-route-workspace [data-route-layout][data-expanded=false] .tp-context-panel [aria-label="Hiking time and settings"]>div { min-width:0; }
+}
+
+
+```
+
+### `components/builder/workspace/WorkspaceContext.tsx`
+
+```typescript
+"use client";
+import { createContext, useContext, type Dispatch, type SetStateAction } from "react";
+import type { Workspace, WorkspaceTarget, RoutePanel } from "./workspace-navigation";
+
+export const WorkspaceContext = createContext<{
+  active: Workspace;
+  routePanel: RoutePanel;
+  expanded: boolean;
+  setExpanded: Dispatch<SetStateAction<boolean>>;
+  navigate: (target: WorkspaceTarget) => void;
+  infoHost: HTMLDivElement | null;
+  setInfoHost: (node: HTMLDivElement | null) => void;
+  analysisHost: HTMLDivElement | null;
+  setAnalysisHost: (node: HTMLDivElement | null) => void;
+} | null>(null);
+export const useWorkspace = () => useContext(WorkspaceContext);
 
 ```
 
@@ -26497,7 +26835,7 @@ export default function Select({ label, ariaLabel, value, options, onChange, dis
       "backpacking",
       "camping"
     ],
-    "distanceType": "one-way"
+    "distanceType": null
   },
   {
     "id": "taylor-meadows",
@@ -26524,7 +26862,7 @@ export default function Select({ label, ariaLabel, value, options, onChange, dis
       "backpacking",
       "camping"
     ],
-    "distanceType": "one-way"
+    "distanceType": null
   },
   {
     "id": "helm-creek",
@@ -26551,7 +26889,7 @@ export default function Select({ label, ariaLabel, value, options, onChange, dis
       "backpacking",
       "camping"
     ],
-    "distanceType": "one-way"
+    "distanceType": null
   },
   {
     "id": "cheakamus-lake",
@@ -26578,7 +26916,7 @@ export default function Select({ label, ariaLabel, value, options, onChange, dis
       "backpacking",
       "camping"
     ],
-    "distanceType": "one-way"
+    "distanceType": null
   },
   {
     "id": "singing-creek",
@@ -26605,7 +26943,7 @@ export default function Select({ label, ariaLabel, value, options, onChange, dis
       "backpacking",
       "camping"
     ],
-    "distanceType": "one-way"
+    "distanceType": null
   },
   {
     "id": "russet-lake",
@@ -26632,7 +26970,7 @@ export default function Select({ label, ariaLabel, value, options, onChange, dis
       "backpacking",
       "camping"
     ],
-    "distanceType": "one-way"
+    "distanceType": null
   },
   {
     "id": "elfin-lakes",
@@ -26642,7 +26980,7 @@ export default function Select({ label, ariaLabel, value, options, onChange, dis
     "latitude": 49.789318,
     "longitude": -122.98781,
     "distanceKm": 11,
-    "elevationGainM": 600,
+    "elevationGainM": null,
     "difficulty": "moderate",
     "tentSites": 35,
     "toilet": "yes",
@@ -26659,7 +26997,7 @@ export default function Select({ label, ariaLabel, value, options, onChange, dis
       "backpacking",
       "camping"
     ],
-    "distanceType": "one-way"
+    "distanceType": null
   },
   {
     "id": "wedgemount-lake",
@@ -26686,15 +27024,15 @@ export default function Select({ label, ariaLabel, value, options, onChange, dis
       "backpacking",
       "camping"
     ],
-    "distanceType": "one-way"
+    "distanceType": null
   },
   {
     "id": "rampart-ponds",
     "name": "Rampart Ponds Campground",
     "park": "Garibaldi Park",
     "region": "Sea to Sky",
-    "latitude": 49.8165218,
-    "longitude": -122.9449126,
+    "latitude": null,
+    "longitude": null,
     "distanceKm": null,
     "elevationGainM": null,
     "difficulty": "hard",
@@ -26705,7 +27043,7 @@ export default function Select({ label, ariaLabel, value, options, onChange, dis
     "reservations": "required",
     "featured": false,
     "summary": "Remote platforms with pit toilets and food storage beyond Elfin Lakes.",
-    "caution": "CLOSED UNTIL FURTHER NOTICE (BC Parks advisory, March 26, 2026): washed-out crossing at Zig Zag Creek; no alternate access route. Do not plan a stay; check current park advisories.",
+    "caution": "Located roughly 10 km beyond the Elfin Lakes shelter; full approach varies by route.",
     "sourceUrl": "https://bcparks.ca/garibaldi-park/diamond-head-area/",
     "bookingUrl": "https://camping.bcparks.ca",
     "kind": "campground",
@@ -26740,7 +27078,7 @@ export default function Select({ label, ariaLabel, value, options, onChange, dis
       "backpacking",
       "camping"
     ],
-    "distanceType": "one-way"
+    "distanceType": null
   },
   {
     "id": "viewpoint-beach",
@@ -26767,7 +27105,7 @@ export default function Select({ label, ariaLabel, value, options, onChange, dis
       "backpacking",
       "camping"
     ],
-    "distanceType": "one-way"
+    "distanceType": null
   },
   {
     "id": "hikers-beach",
@@ -26780,13 +27118,13 @@ export default function Select({ label, ariaLabel, value, options, onChange, dis
     "elevationGainM": null,
     "difficulty": "moderate",
     "tentSites": 20,
-    "toilet": null,
+    "toilet": "yes",
     "foodStorage": "yes",
     "dogs": "under-control",
     "reservations": "required",
     "featured": false,
     "summary": "Hike-in backcountry beach campsite along West Canyon Trail with bear cache.",
-    "caution": "BC Parks lists 20 pads and a bear cache at Hiker’s Beach, but does not confirm a toilet at this specific campground. Check current facilities; no campfires in the hike-in backcountry.",
+    "caution": "Pit toilets are confirmed by the park-wide backcountry facilities statement.",
     "sourceUrl": "https://bcparks.ca/golden-ears-park/",
     "bookingUrl": "https://camping.bcparks.ca",
     "kind": "campground",
@@ -26794,7 +27132,7 @@ export default function Select({ label, ariaLabel, value, options, onChange, dis
       "backpacking",
       "camping"
     ],
-    "distanceType": "one-way"
+    "distanceType": null
   },
   {
     "id": "alder-flats",
@@ -26813,7 +27151,7 @@ export default function Select({ label, ariaLabel, value, options, onChange, dis
     "reservations": "required",
     "featured": false,
     "summary": "Forested tent pads on West Canyon Trail with pit toilets.",
-    "caution": "Food-cache reports conflict with older park facility descriptions; verify current food-storage availability with the park before departure and be prepared to store food securely.",
+    "caution": "BC Parks does not list a bear cache at this site; plan food storage accordingly.",
     "sourceUrl": "https://bcparks.ca/golden-ears-park/",
     "bookingUrl": "https://camping.bcparks.ca",
     "kind": "campground",
@@ -26821,15 +27159,15 @@ export default function Select({ label, ariaLabel, value, options, onChange, dis
       "backpacking",
       "camping"
     ],
-    "distanceType": "one-way"
+    "distanceType": null
   },
   {
     "id": "halfmoon-beach",
     "name": "Halfmoon Beach Campground",
     "park": "Golden Ears Park",
     "region": "Lower Mainland",
-    "latitude": 49.40164,
-    "longitude": -122.44611,
+    "latitude": null,
+    "longitude": null,
     "distanceKm": 9.8,
     "elevationGainM": null,
     "difficulty": "moderate",
@@ -26848,7 +27186,7 @@ export default function Select({ label, ariaLabel, value, options, onChange, dis
       "backpacking",
       "camping"
     ],
-    "distanceType": "one-way"
+    "distanceType": null
   },
   {
     "id": "panorama-ridge-golden-ears",
@@ -26862,12 +27200,12 @@ export default function Select({ label, ariaLabel, value, options, onChange, dis
     "difficulty": "hard",
     "tentSites": 10,
     "toilet": "yes",
-    "foodStorage": "no",
+    "foodStorage": "unknown",
     "dogs": "under-control",
     "reservations": "required",
     "featured": false,
     "summary": "High-elevation tent pads beside the Golden Ears Trail, near the emergency shelter.",
-    "caution": "BC Parks lists tent pads and a urine-diversion toilet but no provided food cache at Panorama Ridge; plan independent secure food storage.",
+    "caution": "Urine-diversion toilet on site; shelter is for emergencies, not regular overnight stays.",
     "sourceUrl": "https://bcparks.ca/golden-ears-park/",
     "bookingUrl": "https://camping.bcparks.ca",
     "kind": "campground",
@@ -26875,15 +27213,15 @@ export default function Select({ label, ariaLabel, value, options, onChange, dis
       "backpacking",
       "camping"
     ],
-    "distanceType": "one-way"
+    "distanceType": null
   },
   {
     "id": "east-beach-golden-ears",
     "name": "East Beach Campground",
     "park": "Golden Ears Park",
     "region": "Lower Mainland",
-    "latitude": 49.28859,
-    "longitude": -122.48212,
+    "latitude": null,
+    "longitude": null,
     "distanceKm": null,
     "elevationGainM": null,
     "difficulty": "moderate",
@@ -26929,7 +27267,7 @@ export default function Select({ label, ariaLabel, value, options, onChange, dis
       "backpacking",
       "camping"
     ],
-    "distanceType": "one-way"
+    "distanceType": null
   },
   {
     "id": "kicking-horse-manning",
@@ -26956,7 +27294,7 @@ export default function Select({ label, ariaLabel, value, options, onChange, dis
       "backpacking",
       "camping"
     ],
-    "distanceType": "one-way"
+    "distanceType": null
   },
   {
     "id": "frosty-creek",
@@ -26970,12 +27308,12 @@ export default function Select({ label, ariaLabel, value, options, onChange, dis
     "difficulty": "hard",
     "tentSites": 9,
     "toilet": "yes",
-    "foodStorage": "no",
+    "foodStorage": "unknown",
     "dogs": "leashed",
     "reservations": "peak-season",
     "featured": true,
     "summary": "Strenuous Frosty Mountain Trail approach to nine pads and a pit toilet.",
-    "caution": "BC Parks lists tent pads, a toilet and emergency shelter, but no provided food cache at Frosty Creek; plan independent secure food storage.",
+    "caution": "At approximately 1,850 m; official description does not confirm a bear cache.",
     "sourceUrl": "https://bcparks.ca/ec-manning-park/backcountry-camping/",
     "bookingUrl": "https://camping.bcparks.ca",
     "kind": "campground",
@@ -26983,7 +27321,7 @@ export default function Select({ label, ariaLabel, value, options, onChange, dis
       "backpacking",
       "camping"
     ],
-    "distanceType": "one-way"
+    "distanceType": null
   },
   {
     "id": "upper-joffre-lake",
@@ -26993,7 +27331,7 @@ export default function Select({ label, ariaLabel, value, options, onChange, dis
     "latitude": 50.34403,
     "longitude": -122.47669,
     "distanceKm": 4.5,
-    "elevationGainM": 400,
+    "elevationGainM": null,
     "difficulty": "moderate",
     "tentSites": 26,
     "toilet": "yes",
@@ -27010,15 +27348,15 @@ export default function Select({ label, ariaLabel, value, options, onChange, dis
       "backpacking",
       "camping"
     ],
-    "distanceType": "one-way"
+    "distanceType": null
   },
   {
     "id": "quiniscoe-lake",
     "name": "Quiniscoe Lake Campground",
     "park": "Cathedral Park",
     "region": "Okanagan-Similkameen",
-    "latitude": 49.06404,
-    "longitude": -120.19878,
+    "latitude": null,
+    "longitude": null,
     "distanceKm": null,
     "elevationGainM": null,
     "difficulty": "hard",
@@ -27044,8 +27382,8 @@ export default function Select({ label, ariaLabel, value, options, onChange, dis
     "name": "Magog Lake Campground",
     "park": "Mount Assiniboine Park",
     "region": "Canadian Rockies",
-    "latitude": 50.90443,
-    "longitude": -115.63918,
+    "latitude": null,
+    "longitude": null,
     "distanceKm": null,
     "elevationGainM": null,
     "difficulty": "hard",
@@ -27071,8 +27409,8 @@ export default function Select({ label, ariaLabel, value, options, onChange, dis
     "name": "Og Lake Campground",
     "park": "Mount Assiniboine Park",
     "region": "Canadian Rockies",
-    "latitude": 50.95167,
-    "longitude": -115.6347,
+    "latitude": null,
+    "longitude": null,
     "distanceKm": null,
     "elevationGainM": null,
     "difficulty": "hard",
@@ -27098,8 +27436,8 @@ export default function Select({ label, ariaLabel, value, options, onChange, dis
     "name": "Porcupine Campground",
     "park": "Mount Assiniboine Park",
     "region": "Canadian Rockies",
-    "latitude": 50.99492,
-    "longitude": -115.70364,
+    "latitude": null,
+    "longitude": null,
     "distanceKm": null,
     "elevationGainM": null,
     "difficulty": "hard",
@@ -27125,9 +27463,9 @@ export default function Select({ label, ariaLabel, value, options, onChange, dis
     "name": "Kinney Lake Campground",
     "park": "Mount Robson Park",
     "region": "Canadian Rockies",
-    "latitude": 53.0871815,
-    "longitude": -119.19537,
-    "distanceKm": 6.5,
+    "latitude": null,
+    "longitude": null,
+    "distanceKm": null,
     "elevationGainM": null,
     "difficulty": "moderate",
     "tentSites": 18,
@@ -27145,16 +27483,16 @@ export default function Select({ label, ariaLabel, value, options, onChange, dis
       "backpacking",
       "camping"
     ],
-    "distanceType": "one-way"
+    "distanceType": null
   },
   {
     "id": "whitehorn-robson",
     "name": "Whitehorn Campground",
     "park": "Mount Robson Park",
     "region": "Canadian Rockies",
-    "latitude": 53.10933,
-    "longitude": -119.21157,
-    "distanceKm": 10.5,
+    "latitude": null,
+    "longitude": null,
+    "distanceKm": null,
     "elevationGainM": null,
     "difficulty": "hard",
     "tentSites": 22,
@@ -27172,16 +27510,16 @@ export default function Select({ label, ariaLabel, value, options, onChange, dis
       "backpacking",
       "camping"
     ],
-    "distanceType": "one-way"
+    "distanceType": null
   },
   {
     "id": "emperor-falls-robson",
     "name": "Emperor Falls Campground",
     "park": "Mount Robson Park",
     "region": "Canadian Rockies",
-    "latitude": 53.13532,
-    "longitude": -119.19927,
-    "distanceKm": 15,
+    "latitude": null,
+    "longitude": null,
+    "distanceKm": null,
     "elevationGainM": null,
     "difficulty": "hard",
     "tentSites": 9,
@@ -27199,16 +27537,16 @@ export default function Select({ label, ariaLabel, value, options, onChange, dis
       "backpacking",
       "camping"
     ],
-    "distanceType": "one-way"
+    "distanceType": null
   },
   {
     "id": "marmot-robson",
     "name": "Marmot Campground",
     "park": "Mount Robson Park",
     "region": "Canadian Rockies",
-    "latitude": 53.1416,
-    "longitude": -119.17246,
-    "distanceKm": 17.5,
+    "latitude": null,
+    "longitude": null,
+    "distanceKm": null,
     "elevationGainM": null,
     "difficulty": "hard",
     "tentSites": 7,
@@ -27226,16 +27564,16 @@ export default function Select({ label, ariaLabel, value, options, onChange, dis
       "backpacking",
       "camping"
     ],
-    "distanceType": "one-way"
+    "distanceType": null
   },
   {
     "id": "berg-lake-robson",
     "name": "Berg Lake Campground",
     "park": "Mount Robson Park",
     "region": "Canadian Rockies",
-    "latitude": 53.15514,
-    "longitude": -119.15404,
-    "distanceKm": 19.5,
+    "latitude": null,
+    "longitude": null,
+    "distanceKm": null,
     "elevationGainM": null,
     "difficulty": "hard",
     "tentSites": 26,
@@ -27253,16 +27591,16 @@ export default function Select({ label, ariaLabel, value, options, onChange, dis
       "backpacking",
       "camping"
     ],
-    "distanceType": "one-way"
+    "distanceType": null
   },
   {
     "id": "rearguard-robson",
     "name": "Rearguard Campground",
     "park": "Mount Robson Park",
     "region": "Canadian Rockies",
-    "latitude": 53.15902,
-    "longitude": -119.14203,
-    "distanceKm": 20.5,
+    "latitude": null,
+    "longitude": null,
+    "distanceKm": null,
     "elevationGainM": null,
     "difficulty": "hard",
     "tentSites": 6,
@@ -27280,16 +27618,16 @@ export default function Select({ label, ariaLabel, value, options, onChange, dis
       "backpacking",
       "camping"
     ],
-    "distanceType": "one-way"
+    "distanceType": null
   },
   {
     "id": "robson-pass-robson",
     "name": "Robson Pass Campground",
     "park": "Mount Robson Park",
     "region": "Canadian Rockies",
-    "latitude": 53.16425,
-    "longitude": -119.1331,
-    "distanceKm": 21.5,
+    "latitude": null,
+    "longitude": null,
+    "distanceKm": null,
     "elevationGainM": null,
     "difficulty": "hard",
     "tentSites": 15,
@@ -27307,7 +27645,7 @@ export default function Select({ label, ariaLabel, value, options, onChange, dis
       "backpacking",
       "camping"
     ],
-    "distanceType": "one-way"
+    "distanceType": null
   },
   {
     "id": "nicomen-lake",
@@ -27334,7 +27672,7 @@ export default function Select({ label, ariaLabel, value, options, onChange, dis
       "backpacking",
       "camping"
     ],
-    "distanceType": "one-way"
+    "distanceType": null
   },
   {
     "id": "lindeman-lake-chilliwack",
@@ -27361,15 +27699,15 @@ export default function Select({ label, ariaLabel, value, options, onChange, dis
       "backpacking",
       "camping"
     ],
-    "distanceType": "one-way"
+    "distanceType": null
   },
   {
     "id": "greendrop-lake-chilliwack",
     "name": "Greendrop Lake Campground",
     "park": "Sx̱ótsaqel/Chilliwack Lake Park",
     "region": "Lower Mainland",
-    "latitude": 49.13745,
-    "longitude": -121.43579,
+    "latitude": null,
+    "longitude": null,
     "distanceKm": 5.5,
     "elevationGainM": null,
     "difficulty": "hard",
@@ -27388,15 +27726,15 @@ export default function Select({ label, ariaLabel, value, options, onChange, dis
       "backpacking",
       "camping"
     ],
-    "distanceType": "one-way"
+    "distanceType": null
   },
   {
     "id": "flora-lake-chilliwack",
     "name": "Flora Lake Campground",
     "park": "Sx̱ótsaqel/Chilliwack Lake Park",
     "region": "Lower Mainland",
-    "latitude": 49.10964,
-    "longitude": -121.41449,
+    "latitude": null,
+    "longitude": null,
     "distanceKm": 7,
     "elevationGainM": null,
     "difficulty": "hard",
@@ -27415,7 +27753,7 @@ export default function Select({ label, ariaLabel, value, options, onChange, dis
       "backpacking",
       "camping"
     ],
-    "distanceType": "one-way"
+    "distanceType": null
   },
   {
     "id": "radium-lake-chilliwack",
@@ -27442,15 +27780,15 @@ export default function Select({ label, ariaLabel, value, options, onChange, dis
       "backpacking",
       "camping"
     ],
-    "distanceType": "one-way"
+    "distanceType": null
   },
   {
     "id": "strike-lake-manning",
     "name": "Strike Lake Campground",
     "park": "E.C. Manning Park",
     "region": "Manning",
-    "latitude": 49.03482,
-    "longitude": -120.89914,
+    "latitude": null,
+    "longitude": null,
     "distanceKm": null,
     "elevationGainM": null,
     "difficulty": "easy",
@@ -27496,7 +27834,7 @@ export default function Select({ label, ariaLabel, value, options, onChange, dis
       "backpacking",
       "camping"
     ],
-    "distanceType": "one-way"
+    "distanceType": null
   },
   {
     "id": "mowich-manning",
@@ -27523,26 +27861,26 @@ export default function Select({ label, ariaLabel, value, options, onChange, dis
       "backpacking",
       "camping"
     ],
-    "distanceType": "one-way"
+    "distanceType": null
   },
   {
     "id": "pacific-crest-manning",
     "name": "Pacific Crest Campground",
     "park": "E.C. Manning Park",
     "region": "Manning",
-    "latitude": 49.03703,
-    "longitude": -120.76246,
+    "latitude": null,
+    "longitude": null,
     "distanceKm": 6.3,
     "elevationGainM": null,
     "difficulty": "moderate",
     "tentSites": 4,
     "toilet": "yes",
-    "foodStorage": "no",
+    "foodStorage": "unknown",
     "dogs": "check-current-rules",
     "reservations": "permit",
     "featured": false,
     "summary": "Compact campground on the Pacific Crest Trail near the Frosty Mountain junction.",
-    "caution": "BC Parks lists tent space, toilet and fire ring, but no provided food cache at Pacific Crest Campground; plan independent secure food storage.",
+    "caution": "6.3 km from the Windy Joe/Frosty Mountain trailhead; water opportunities beyond camp may be limited.",
     "sourceUrl": "https://bcparks.ca/ec-manning-park/backcountry-camping/",
     "bookingUrl": "https://camping.bcparks.ca",
     "kind": "campground",
@@ -27550,7 +27888,7 @@ export default function Select({ label, ariaLabel, value, options, onChange, dis
       "backpacking",
       "camping"
     ],
-    "distanceType": "one-way"
+    "distanceType": null
   },
   {
     "id": "monument-78-manning",
@@ -27559,17 +27897,17 @@ export default function Select({ label, ariaLabel, value, options, onChange, dis
     "region": "Manning",
     "latitude": null,
     "longitude": null,
-    "distanceKm": 12,
-    "elevationGainM": 200,
+    "distanceKm": null,
+    "elevationGainM": null,
     "difficulty": "hard",
     "tentSites": null,
     "toilet": "yes",
-    "foodStorage": "no",
+    "foodStorage": "unknown",
     "dogs": "check-current-rules",
     "reservations": "permit",
     "featured": false,
     "summary": "Designated camp just north of the Canada–US border on the Pacific Crest Trail.",
-    "caution": "BC Parks lists designated tent sites and a toilet, but no provided food cache at Monument 78; plan independent secure food storage.",
+    "caution": "Campground access distance depends on your route. Check border rules and trail conditions.",
     "sourceUrl": "https://bcparks.ca/ec-manning-park/backcountry-camping/",
     "bookingUrl": "https://camping.bcparks.ca",
     "kind": "campground",
@@ -27577,7 +27915,7 @@ export default function Select({ label, ariaLabel, value, options, onChange, dis
       "backpacking",
       "camping"
     ],
-    "distanceType": "one-way"
+    "distanceType": null
   },
   {
     "id": "grainger-creek-manning",
@@ -27586,17 +27924,17 @@ export default function Select({ label, ariaLabel, value, options, onChange, dis
     "region": "Manning",
     "latitude": null,
     "longitude": null,
-    "distanceKm": 7.1,
+    "distanceKm": null,
     "elevationGainM": null,
     "difficulty": "hard",
     "tentSites": 3,
     "toilet": "yes",
-    "foodStorage": "no",
+    "foodStorage": "unknown",
     "dogs": "check-current-rules",
     "reservations": "permit",
     "featured": false,
     "summary": "Small horse-camp/backcountry site on the Hope Pass Trail near Grainger Creek.",
-    "caution": "BC Parks lists a pit toilet and firepit, but no provided food cache at Grainger Creek; plan independent secure food storage.",
+    "caution": "Horse-camp setting; trail access distance varies. BC Parks lists space for three tents.",
     "sourceUrl": "https://bcparks.ca/ec-manning-park/backcountry-camping/",
     "bookingUrl": "https://camping.bcparks.ca",
     "kind": "campground",
@@ -27604,26 +27942,26 @@ export default function Select({ label, ariaLabel, value, options, onChange, dis
       "backpacking",
       "camping"
     ],
-    "distanceType": "one-way"
+    "distanceType": null
   },
   {
     "id": "magnesia-meadows-cypress",
     "name": "Magnesia Meadows Wilderness Camping Area",
     "park": "Cypress Park",
     "region": "Lower Mainland",
-    "latitude": 49.47959,
-    "longitude": -123.18923,
+    "latitude": null,
+    "longitude": null,
     "distanceKm": 14.5,
     "elevationGainM": null,
     "difficulty": "hard",
     "tentSites": null,
     "toilet": "yes",
-    "foodStorage": "unknown",
+    "foodStorage": "no",
     "dogs": "check-current-rules",
     "reservations": "check-current-rules",
     "featured": true,
     "summary": "Preferred wilderness camping area on the Howe Sound Crest Trail with an emergency shelter.",
-    "caution": "Rustic wilderness campsite with no reliably verified food-storage installation; bring a suitable independent food-storage plan.",
+    "caution": "Not a developed campground or a guaranteed tent pad. The sole HSCT rustic pit toilet is here; no food-storage facility is provided.",
     "sourceUrl": "https://bcparks.ca/cypress-park/",
     "bookingUrl": null,
     "kind": "campground",
@@ -27631,15 +27969,15 @@ export default function Select({ label, ariaLabel, value, options, onChange, dis
       "backpacking",
       "camping"
     ],
-    "distanceType": "one-way"
+    "distanceType": null
   },
   {
     "id": "brunswick-lake-cypress",
     "name": "Brunswick Lake Wilderness Camping Area",
     "park": "Cypress Park",
     "region": "Lower Mainland",
-    "latitude": 49.49766,
-    "longitude": -123.19569,
+    "latitude": null,
+    "longitude": null,
     "distanceKm": 19,
     "elevationGainM": null,
     "difficulty": "hard",
@@ -27658,15 +27996,15 @@ export default function Select({ label, ariaLabel, value, options, onChange, dis
       "backpacking",
       "camping"
     ],
-    "distanceType": "one-way"
+    "distanceType": null
   },
   {
     "id": "deeks-lake-cypress",
     "name": "Deeks Lake Wilderness Camping Area",
     "park": "Cypress Park",
     "region": "Lower Mainland",
-    "latitude": 49.51667,
-    "longitude": -123.2115,
+    "latitude": null,
+    "longitude": null,
     "distanceKm": 22,
     "elevationGainM": null,
     "difficulty": "hard",
@@ -27685,15 +28023,15 @@ export default function Select({ label, ariaLabel, value, options, onChange, dis
       "backpacking",
       "camping"
     ],
-    "distanceType": "one-way"
+    "distanceType": null
   },
   {
     "id": "tenquille-lake",
     "name": "Hawint / Tenquille Lake Tent Sites",
     "park": "Tenquille Lake Recreation Site",
     "region": "Sea to Sky",
-    "latitude": 50.53633,
-    "longitude": -122.9257,
+    "latitude": null,
+    "longitude": null,
     "distanceKm": null,
     "elevationGainM": null,
     "difficulty": "hard",
@@ -27719,10 +28057,10 @@ export default function Select({ label, ariaLabel, value, options, onChange, dis
     "name": "Floe Lake Campground",
     "park": "Kootenay National Park",
     "region": "Canadian Rockies",
-    "latitude": 51.05444,
-    "longitude": -116.13613,
-    "distanceKm": 10.8,
-    "elevationGainM": 1120,
+    "latitude": null,
+    "longitude": null,
+    "distanceKm": 10.5,
+    "elevationGainM": null,
     "difficulty": "hard",
     "tentSites": null,
     "toilet": "yes",
@@ -27739,17 +28077,17 @@ export default function Select({ label, ariaLabel, value, options, onChange, dis
       "backpacking",
       "camping"
     ],
-    "distanceType": "one-way"
+    "distanceType": null
   },
   {
     "id": "numa-creek-rockwall",
     "name": "Numa Creek Campground",
     "park": "Kootenay National Park",
     "region": "Canadian Rockies",
-    "latitude": 51.11008,
-    "longitude": -116.18364,
-    "distanceKm": 6.3,
-    "elevationGainM": 385,
+    "latitude": null,
+    "longitude": null,
+    "distanceKm": null,
+    "elevationGainM": null,
     "difficulty": "hard",
     "tentSites": null,
     "toilet": "yes",
@@ -27766,17 +28104,17 @@ export default function Select({ label, ariaLabel, value, options, onChange, dis
       "backpacking",
       "camping"
     ],
-    "distanceType": "one-way"
+    "distanceType": null
   },
   {
     "id": "tumbling-creek-rockwall",
     "name": "Tumbling Creek Campground",
     "park": "Kootenay National Park",
     "region": "Canadian Rockies",
-    "latitude": 51.13958,
-    "longitude": -116.2357,
-    "distanceKm": 10.2,
-    "elevationGainM": 700,
+    "latitude": null,
+    "longitude": null,
+    "distanceKm": null,
+    "elevationGainM": null,
     "difficulty": "hard",
     "tentSites": null,
     "toilet": "yes",
@@ -27793,17 +28131,17 @@ export default function Select({ label, ariaLabel, value, options, onChange, dis
       "backpacking",
       "camping"
     ],
-    "distanceType": "one-way"
+    "distanceType": null
   },
   {
     "id": "helmet-falls-rockwall",
     "name": "Helmet Falls Campground",
     "park": "Kootenay National Park",
     "region": "Canadian Rockies",
-    "latitude": 51.19559,
-    "longitude": -116.30532,
+    "latitude": null,
+    "longitude": null,
     "distanceKm": 14.2,
-    "elevationGainM": 795,
+    "elevationGainM": null,
     "difficulty": "hard",
     "tentSites": null,
     "toilet": "yes",
@@ -27820,17 +28158,17 @@ export default function Select({ label, ariaLabel, value, options, onChange, dis
       "backpacking",
       "camping"
     ],
-    "distanceType": "one-way"
+    "distanceType": null
   },
   {
     "id": "helmet-ochre-junction-rockwall",
     "name": "Helmet/Ochre Junction Campground",
     "park": "Kootenay National Park",
     "region": "Canadian Rockies",
-    "latitude": 51.19271,
-    "longitude": -116.21314,
+    "latitude": null,
+    "longitude": null,
     "distanceKm": 5.8,
-    "elevationGainM": 235,
+    "elevationGainM": null,
     "difficulty": "moderate",
     "tentSites": null,
     "toilet": "yes",
@@ -27847,15 +28185,15 @@ export default function Select({ label, ariaLabel, value, options, onChange, dis
       "backpacking",
       "camping"
     ],
-    "distanceType": "one-way"
+    "distanceType": null
   },
   {
     "id": "lake-ohara-yoho",
     "name": "Lake O’Hara Campground",
     "park": "Yoho National Park",
     "region": "Canadian Rockies",
-    "latitude": 51.35545,
-    "longitude": -116.34431,
+    "latitude": null,
+    "longitude": null,
     "distanceKm": 11,
     "elevationGainM": null,
     "difficulty": "moderate",
@@ -27874,17 +28212,17 @@ export default function Select({ label, ariaLabel, value, options, onChange, dis
       "backpacking",
       "camping"
     ],
-    "distanceType": "one-way"
+    "distanceType": null
   },
   {
     "id": "hermit-meadows-glacier",
     "name": "Hermit Meadows Campground",
     "park": "Glacier National Park of Canada",
     "region": "Columbia Mountains",
-    "latitude": 51.33085,
-    "longitude": -117.53124,
-    "distanceKm": 6.4,
-    "elevationGainM": 820,
+    "latitude": null,
+    "longitude": null,
+    "distanceKm": null,
+    "elevationGainM": null,
     "difficulty": "hard",
     "tentSites": 8,
     "toilet": "yes",
@@ -27901,16 +28239,16 @@ export default function Select({ label, ariaLabel, value, options, onChange, dis
       "backpacking",
       "camping"
     ],
-    "distanceType": "round-trip"
+    "distanceType": null
   },
   {
     "id": "mystic-beach-jdf",
     "name": "Mystic Beach Campground",
     "park": "Juan de Fuca Park",
     "region": "Vancouver Island",
-    "latitude": 48.43902,
-    "longitude": -124.1152,
-    "distanceKm": 2.5,
+    "latitude": null,
+    "longitude": null,
+    "distanceKm": null,
     "elevationGainM": null,
     "difficulty": "hard",
     "tentSites": null,
@@ -27928,16 +28266,16 @@ export default function Select({ label, ariaLabel, value, options, onChange, dis
       "backpacking",
       "camping"
     ],
-    "distanceType": "one-way"
+    "distanceType": null
   },
   {
     "id": "bear-beach-jdf",
     "name": "Bear Beach Campground",
     "park": "Juan de Fuca Park",
     "region": "Vancouver Island",
-    "latitude": 48.45123,
-    "longitude": -124.16614,
-    "distanceKm": 9,
+    "latitude": null,
+    "longitude": null,
+    "distanceKm": null,
     "elevationGainM": null,
     "difficulty": "hard",
     "tentSites": null,
@@ -27947,7 +28285,7 @@ export default function Select({ label, ariaLabel, value, options, onChange, dis
     "reservations": "permit",
     "featured": false,
     "summary": "Coastal backcountry camping area on the Juan de Fuca Marine Trail.",
-    "caution": "Bear Beach remains accessible via the China Beach end, but the Juan de Fuca section between Bear Beach and Chin Beach is CLOSED due to a slope failure (BC Parks advisory Oct 6, 2026). Do not plan a through-hike.",
+    "caution": "Backcountry camping permit is required, but it does not reserve a specific site. Expect tidal considerations and exposed beach travel.",
     "sourceUrl": "https://bcparks.ca/juan-de-fuca-park/",
     "bookingUrl": "https://camping.bcparks.ca",
     "kind": "campground",
@@ -27955,16 +28293,16 @@ export default function Select({ label, ariaLabel, value, options, onChange, dis
       "backpacking",
       "camping"
     ],
-    "distanceType": "one-way"
+    "distanceType": null
   },
   {
     "id": "chin-beach-jdf",
     "name": "Chin Beach Campground",
     "park": "Juan de Fuca Park",
     "region": "Vancouver Island",
-    "latitude": 48.47227,
-    "longitude": -124.25433,
-    "distanceKm": 8,
+    "latitude": null,
+    "longitude": null,
+    "distanceKm": null,
     "elevationGainM": null,
     "difficulty": "hard",
     "tentSites": null,
@@ -27974,7 +28312,7 @@ export default function Select({ label, ariaLabel, value, options, onChange, dis
     "reservations": "permit",
     "featured": false,
     "summary": "Remote beach camping area on the Juan de Fuca Marine Trail.",
-    "caution": "Approach from Sombrio Beach (~8 km one-way via current open side), NOT from China Beach: the Juan de Fuca section between Bear Beach and Chin Beach is CLOSED as of October 6, 2026.",
+    "caution": "Backcountry camping permit is required, but it does not reserve a specific site. Plan around tides and slippery coastal trail sections.",
     "sourceUrl": "https://bcparks.ca/juan-de-fuca-park/",
     "bookingUrl": "https://camping.bcparks.ca",
     "kind": "campground",
@@ -27982,16 +28320,16 @@ export default function Select({ label, ariaLabel, value, options, onChange, dis
       "backpacking",
       "camping"
     ],
-    "distanceType": "one-way"
+    "distanceType": null
   },
   {
     "id": "sombrio-beach-jdf",
     "name": "Sombrio Beach Campground",
     "park": "Juan de Fuca Park",
     "region": "Vancouver Island",
-    "latitude": 48.4989,
-    "longitude": -124.29918,
-    "distanceKm": 0.25,
+    "latitude": null,
+    "longitude": null,
+    "distanceKm": null,
     "elevationGainM": null,
     "difficulty": "hard",
     "tentSites": null,
@@ -28009,16 +28347,16 @@ export default function Select({ label, ariaLabel, value, options, onChange, dis
       "backpacking",
       "camping"
     ],
-    "distanceType": "one-way"
+    "distanceType": null
   },
   {
     "id": "little-kuitsche-creek-jdf",
     "name": "Little Kuitsche Creek Campground",
     "park": "Juan de Fuca Park",
     "region": "Vancouver Island",
-    "latitude": 48.50731,
-    "longitude": -124.33872,
-    "distanceKm": 4.1,
+    "latitude": null,
+    "longitude": null,
+    "distanceKm": null,
     "elevationGainM": null,
     "difficulty": "hard",
     "tentSites": null,
@@ -28036,16 +28374,16 @@ export default function Select({ label, ariaLabel, value, options, onChange, dis
       "backpacking",
       "camping"
     ],
-    "distanceType": "one-way"
+    "distanceType": null
   },
   {
     "id": "payzant-creek-jdf",
     "name": "Payzant Creek Campground",
     "park": "Juan de Fuca Park",
     "region": "Vancouver Island",
-    "latitude": 48.51929,
-    "longitude": -124.39673,
-    "distanceKm": 2.4,
+    "latitude": null,
+    "longitude": null,
+    "distanceKm": null,
     "elevationGainM": null,
     "difficulty": "hard",
     "tentSites": null,
@@ -28063,26 +28401,26 @@ export default function Select({ label, ariaLabel, value, options, onChange, dis
       "backpacking",
       "camping"
     ],
-    "distanceType": "one-way"
+    "distanceType": null
   },
   {
     "id": "circlet-lake-strathcona",
     "name": "Circlet Lake Campground",
     "park": "Strathcona Park",
     "region": "Vancouver Island",
-    "latitude": 49.69744,
-    "longitude": -125.3788,
-    "distanceKm": 10.6,
-    "elevationGainM": 350,
+    "latitude": null,
+    "longitude": null,
+    "distanceKm": null,
+    "elevationGainM": null,
     "difficulty": "hard",
-    "tentSites": 60,
+    "tentSites": null,
     "toilet": "yes",
-    "foodStorage": "yes",
+    "foodStorage": "unknown",
     "dogs": "check-current-rules",
     "reservations": "permit",
     "featured": true,
     "summary": "Alpine basecamp on the Forbidden Plateau route toward Mount Albert Edward.",
-    "caution": "Seasonal backcountry permit registration; permits do not reserve a tent pad. Bear-resistant food caches are reported at Circlet Lake, but verify current facility access before departure.",
+    "caution": "Seasonal backcountry permit registration; permit does not reserve a tent pad. Food cache availability is not confirmed individually. BC Parks has conflicting area-wide campsite counts.",
     "sourceUrl": "https://bcparks.ca/strathcona-park/",
     "bookingUrl": "https://camping.bcparks.ca",
     "kind": "campground",
@@ -28090,15 +28428,15 @@ export default function Select({ label, ariaLabel, value, options, onChange, dis
       "backpacking",
       "camping"
     ],
-    "distanceType": "one-way"
+    "distanceType": null
   },
   {
     "id": "kwai-lake-strathcona",
     "name": "Kwai Lake Campground",
     "park": "Strathcona Park",
     "region": "Vancouver Island",
-    "latitude": 49.69656,
-    "longitude": -125.33628,
+    "latitude": null,
+    "longitude": null,
     "distanceKm": null,
     "elevationGainM": null,
     "difficulty": "moderate",
@@ -28124,8 +28462,8 @@ export default function Select({ label, ariaLabel, value, options, onChange, dis
     "name": "Lake Helen Mackenzie Campground",
     "park": "Strathcona Park",
     "region": "Vancouver Island",
-    "latitude": 49.72101,
-    "longitude": -125.31439,
+    "latitude": null,
+    "longitude": null,
     "distanceKm": null,
     "elevationGainM": null,
     "difficulty": "easy",
@@ -28151,10 +28489,10 @@ export default function Select({ label, ariaLabel, value, options, onChange, dis
     "name": "Bedwell Lake Campground",
     "park": "Strathcona Park",
     "region": "Vancouver Island",
-    "latitude": 49.49073,
-    "longitude": -125.58757,
-    "distanceKm": 6,
-    "elevationGainM": 600,
+    "latitude": null,
+    "longitude": null,
+    "distanceKm": null,
+    "elevationGainM": null,
     "difficulty": "moderate",
     "tentSites": 12,
     "toilet": "yes",
@@ -28171,15 +28509,15 @@ export default function Select({ label, ariaLabel, value, options, onChange, dis
       "backpacking",
       "camping"
     ],
-    "distanceType": "one-way"
+    "distanceType": null
   },
   {
     "id": "baby-bedwell-lake-strathcona",
     "name": "Baby Bedwell Lake Campground",
     "park": "Strathcona Park",
     "region": "Vancouver Island",
-    "latitude": 49.50118,
-    "longitude": -125.59202,
+    "latitude": null,
+    "longitude": null,
     "distanceKm": null,
     "elevationGainM": null,
     "difficulty": "moderate",
@@ -28205,9 +28543,9 @@ export default function Select({ label, ariaLabel, value, options, onChange, dis
     "name": "Nels Bight Camping Area",
     "park": "Cape Scott Park",
     "region": "Vancouver Island",
-    "latitude": 50.7841,
-    "longitude": -128.36161,
-    "distanceKm": 16.8,
+    "latitude": null,
+    "longitude": null,
+    "distanceKm": null,
     "elevationGainM": null,
     "difficulty": "hard",
     "tentSites": null,
@@ -28225,16 +28563,16 @@ export default function Select({ label, ariaLabel, value, options, onChange, dis
       "backpacking",
       "camping"
     ],
-    "distanceType": "one-way"
+    "distanceType": null
   },
   {
     "id": "nissen-bight-cape-scott",
     "name": "Nissen Bight Camping Area",
     "park": "Cape Scott Park",
     "region": "Vancouver Island",
-    "latitude": 50.7951,
-    "longitude": -128.30817,
-    "distanceKm": 15.0,
+    "latitude": null,
+    "longitude": null,
+    "distanceKm": null,
     "elevationGainM": null,
     "difficulty": "hard",
     "tentSites": null,
@@ -28252,15 +28590,15 @@ export default function Select({ label, ariaLabel, value, options, onChange, dis
       "backpacking",
       "camping"
     ],
-    "distanceType": "one-way"
+    "distanceType": null
   },
   {
     "id": "san-josef-bay-cape-scott",
     "name": "San Josef Bay Camping Area",
     "park": "Cape Scott Park",
     "region": "Vancouver Island",
-    "latitude": 50.67419,
-    "longitude": -128.27567,
+    "latitude": null,
+    "longitude": null,
     "distanceKm": 2.5,
     "elevationGainM": null,
     "difficulty": "moderate",
@@ -28279,7 +28617,7 @@ export default function Select({ label, ariaLabel, value, options, onChange, dis
       "backpacking",
       "camping"
     ],
-    "distanceType": "one-way"
+    "distanceType": null
   },
   {
     "id": "guise-bay-cape-scott",
@@ -28288,7 +28626,7 @@ export default function Select({ label, ariaLabel, value, options, onChange, dis
     "region": "Vancouver Island",
     "latitude": null,
     "longitude": null,
-    "distanceKm": 20.7,
+    "distanceKm": null,
     "elevationGainM": null,
     "difficulty": "hard",
     "tentSites": null,
@@ -28306,26 +28644,26 @@ export default function Select({ label, ariaLabel, value, options, onChange, dis
       "backpacking",
       "camping"
     ],
-    "distanceType": "one-way"
+    "distanceType": null
   },
   {
     "id": "eric-lake-cape-scott",
     "name": "Eric Lake Campground",
     "park": "Cape Scott Park",
     "region": "Vancouver Island",
-    "latitude": 50.70244,
-    "longitude": -128.26568,
+    "latitude": null,
+    "longitude": null,
     "distanceKm": 3,
     "elevationGainM": null,
     "difficulty": "moderate",
-    "tentSites": 11,
+    "tentSites": null,
     "toilet": "yes",
     "foodStorage": "yes",
     "dogs": "check-current-rules",
     "reservations": "permit",
     "featured": false,
     "summary": "Established forest campground with tent pads near the start of Cape Scott Trail.",
-    "caution": "Official BC Parks page is inconsistent: Eric Lake lists 11 tent pads in the main trail section but eight in another hiking section. Existing count is 11; confirm current capacity before travel.",
+    "caution": "Backcountry camping fee permit is not a tent-pad reservation. BC Parks pages disagree on tent pad counts (11 on park overview; 8 on hiking page); count left blank pending confirmation.",
     "sourceUrl": "https://bcparks.ca/cape-scott-park/",
     "bookingUrl": "https://camping.bcparks.ca",
     "kind": "campground",
@@ -28333,15 +28671,15 @@ export default function Select({ label, ariaLabel, value, options, onChange, dis
       "backpacking",
       "camping"
     ],
-    "distanceType": "one-way"
+    "distanceType": null
   },
   {
     "id": "fisherman-river-cape-scott",
     "name": "Fisherman River Campground",
     "park": "Cape Scott Park",
     "region": "Vancouver Island",
-    "latitude": 50.74826,
-    "longitude": -128.30473,
+    "latitude": null,
+    "longitude": null,
     "distanceKm": 9.3,
     "elevationGainM": null,
     "difficulty": "hard",
@@ -28360,16 +28698,16 @@ export default function Select({ label, ariaLabel, value, options, onChange, dis
       "backpacking",
       "camping"
     ],
-    "distanceType": "one-way"
+    "distanceType": null
   },
   {
     "id": "kaslo-lake-kokanee",
     "name": "Kaslo Lake Campground",
     "park": "Kokanee Glacier Park",
     "region": "West Kootenay",
-    "latitude": 49.76586,
-    "longitude": -117.1911,
-    "distanceKm": 3,
+    "latitude": null,
+    "longitude": null,
+    "distanceKm": null,
     "elevationGainM": null,
     "difficulty": "moderate",
     "tentSites": null,
@@ -28387,7 +28725,7 @@ export default function Select({ label, ariaLabel, value, options, onChange, dis
       "backpacking",
       "camping"
     ],
-    "distanceType": "one-way"
+    "distanceType": null
   },
   {
     "id": "tanal-lake-kokanee",
@@ -28397,7 +28735,7 @@ export default function Select({ label, ariaLabel, value, options, onChange, dis
     "latitude": null,
     "longitude": null,
     "distanceKm": 6.4,
-    "elevationGainM": 409,
+    "elevationGainM": null,
     "difficulty": "moderate",
     "tentSites": 2,
     "toilet": "yes",
@@ -28414,15 +28752,15 @@ export default function Select({ label, ariaLabel, value, options, onChange, dis
       "backpacking",
       "camping"
     ],
-    "distanceType": "one-way"
+    "distanceType": null
   },
   {
     "id": "applebee-dome-bugaboo",
     "name": "Applebee Dome Campground",
     "park": "Bugaboo Park",
     "region": "Purcell Mountains",
-    "latitude": 50.7428,
-    "longitude": -116.7694,
+    "latitude": null,
+    "longitude": null,
     "distanceKm": null,
     "elevationGainM": null,
     "difficulty": "hard",
@@ -28448,8 +28786,8 @@ export default function Select({ label, ariaLabel, value, options, onChange, dis
     "name": "Boulder Campground",
     "park": "Bugaboo Park",
     "region": "Purcell Mountains",
-    "latitude": 50.73599,
-    "longitude": -116.76483,
+    "latitude": null,
+    "longitude": null,
     "distanceKm": null,
     "elevationGainM": null,
     "difficulty": "hard",
@@ -28475,8 +28813,8 @@ export default function Select({ label, ariaLabel, value, options, onChange, dis
     "name": "Lower Elk Lake Campground",
     "park": "Elk Lakes Park",
     "region": "Canadian Rockies",
-    "latitude": 50.55099,
-    "longitude": -115.08507,
+    "latitude": null,
+    "longitude": null,
     "distanceKm": 1,
     "elevationGainM": null,
     "difficulty": "easy",
@@ -28495,7 +28833,7 @@ export default function Select({ label, ariaLabel, value, options, onChange, dis
       "backpacking",
       "camping"
     ],
-    "distanceType": "one-way"
+    "distanceType": null
   },
   {
     "id": "abruzzi-lake",
@@ -28529,19 +28867,19 @@ export default function Select({ label, ariaLabel, value, options, onChange, dis
     "name": "Garibaldi Lake",
     "park": "Garibaldi Provincial Park",
     "region": "Sea to Sky",
-    "latitude": 49.936667,
-    "longitude": -123.025278,
-    "distanceKm": 9,
+    "latitude": null,
+    "longitude": null,
+    "distanceKm": null,
     "elevationGainM": null,
     "difficulty": "moderate",
     "tentSites": null,
-    "toilet": "yes",
-    "foodStorage": "yes",
+    "toilet": "unknown",
+    "foodStorage": "unknown",
     "dogs": "not-allowed",
     "reservations": "check-current-rules",
     "featured": true,
     "summary": "Turquoise alpine lake set below glaciers and volcanic peaks, accessible by the Rubble Creek trail.",
-    "caution": "Garibaldi Park prohibits pets. Backcountry camping requires a separate reservation. Toilets and food hangs are provided at Garibaldi Lake Campground, not generally along the hiking route.",
+    "caution": "Garibaldi Park prohibits pets. Backcountry camping requires a separate reservation.",
     "sourceUrl": "https://bcparks.ca/garibaldi-park/black-tusk-garibaldi-lake-area/",
     "bookingUrl": null,
     "kind": "lake",
@@ -28549,21 +28887,21 @@ export default function Select({ label, ariaLabel, value, options, onChange, dis
       "hiking",
       "backpacking"
     ],
-    "distanceType": "one-way"
+    "distanceType": null
   },
   {
     "id": "panorama-ridge-garibaldi",
     "name": "Panorama Ridge",
     "park": "Garibaldi Provincial Park",
     "region": "Sea to Sky",
-    "latitude": 49.953889,
-    "longitude": -123.013889,
+    "latitude": null,
+    "longitude": null,
     "distanceKm": null,
     "elevationGainM": null,
     "difficulty": "hard",
     "tentSites": null,
-    "toilet": null,
-    "foodStorage": null,
+    "toilet": "unknown",
+    "foodStorage": "unknown",
     "dogs": "not-allowed",
     "reservations": "check-current-rules",
     "featured": true,
@@ -28589,13 +28927,13 @@ export default function Select({ label, ariaLabel, value, options, onChange, dis
     "elevationGainM": null,
     "difficulty": "hard",
     "tentSites": null,
-    "toilet": "yes",
-    "foodStorage": "yes",
+    "toilet": "unknown",
+    "foodStorage": "unknown",
     "dogs": "not-allowed",
     "reservations": "check-current-rules",
     "featured": false,
     "summary": "Alpine meadows below the distinctive Black Tusk volcanic pinnacle.",
-    "caution": "The upper spire is technical terrain; this listing is for hiking in the meadows, not a summit climb. Toilets and food hangs are at nearby designated Taylor Meadows/Helm Creek campgrounds, not throughout the meadows.",
+    "caution": "The upper spire is technical terrain; this listing is for hiking in the meadows, not a summit climb.",
     "sourceUrl": "https://bcparks.ca/garibaldi-park/black-tusk-garibaldi-lake-area/",
     "bookingUrl": null,
     "kind": "backcountry-area",
@@ -28610,19 +28948,19 @@ export default function Select({ label, ariaLabel, value, options, onChange, dis
     "name": "Elfin Lakes",
     "park": "Garibaldi Provincial Park",
     "region": "Sea to Sky",
-    "latitude": 49.785278,
-    "longitude": -122.988889,
-    "distanceKm": 11,
-    "elevationGainM": 600,
+    "latitude": null,
+    "longitude": null,
+    "distanceKm": null,
+    "elevationGainM": null,
     "difficulty": "moderate",
     "tentSites": null,
-    "toilet": "yes",
-    "foodStorage": "yes",
+    "toilet": "unknown",
+    "foodStorage": "unknown",
     "dogs": "not-allowed",
     "reservations": "check-current-rules",
     "featured": true,
     "summary": "Two alpine lakes reached via the Diamond Head area, with established overnight facilities nearby.",
-    "caution": "Camping requires a reservation; dogs are not permitted in Garibaldi Park. Toilets and designated food storage are at the Elfin Lakes camping area.",
+    "caution": "Camping requires a reservation; dogs are not permitted in Garibaldi Park.",
     "sourceUrl": "https://bcparks.ca/garibaldi-park/",
     "bookingUrl": null,
     "kind": "lake",
@@ -28630,26 +28968,26 @@ export default function Select({ label, ariaLabel, value, options, onChange, dis
       "hiking",
       "backpacking"
     ],
-    "distanceType": "one-way"
+    "distanceType": null
   },
   {
     "id": "cheakamus-lake-destination",
     "name": "Cheakamus Lake",
     "park": "Garibaldi Provincial Park",
     "region": "Sea to Sky",
-    "latitude": 50.010833,
-    "longitude": -122.919167,
-    "distanceKm": 3,
+    "latitude": null,
+    "longitude": null,
+    "distanceKm": null,
     "elevationGainM": null,
     "difficulty": "easy",
     "tentSites": null,
-    "toilet": "yes",
-    "foodStorage": "yes",
+    "toilet": "unknown",
+    "foodStorage": "unknown",
     "dogs": "not-allowed",
     "reservations": "check-current-rules",
     "featured": false,
     "summary": "Forest-lined glacial lake with a popular low-elevation lakeshore hiking approach.",
-    "caution": "Check seasonal road and trail access; overnight camping requires a reservation. Toilets and food storage are at the designated Cheakamus Lake campgrounds, not all around the shoreline.",
+    "caution": "Check seasonal road and trail access; overnight camping requires a reservation.",
     "sourceUrl": "https://bcparks.ca/garibaldi-park/cheakamus-lake-area/",
     "bookingUrl": null,
     "kind": "lake",
@@ -28657,26 +28995,26 @@ export default function Select({ label, ariaLabel, value, options, onChange, dis
       "hiking",
       "backpacking"
     ],
-    "distanceType": "one-way"
+    "distanceType": null
   },
   {
     "id": "wedgemount-lake-destination",
     "name": "Wedgemount Lake",
     "park": "Garibaldi Provincial Park",
     "region": "Sea to Sky",
-    "latitude": 50.15988,
-    "longitude": -122.81531,
-    "distanceKm": 7,
-    "elevationGainM": 1200,
+    "latitude": null,
+    "longitude": null,
+    "distanceKm": null,
+    "elevationGainM": null,
     "difficulty": "hard",
     "tentSites": null,
-    "toilet": "yes",
-    "foodStorage": "yes",
+    "toilet": "unknown",
+    "foodStorage": "unknown",
     "dogs": "not-allowed",
     "reservations": "check-current-rules",
     "featured": false,
     "summary": "Steep mountain hike to a glacial lake beneath Wedge Mountain.",
-    "caution": "Very steep alpine access; snow and difficult footing may persist into summer. Toilets and food storage are associated with the designated Wedgemount Lake campgrounds; seasonal facilities vary.",
+    "caution": "Very steep alpine access; snow and difficult footing may persist into summer.",
     "sourceUrl": "https://bcparks.ca/garibaldi-park/",
     "bookingUrl": null,
     "kind": "lake",
@@ -28684,26 +29022,26 @@ export default function Select({ label, ariaLabel, value, options, onChange, dis
       "hiking",
       "backpacking"
     ],
-    "distanceType": "one-way"
+    "distanceType": null
   },
   {
     "id": "russet-lake-destination",
     "name": "Russet Lake",
     "park": "Garibaldi Provincial Park",
     "region": "Sea to Sky",
-    "latitude": 50.02324,
-    "longitude": -122.86593,
-    "distanceKm": 14.5,
-    "elevationGainM": 1250,
+    "latitude": null,
+    "longitude": null,
+    "distanceKm": null,
+    "elevationGainM": null,
     "difficulty": "hard",
     "tentSites": null,
-    "toilet": "yes",
-    "foodStorage": "seasonal",
+    "toilet": "unknown",
+    "foodStorage": "unknown",
     "dogs": "not-allowed",
     "reservations": "check-current-rules",
     "featured": false,
     "summary": "High alpine lake and hiking destination reached from the Singing Pass area.",
-    "caution": "Long alpine approach with rapidly changing weather; check park camping rules. Toilets and food storage are at Russet Lake Campground; food-hang arrangements change seasonally.",
+    "caution": "Long alpine approach with rapidly changing weather; check park camping rules.",
     "sourceUrl": "https://bcparks.ca/garibaldi-park/",
     "bookingUrl": null,
     "kind": "lake",
@@ -28711,7 +29049,7 @@ export default function Select({ label, ariaLabel, value, options, onChange, dis
       "hiking",
       "backpacking"
     ],
-    "distanceType": "one-way"
+    "distanceType": null
   },
   {
     "id": "stawamus-chief-first-peak",
@@ -28724,8 +29062,8 @@ export default function Select({ label, ariaLabel, value, options, onChange, dis
     "elevationGainM": 540,
     "difficulty": "hard",
     "tentSites": null,
-    "toilet": null,
-    "foodStorage": null,
+    "toilet": "unknown",
+    "foodStorage": "unknown",
     "dogs": "check-current-rules",
     "reservations": "check-current-rules",
     "featured": true,
@@ -28750,8 +29088,8 @@ export default function Select({ label, ariaLabel, value, options, onChange, dis
     "elevationGainM": 590,
     "difficulty": "hard",
     "tentSites": null,
-    "toilet": null,
-    "foodStorage": null,
+    "toilet": "unknown",
+    "foodStorage": "unknown",
     "dogs": "check-current-rules",
     "reservations": "check-current-rules",
     "featured": false,
@@ -28770,14 +29108,14 @@ export default function Select({ label, ariaLabel, value, options, onChange, dis
     "name": "Brandywine Falls",
     "park": "Brandywine Falls Provincial Park",
     "region": "Sea to Sky",
-    "latitude": 50.035833,
-    "longitude": -123.119444,
+    "latitude": null,
+    "longitude": null,
     "distanceKm": null,
     "elevationGainM": null,
     "difficulty": "easy",
     "tentSites": null,
-    "toilet": null,
-    "foodStorage": null,
+    "toilet": "unknown",
+    "foodStorage": "unknown",
     "dogs": "check-current-rules",
     "reservations": "check-current-rules",
     "featured": false,
@@ -28796,14 +29134,14 @@ export default function Select({ label, ariaLabel, value, options, onChange, dis
     "name": "Golden Ears Summit",
     "park": "Golden Ears Provincial Park",
     "region": "Lower Mainland",
-    "latitude": 49.3625,
-    "longitude": -122.5075,
+    "latitude": null,
+    "longitude": null,
     "distanceKm": 12,
     "elevationGainM": 1500,
     "difficulty": "hard",
     "tentSites": null,
-    "toilet": null,
-    "foodStorage": null,
+    "toilet": "unknown",
+    "foodStorage": "unknown",
     "dogs": "check-current-rules",
     "reservations": "check-current-rules",
     "featured": false,
@@ -28823,14 +29161,14 @@ export default function Select({ label, ariaLabel, value, options, onChange, dis
     "name": "Alouette Mountain",
     "park": "Golden Ears Provincial Park",
     "region": "Lower Mainland",
-    "latitude": 49.33843,
-    "longitude": -122.49663,
+    "latitude": null,
+    "longitude": null,
     "distanceKm": 11,
     "elevationGainM": null,
     "difficulty": "hard",
     "tentSites": null,
-    "toilet": null,
-    "foodStorage": null,
+    "toilet": "unknown",
+    "foodStorage": "unknown",
     "dogs": "check-current-rules",
     "reservations": "check-current-rules",
     "featured": false,
@@ -28849,14 +29187,14 @@ export default function Select({ label, ariaLabel, value, options, onChange, dis
     "name": "Mount Seymour Summit",
     "park": "Mount Seymour Provincial Park",
     "region": "Lower Mainland",
-    "latitude": 49.393056,
-    "longitude": -122.944167,
+    "latitude": null,
+    "longitude": null,
     "distanceKm": 4,
     "elevationGainM": 450,
     "difficulty": "hard",
     "tentSites": null,
-    "toilet": null,
-    "foodStorage": null,
+    "toilet": "unknown",
+    "foodStorage": "unknown",
     "dogs": "check-current-rules",
     "reservations": "check-current-rules",
     "featured": true,
@@ -28875,14 +29213,14 @@ export default function Select({ label, ariaLabel, value, options, onChange, dis
     "name": "Dog Mountain",
     "park": "Mount Seymour Provincial Park",
     "region": "Lower Mainland",
-    "latitude": 49.373611,
-    "longitude": -122.97,
-    "distanceKm": 3,
+    "latitude": null,
+    "longitude": null,
+    "distanceKm": null,
     "elevationGainM": null,
     "difficulty": "moderate",
     "tentSites": null,
-    "toilet": null,
-    "foodStorage": null,
+    "toilet": "unknown",
+    "foodStorage": "unknown",
     "dogs": "check-current-rules",
     "reservations": "check-current-rules",
     "featured": false,
@@ -28894,21 +29232,21 @@ export default function Select({ label, ariaLabel, value, options, onChange, dis
     "activities": [
       "hiking"
     ],
-    "distanceType": "one-way"
+    "distanceType": null
   },
   {
     "id": "mystery-lake-seymour",
     "name": "Mystery Lake",
     "park": "Mount Seymour Provincial Park",
     "region": "Lower Mainland",
-    "latitude": 49.37472,
-    "longitude": -122.94167,
+    "latitude": null,
+    "longitude": null,
     "distanceKm": 1.5,
     "elevationGainM": 180,
     "difficulty": "moderate",
     "tentSites": null,
-    "toilet": null,
-    "foodStorage": null,
+    "toilet": "unknown",
+    "foodStorage": "unknown",
     "dogs": "check-current-rules",
     "reservations": "check-current-rules",
     "featured": false,
@@ -28933,8 +29271,8 @@ export default function Select({ label, ariaLabel, value, options, onChange, dis
     "elevationGainM": null,
     "difficulty": "easy",
     "tentSites": null,
-    "toilet": null,
-    "foodStorage": null,
+    "toilet": "unknown",
+    "foodStorage": "unknown",
     "dogs": "check-current-rules",
     "reservations": "check-current-rules",
     "featured": false,
@@ -28953,14 +29291,14 @@ export default function Select({ label, ariaLabel, value, options, onChange, dis
     "name": "Elsay Lake",
     "park": "Mount Seymour Provincial Park",
     "region": "Lower Mainland",
-    "latitude": 49.416389,
-    "longitude": -122.939444,
+    "latitude": null,
+    "longitude": null,
     "distanceKm": 17,
     "elevationGainM": 500,
     "difficulty": "hard",
     "tentSites": null,
-    "toilet": null,
-    "foodStorage": null,
+    "toilet": "unknown",
+    "foodStorage": "unknown",
     "dogs": "check-current-rules",
     "reservations": "check-current-rules",
     "featured": false,
@@ -28980,19 +29318,19 @@ export default function Select({ label, ariaLabel, value, options, onChange, dis
     "name": "Lindeman Lake",
     "park": "Sx̱ótsaqel / Chilliwack Lake Provincial Park",
     "region": "Lower Mainland",
-    "latitude": 49.115,
-    "longitude": -121.456667,
+    "latitude": null,
+    "longitude": null,
     "distanceKm": 3.4,
     "elevationGainM": null,
     "difficulty": "moderate",
     "tentSites": null,
-    "toilet": "yes",
-    "foodStorage": "yes",
+    "toilet": "unknown",
+    "foodStorage": "unknown",
     "dogs": "check-current-rules",
     "reservations": "check-current-rules",
     "featured": true,
     "summary": "Popular forested hike to a striking blue-green mountain lake.",
-    "caution": "The official distance is the return hike from Post Creek parking; check current trail access. Campground facilities at Lindeman Lake include a toilet and food-storage facilities; verify seasonal site availability.",
+    "caution": "The official distance is the return hike from Post Creek parking; check current trail access.",
     "sourceUrl": "https://bcparks.ca/parks/sxotsaqel-chilliwack-lake/",
     "bookingUrl": null,
     "kind": "lake",
@@ -29006,14 +29344,14 @@ export default function Select({ label, ariaLabel, value, options, onChange, dis
     "name": "Greendrop Lake",
     "park": "Sx̱ótsaqel / Chilliwack Lake Provincial Park",
     "region": "Lower Mainland",
-    "latitude": 49.14259,
-    "longitude": -121.42995,
+    "latitude": null,
+    "longitude": null,
     "distanceKm": 10.4,
     "elevationGainM": null,
     "difficulty": "hard",
     "tentSites": null,
-    "toilet": null,
-    "foodStorage": null,
+    "toilet": "unknown",
+    "foodStorage": "unknown",
     "dogs": "check-current-rules",
     "reservations": "check-current-rules",
     "featured": false,
@@ -29033,14 +29371,14 @@ export default function Select({ label, ariaLabel, value, options, onChange, dis
     "name": "Flora Lake",
     "park": "Sx̱ótsaqel / Chilliwack Lake Provincial Park",
     "region": "Lower Mainland",
-    "latitude": 49.113611,
-    "longitude": -121.414722,
+    "latitude": null,
+    "longitude": null,
     "distanceKm": 14,
     "elevationGainM": null,
     "difficulty": "hard",
     "tentSites": null,
-    "toilet": null,
-    "foodStorage": null,
+    "toilet": "unknown",
+    "foodStorage": "unknown",
     "dogs": "check-current-rules",
     "reservations": "check-current-rules",
     "featured": false,
@@ -29060,14 +29398,14 @@ export default function Select({ label, ariaLabel, value, options, onChange, dis
     "name": "Radium Lake",
     "park": "Sx̱ótsaqel / Chilliwack Lake Provincial Park",
     "region": "Lower Mainland",
-    "latitude": 49.0516,
-    "longitude": -121.4715,
+    "latitude": null,
+    "longitude": null,
     "distanceKm": 16,
     "elevationGainM": null,
     "difficulty": "hard",
     "tentSites": null,
-    "toilet": null,
-    "foodStorage": null,
+    "toilet": "unknown",
+    "foodStorage": "unknown",
     "dogs": "check-current-rules",
     "reservations": "check-current-rules",
     "featured": false,
@@ -29089,12 +29427,12 @@ export default function Select({ label, ariaLabel, value, options, onChange, dis
     "region": "Lower Mainland",
     "latitude": null,
     "longitude": null,
-    "distanceKm": 29,
+    "distanceKm": null,
     "elevationGainM": null,
     "difficulty": "hard",
     "tentSites": null,
-    "toilet": null,
-    "foodStorage": null,
+    "toilet": "unknown",
+    "foodStorage": "unknown",
     "dogs": "check-current-rules",
     "reservations": "check-current-rules",
     "featured": false,
@@ -29107,7 +29445,7 @@ export default function Select({ label, ariaLabel, value, options, onChange, dis
       "hiking",
       "backpacking"
     ],
-    "distanceType": "one-way"
+    "distanceType": null
   },
   {
     "id": "eagle-bluffs",
@@ -29120,8 +29458,8 @@ export default function Select({ label, ariaLabel, value, options, onChange, dis
     "elevationGainM": null,
     "difficulty": "moderate",
     "tentSites": null,
-    "toilet": null,
-    "foodStorage": null,
+    "toilet": "unknown",
+    "foodStorage": "unknown",
     "dogs": "check-current-rules",
     "reservations": "check-current-rules",
     "featured": false,
@@ -29140,14 +29478,14 @@ export default function Select({ label, ariaLabel, value, options, onChange, dis
     "name": "Hicks Lake Trail",
     "park": "Sasquatch Provincial Park",
     "region": "Lower Mainland",
-    "latitude": 49.339444,
-    "longitude": -121.7,
+    "latitude": null,
+    "longitude": null,
     "distanceKm": 4,
     "elevationGainM": null,
     "difficulty": "easy",
     "tentSites": null,
-    "toilet": null,
-    "foodStorage": null,
+    "toilet": "unknown",
+    "foodStorage": "unknown",
     "dogs": "check-current-rules",
     "reservations": "check-current-rules",
     "featured": false,
@@ -29166,14 +29504,14 @@ export default function Select({ label, ariaLabel, value, options, onChange, dis
     "name": "Deer Lake Trail",
     "park": "Sasquatch Provincial Park",
     "region": "Lower Mainland",
-    "latitude": 49.366944,
-    "longitude": -121.6725,
+    "latitude": null,
+    "longitude": null,
     "distanceKm": 2,
     "elevationGainM": null,
     "difficulty": "easy",
     "tentSites": null,
-    "toilet": null,
-    "foodStorage": null,
+    "toilet": "unknown",
+    "foodStorage": "unknown",
     "dogs": "check-current-rules",
     "reservations": "check-current-rules",
     "featured": false,
@@ -29192,14 +29530,14 @@ export default function Select({ label, ariaLabel, value, options, onChange, dis
     "name": "Frosty Mountain",
     "park": "E.C. Manning Provincial Park",
     "region": "Manning",
-    "latitude": 49.016389,
-    "longitude": -120.834444,
+    "latitude": null,
+    "longitude": null,
     "distanceKm": 10.4,
     "elevationGainM": 1150,
     "difficulty": "hard",
     "tentSites": null,
-    "toilet": null,
-    "foodStorage": null,
+    "toilet": "unknown",
+    "foodStorage": "unknown",
     "dogs": "check-current-rules",
     "reservations": "check-current-rules",
     "featured": true,
@@ -29225,8 +29563,8 @@ export default function Select({ label, ariaLabel, value, options, onChange, dis
     "elevationGainM": 292,
     "difficulty": "moderate",
     "tentSites": null,
-    "toilet": null,
-    "foodStorage": null,
+    "toilet": "unknown",
+    "foodStorage": "unknown",
     "dogs": "check-current-rules",
     "reservations": "check-current-rules",
     "featured": false,
@@ -29252,8 +29590,8 @@ export default function Select({ label, ariaLabel, value, options, onChange, dis
     "elevationGainM": 775,
     "difficulty": "hard",
     "tentSites": null,
-    "toilet": null,
-    "foodStorage": null,
+    "toilet": "unknown",
+    "foodStorage": "unknown",
     "dogs": "check-current-rules",
     "reservations": "check-current-rules",
     "featured": false,
@@ -29279,8 +29617,8 @@ export default function Select({ label, ariaLabel, value, options, onChange, dis
     "elevationGainM": 500,
     "difficulty": "hard",
     "tentSites": null,
-    "toilet": null,
-    "foodStorage": null,
+    "toilet": "unknown",
+    "foodStorage": "unknown",
     "dogs": "check-current-rules",
     "reservations": "check-current-rules",
     "featured": false,
@@ -29300,14 +29638,14 @@ export default function Select({ label, ariaLabel, value, options, onChange, dis
     "name": "Windy Joe Mountain",
     "park": "E.C. Manning Provincial Park",
     "region": "Manning",
-    "latitude": 49.04358,
-    "longitude": -120.75442,
+    "latitude": null,
+    "longitude": null,
     "distanceKm": 8,
     "elevationGainM": 525,
     "difficulty": "moderate",
     "tentSites": null,
-    "toilet": null,
-    "foodStorage": null,
+    "toilet": "unknown",
+    "foodStorage": "unknown",
     "dogs": "check-current-rules",
     "reservations": "check-current-rules",
     "featured": false,
@@ -29332,8 +29670,8 @@ export default function Select({ label, ariaLabel, value, options, onChange, dis
     "elevationGainM": 0,
     "difficulty": "easy",
     "tentSites": null,
-    "toilet": null,
-    "foodStorage": null,
+    "toilet": "unknown",
+    "foodStorage": "unknown",
     "dogs": "check-current-rules",
     "reservations": "check-current-rules",
     "featured": false,
@@ -29352,19 +29690,19 @@ export default function Select({ label, ariaLabel, value, options, onChange, dis
     "name": "Lightning Lake",
     "park": "E.C. Manning Provincial Park",
     "region": "Manning",
-    "latitude": 49.049167,
-    "longitude": -120.840278,
-    "distanceKm": 9,
+    "latitude": null,
+    "longitude": null,
+    "distanceKm": null,
     "elevationGainM": null,
     "difficulty": "easy",
     "tentSites": null,
-    "toilet": "yes",
-    "foodStorage": null,
+    "toilet": "unknown",
+    "foodStorage": "unknown",
     "dogs": "check-current-rules",
     "reservations": "check-current-rules",
     "featured": false,
     "summary": "Accessible lake setting with shore trails and summer recreation in Manning Park.",
-    "caution": "Lake-side trails and winter routes differ; confirm the route and season before planning. Developed facilities exist at designated Lightning Lake day-use/camping areas; facilities vary along the lake.",
+    "caution": "Lake-side trails and winter routes differ; confirm the route and season before planning.",
     "sourceUrl": "https://bcparks.ca/ec-manning-park/",
     "bookingUrl": null,
     "kind": "lake",
@@ -29372,7 +29710,7 @@ export default function Select({ label, ariaLabel, value, options, onChange, dis
       "hiking",
       "camping"
     ],
-    "distanceType": "loop"
+    "distanceType": null
   },
   {
     "id": "west-coast-trail",
@@ -29381,12 +29719,12 @@ export default function Select({ label, ariaLabel, value, options, onChange, dis
     "region": "Vancouver Island",
     "latitude": null,
     "longitude": null,
-    "distanceKm": 75,
+    "distanceKm": null,
     "elevationGainM": null,
     "difficulty": "hard",
     "tentSites": null,
-    "toilet": null,
-    "foodStorage": null,
+    "toilet": "unknown",
+    "foodStorage": "unknown",
     "dogs": "check-current-rules",
     "reservations": "required",
     "featured": true,
@@ -29399,7 +29737,7 @@ export default function Select({ label, ariaLabel, value, options, onChange, dis
       "hiking",
       "backpacking"
     ],
-    "distanceType": "one-way"
+    "distanceType": null
   },
   {
     "id": "juan-de-fuca-marine-trail",
@@ -29412,8 +29750,8 @@ export default function Select({ label, ariaLabel, value, options, onChange, dis
     "elevationGainM": null,
     "difficulty": "hard",
     "tentSites": null,
-    "toilet": null,
-    "foodStorage": null,
+    "toilet": "unknown",
+    "foodStorage": "unknown",
     "dogs": "check-current-rules",
     "reservations": "check-current-rules",
     "featured": true,
@@ -29433,14 +29771,14 @@ export default function Select({ label, ariaLabel, value, options, onChange, dis
     "name": "Botanical Beach",
     "park": "Juan de Fuca Provincial Park",
     "region": "Vancouver Island",
-    "latitude": 48.52587,
-    "longitude": -124.44248,
+    "latitude": null,
+    "longitude": null,
     "distanceKm": null,
     "elevationGainM": null,
     "difficulty": "easy",
     "tentSites": null,
-    "toilet": null,
-    "foodStorage": null,
+    "toilet": "unknown",
+    "foodStorage": "unknown",
     "dogs": "check-current-rules",
     "reservations": "check-current-rules",
     "featured": false,
@@ -29459,14 +29797,14 @@ export default function Select({ label, ariaLabel, value, options, onChange, dis
     "name": "San Josef Bay",
     "park": "Cape Scott Provincial Park",
     "region": "Vancouver Island",
-    "latitude": 50.659167,
-    "longitude": -128.311111,
+    "latitude": null,
+    "longitude": null,
     "distanceKm": 2.5,
     "elevationGainM": null,
     "difficulty": "easy",
     "tentSites": null,
-    "toilet": null,
-    "foodStorage": null,
+    "toilet": "unknown",
+    "foodStorage": "unknown",
     "dogs": "check-current-rules",
     "reservations": "check-current-rules",
     "featured": false,
@@ -29492,14 +29830,14 @@ export default function Select({ label, ariaLabel, value, options, onChange, dis
     "elevationGainM": null,
     "difficulty": "hard",
     "tentSites": null,
-    "toilet": null,
-    "foodStorage": null,
+    "toilet": "unknown",
+    "foodStorage": "unknown",
     "dogs": "check-current-rules",
     "reservations": "check-current-rules",
     "featured": false,
     "summary": "Long coastal forest hike to the lighthouse area at the northwestern tip of Vancouver Island.",
-    "caution": "The lighthouse and cape lie outside Cape Scott Park on Department of National Defence private property. Do not trespass; check BC Parks for legal access and current trail guidance.",
-    "sourceUrl": "https://bcparks.ca/cape-scott-park/",
+    "caution": "Very long approach and difficult coastal conditions; sections between lighthouse and foghorn are closed.",
+    "sourceUrl": "https://bcparks.ca/cape-scott-park/hiking/",
     "bookingUrl": null,
     "kind": "trail",
     "activities": [
@@ -29519,8 +29857,8 @@ export default function Select({ label, ariaLabel, value, options, onChange, dis
     "elevationGainM": null,
     "difficulty": "easy",
     "tentSites": null,
-    "toilet": null,
-    "foodStorage": null,
+    "toilet": "unknown",
+    "foodStorage": "unknown",
     "dogs": "check-current-rules",
     "reservations": "check-current-rules",
     "featured": true,
@@ -29532,7 +29870,7 @@ export default function Select({ label, ariaLabel, value, options, onChange, dis
     "activities": [
       "hiking"
     ],
-    "distanceType": "loop"
+    "distanceType": "round-trip"
   },
   {
     "id": "flower-ridge",
@@ -29545,8 +29883,8 @@ export default function Select({ label, ariaLabel, value, options, onChange, dis
     "elevationGainM": 1250,
     "difficulty": "hard",
     "tentSites": null,
-    "toilet": null,
-    "foodStorage": null,
+    "toilet": "unknown",
+    "foodStorage": "unknown",
     "dogs": "check-current-rules",
     "reservations": "check-current-rules",
     "featured": false,
@@ -29566,14 +29904,14 @@ export default function Select({ label, ariaLabel, value, options, onChange, dis
     "name": "Landslide Lake",
     "park": "Strathcona Provincial Park",
     "region": "Vancouver Island",
-    "latitude": 49.75908,
-    "longitude": -125.84772,
-    "distanceKm": 11,
-    "elevationGainM": 600,
+    "latitude": null,
+    "longitude": null,
+    "distanceKm": null,
+    "elevationGainM": null,
     "difficulty": "hard",
     "tentSites": null,
-    "toilet": null,
-    "foodStorage": null,
+    "toilet": "unknown",
+    "foodStorage": "unknown",
     "dogs": "check-current-rules",
     "reservations": "check-current-rules",
     "featured": false,
@@ -29586,26 +29924,26 @@ export default function Select({ label, ariaLabel, value, options, onChange, dis
       "hiking",
       "backpacking"
     ],
-    "distanceType": "one-way"
+    "distanceType": null
   },
   {
     "id": "bedwell-lake-destination",
     "name": "Bedwell Lake",
     "park": "Strathcona Provincial Park",
     "region": "Vancouver Island",
-    "latitude": 49.49278,
-    "longitude": -125.59472,
+    "latitude": null,
+    "longitude": null,
     "distanceKm": 6,
     "elevationGainM": 600,
     "difficulty": "moderate",
     "tentSites": null,
-    "toilet": "yes",
-    "foodStorage": null,
+    "toilet": "unknown",
+    "foodStorage": "unknown",
     "dogs": "check-current-rules",
     "reservations": "check-current-rules",
     "featured": false,
     "summary": "Subalpine lake destination with designated backcountry camping and nearby viewpoints.",
-    "caution": "Official route distance is one-way; camp only in designated areas. A pit toilet is at Bedwell Lake Campground; BC Parks does not confirm food-cache availability at this particular site.",
+    "caution": "Official route distance is one-way; camp only in designated areas.",
     "sourceUrl": "https://bcparks.ca/strathcona-park/buttle-lake-trails/",
     "bookingUrl": null,
     "kind": "lake",
@@ -29620,14 +29958,14 @@ export default function Select({ label, ariaLabel, value, options, onChange, dis
     "name": "Della Falls",
     "park": "Strathcona Provincial Park",
     "region": "Vancouver Island",
-    "latitude": 49.456111,
-    "longitude": -125.532222,
+    "latitude": null,
+    "longitude": null,
     "distanceKm": 16,
     "elevationGainM": 350,
     "difficulty": "hard",
     "tentSites": null,
-    "toilet": null,
-    "foodStorage": null,
+    "toilet": "unknown",
+    "foodStorage": "unknown",
     "dogs": "check-current-rules",
     "reservations": "check-current-rules",
     "featured": false,
@@ -29647,14 +29985,14 @@ export default function Select({ label, ariaLabel, value, options, onChange, dis
     "name": "Lower Myra Falls",
     "park": "Strathcona Provincial Park",
     "region": "Vancouver Island",
-    "latitude": 49.57797,
-    "longitude": -125.56616,
+    "latitude": null,
+    "longitude": null,
     "distanceKm": 1,
     "elevationGainM": null,
     "difficulty": "easy",
     "tentSites": null,
-    "toilet": null,
-    "foodStorage": null,
+    "toilet": "unknown",
+    "foodStorage": "unknown",
     "dogs": "check-current-rules",
     "reservations": "check-current-rules",
     "featured": false,
@@ -29673,19 +30011,19 @@ export default function Select({ label, ariaLabel, value, options, onChange, dis
     "name": "Englishman River Falls",
     "park": "Englishman River Falls Provincial Park",
     "region": "Vancouver Island",
-    "latitude": 49.243333,
-    "longitude": -124.348333,
+    "latitude": null,
+    "longitude": null,
     "distanceKm": null,
     "elevationGainM": null,
     "difficulty": "easy",
     "tentSites": null,
-    "toilet": null,
-    "foodStorage": null,
+    "toilet": "unknown",
+    "foodStorage": "unknown",
     "dogs": "check-current-rules",
     "reservations": "check-current-rules",
     "featured": false,
     "summary": "Forest paths and bridges provide waterfall and river-canyon viewpoints near Parksville.",
-    "caution": "Some upper waterfall trails and viewpoints are CLOSED until further notice due to storm damage (BC Parks advisory, January 12, 2026). Park-wide 3 km of trails is not a single recommended route.",
+    "caution": "Some upper falls trails were closed following storm damage in 2026; check BC Parks advisories.",
     "sourceUrl": "https://bcparks.ca/englishman-river-falls-park/",
     "bookingUrl": null,
     "kind": "waterfall",
@@ -29705,8 +30043,8 @@ export default function Select({ label, ariaLabel, value, options, onChange, dis
     "elevationGainM": null,
     "difficulty": "moderate",
     "tentSites": null,
-    "toilet": null,
-    "foodStorage": null,
+    "toilet": "unknown",
+    "foodStorage": "unknown",
     "dogs": "check-current-rules",
     "reservations": "check-current-rules",
     "featured": false,
@@ -29731,8 +30069,8 @@ export default function Select({ label, ariaLabel, value, options, onChange, dis
     "elevationGainM": null,
     "difficulty": "hard",
     "tentSites": null,
-    "toilet": null,
-    "foodStorage": null,
+    "toilet": "unknown",
+    "foodStorage": "unknown",
     "dogs": "check-current-rules",
     "reservations": "check-current-rules",
     "featured": true,
@@ -29752,14 +30090,14 @@ export default function Select({ label, ariaLabel, value, options, onChange, dis
     "name": "Skookumchuck Narrows",
     "park": "Skookumchuck Narrows Provincial Park",
     "region": "Sunshine Coast",
-    "latitude": 49.747222,
-    "longitude": -123.9075,
+    "latitude": null,
+    "longitude": null,
     "distanceKm": 4,
     "elevationGainM": null,
     "difficulty": "easy",
     "tentSites": null,
-    "toilet": null,
-    "foodStorage": null,
+    "toilet": "unknown",
+    "foodStorage": "unknown",
     "dogs": "check-current-rules",
     "reservations": "check-current-rules",
     "featured": false,
@@ -29778,14 +30116,14 @@ export default function Select({ label, ariaLabel, value, options, onChange, dis
     "name": "Mount Steele",
     "park": "Tetrahedron Provincial Park",
     "region": "Sunshine Coast",
-    "latitude": 49.60508,
-    "longitude": -123.60496,
+    "latitude": null,
+    "longitude": null,
     "distanceKm": null,
     "elevationGainM": null,
     "difficulty": "hard",
     "tentSites": null,
-    "toilet": null,
-    "foodStorage": null,
+    "toilet": "unknown",
+    "foodStorage": "unknown",
     "dogs": "check-current-rules",
     "reservations": "check-current-rules",
     "featured": false,
@@ -29811,8 +30149,8 @@ export default function Select({ label, ariaLabel, value, options, onChange, dis
     "elevationGainM": null,
     "difficulty": "moderate",
     "tentSites": null,
-    "toilet": null,
-    "foodStorage": null,
+    "toilet": "unknown",
+    "foodStorage": "unknown",
     "dogs": "check-current-rules",
     "reservations": "check-current-rules",
     "featured": false,
@@ -29832,19 +30170,19 @@ export default function Select({ label, ariaLabel, value, options, onChange, dis
     "name": "Quiniscoe Lake",
     "park": "Cathedral Provincial Park",
     "region": "Okanagan-Similkameen",
-    "latitude": 49.0648,
-    "longitude": -120.20114,
+    "latitude": null,
+    "longitude": null,
     "distanceKm": null,
     "elevationGainM": null,
     "difficulty": "moderate",
     "tentSites": null,
-    "toilet": "yes",
-    "foodStorage": "yes",
+    "toilet": "unknown",
+    "foodStorage": "unknown",
     "dogs": "check-current-rules",
     "reservations": "check-current-rules",
     "featured": false,
     "summary": "Central alpine lake and trail hub for Cathedral Park’s core area.",
-    "caution": "Reaching the core area involves demanding approach trails or separately arranged access; check wildfire closures. Campground facilities near Quiniscoe Lake include toilets and food caches; food caches are not bear-proof.",
+    "caution": "Reaching the core area involves demanding approach trails or separately arranged access; check wildfire closures.",
     "sourceUrl": "https://bcparks.ca/cathedral-park/hiking/",
     "bookingUrl": null,
     "kind": "lake",
@@ -29865,8 +30203,8 @@ export default function Select({ label, ariaLabel, value, options, onChange, dis
     "elevationGainM": 30,
     "difficulty": "easy",
     "tentSites": null,
-    "toilet": null,
-    "foodStorage": null,
+    "toilet": "unknown",
+    "foodStorage": "unknown",
     "dogs": "check-current-rules",
     "reservations": "check-current-rules",
     "featured": false,
@@ -29891,8 +30229,8 @@ export default function Select({ label, ariaLabel, value, options, onChange, dis
     "elevationGainM": 250,
     "difficulty": "moderate",
     "tentSites": null,
-    "toilet": null,
-    "foodStorage": null,
+    "toilet": "unknown",
+    "foodStorage": "unknown",
     "dogs": "check-current-rules",
     "reservations": "check-current-rules",
     "featured": false,
@@ -29917,8 +30255,8 @@ export default function Select({ label, ariaLabel, value, options, onChange, dis
     "elevationGainM": 500,
     "difficulty": "hard",
     "tentSites": null,
-    "toilet": null,
-    "foodStorage": null,
+    "toilet": "unknown",
+    "foodStorage": "unknown",
     "dogs": "check-current-rules",
     "reservations": "check-current-rules",
     "featured": false,
@@ -29937,14 +30275,14 @@ export default function Select({ label, ariaLabel, value, options, onChange, dis
     "name": "Okanagan Mountain",
     "park": "Okanagan Mountain Provincial Park",
     "region": "Okanagan-Similkameen",
-    "latitude": 49.711944,
-    "longitude": -119.608056,
+    "latitude": null,
+    "longitude": null,
     "distanceKm": null,
     "elevationGainM": null,
     "difficulty": "hard",
     "tentSites": null,
-    "toilet": null,
-    "foodStorage": null,
+    "toilet": "unknown",
+    "foodStorage": "unknown",
     "dogs": "check-current-rules",
     "reservations": "check-current-rules",
     "featured": false,
@@ -29964,14 +30302,14 @@ export default function Select({ label, ariaLabel, value, options, onChange, dis
     "name": "Divide Lake",
     "park": "Okanagan Mountain Provincial Park",
     "region": "Okanagan-Similkameen",
-    "latitude": 49.712778,
-    "longitude": -119.6025,
-    "distanceKm": 5,
+    "latitude": null,
+    "longitude": null,
+    "distanceKm": null,
     "elevationGainM": null,
     "difficulty": "hard",
     "tentSites": null,
-    "toilet": null,
-    "foodStorage": null,
+    "toilet": "unknown",
+    "foodStorage": "unknown",
     "dogs": "check-current-rules",
     "reservations": "check-current-rules",
     "featured": false,
@@ -29984,7 +30322,7 @@ export default function Select({ label, ariaLabel, value, options, onChange, dis
       "hiking",
       "backpacking"
     ],
-    "distanceType": "one-way"
+    "distanceType": null
   },
   {
     "id": "myra-canyon-trestles",
@@ -29997,8 +30335,8 @@ export default function Select({ label, ariaLabel, value, options, onChange, dis
     "elevationGainM": null,
     "difficulty": "easy",
     "tentSites": null,
-    "toilet": null,
-    "foodStorage": null,
+    "toilet": "unknown",
+    "foodStorage": "unknown",
     "dogs": "check-current-rules",
     "reservations": "check-current-rules",
     "featured": true,
@@ -30017,14 +30355,14 @@ export default function Select({ label, ariaLabel, value, options, onChange, dis
     "name": "Spectrum Lake",
     "park": "Monashee Provincial Park",
     "region": "Okanagan-Similkameen",
-    "latitude": 50.50333,
-    "longitude": -118.29167,
-    "distanceKm": 6,
+    "latitude": null,
+    "longitude": null,
+    "distanceKm": null,
     "elevationGainM": null,
     "difficulty": "moderate",
     "tentSites": null,
-    "toilet": null,
-    "foodStorage": null,
+    "toilet": "unknown",
+    "foodStorage": "unknown",
     "dogs": "not-allowed",
     "reservations": "check-current-rules",
     "featured": false,
@@ -30037,21 +30375,21 @@ export default function Select({ label, ariaLabel, value, options, onChange, dis
       "hiking",
       "backpacking"
     ],
-    "distanceType": "one-way"
+    "distanceType": null
   },
   {
     "id": "big-peters-lake",
     "name": "Big Peters Lake",
     "park": "Monashee Provincial Park",
     "region": "Okanagan-Similkameen",
-    "latitude": 50.5015,
-    "longitude": -118.2338,
-    "distanceKm": 9,
-    "elevationGainM": 800,
+    "latitude": null,
+    "longitude": null,
+    "distanceKm": null,
+    "elevationGainM": null,
     "difficulty": "hard",
     "tentSites": null,
-    "toilet": null,
-    "foodStorage": null,
+    "toilet": "unknown",
+    "foodStorage": "unknown",
     "dogs": "not-allowed",
     "reservations": "check-current-rules",
     "featured": false,
@@ -30064,21 +30402,21 @@ export default function Select({ label, ariaLabel, value, options, onChange, dis
       "hiking",
       "backpacking"
     ],
-    "distanceType": "one-way"
+    "distanceType": null
   },
   {
     "id": "kokanee-lake",
     "name": "Kokanee Lake",
     "park": "Kokanee Glacier Provincial Park",
     "region": "West Kootenay",
-    "latitude": 49.7475,
-    "longitude": -117.175,
+    "latitude": null,
+    "longitude": null,
     "distanceKm": 4.5,
     "elevationGainM": 445,
     "difficulty": "moderate",
     "tentSites": null,
-    "toilet": null,
-    "foodStorage": null,
+    "toilet": "unknown",
+    "foodStorage": "unknown",
     "dogs": "check-current-rules",
     "reservations": "check-current-rules",
     "featured": false,
@@ -30103,8 +30441,8 @@ export default function Select({ label, ariaLabel, value, options, onChange, dis
     "elevationGainM": null,
     "difficulty": "easy",
     "tentSites": null,
-    "toilet": null,
-    "foodStorage": null,
+    "toilet": "unknown",
+    "foodStorage": "unknown",
     "dogs": "check-current-rules",
     "reservations": "check-current-rules",
     "featured": false,
@@ -30123,14 +30461,14 @@ export default function Select({ label, ariaLabel, value, options, onChange, dis
     "name": "Kaslo Lake",
     "park": "Kokanee Glacier Provincial Park",
     "region": "West Kootenay",
-    "latitude": 49.76833,
-    "longitude": -117.19528,
-    "distanceKm": 3,
+    "latitude": null,
+    "longitude": null,
+    "distanceKm": null,
     "elevationGainM": null,
     "difficulty": "moderate",
     "tentSites": null,
-    "toilet": null,
-    "foodStorage": null,
+    "toilet": "unknown",
+    "foodStorage": "unknown",
     "dogs": "check-current-rules",
     "reservations": "check-current-rules",
     "featured": false,
@@ -30143,7 +30481,7 @@ export default function Select({ label, ariaLabel, value, options, onChange, dis
       "hiking",
       "backpacking"
     ],
-    "distanceType": "one-way"
+    "distanceType": null
   },
   {
     "id": "silver-spray-cabin",
@@ -30156,8 +30494,8 @@ export default function Select({ label, ariaLabel, value, options, onChange, dis
     "elevationGainM": 1016,
     "difficulty": "hard",
     "tentSites": null,
-    "toilet": null,
-    "foodStorage": null,
+    "toilet": "unknown",
+    "foodStorage": "unknown",
     "dogs": "check-current-rules",
     "reservations": "check-current-rules",
     "featured": false,
@@ -30177,14 +30515,14 @@ export default function Select({ label, ariaLabel, value, options, onChange, dis
     "name": "Drinnon Lake",
     "park": "Valhalla Provincial Park",
     "region": "West Kootenay",
-    "latitude": 49.7915,
-    "longitude": -117.7274,
+    "latitude": null,
+    "longitude": null,
     "distanceKm": null,
     "elevationGainM": null,
     "difficulty": "moderate",
     "tentSites": null,
-    "toilet": null,
-    "foodStorage": null,
+    "toilet": "unknown",
+    "foodStorage": "unknown",
     "dogs": "not-allowed",
     "reservations": "check-current-rules",
     "featured": false,
@@ -30210,8 +30548,8 @@ export default function Select({ label, ariaLabel, value, options, onChange, dis
     "elevationGainM": null,
     "difficulty": "hard",
     "tentSites": null,
-    "toilet": null,
-    "foodStorage": null,
+    "toilet": "unknown",
+    "foodStorage": "unknown",
     "dogs": "not-allowed",
     "reservations": "check-current-rules",
     "featured": false,
@@ -30230,14 +30568,14 @@ export default function Select({ label, ariaLabel, value, options, onChange, dis
     "name": "Cobalt Lake",
     "park": "Bugaboo Provincial Park",
     "region": "Purcell Mountains",
-    "latitude": 50.76258,
-    "longitude": -116.75878,
+    "latitude": null,
+    "longitude": null,
     "distanceKm": 8.5,
     "elevationGainM": 800,
     "difficulty": "hard",
     "tentSites": null,
-    "toilet": null,
-    "foodStorage": null,
+    "toilet": "unknown",
+    "foodStorage": "unknown",
     "dogs": "check-current-rules",
     "reservations": "check-current-rules",
     "featured": false,
@@ -30256,14 +30594,14 @@ export default function Select({ label, ariaLabel, value, options, onChange, dis
     "name": "Conrad Kain Hut Trail",
     "park": "Bugaboo Provincial Park",
     "region": "Purcell Mountains",
-    "latitude": 50.73766,
-    "longitude": -116.76646,
+    "latitude": null,
+    "longitude": null,
     "distanceKm": 5,
     "elevationGainM": 700,
     "difficulty": "hard",
     "tentSites": null,
-    "toilet": null,
-    "foodStorage": null,
+    "toilet": "unknown",
+    "foodStorage": "unknown",
     "dogs": "check-current-rules",
     "reservations": "check-current-rules",
     "featured": false,
@@ -30283,19 +30621,19 @@ export default function Select({ label, ariaLabel, value, options, onChange, dis
     "name": "Floe Lake",
     "park": "Kootenay National Park",
     "region": "Canadian Rockies",
-    "latitude": 51.049722,
-    "longitude": -116.140833,
-    "distanceKm": 10.8,
-    "elevationGainM": 1120,
+    "latitude": null,
+    "longitude": null,
+    "distanceKm": null,
+    "elevationGainM": null,
     "difficulty": "hard",
     "tentSites": null,
-    "toilet": "yes",
-    "foodStorage": "yes",
+    "toilet": "unknown",
+    "foodStorage": "unknown",
     "dogs": "check-current-rules",
     "reservations": "check-current-rules",
     "featured": false,
     "summary": "Alpine lake below a dramatic rock wall in Kootenay National Park.",
-    "caution": "Check Parks Canada bulletins; backcountry camping and other Rockwall Trail sections have distinct requirements. Facilities are at Floe Lake Campground; backcountry reservations may be required.",
+    "caution": "Check Parks Canada bulletins; backcountry camping and other Rockwall Trail sections have distinct requirements.",
     "sourceUrl": "https://parks.canada.ca/pn-np/bc/kootenay/activ/randonnee-hike/jour-day",
     "bookingUrl": null,
     "kind": "lake",
@@ -30303,7 +30641,7 @@ export default function Select({ label, ariaLabel, value, options, onChange, dis
       "hiking",
       "backpacking"
     ],
-    "distanceType": "one-way"
+    "distanceType": null
   },
   {
     "id": "stanley-glacier",
@@ -30316,8 +30654,8 @@ export default function Select({ label, ariaLabel, value, options, onChange, dis
     "elevationGainM": 405,
     "difficulty": "moderate",
     "tentSites": null,
-    "toilet": null,
-    "foodStorage": null,
+    "toilet": "unknown",
+    "foodStorage": "unknown",
     "dogs": "check-current-rules",
     "reservations": "check-current-rules",
     "featured": false,
@@ -30336,14 +30674,14 @@ export default function Select({ label, ariaLabel, value, options, onChange, dis
     "name": "Marble Canyon",
     "park": "Kootenay National Park",
     "region": "Canadian Rockies",
-    "latitude": 51.18604,
-    "longitude": -116.12384,
-    "distanceKm": 0.9,
-    "elevationGainM": 65,
+    "latitude": null,
+    "longitude": null,
+    "distanceKm": null,
+    "elevationGainM": null,
     "difficulty": "easy",
     "tentSites": null,
-    "toilet": null,
-    "foodStorage": null,
+    "toilet": "unknown",
+    "foodStorage": "unknown",
     "dogs": "check-current-rules",
     "reservations": "check-current-rules",
     "featured": false,
@@ -30355,21 +30693,21 @@ export default function Select({ label, ariaLabel, value, options, onChange, dis
     "activities": [
       "hiking"
     ],
-    "distanceType": "one-way"
+    "distanceType": null
   },
   {
     "id": "emerald-lake-loop",
     "name": "Emerald Lake Shoreline Loop",
     "park": "Yoho National Park",
     "region": "Canadian Rockies",
-    "latitude": 51.442778,
-    "longitude": -116.531389,
+    "latitude": null,
+    "longitude": null,
     "distanceKm": 5.2,
     "elevationGainM": null,
     "difficulty": "easy",
     "tentSites": null,
-    "toilet": null,
-    "foodStorage": null,
+    "toilet": "unknown",
+    "foodStorage": "unknown",
     "dogs": "check-current-rules",
     "reservations": "check-current-rules",
     "featured": true,
@@ -30394,8 +30732,8 @@ export default function Select({ label, ariaLabel, value, options, onChange, dis
     "elevationGainM": 305,
     "difficulty": "moderate",
     "tentSites": null,
-    "toilet": null,
-    "foodStorage": null,
+    "toilet": "unknown",
+    "foodStorage": "unknown",
     "dogs": "check-current-rules",
     "reservations": "check-current-rules",
     "featured": false,
@@ -30414,14 +30752,14 @@ export default function Select({ label, ariaLabel, value, options, onChange, dis
     "name": "Wapta Falls",
     "park": "Yoho National Park",
     "region": "Canadian Rockies",
-    "latitude": 51.186944,
-    "longitude": -116.575833,
+    "latitude": null,
+    "longitude": null,
     "distanceKm": 2.2,
     "elevationGainM": 80,
     "difficulty": "easy",
     "tentSites": null,
-    "toilet": null,
-    "foodStorage": null,
+    "toilet": "unknown",
+    "foodStorage": "unknown",
     "dogs": "check-current-rules",
     "reservations": "check-current-rules",
     "featured": false,
@@ -30440,19 +30778,19 @@ export default function Select({ label, ariaLabel, value, options, onChange, dis
     "name": "Lake O’Hara",
     "park": "Yoho National Park",
     "region": "Canadian Rockies",
-    "latitude": 51.355,
-    "longitude": -116.331667,
-    "distanceKm": 11,
+    "latitude": null,
+    "longitude": null,
+    "distanceKm": null,
     "elevationGainM": null,
     "difficulty": "moderate",
     "tentSites": null,
-    "toilet": null,
-    "foodStorage": null,
+    "toilet": "unknown",
+    "foodStorage": "unknown",
     "dogs": "check-current-rules",
     "reservations": "check-current-rules",
     "featured": true,
     "summary": "Protected alpine lake basin with an extensive network of mountain trails.",
-    "caution": "11 km is the access road from the Lake O’Hara highway junction, not a lakeshore hike. Seasonal shuttle and campground access require advance reservations; check current Parks Canada information.",
+    "caution": "Limited access: Parks Canada shuttle and campground have reservation systems; plan well ahead.",
     "sourceUrl": "https://parks.canada.ca/pn-np/bc/yoho/activ/randonnee-hike/ohara",
     "bookingUrl": null,
     "kind": "lake",
@@ -30460,7 +30798,7 @@ export default function Select({ label, ariaLabel, value, options, onChange, dis
       "hiking",
       "backpacking"
     ],
-    "distanceType": "one-way"
+    "distanceType": null
   },
   {
     "id": "iceline-trail-yoho",
@@ -30469,12 +30807,12 @@ export default function Select({ label, ariaLabel, value, options, onChange, dis
     "region": "Canadian Rockies",
     "latitude": null,
     "longitude": null,
-    "distanceKm": 20.3,
-    "elevationGainM": 1090,
+    "distanceKm": null,
+    "elevationGainM": null,
     "difficulty": "hard",
     "tentSites": null,
-    "toilet": null,
-    "foodStorage": null,
+    "toilet": "unknown",
+    "foodStorage": "unknown",
     "dogs": "check-current-rules",
     "reservations": "check-current-rules",
     "featured": false,
@@ -30487,7 +30825,7 @@ export default function Select({ label, ariaLabel, value, options, onChange, dis
       "hiking",
       "backpacking"
     ],
-    "distanceType": "loop"
+    "distanceType": null
   },
   {
     "id": "berg-lake-trail",
@@ -30496,17 +30834,17 @@ export default function Select({ label, ariaLabel, value, options, onChange, dis
     "region": "Canadian Rockies",
     "latitude": null,
     "longitude": null,
-    "distanceKm": 21.5,
+    "distanceKm": null,
     "elevationGainM": null,
     "difficulty": "hard",
     "tentSites": null,
-    "toilet": null,
-    "foodStorage": null,
+    "toilet": "unknown",
+    "foodStorage": "unknown",
     "dogs": "check-current-rules",
     "reservations": "check-current-rules",
     "featured": true,
     "summary": "Major backcountry trail through the Robson River valley to Berg Lake and Mount Robson views.",
-    "caution": "Main distance is the one-way reconstructed route to Robson Pass, not a return hike or only to Berg Lake (about 19.5 km). BC Parks still links an older map with longer kilometre markers; verify current trail advisories and backcountry bookings.",
+    "caution": "The trail had extensive repairs after washouts; inspect current advisories and campsite reservation rules.",
     "sourceUrl": "https://bcparks.ca/mount-robson-park/berg-lake-trail/",
     "bookingUrl": null,
     "kind": "trail",
@@ -30514,26 +30852,26 @@ export default function Select({ label, ariaLabel, value, options, onChange, dis
       "hiking",
       "backpacking"
     ],
-    "distanceType": "one-way"
+    "distanceType": null
   },
   {
     "id": "kinney-lake-destination",
     "name": "Kinney Lake",
     "park": "Mount Robson Provincial Park",
     "region": "Canadian Rockies",
-    "latitude": 53.082222,
-    "longitude": -119.192778,
+    "latitude": null,
+    "longitude": null,
     "distanceKm": 5,
     "elevationGainM": null,
     "difficulty": "moderate",
     "tentSites": null,
-    "toilet": "yes",
-    "foodStorage": "yes",
+    "toilet": "unknown",
+    "foodStorage": "unknown",
     "dogs": "check-current-rules",
     "reservations": "check-current-rules",
     "featured": false,
     "summary": "Forested hike to a turquoise glacial lake near the start of the Berg Lake Trail.",
-    "caution": "About 5 km one-way to the south end picnic area, not the entirety of Kinney Lake. Facilities are associated with Kinney Lake Campground on the Berg Lake Trail; check current reopening advisories.",
+    "caution": "About 5 km one-way to the south end picnic area, not the entirety of Kinney Lake.",
     "sourceUrl": "https://bcparks.ca/mount-robson-park/berg-lake-trail/",
     "bookingUrl": null,
     "kind": "lake",
@@ -30548,14 +30886,14 @@ export default function Select({ label, ariaLabel, value, options, onChange, dis
     "name": "Eva Lake",
     "park": "Mount Revelstoke National Park",
     "region": "Columbia Mountains",
-    "latitude": 51.081389,
-    "longitude": -118.108611,
+    "latitude": null,
+    "longitude": null,
     "distanceKm": 6,
     "elevationGainM": null,
     "difficulty": "moderate",
     "tentSites": null,
-    "toilet": null,
-    "foodStorage": null,
+    "toilet": "unknown",
+    "foodStorage": "unknown",
     "dogs": "check-current-rules",
     "reservations": "check-current-rules",
     "featured": false,
@@ -30575,14 +30913,14 @@ export default function Select({ label, ariaLabel, value, options, onChange, dis
     "name": "Miller Lake",
     "park": "Mount Revelstoke National Park",
     "region": "Columbia Mountains",
-    "latitude": 51.07056,
-    "longitude": -118.10548,
-    "distanceKm": 6,
+    "latitude": null,
+    "longitude": null,
+    "distanceKm": null,
     "elevationGainM": null,
     "difficulty": "moderate",
     "tentSites": null,
-    "toilet": null,
-    "foodStorage": null,
+    "toilet": "unknown",
+    "foodStorage": "unknown",
     "dogs": "check-current-rules",
     "reservations": "check-current-rules",
     "featured": false,
@@ -30594,7 +30932,7 @@ export default function Select({ label, ariaLabel, value, options, onChange, dis
     "activities": [
       "hiking"
     ],
-    "distanceType": "one-way"
+    "distanceType": null
   },
   {
     "id": "asulkan-trail",
@@ -30603,18 +30941,18 @@ export default function Select({ label, ariaLabel, value, options, onChange, dis
     "region": "Columbia Mountains",
     "latitude": null,
     "longitude": null,
-    "distanceKm": 15.8,
-    "elevationGainM": 870,
+    "distanceKm": 13,
+    "elevationGainM": null,
     "difficulty": "hard",
     "tentSites": null,
-    "toilet": null,
-    "foodStorage": null,
+    "toilet": "unknown",
+    "foodStorage": "unknown",
     "dogs": "check-current-rules",
     "reservations": "check-current-rules",
     "featured": false,
     "summary": "Trail into the Asulkan Valley with waterfalls and glacier views.",
-    "caution": "Parks Canada measures 15.8 km return from the Illecillewaet Valley trailhead to the Asulkan Cabin area; from Illecillewaet Campground, subtract 2 km. Cabin reservations are separate.",
-    "sourceUrl": "https://parks.canada.ca/pn-np/bc/glacier/activ/randonee-hiking/journee-day",
+    "caution": "13 km is return to the Asulkan Cabin area; overnight cabin arrangements are separate.",
+    "sourceUrl": "https://www.parks.canada.ca/pn-np/bc/revelstoke/activ/itineraries",
     "bookingUrl": null,
     "kind": "trail",
     "activities": [
@@ -30628,20 +30966,20 @@ export default function Select({ label, ariaLabel, value, options, onChange, dis
     "name": "Balu Pass",
     "park": "Glacier National Park",
     "region": "Columbia Mountains",
-    "latitude": 51.28464,
-    "longitude": -117.58236,
-    "distanceKm": 12.8,
-    "elevationGainM": 780,
+    "latitude": null,
+    "longitude": null,
+    "distanceKm": 10,
+    "elevationGainM": null,
     "difficulty": "hard",
     "tentSites": null,
-    "toilet": null,
-    "foodStorage": null,
-    "dogs": "not-allowed",
+    "toilet": "unknown",
+    "foodStorage": "unknown",
+    "dogs": "check-current-rules",
     "reservations": "check-current-rules",
     "featured": false,
     "summary": "Steep mountain hike from Rogers Pass through forest and alpine meadows.",
-    "caution": "Parks Canada prohibits dogs on this trail. Groups of four or more adults are required July 15–September 30; verify seasonal bridges, wildlife notices, and current trail conditions.",
-    "sourceUrl": "https://parks.canada.ca/pn-np/bc/glacier/activ/randonee-hiking/journee-day",
+    "caution": "Seasonal wildlife restrictions can require groups of four adults; verify current notices before visiting.",
+    "sourceUrl": "https://www.parks.canada.ca/pn-np/bc/revelstoke/activ/itineraries",
     "bookingUrl": null,
     "kind": "trail",
     "activities": [
@@ -30656,24 +30994,24 @@ export default function Select({ label, ariaLabel, value, options, onChange, dis
     "region": "Columbia Mountains",
     "latitude": null,
     "longitude": null,
-    "distanceKm": 10.2,
-    "elevationGainM": 795,
+    "distanceKm": null,
+    "elevationGainM": null,
     "difficulty": "hard",
     "tentSites": null,
-    "toilet": null,
-    "foodStorage": null,
+    "toilet": "unknown",
+    "foodStorage": "unknown",
     "dogs": "check-current-rules",
     "reservations": "check-current-rules",
     "featured": false,
     "summary": "Steep alpine hiking trail to a viewpoint above Rogers Pass.",
     "caution": "Snow, avalanche terrain and seasonal trail restrictions require current park guidance.",
-    "sourceUrl": "https://parks.canada.ca/pn-np/bc/glacier/activ/randonee-hiking/journee-day",
+    "sourceUrl": "https://www.parks.canada.ca/pn-np/bc/revelstoke/activ/itineraries",
     "bookingUrl": null,
     "kind": "viewpoint",
     "activities": [
       "hiking"
     ],
-    "distanceType": "round-trip"
+    "distanceType": null
   },
   {
     "id": "rainbow-range-trail",
@@ -30686,8 +31024,8 @@ export default function Select({ label, ariaLabel, value, options, onChange, dis
     "elevationGainM": 300,
     "difficulty": "moderate",
     "tentSites": null,
-    "toilet": null,
-    "foodStorage": null,
+    "toilet": "unknown",
+    "foodStorage": "unknown",
     "dogs": "check-current-rules",
     "reservations": "check-current-rules",
     "featured": false,
@@ -30713,8 +31051,8 @@ export default function Select({ label, ariaLabel, value, options, onChange, dis
     "elevationGainM": null,
     "difficulty": "moderate",
     "tentSites": null,
-    "toilet": null,
-    "foodStorage": null,
+    "toilet": "unknown",
+    "foodStorage": "unknown",
     "dogs": "check-current-rules",
     "reservations": "check-current-rules",
     "featured": false,
@@ -30734,14 +31072,14 @@ export default function Select({ label, ariaLabel, value, options, onChange, dis
     "name": "Hunlen Falls",
     "park": "Tweedsmuir Provincial Park",
     "region": "Cariboo-Chilcotin",
-    "latitude": 52.275833,
-    "longitude": -125.770556,
-    "distanceKm": 16.4,
-    "elevationGainM": 800,
+    "latitude": null,
+    "longitude": null,
+    "distanceKm": null,
+    "elevationGainM": null,
     "difficulty": "hard",
     "tentSites": null,
-    "toilet": null,
-    "foodStorage": null,
+    "toilet": "unknown",
+    "foodStorage": "unknown",
     "dogs": "check-current-rules",
     "reservations": "check-current-rules",
     "featured": false,
@@ -30754,7 +31092,7 @@ export default function Select({ label, ariaLabel, value, options, onChange, dis
       "hiking",
       "backpacking"
     ],
-    "distanceType": "one-way"
+    "distanceType": null
   },
   {
     "id": "trophy-mountain-meadows",
@@ -30763,12 +31101,12 @@ export default function Select({ label, ariaLabel, value, options, onChange, dis
     "region": "Thompson",
     "latitude": null,
     "longitude": null,
-    "distanceKm": 1,
-    "elevationGainM": 200,
+    "distanceKm": null,
+    "elevationGainM": null,
     "difficulty": "moderate",
     "tentSites": null,
-    "toilet": null,
-    "foodStorage": null,
+    "toilet": "unknown",
+    "foodStorage": "unknown",
     "dogs": "check-current-rules",
     "reservations": "check-current-rules",
     "featured": true,
@@ -30781,26 +31119,26 @@ export default function Select({ label, ariaLabel, value, options, onChange, dis
       "hiking",
       "backpacking"
     ],
-    "distanceType": "one-way"
+    "distanceType": null
   },
   {
     "id": "helmcken-falls",
     "name": "Helmcken Falls",
     "park": "Wells Gray Provincial Park",
     "region": "Thompson",
-    "latitude": 51.953611,
-    "longitude": -120.176944,
+    "latitude": null,
+    "longitude": null,
     "distanceKm": null,
     "elevationGainM": null,
     "difficulty": "easy",
     "tentSites": null,
-    "toilet": null,
-    "foodStorage": null,
+    "toilet": "unknown",
+    "foodStorage": "unknown",
     "dogs": "check-current-rules",
     "reservations": "check-current-rules",
     "featured": false,
     "summary": "Major waterfall accessible via established park viewpoints in the Clearwater corridor.",
-    "caution": "Reduced Helmcken Falls parking during fall 2026 construction; check current BC Parks advisories before travelling.",
+    "caution": "Stay at designated fenced viewpoints and check road access.",
     "sourceUrl": "https://bcparks.ca/wells-gray-park/corridor-area/",
     "bookingUrl": null,
     "kind": "waterfall",
@@ -30814,19 +31152,19 @@ export default function Select({ label, ariaLabel, value, options, onChange, dis
     "name": "Spahats Creek Falls",
     "park": "Wells Gray Provincial Park",
     "region": "Thompson",
-    "latitude": 51.735833,
-    "longitude": -120.013333,
+    "latitude": null,
+    "longitude": null,
     "distanceKm": null,
     "elevationGainM": null,
     "difficulty": "easy",
     "tentSites": null,
-    "toilet": null,
-    "foodStorage": null,
+    "toilet": "unknown",
+    "foodStorage": "unknown",
     "dogs": "check-current-rules",
     "reservations": "check-current-rules",
     "featured": false,
     "summary": "Tall waterfall and canyon viewpoint near the southern entrance to Wells Gray Park.",
-    "caution": "BC Parks posted Spahats Falls parking lot closure for fall 2026 construction. Alternate access from Shaden Viewpoint is approximately 1 km; verify the latest road/parking notice before visiting.",
+    "caution": "Use designated viewpoints; check BC Parks access advisories.",
     "sourceUrl": "https://bcparks.ca/wells-gray-park/",
     "bookingUrl": null,
     "kind": "waterfall",
@@ -30840,14 +31178,14 @@ export default function Select({ label, ariaLabel, value, options, onChange, dis
     "name": "Bailey’s Chute",
     "park": "Wells Gray Provincial Park",
     "region": "Thompson",
-    "latitude": 52.07147,
-    "longitude": -120.19112,
+    "latitude": null,
+    "longitude": null,
     "distanceKm": 2,
     "elevationGainM": null,
     "difficulty": "easy",
     "tentSites": null,
-    "toilet": null,
-    "foodStorage": null,
+    "toilet": "unknown",
+    "foodStorage": "unknown",
     "dogs": "check-current-rules",
     "reservations": "check-current-rules",
     "featured": false,
@@ -30872,8 +31210,8 @@ export default function Select({ label, ariaLabel, value, options, onChange, dis
     "elevationGainM": null,
     "difficulty": "easy",
     "tentSites": null,
-    "toilet": null,
-    "foodStorage": null,
+    "toilet": "unknown",
+    "foodStorage": "unknown",
     "dogs": "check-current-rules",
     "reservations": "check-current-rules",
     "featured": false,
@@ -30898,8 +31236,8 @@ export default function Select({ label, ariaLabel, value, options, onChange, dis
     "elevationGainM": null,
     "difficulty": "hard",
     "tentSites": null,
-    "toilet": null,
-    "foodStorage": null,
+    "toilet": "unknown",
+    "foodStorage": "unknown",
     "dogs": "check-current-rules",
     "reservations": "check-current-rules",
     "featured": false,
@@ -30925,8 +31263,8 @@ export default function Select({ label, ariaLabel, value, options, onChange, dis
     "elevationGainM": null,
     "difficulty": "hard",
     "tentSites": null,
-    "toilet": null,
-    "foodStorage": null,
+    "toilet": "unknown",
+    "foodStorage": "unknown",
     "dogs": "check-current-rules",
     "reservations": "check-current-rules",
     "featured": false,
@@ -30952,8 +31290,8 @@ export default function Select({ label, ariaLabel, value, options, onChange, dis
     "elevationGainM": null,
     "difficulty": "moderate",
     "tentSites": null,
-    "toilet": null,
-    "foodStorage": null,
+    "toilet": "unknown",
+    "foodStorage": "unknown",
     "dogs": "check-current-rules",
     "reservations": "check-current-rules",
     "featured": false,
@@ -30978,8 +31316,8 @@ export default function Select({ label, ariaLabel, value, options, onChange, dis
     "elevationGainM": null,
     "difficulty": "hard",
     "tentSites": null,
-    "toilet": null,
-    "foodStorage": null,
+    "toilet": "unknown",
+    "foodStorage": "unknown",
     "dogs": "check-current-rules",
     "reservations": "check-current-rules",
     "featured": false,
@@ -30999,19 +31337,19 @@ export default function Select({ label, ariaLabel, value, options, onChange, dis
     "name": "Kinuseo Falls",
     "park": "Monkman Provincial Park",
     "region": "Peace Region",
-    "latitude": 54.783889,
-    "longitude": -121.191389,
+    "latitude": null,
+    "longitude": null,
     "distanceKm": null,
     "elevationGainM": null,
     "difficulty": "easy",
     "tentSites": null,
-    "toilet": null,
-    "foodStorage": null,
+    "toilet": "unknown",
+    "foodStorage": "unknown",
     "dogs": "check-current-rules",
     "reservations": "check-current-rules",
     "featured": false,
     "summary": "Large waterfall in the Tumbler Ridge area with short walks from the day-use area.",
-    "caution": "Kinuseo Falls viewing platform closed for 2026 under BC Parks advisory (February 3, 2026); the upper viewpoints remain accessible. Check whether the platform has reopened before visiting.",
+    "caution": "The main Kinuseo Falls viewing platform is CLOSED for the 2026 season; check which other viewpoints are accessible.",
     "sourceUrl": "https://bcparks.ca/monkman-park/",
     "bookingUrl": null,
     "kind": "waterfall",
@@ -31027,12 +31365,12 @@ export default function Select({ label, ariaLabel, value, options, onChange, dis
     "region": "Peace Region",
     "latitude": null,
     "longitude": null,
-    "distanceKm": 25,
+    "distanceKm": null,
     "elevationGainM": null,
     "difficulty": "hard",
     "tentSites": null,
-    "toilet": null,
-    "foodStorage": null,
+    "toilet": "unknown",
+    "foodStorage": "unknown",
     "dogs": "check-current-rules",
     "reservations": "check-current-rules",
     "featured": false,
@@ -31045,7 +31383,7 @@ export default function Select({ label, ariaLabel, value, options, onChange, dis
       "hiking",
       "backpacking"
     ],
-    "distanceType": "one-way"
+    "distanceType": null
   },
   {
     "id": "stone-mountain-flower-springs",
@@ -31058,8 +31396,8 @@ export default function Select({ label, ariaLabel, value, options, onChange, dis
     "elevationGainM": null,
     "difficulty": "moderate",
     "tentSites": null,
-    "toilet": null,
-    "foodStorage": null,
+    "toilet": "unknown",
+    "foodStorage": "unknown",
     "dogs": "check-current-rules",
     "reservations": "check-current-rules",
     "featured": false,
@@ -31084,8 +31422,8 @@ export default function Select({ label, ariaLabel, value, options, onChange, dis
     "elevationGainM": null,
     "difficulty": "hard",
     "tentSites": null,
-    "toilet": null,
-    "foodStorage": null,
+    "toilet": "unknown",
+    "foodStorage": "unknown",
     "dogs": "check-current-rules",
     "reservations": "check-current-rules",
     "featured": false,
@@ -31110,8 +31448,8 @@ export default function Select({ label, ariaLabel, value, options, onChange, dis
     "elevationGainM": null,
     "difficulty": "hard",
     "tentSites": null,
-    "toilet": null,
-    "foodStorage": null,
+    "toilet": "unknown",
+    "foodStorage": "unknown",
     "dogs": "check-current-rules",
     "reservations": "check-current-rules",
     "featured": false,
@@ -31131,14 +31469,14 @@ export default function Select({ label, ariaLabel, value, options, onChange, dis
     "name": "Wapiti Lake",
     "park": "Wapiti Lake Provincial Park",
     "region": "Peace Region",
-    "latitude": 54.568056,
-    "longitude": -120.779167,
+    "latitude": null,
+    "longitude": null,
     "distanceKm": 19,
     "elevationGainM": null,
     "difficulty": "hard",
     "tentSites": null,
-    "toilet": null,
-    "foodStorage": null,
+    "toilet": "unknown",
+    "foodStorage": "unknown",
     "dogs": "check-current-rules",
     "reservations": "check-current-rules",
     "featured": false,
@@ -31158,14 +31496,14 @@ export default function Select({ label, ariaLabel, value, options, onChange, dis
     "name": "Muncho Lake",
     "park": "Muncho Lake Provincial Park",
     "region": "Northern Rockies",
-    "latitude": 58.988333,
-    "longitude": -125.781667,
+    "latitude": null,
+    "longitude": null,
     "distanceKm": null,
     "elevationGainM": null,
     "difficulty": "easy",
     "tentSites": null,
-    "toilet": null,
-    "foodStorage": null,
+    "toilet": "unknown",
+    "foodStorage": "unknown",
     "dogs": "check-current-rules",
     "reservations": "check-current-rules",
     "featured": false,
@@ -31179,226 +31517,8 @@ export default function Select({ label, ariaLabel, value, options, onChange, dis
       "camping"
     ],
     "distanceType": null
-  },
-  {
-    "id": "munro-lake-pinecone-burke",
-    "name": "Munro Lake",
-    "park": "Pinecone Burke Park",
-    "region": "Lower Mainland",
-    "latitude": 49.3475,
-    "longitude": -122.68528,
-    "distanceKm": null,
-    "elevationGainM": null,
-    "difficulty": "moderate",
-    "tentSites": null,
-    "toilet": "no",
-    "foodStorage": "no",
-    "dogs": "leashed",
-    "reservations": "check-current-rules",
-    "featured": true,
-    "summary": "Forested mountain lake reached through Burke Mountain area trails above Coquitlam.",
-    "caution": "BC Parks identifies Munro Trail access via Quarry Road. Trail signs and bridges in the park may be in poor condition; no serviced facilities at this lake are listed.",
-    "sourceUrl": "https://bcparks.ca/pinecone-burke-park/",
-    "bookingUrl": null,
-    "kind": "lake",
-    "activities": [
-      "hiking",
-      "backpacking"
-    ],
-    "distanceType": null
-  },
-  {
-    "id": "dennett-lake-pinecone-burke",
-    "name": "Dennett Lake",
-    "park": "Pinecone Burke Park",
-    "region": "Lower Mainland",
-    "latitude": 49.350556,
-    "longitude": -122.7,
-    "distanceKm": null,
-    "elevationGainM": null,
-    "difficulty": "hard",
-    "tentSites": null,
-    "toilet": "no",
-    "foodStorage": "no",
-    "dogs": "leashed",
-    "reservations": "check-current-rules",
-    "featured": true,
-    "summary": "Remote lake on Burke Mountain plateau in the Munro–Dennett trail network.",
-    "caution": "Park trail signage and bridge conditions may be poor. No designated campground, toilet or supplied food cache is documented at the lake.",
-    "sourceUrl": "https://bcparks.ca/pinecone-burke-park/",
-    "bookingUrl": null,
-    "kind": "lake",
-    "activities": [
-      "hiking",
-      "backpacking"
-    ],
-    "distanceType": null
-  },
-  {
-    "id": "ted-kay-lake-pinecone-burke",
-    "name": "Ted Kay Lake",
-    "park": "Pinecone Burke Park",
-    "region": "Lower Mainland",
-    "latitude": 49.3499,
-    "longitude": -122.7085,
-    "distanceKm": null,
-    "elevationGainM": null,
-    "difficulty": "hard",
-    "tentSites": null,
-    "toilet": "no",
-    "foodStorage": "no",
-    "dogs": "leashed",
-    "reservations": "check-current-rules",
-    "featured": false,
-    "summary": "Small forested lake in the Burke Mountain plateau lake network.",
-    "caution": "Shown on the BC Parks Burke Mountain area map. Trails may be poorly marked; there are no serviced facilities listed at this lake.",
-    "sourceUrl": "https://bcparks.ca/pinecone-burke-park/",
-    "bookingUrl": null,
-    "kind": "lake",
-    "activities": [
-      "hiking"
-    ],
-    "distanceType": null
-  },
-  {
-    "id": "burke-mountain-plateau",
-    "name": "Burke Mountain Plateau",
-    "park": "Pinecone Burke Park",
-    "region": "Lower Mainland",
-    "latitude": null,
-    "longitude": null,
-    "distanceKm": null,
-    "elevationGainM": null,
-    "difficulty": "hard",
-    "tentSites": null,
-    "toilet": "no",
-    "foodStorage": "no",
-    "dogs": "leashed",
-    "reservations": "check-current-rules",
-    "featured": false,
-    "summary": "Forested ridges, mountain lakes and wilderness scenery above Coquitlam.",
-    "caution": "BC Parks permits wilderness camping on low-impact established sites but provides no facilities on the plateau. Park trails may be poorly marked and bridges damaged. Campfires are prohibited throughout the park.",
-    "sourceUrl": "https://bcparks.ca/pinecone-burke-park/",
-    "bookingUrl": null,
-    "kind": "backcountry-area",
-    "activities": [
-      "hiking",
-      "backpacking",
-      "camping"
-    ],
-    "distanceType": null
-  },
-  {
-    "id": "widgeon-falls-pinecone-burke",
-    "name": "Widgeon Falls",
-    "park": "Pinecone Burke Park",
-    "region": "Lower Mainland",
-    "latitude": null,
-    "longitude": null,
-    "distanceKm": null,
-    "elevationGainM": null,
-    "difficulty": "moderate",
-    "tentSites": null,
-    "toilet": "no",
-    "foodStorage": "no",
-    "dogs": "leashed",
-    "reservations": "check-current-rules",
-    "featured": true,
-    "summary": "Waterfall reached from the Widgeon Valley marine-access trail system on Pitt Lake.",
-    "caution": "BC Parks advises AGAINST the old Widgeon Falls Trail due to unsafe bridges/stairs. Use the signed old road approach where accessible; canoe/kayak access via Widgeon Slough is normally necessary.",
-    "sourceUrl": "https://bcparks.ca/pinecone-burke-park/",
-    "bookingUrl": null,
-    "kind": "waterfall",
-    "activities": [
-      "hiking",
-      "paddling"
-    ],
-    "distanceType": null
-  },
-  {
-    "id": "widgeon-lake-pinecone-burke",
-    "name": "Widgeon Lake",
-    "park": "Pinecone Burke Park",
-    "region": "Lower Mainland",
-    "latitude": 49.448611,
-    "longitude": -122.671111,
-    "distanceKm": null,
-    "elevationGainM": null,
-    "difficulty": "hard",
-    "tentSites": null,
-    "toilet": "no",
-    "foodStorage": "no",
-    "dogs": "leashed",
-    "reservations": "check-current-rules",
-    "featured": false,
-    "summary": "Remote mountain lake above the Widgeon Valley in the eastern part of Pinecone Burke.",
-    "caution": "Remote wilderness destination. Park maintenance and trail signage are limited; check route and access conditions. No serviced lake facilities are documented.",
-    "sourceUrl": "https://bcparks.ca/pinecone-burke-park/",
-    "bookingUrl": null,
-    "kind": "lake",
-    "activities": [
-      "hiking",
-      "backpacking"
-    ],
-    "distanceType": null
-  },
-  {
-    "id": "widgeon-creek-campground-pinecone-burke",
-    "name": "Widgeon Creek Campground",
-    "park": "Pinecone Burke Park",
-    "region": "Lower Mainland",
-    "latitude": null,
-    "longitude": null,
-    "distanceKm": null,
-    "elevationGainM": null,
-    "difficulty": "moderate",
-    "tentSites": 10,
-    "toilet": "yes",
-    "foodStorage": "yes",
-    "dogs": "leashed",
-    "reservations": "check-current-rules",
-    "featured": true,
-    "summary": "Marine-access backcountry campground with about ten tent pads, a pit toilet and a bear-proof food cache.",
-    "caution": "Boat-access backcountry campground via Widgeon Slough (approximately two hours paddling from Grant Narrows). About 10 pads, pit toilets and food cache. First come, first served; no reservation system or permit required.",
-    "sourceUrl": "https://bcparks.ca/pinecone-burke-park/",
-    "bookingUrl": null,
-    "kind": "campground",
-    "activities": [
-      "camping",
-      "paddling",
-      "backpacking"
-    ],
-    "distanceType": null
-  },
-  {
-    "id": "dark-creek-campground-pinecone-burke",
-    "name": "Dark Creek Campground",
-    "park": "Pinecone Burke Park",
-    "region": "Lower Mainland",
-    "latitude": 49.42053,
-    "longitude": -122.57862,
-    "distanceKm": null,
-    "elevationGainM": null,
-    "difficulty": "moderate",
-    "tentSites": null,
-    "toilet": "yes",
-    "foodStorage": "no",
-    "dogs": "leashed",
-    "reservations": "check-current-rules",
-    "featured": false,
-    "summary": "Marine-access backcountry campground on the west side of Pitt Lake with a pit toilet.",
-    "caution": "Marine-access campground on Pitt Lake; no advance reservations, permit or camping fees under current BC Parks rules. Facilities are limited and must be checked before travel.",
-    "sourceUrl": "https://bcparks.ca/pinecone-burke-park/",
-    "bookingUrl": null,
-    "kind": "campground",
-    "activities": [
-      "camping",
-      "paddling"
-    ],
-    "distanceType": null
   }
 ]
-
 ```
 
 ### `DESIGN.md`
@@ -47858,8 +47978,8 @@ export function wildernessLocationLabel(location: string, destinationId?: string
 ```typescript
 /// <reference types="next" />
 /// <reference types="next/image-types/global" />
-import "./.next/types/routes.d.ts";
-import "./.next/types/root-params.d.ts";
+import "./.next/dev/types/routes.d.ts";
+import "./.next/dev/types/root-params.d.ts";
 
 // NOTE: This file should not be edited
 // see https://nextjs.org/docs/app/api-reference/config/typescript for more information.
@@ -49011,6 +49131,33 @@ test('one visible dropdown implementation across application; only FormSelect ow
 
 ```
 
+### `tests/architecture/workspace-style-isolation.test.cjs`
+
+```typescript
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const path = require('node:path');
+
+// These classes are shared by the classic, public and experimental route views.
+// Workspace-only CSS must never match them without an experimental ancestor.
+test('experimental route CSS cannot override shared classic route layout', () => {
+  const css = fs.readFileSync(path.join(__dirname, '../../components/builder/workspace/workspace.css'), 'utf8')
+    .replace(/\/\*[\s\S]*?\*\//g, '');
+  const shared = /\.tp-(?:route-heading|map-column|map-surface|route-right)(?![\w-])/;
+  const rules = Array.from(css.matchAll(/([^{}]+)\{/g), match => match[1].trim());
+  const selectors = rules.filter(rule => !rule.startsWith('@'))
+    .flatMap(rule => rule.split(',').map(selector => selector.trim()))
+    .filter(selector => shared.test(selector));
+  assert.ok(selectors.length > 0, 'expected shared route selectors');
+  for (const selector of selectors) {
+    assert.match(selector, /^(?:\.tp-route-workspace\s|:where\(\.tp-route-workspace\)\s)/,
+      `experimental route rule leaks into classic: ${selector}`);
+  }
+});
+
+```
+
 ### `tests/components/carried-weight.dom.test.mjs`
 
 ```typescript
@@ -49423,6 +49570,8 @@ const suiteRequire = createSuiteRequire(new URL('../suite.cjs', import.meta.url)
       '@/components/settings/DisplayPreferencesProvider':{useDisplayPreferences:()=>({weightUnit:'metric'})},
     };
     for(const name of ['WaterSystemSection','WaterRateSettings','FuelSettingsSection','FuelPlanningSection','ResupplyPlanningSection','UnifiedCarriedWeight','UnifiedInventory','FoodInventorySection']) mocks[`@/components/builder/${name}`]={default:name};
+    mocks['react-dom']={createPortal:node=>node};
+    mocks['./workspace/WorkspaceContext']={useWorkspace:()=>null};
     const Planner = loadSource('components/builder/FoodConsumablesPlanner.tsx',mocks).default;
     const tree = Planner({pack,trip:{id:'build',days,people:1,tripLogistics:{}}});
     const weight = children(tree).find(n=>n.type==='UnifiedCarriedWeight');
@@ -49459,6 +49608,7 @@ const suiteRequire = createSuiteRequire(new URL('../suite.cjs', import.meta.url)
     assert.match(source,/if \(readOnly\) return day.activities/);
   });
 }
+
 
 
 
@@ -50443,7 +50593,7 @@ const sameDeps=(a,b)=>a&&b&&a.length===b.length&&a.every((v,i)=>Object.is(v,b[i]
 // Run the real TripRoute component and its effects/callbacks with a small
 // deterministic hook harness. Browser/React scheduling is covered separately
 // by the native-dialog smoke check; no provider, database or routing API calls.
-function mount(t,{points=[point('a',{kind:'water'})],readOnly=false,plan={foods:[],meals:[]}}={}){
+function mount(t,{points=[point('a',{kind:'water'})],readOnly=false,plan={foods:[],meals:[]},workspace=null}={}){
  const slots=[];let i=0,tree,changes=false,work=[],effects=[],controls,reportRoute=points,refreshes=0;
  const timers=new Map(),requests=[],saves=[];let timerId=0,confirm=true;
  const browser=new EventTarget();browser.setTimeout=(fn)=>{timers.set(++timerId,fn);return timerId;};browser.clearTimeout=id=>timers.delete(id);browser.confirm=()=>confirm;
@@ -50460,6 +50610,8 @@ function mount(t,{points=[point('a',{kind:'water'})],readOnly=false,plan={foods:
  const mocks={react:hook,'react/jsx-runtime':{jsx,jsxs:jsx,Fragment:'fragment'},'lucide-react':new Proxy({}, {get:(_,key)=>String(key)}),'next/dynamic':()=> 'RouteMap','next/navigation':{useRouter:()=>({refresh(){refreshes++;}})},'@/lib/tracked-build-actions':{saveTripRoute(form){const d=deferred();saves.push({...d,form});return d.promise;},saveRouteTimingPreferences:async()=>({})},'@/components/builder/TripFoodDraft':{useTripFoodDraft:()=>({plan,report:{route:reportRoute},runRouteSave:async commit=>{const result=await commit('food-token');reportRoute=result.points;return result;}})},'./WaypointIcon':{default:'WaypointIcon'},'./ResizableRouteLayout':{default:'Layout'},'./RouteProfileDock':{default:'Profile'},'./ResizableElevationDock':{default:'ElevationDock'},'./RouteAnalysisSection':{default:'Analysis'},'./RouteModeSwitchDialog':{default:'SwitchDialog'}};
  // transpileModule has no esModuleInterop; default imports need explicit exports.
  mocks['next/dynamic']={default:()=> 'RouteMap'};
+ mocks['../workspace/WorkspaceContext']={useWorkspace:()=>workspace};
+ mocks['./WeatherPanel']={default:'WeatherPanel'};
  const Route=loadSource('components/builder/TripPlanner/TripRoute.tsx',mocks).default;
  let props={buildId:'trip',value:points,lat:null,lng:null,days,readOnly,renderItinerary:()=>null,editTokens:{route:'route-token',timing:'timing-token'}};
  function render(){let count=0;do{changes=false;i=0;effects=[];tree=Route(props);for(const run of effects)run();assert.ok(++count<30,'render loop');}while(changes);const nodes=flatten(tree);controls=nodes.find(n=>n.props.controls)?.props.controls;assert.ok(controls);return nodes;}
@@ -50583,6 +50735,13 @@ test('converting an ordinary stop to water automatically detects without a coord
 test('placing a water waypoint directly on the map automatically checks the final position',async t=>{
  const m=mount(t,{points:[]});m.controls().startAddingToDay('d1','water');m.render();m.map().onPick(49,-123);m.render();assert.equal(m.requests.length,1);assert.equal(m.requests[0].url,'/api/trails/snap');
  m.requests[0].resolve({ok:true,status:200,json:async()=>({point:[49,-123]})});await m.tick();await m.tick();assert.equal(m.requests.length,2);assert.equal(m.requests[1].url,'/api/water-source');assert.deepEqual(JSON.parse(m.requests[1].options.body).point,[49,-123]);m.requests[1].resolve(osmReply());await m.tick();await m.tick();assert.equal(m.controls().points[0].resource.waterReliability,'seasonal');
+});
+
+
+// The opt-in shell exposes contextual tools without changing the route-mode safety rules.
+test('experimental terrain and weather retain dirty route; Events still asks before switching', t=>{
+ const workspace={active:'route',routePanel:'itinerary',expanded:false,navigate(target){if(target.panel)this.routePanel=target.panel;},setExpanded(next){this.expanded=typeof next==='function'?next(this.expanded):next;}};
+ const m=mount(t,{workspace});m.changeName('Unsaved route');m.click('Terrain');assert.equal(workspace.routePanel,'terrain');assert.equal(m.controls().dirty,true);assert.equal(m.controls().points[0].name,'Unsaved route');m.click('Weather');assert.equal(workspace.routePanel,'weather');assert.equal(m.controls().dirty,true);m.click('Events');assert.equal(workspace.routePanel,'itinerary');assert.ok(m.dialog());assert.equal(m.controls().mode,'itinerary');m.dialog().onCancel();m.render();assert.equal(m.controls().points[0].name,'Unsaved route');assert.equal(m.saves.length,0);
 });
 
 ```
@@ -50742,7 +50901,7 @@ const label=n=>n.props.children;
 function setup(notes,extra={}){
  const states=[],effects=[],writes=[];let cursor=0;const ref={current:null};
  const react={useId:()=>':notes:',useRef:()=>ref,useEffect:fn=>effects.push(fn),useState(init){const i=cursor++;if(!(i in states))states[i]=typeof init==='function'?init():init;return [states[i],v=>{states[i]=typeof v==='function'?v(states[i]):v;}];}};
- const component=loadSource('components/builder/TripPlanner/TripInformation.tsx',{react,'react/jsx-runtime':{jsx,jsxs:jsx,Fragment:'fragment'},'lucide-react':new Proxy({},{get:(_,k)=>String(k)}),'next/navigation':{useRouter:()=>({refresh(){}})},'@/components/ui/PlannerDialog':{default:'PlannerDialog',plannerDialogHeader:'header',plannerDialogClose:'close'},'@/lib/tracked-build-actions':{saveTripLogistics:async f=>{writes.push(Object.fromEntries(f));return {editToken:'next'};}},'./PermitReservationManager':{BookingList:'BookingList'}}).default;
+ const component=loadSource('components/builder/TripPlanner/TripInformation.tsx',{react,'react/jsx-runtime':{jsx,jsxs:jsx,Fragment:'fragment'},'lucide-react':new Proxy({},{get:(_,k)=>String(k)}),'next/navigation':{useRouter:()=>({refresh(){}})},'@/components/ui/PlannerDialog':{default:'PlannerDialog',plannerDialogHeader:'header',plannerDialogClose:'close'},'@/lib/tracked-build-actions':{saveTripLogistics:async f=>{writes.push(Object.fromEntries(f));return {editToken:'next'};}},'./PermitReservationManager':{BookingList:'BookingList'},'../workspace/WorkspaceContext':{useWorkspace:()=>null}}).default;
  const props={buildId:'b',value:{notes,...extra},editToken:'initial'};
  const render=()=>{cursor=0;effects.length=0;return walk(component(props));};
  const find=(nodes,name)=>nodes.find(n=>n.type==='button'&&(label(n)===name||n.props['aria-label']===name));
@@ -50761,6 +50920,7 @@ test('full note can be edited from viewer; cancel preserves saved note and save 
 
 test('existing access information appears in the single notes editor, with no separate UI',()=>{const h=setup('Existing notes',{transportation:'Bus',parking:'Lot'});let nodes=h.expand();h.find(nodes,'Edit trip notes').props.onClick();nodes=h.render();const field=nodes.find(n=>n.type==='textarea');assert.equal(field.props.value,'Existing notes\n\nTransportation: Bus\n\nParking & trailhead access: Lot');assert.equal(h.writes.length,0);});
 test('combined notes exceeding the limit stay readable and cannot be silently saved',()=>{const h=setup('x'.repeat(4900),{parking:'p'.repeat(500)});let nodes=h.expand();h.find(nodes,'Edit trip notes').props.onClick();nodes=h.render();assert.ok(nodes.find(n=>n.type==='textarea').props.value.length>5000);assert.equal(h.find(nodes,'Save changes').props.disabled,true);assert.ok(nodes.some(n=>n.props.role==='alert'));assert.equal(h.writes.length,0);});
+
 
 ```
 
@@ -50870,6 +51030,8 @@ const jsx=(type,props)=>({type,props:props??{}});
 const mocks={react:{},'react/jsx-runtime':{jsx,jsxs:jsx},'lucide-react':{},'next/navigation':{},
  './StopSelectPicker':{default:'StopSelectPicker'},'@/components/build/DateRangePicker':{default:'DateRangePicker'}};
 for(const spec of ['@/components/builder/WaterRateSettings','@/lib/tracked-build-actions','./WeatherPanel','@/lib/weather/locations','@/lib/waypoint-map','@/lib/overnight-handoffs','@/lib/itinerary-timing','@/lib/route-analysis-insights','./WaypointIcon','./WaypointSearch','./StopTimePicker','@/lib/itinerary-stop-distance','@/lib/water-itinerary','@/lib/route-day-summary','@/components/builder/TripFoodDraft','@/components/builder/MealPlanningSection','@/lib/meal-template-toolbar-events','@/lib/meal-itinerary','./ConsumablesItinerary','./ItineraryWarnings','./PermitReservationManager','./TripInformation'])mocks[spec]={};
+mocks["react-dom"]={createPortal:node=>node};
+mocks["../workspace/WorkspaceContext"]={useWorkspace:()=>null};
 const {WaterSourceEditor,StopTimingDisplay}=loadSource('components/builder/TripPlanner/DayStopsItinerary.tsx',mocks);
 const nodes=n=>Array.isArray(n)?n.flatMap(nodes):n&&typeof n==='object'&&n.props?[n,...nodes(n.props.children)]:[];
 const resource={detail:'Old observation',access:'Old access note',checkedOn:'2026-11-20',sourceUrl:'https://example.org/source',sourceName:'Old source',refillConfirmed:true};
@@ -50950,6 +51112,7 @@ test('source editor keeps the menu descriptions but compacts the selected value 
  assert.ok(tree.some(n=>n.type==='a'&&textOf(n)==='OpenStreetMap data'&&n.props.href==='https://www.openstreetmap.org/copyright'));
  assert.ok(!tree.some(n=>n.type==='p'&&textOf(n).includes('Save route to keep source details')));
 });
+
 
 
 ```
@@ -60363,6 +60526,196 @@ Version-named regression suites have been renamed by feature. See `V260-TEST-SUI
 
 ```
 
+### `tests/unified-forecast-explain-v136.test.mjs`
+
+```typescript
+y
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {emptyFoodPlan} from '../lib/food-plan.ts';
+import {projectUnifiedCarriedMass} from '../lib/unified-consumables-mass.ts';
+import {normalizeConsumablesTimeline} from '../lib/unified-consumables.ts';
+import {explainUnifiedForecast} from '../lib/unified-forecast-explain.ts';
+
+const D=['d1','d2','d3'];
+const PACK={baseGrams:0,consumableGrams:0,lines:[]};
+const food=(props={})=>({id:'oats',name:'Oats',gramsPerUnit:100,startingUnits:1,unitType:'pouch',packageGrams:15,countInPack:true,...props});
+const meal=(id,slot,dayId='d1')=>({id,dayId,slot,label:'Meal',notes:'',audience:'person',serves:1,heated:false,requirements:['no-cook'],scenarioId:'default'});
+const ingredient=(id,slot,units=1,dayId='d1')=>({id:`ing-${id}`,eventId:id,dayId,slot,foodId:'oats',units});
+const pickup=(props={})=>({id:'resupply',dayId:'d1',name:'Hut pickup',status:'planned',order:3,notes:'',foodInventoryLinked:true,foodPosition:'after-lunch',lines:[{id:'line1',category:'food',foodId:'oats',description:'Oats',unit:'units',quantity:4}],...props});
+const water=(liters=1)=>({countInPack:true,startingLiters:0,reserveLiters:0,days:[],containers:[{id:'b',name:'Bottle',startingLiters:liters,capacityL:3,kind:'clean'}],events:[]});
+const fuel=()=>({version:1,mode:'supplies',reserveGrams:0,countContentsInPack:true,supplies:[{id:'fuel',name:'Mixed gas',fuelType:'isobutane-mix',containerType:'canister',startingGrams:100,capacityGrams:230,tareGrams:90,countContainerInPack:true}],days:D.map(dayId=>({dayId,gramsUsed:0})),events:[]});
+const other=()=>({version:1,supplies:[{id:'sun',name:'Sunscreen',category:'Sun protection',unit:'mL',startingQuantity:70,capacity:100,gramsPerUnit:1.2,tareGrams:25,countContentsInPack:true,countTareInPack:true}],events:[]});
+const inspect=(plan=emptyFoodPlan(),pack=PACK,route=[])=>{
+ const mass=projectUnifiedCarriedMass(plan,D,route,pack),events=normalizeConsumablesTimeline(plan,D,route);
+ return explainUnifiedForecast(plan,mass,events);
+};
+const has=(day,kind)=>day.diagnostics.some(d=>d.status===kind);
+
+// The source ledger remains authoritative. No new debits or phantom pickup credits.
+test('v136 empty trip gives no fictional inventory contributions',()=>{
+ const r=inspect();assert.equal(r.version,1);assert.equal(r.days.length,3);
+ assert.equal(r.days[0].contributions.length,0);assert.equal(r.shortageCount,0);
+});
+test('v136 unchanged plan is never mutated by explanation generation',()=>{
+ const p=emptyFoodPlan();p.foods=[food()];p.resupplyPlan={version:1,events:[pickup()]};
+ const copy=structuredClone(p);const r=inspect(p);assert.deepEqual(p,copy);assert.ok(r.days[0].contributions.length);
+});
+test('v136 food ingredient explanation has stable source ID and measured formula',()=>{
+ const p=emptyFoodPlan();p.foods=[food()];p.mealEvents=[meal('lunch','lunch')];p.meals=[ingredient('lunch','lunch')];
+ const c=inspect(p).days[0].contributions.find(x=>x.sourceSystem==='meal-ingredient');
+ assert.equal(c.itemId,'oats');assert.equal(c.itemName,'Oats');assert.equal(c.sourceId,'ing-lunch');
+ assert.equal(c.knownDeltaGrams,-100);assert.match(c.calculation,/100 g/);
+});
+test('v136 after-lunch pickup never rescues an earlier shortage',()=>{
+ const p=emptyFoodPlan();p.foods=[food({startingUnits:0})];p.mealEvents=[meal('lunch','lunch')];
+ p.meals=[ingredient('lunch','lunch')];p.resupplyPlan={version:1,events:[pickup()]};
+ const r=inspect(p),d=r.days[0];assert.equal(r.shortageCount,1);
+ assert.equal(d.diagnostics.find(x=>x.status==='shortage')?.severity,'blocking');
+ assert.match(d.diagnostics.find(x=>x.status==='shortage').description,/1 units/);
+ assert.ok(d.contributions.some(c=>c.pickupId==='resupply'&&c.knownDeltaGrams===460));
+});
+test('v136 pickup marker has zero mass and is not a second credit',()=>{
+ const p=emptyFoodPlan();p.foods=[food({startingUnits:0})];p.resupplyPlan={version:1,events:[pickup()]};
+ const d=inspect(p).days[0],marker=d.contributions.find(c=>c.sourceSystem==='pickup-marker');
+ assert.equal(marker.knownDeltaGrams,0);assert.match(marker.calculation,/marker only/i);
+ assert.equal(d.contributions.filter(c=>c.knownDeltaGrams===460).length,1);
+});
+test('v136 food pickup retains original line, item, and pickup references',()=>{
+ const p=emptyFoodPlan();p.foods=[food({startingUnits:0})];p.resupplyPlan={version:1,events:[pickup()]};
+ const c=inspect(p).days[0].contributions.find(x=>x.sourceSystem==='unified-line');
+ assert.equal(c.sourceId,'line1');assert.equal(c.pickupId,'resupply');assert.equal(c.itemName,'Oats');
+ assert.match(c.calculation,/packaging added/);
+});
+test('v136 food residual is zero when source matches all events',()=>{
+ const p=emptyFoodPlan();p.foods=[food()];p.mealEvents=[meal('lunch','lunch')];p.meals=[ingredient('lunch','lunch')];
+ const d=inspect(p).days[0];assert.equal(d.netKnownDeltaGrams,-100);assert.equal(d.unattributedKnownDeltaGrams,0);
+});
+test('v136 multi-component pickup is not incorrectly assigned to food contents alone',()=>{
+ const p=emptyFoodPlan();p.foods=[food({startingUnits:0})];p.resupplyPlan={version:1,events:[pickup()]};
+ const d=inspect(p).days[0];const foodContents=d.components.find(c=>c.component==='food-contents');
+ assert.equal(foodContents.knownDeltaGrams,400);assert.equal(foodContents.eventKnownDeltaGrams,0);
+ assert.ok(d.contributions.some(c=>c.component==='multiple'));
+});
+test('v136 weight changes are ranked by absolute mass not source order',()=>{
+ const p=emptyFoodPlan();p.foods=[food({startingUnits:0})];p.resupplyPlan={version:1,events:[pickup()]};
+ const d=inspect(p).days[0];assert.equal(d.largestChanges[0].knownDeltaGrams,460);
+});
+test('v136 fuel consumption carries supply name, identity and balance',()=>{
+ const p=emptyFoodPlan();p.fuelPlan=fuel();p.fuelPlan.events=[{id:'cook',dayId:'d1',kind:'consume',order:1,supplyId:'fuel',grams:30}];
+ const c=inspect(p).days[0].contributions.find(x=>x.sourceId==='cook');
+ assert.equal(c.itemName,'Mixed gas');assert.equal(c.knownDeltaGrams,-30);
+ assert.equal(c.balanceAfter,70);assert.equal(c.balanceScope,'category');
+});
+test('v136 fuel shortage distinguishes requested and fulfilled amounts',()=>{
+ const p=emptyFoodPlan();p.fuelPlan=fuel();p.fuelPlan.events=[{id:'too-much',dayId:'d1',kind:'consume',order:1,supplyId:'fuel',grams:200}];
+ const d=inspect(p).days[0];assert.ok(has(d,'shortage'));
+ const s=d.diagnostics.find(x=>x.status==='shortage');assert.match(s.description,/200 g/);assert.match(s.description,/100 g/);
+});
+test('v136 water consumption produces a grams-per-litre explanation',()=>{
+ const p=emptyFoodPlan();p.water=water();p.water.events=[{id:'drink',dayId:'d1',position:1,kind:'consume',liters:0.3,containerId:'b'}];
+ const c=inspect(p).days[0].contributions.find(x=>x.sourceId==='drink');
+ assert.equal(c.itemName,'Bottle');assert.equal(c.knownDeltaGrams,-300);assert.match(c.calculation,/1,000 g\/L/);
+});
+test('v136 water shortage is attributed to the precise event',()=>{
+ const p=emptyFoodPlan();p.water=water();p.water.events=[{id:'drink',dayId:'d1',position:1,kind:'consume',liters:2,containerId:'b'}];
+ const d=inspect(p).days[0],s=d.diagnostics.find(x=>x.status==='shortage');
+ assert.ok(s);assert.match(s.eventId,/drink/);
+});
+test('v136 water treatment does not appear as a mass change',()=>{
+ const p=emptyFoodPlan();p.water={...water(),containers:[{id:'dirty',name:'Untreated',kind:'untreated',startingLiters:1,capacityL:2},{id:'clean',name:'Bottle',kind:'clean',startingLiters:0,capacityL:2}],events:[{id:'filter',dayId:'d1',position:1,kind:'treat',liters:1,containerId:'dirty',targetContainerId:'clean',treatmentMethod:'filter'}]};
+ const c=inspect(p).days[0].contributions.find(x=>x.sourceId==='filter');
+ assert.equal(c.knownDeltaGrams,0);assert.match(c.calculation,/no net carried water/i);
+});
+test('v136 other consumable use exposes source-reported mass',()=>{
+ const p=emptyFoodPlan();p.otherConsumables=other();p.otherConsumables.events=[{id:'use',supplyId:'sun',dayId:'d1',kind:'use',order:1,quantity:10}];
+ const c=inspect(p).days[0].contributions.find(x=>x.sourceId==='use');
+ assert.equal(c.itemName,'Sunscreen');assert.equal(c.knownDeltaGrams,-12);assert.match(c.calculation,/source-reported/i);
+});
+test('v136 unknown food weight shows relevant incomplete-record warning',()=>{
+ const p=emptyFoodPlan();p.foods=[food({gramsPerUnit:null})];
+ const d=inspect(p).days[0];assert.equal(d.complete,false);assert.ok(has(d,'unknown-mass'));
+ assert.ok(d.missingReasons.some(x=>/food/i.test(x)));
+});
+test('v136 unknown other mass is shown without making up a zero mass guarantee',()=>{
+ const p=emptyFoodPlan();p.otherConsumables=other();p.otherConsumables.supplies[0].gramsPerUnit=null;
+ const d=inspect(p).days[0];assert.equal(d.complete,false);assert.ok(d.missingReasons.some(x=>/other/i.test(x)));
+});
+test('v136 missing Builder weight has a precise missing-measurement reason',()=>{
+ const pack={baseGrams:0,consumableGrams:0,lines:[{id:'gear',name:'Unknown pack',quantity:1,weightClass:'base',gramsEach:null,grams:null}]};
+ const d=inspect(emptyFoodPlan(),pack).days[0];assert.equal(d.complete,false);
+ assert.ok(d.missingReasons.some(x=>/Builder/i.test(x)));
+});
+test('v136 no water plan is incomplete, never assumed zero',()=>{
+ const r=inspect();assert.ok(r.initialMissingReasons.some(x=>/water/i.test(x)));
+ assert.equal(r.days[0].complete,false);
+});
+test('v136 identical report is deterministic over repeated explanation calls',()=>{
+ const p=emptyFoodPlan();p.foods=[food()];const a=inspect(p),b=inspect(p);assert.deepEqual(a,b);
+});
+test('v136 ensures unique event IDs across mixed source ledgers',()=>{
+ const p=emptyFoodPlan();p.foods=[food()];p.water=water();p.fuelPlan=fuel();p.otherConsumables=other();
+ const r=inspect(p);const ids=r.days.flatMap(d=>d.contributions.map(c=>c.id));assert.equal(new Set(ids).size,ids.length);
+});
+test('v136 partial cross-system order is disclosed rather than sorted as a global clock',()=>{
+ const p=emptyFoodPlan();p.foods=[food()];p.water=water();p.water.events=[{id:'drink',dayId:'d1',position:1,kind:'consume',liters:0.2,containerId:'b'}];
+ p.mealEvents=[meal('lunch','lunch')];p.meals=[ingredient('lunch','lunch')];
+ const d=inspect(p).days[0];assert.equal(d.partialOrder,true);assert.ok(has(d,'order-uncertain'));
+});
+test('v136 day-only supply state does not create fake shortages',()=>{
+ const p=emptyFoodPlan();p.foods=[food()];const r=inspect(p);assert.equal(r.shortageCount,0);
+});
+test('v136 unknown unified receipt is diagnosed by its pickup source',()=>{
+ const p=emptyFoodPlan();p.foods=[food({startingUnits:0})];
+ p.resupplyPlan={version:1,events:[pickup({status:'collected',lines:[{id:'line1',category:'food',foodId:'oats',description:'Oats',unit:'units',quantity:4}]})]};
+ const d=inspect(p).days[0];assert.ok(has(d,'unknown-quantity'));
+ assert.ok(d.diagnostics.some(x=>x.description.includes('unconfirmed')||x.description.includes('missing')));
+});
+test('v136 source balance is typed as category or item and not presented as participant stock',()=>{
+ const p=emptyFoodPlan();p.foods=[food()];p.mealEvents=[meal('lunch','lunch')];p.meals=[ingredient('lunch','lunch')];
+ const c=inspect(p).days[0].contributions.find(x=>x.sourceSystem==='meal-ingredient');
+ assert.equal(c.balanceScope,'item');assert.equal(c.balanceAfter,0);
+});
+test('v136 multiple days preserve previous closing balance as new opening',()=>{
+ const p=emptyFoodPlan();p.foods=[food()];p.mealEvents=[meal('lunch','lunch','d2')];p.meals=[ingredient('lunch','lunch',1,'d2')];
+ const r=inspect(p);assert.equal(r.days[1].knownOpeningGrams,r.days[0].knownClosingGrams);
+});
+test('v136 source mass mismatches are surfaced as explicit diagnostic, not a fabricated event',()=>{
+ const p=emptyFoodPlan();const m=projectUnifiedCarriedMass(p,D,[],PACK),t=normalizeConsumablesTimeline(p,D,[]);
+ m.days[0].unattributedKnownDeltaGrams=25;
+ const r=explainUnifiedForecast(p,m,t);
+ assert.ok(has(r.days[0],'mass-mismatch'));assert.equal(r.days[0].unattributedKnownDeltaGrams,25);
+ assert.equal(r.days[0].contributions.some(c=>c.sourceSystem==='unattributed'),false);
+});
+test('v136 exposed diagnostics are source-linked and have actionable next steps',()=>{
+ const p=emptyFoodPlan();p.foods=[food({startingUnits:0})];p.mealEvents=[meal('lunch','lunch')];p.meals=[ingredient('lunch','lunch')];
+ const r=inspect(p);const d=r.diagnostics.find(x=>x.status==='shortage');
+ assert.ok(d.eventId);assert.ok(d.sourceId);assert.ok(d.nextStep.length>20);
+});
+test('v136 reports clear shortage totals without counting generic source warnings as shortages',()=>{
+ const p=emptyFoodPlan();p.foods=[food({startingUnits:0})];p.mealEvents=[meal('lunch','lunch')];p.meals=[ingredient('lunch','lunch')];
+ const r=inspect(p);assert.equal(r.shortageCount,1);
+ assert.ok(r.diagnostics.some(x=>x.status==='shortage'));
+});
+test('v136 source comparison reports measured component closing quantities without converting units incorrectly',()=>{
+ const p=emptyFoodPlan();p.water=water(2);p.fuelPlan=fuel();p.foods=[food()];p.otherConsumables=other();
+ const d=inspect(p).days[0];assert.equal(d.components.find(x=>x.component==='water-contents').closingKnownGrams,2000);
+ assert.equal(d.components.find(x=>x.component==='fuel-containers').closingKnownGrams,90);
+});
+test('v136 source-linked waste disposal keeps the correct original event',()=>{
+ const p=emptyFoodPlan();p.otherConsumables=other();p.otherConsumables.supplies[0].usedMassFate='retained-waste';
+ p.otherConsumables.events=[{id:'use',supplyId:'sun',dayId:'d1',kind:'use',order:1,quantity:10},
+ {id:'waste',supplyId:'sun',dayId:'d1',kind:'discard-waste',order:2,quantity:12}];
+ const d=inspect(p).days[0];assert.ok(d.contributions.some(c=>c.sourceId==='waste'&&c.knownDeltaGrams<0));
+});
+test('v136 diagnostic IDs remain unique after repeated warnings',()=>{
+ const p=emptyFoodPlan();p.foods=[food({gramsPerUnit:null})];
+ const ids=inspect(p).diagnostics.map(x=>x.id);assert.equal(new Set(ids).size,ids.length);
+});
+
+
+```
+
 ### `tests/unit/automatic-water.test.cjs`
 
 ```typescript
@@ -68440,6 +68793,33 @@ test('presentation integration keeps raw picker values and catalog identity',()=
     const source=read(f);assert.match(source,/wildernessLocationLabel\(destination\.name, destination\.id\)/);assert.match(source,/name="location"\s+value=\{destination\.name\}/);
   }
   assert.match(read('components/builder/TripPlanner/TripSummaryCard.tsx'),/wildernessLocationLabel\(build\.location, build\.destinationId\)/);
+});
+
+```
+
+### `tests/unit/workspace-navigation.test.cjs`
+
+```typescript
+const test=require('node:test');
+const assert=require('node:assert/strict');
+const {loadSource}=require('../helpers/load-source.cjs');
+const {initialWorkspace,workspaceForAnchor,WORKSPACES}=loadSource('components/builder/workspace/workspace-navigation.ts');
+test('classic links enter the correct experimental workspace',()=>{
+  assert.equal(initialWorkspace('trip'),'route');
+  assert.equal(initialWorkspace('gear'),'gear');
+  assert.equal(initialWorkspace(undefined),'gear');
+  for(const view of WORKSPACES)assert.equal(initialWorkspace('trip',view),view);
+  assert.equal(initialWorkspace('trip','invalid'),'route');
+});
+test('existing cross-tool links select the correct workspace and route panel',()=>{
+  assert.deepEqual(workspaceForAnchor('#compatibility-details'),{workspace:'gear',anchor:'compatibility-details'});
+  assert.deepEqual(workspaceForAnchor('#weather'),{workspace:'route',panel:'weather',anchor:'weather'});
+  assert.deepEqual(workspaceForAnchor('#analysis'),{workspace:'route',panel:'terrain',anchor:'analysis'});
+  assert.deepEqual(workspaceForAnchor('#consumables'),{workspace:'supplies',anchor:'consumables'});
+  assert.deepEqual(workspaceForAnchor('#carried-weight'),{workspace:'analysis',anchor:'carried-weight'});
+  assert.deepEqual(workspaceForAnchor('#trip-information'),{workspace:'info',anchor:'trip-information'});
+  assert.deepEqual(workspaceForAnchor('#meal-planning'),{workspace:'route',panel:'itinerary',anchor:'meal-planning'});
+  assert.equal(workspaceForAnchor('#unrecognized'),undefined);
 });
 
 ```

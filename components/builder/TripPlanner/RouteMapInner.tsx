@@ -53,6 +53,19 @@ type Props = {
   focus?: MapFocus | null;
 };
 
+/** Measure the floating inspector; stacked/mobile and classic layouts have no occlusion. */
+function inspectorPadding(element: HTMLElement): number {
+  const layout = element.closest('[data-route-layout]');
+  const panel = layout?.querySelector<HTMLElement>('.tp-route-right');
+  if (!panel || !element.closest('.tp-route-workspace') || getComputedStyle(panel).position !== 'absolute') return 0;
+  const map = element.getBoundingClientRect(), side = panel.getBoundingClientRect();
+  return Math.max(0, Math.min(map.width - 100, map.right - side.left));
+}
+function visiblePadding(element: HTMLElement, margin: number) {
+  const right = inspectorPadding(element);
+  return right ? { paddingTopLeft: [margin, margin] as [number, number], paddingBottomRight: [margin + right, margin] as [number, number] } : { padding: [margin, margin] as [number, number] };
+}
+
 function Controls({ points, onPick, focus }: Pick<Props, "points" | "onPick" | "focus">) {
   const map = useMap();
   const initialized = useRef(false);
@@ -60,8 +73,8 @@ function Controls({ points, onPick, focus }: Pick<Props, "points" | "onPick" | "
   useEffect(() => {
     if (initialized.current) return;
     initialized.current = true;
-    if (points.length > 1) map.fitBounds(points.map(p => [p.lat, p.lng]), { padding: [44, 44], maxZoom: 14 });
-    else if (points.length === 1) map.setView([points[0].lat, points[0].lng], 13);
+    if (points.length > 1) map.fitBounds(points.map(p => [p.lat, p.lng]), { ...visiblePadding(map.getContainer(), 44), maxZoom: 14 });
+    else if (points.length === 1) { map.setView([points[0].lat, points[0].lng], 13); const right = inspectorPadding(map.getContainer()); if (right) map.panBy([right / 2, 0], { animate: false }); }
   }, [map, points]);
   useEffect(() => {
     if (focus) map.setView([focus.lat, focus.lng], Math.max(map.getZoom(), 14));
@@ -84,7 +97,7 @@ function FocusSelectedDay({ points, activeDayId }: Pick<Props, "points" | "activ
     if (previous.current === (activeDayId ?? null)) return;
     previous.current = activeDayId ?? null;
     if (!activeDayId) {
-      if (points.length > 1) map.fitBounds(points.map(p => [p.lat, p.lng]), { padding: [38, 38], maxZoom: 14 });
+      if (points.length > 1) map.fitBounds(points.map(p => [p.lat, p.lng]), { ...visiblePadding(map.getContainer(), 38), maxZoom: 14 });
       return;
     }
     const coords: LatLng[] = [];
@@ -96,8 +109,8 @@ function FocusSelectedDay({ points, activeDayId }: Pick<Props, "points" | "activ
         if (trail) coords.push(...trail.geometry);
       }
     }
-    if (coords.length > 1) map.fitBounds(coords, { padding: [48, 48], maxZoom: 14 });
-    else if (coords.length === 1) map.setView(coords[0], Math.max(map.getZoom(), 12));
+    if (coords.length > 1) map.fitBounds(coords, { ...visiblePadding(map.getContainer(), 48), maxZoom: 14 });
+    else if (coords.length === 1) { map.setView(coords[0], Math.max(map.getZoom(), 12)); const right = inspectorPadding(map.getContainer()); if (right) map.panBy([right / 2, 0], { animate: false }); }
   }, [map, points, activeDayId]);
   return null;
 }
@@ -186,17 +199,17 @@ function FitRoute({ points, fallback, profileOpen = false }: Pick<Props, "points
         coords.push(...(usableTrailSegment(point, next)?.geometry ?? point.viaToNext ?? []));
       });
       map.fitBounds(coords, {
-        ...routeFitPadding(coveredBottom), maxZoom: 14, animate: false,
+        ...routeFitPadding(coveredBottom), ...(inspectorPadding(mapElement) > 0 ? { padding: undefined, paddingTopLeft: [44, 44] as [number, number], paddingBottomRight: [44 + inspectorPadding(mapElement), 44 + coveredBottom] as [number, number] } : {}), maxZoom: 14, animate: false,
       });
     } else if (points.length === 1 || fallback) {
       const center: [number, number] = points.length === 1
         ? [points[0].lat, points[0].lng] : fallback!;
       const zoom = points.length === 1 ? 14 : 12;
-      if (coveredBottom > 0) {
+      if (coveredBottom > 0 || inspectorPadding(mapElement) > 0) {
         map.setView(center, zoom, { animate: false });
         // Move the location up by half of the occluded area, to the middle of
         // the map that the user can actually see.
-        map.panBy([0, coveredBottom / 2], { animate: false });
+        map.panBy([inspectorPadding(mapElement) / 2, coveredBottom / 2], { animate: false });
       } else {
         // Preserve the existing behavior exactly when the profile is closed.
         map.setView(center, zoom);
@@ -480,6 +493,7 @@ export default function RouteMapInner({ points, fallback, onPick, onSelect, onMo
     {!points.length && fallback && <Marker position={fallback} icon={divIcon({ html: waypointMarkerHtml("waypoint", 1, false, 32), className: "trailpicker-stop-icon", iconSize: [32, 32], iconAnchor: [16, 16] })} title="Trip location"><Popup>Trip location · add your first route stop here or explore the map.</Popup></Marker>}
   </MapContainer>;
 }
+
 
 
 

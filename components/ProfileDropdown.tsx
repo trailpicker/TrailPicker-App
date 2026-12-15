@@ -6,9 +6,8 @@ import Image from "next/image";
 import { signOut } from "next-auth/react";
 import {
     User,
+    Library,
     Backpack,
-    UtensilsCrossed,
-    ShoppingBasket,
     Settings,
     LogOut,
     ChevronDown
@@ -181,14 +180,25 @@ export default function ProfileDropdown({
                             <Backpack className="h-5 w-5 text-green-700" />
                             My Builds
                         </Link>
+                        
+                        <Link
+                            href="/profile/templates"
+                            className="
+                                flex items-center gap-3
+                                rounded-xl
+                                px-4 py-3
+                                text-sm
+                                text-gray-800
+                                hover:bg-green-50
+                                transition
+                            "
+                            onClick={() => setOpen(false)}
+                        >
+                            <Library className="h-5 w-5 text-green-700" />
+                            My Templates
+                        </Link>
 
 
-                        <Link href="/profile/meals" className="flex items-center gap-3 rounded-xl px-4 py-3 text-sm text-gray-800 transition hover:bg-green-50" onClick={() => setOpen(false)}>
-                            <UtensilsCrossed className="h-5 w-5 text-green-700" /> My Meals
-                        </Link>
-                        <Link href="/profile/foods" className="flex items-center gap-3 rounded-xl px-4 py-3 text-sm text-gray-800 transition hover:bg-green-50" onClick={() => setOpen(false)}>
-                            <ShoppingBasket className="h-5 w-5 text-green-700" /> My Foods
-                        </Link>
 
 
 
@@ -238,3 +248,4 @@ export default function ProfileDropdown({
         </div>
     );
 }
+

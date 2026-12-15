@@ -15,7 +15,7 @@ const sameDeps=(a,b)=>a&&b&&a.length===b.length&&a.every((v,i)=>Object.is(v,b[i]
 // Run the real TripRoute component and its effects/callbacks with a small
 // deterministic hook harness. Browser/React scheduling is covered separately
 // by the native-dialog smoke check; no provider, database or routing API calls.
-function mount(t,{points=[point('a',{kind:'water'})],readOnly=false,plan={foods:[],meals:[]}}={}){
+function mount(t,{points=[point('a',{kind:'water'})],readOnly=false,plan={foods:[],meals:[]},workspace=null}={}){
  const slots=[];let i=0,tree,changes=false,work=[],effects=[],controls,reportRoute=points,refreshes=0;
  const timers=new Map(),requests=[],saves=[];let timerId=0,confirm=true;
  const browser=new EventTarget();browser.setTimeout=(fn)=>{timers.set(++timerId,fn);return timerId;};browser.clearTimeout=id=>timers.delete(id);browser.confirm=()=>confirm;
@@ -32,6 +32,8 @@ function mount(t,{points=[point('a',{kind:'water'})],readOnly=false,plan={foods:
  const mocks={react:hook,'react/jsx-runtime':{jsx,jsxs:jsx,Fragment:'fragment'},'lucide-react':new Proxy({}, {get:(_,key)=>String(key)}),'next/dynamic':()=> 'RouteMap','next/navigation':{useRouter:()=>({refresh(){refreshes++;}})},'@/lib/tracked-build-actions':{saveTripRoute(form){const d=deferred();saves.push({...d,form});return d.promise;},saveRouteTimingPreferences:async()=>({})},'@/components/builder/TripFoodDraft':{useTripFoodDraft:()=>({plan,report:{route:reportRoute},runRouteSave:async commit=>{const result=await commit('food-token');reportRoute=result.points;return result;}})},'./WaypointIcon':{default:'WaypointIcon'},'./ResizableRouteLayout':{default:'Layout'},'./RouteProfileDock':{default:'Profile'},'./ResizableElevationDock':{default:'ElevationDock'},'./RouteAnalysisSection':{default:'Analysis'},'./RouteModeSwitchDialog':{default:'SwitchDialog'}};
  // transpileModule has no esModuleInterop; default imports need explicit exports.
  mocks['next/dynamic']={default:()=> 'RouteMap'};
+ mocks['../workspace/WorkspaceContext']={useWorkspace:()=>workspace};
+ mocks['./WeatherPanel']={default:'WeatherPanel'};
  const Route=loadSource('components/builder/TripPlanner/TripRoute.tsx',mocks).default;
  let props={buildId:'trip',value:points,lat:null,lng:null,days,readOnly,renderItinerary:()=>null,editTokens:{route:'route-token',timing:'timing-token'}};
  function render(){let count=0;do{changes=false;i=0;effects=[];tree=Route(props);for(const run of effects)run();assert.ok(++count<30,'render loop');}while(changes);const nodes=flatten(tree);controls=nodes.find(n=>n.props.controls)?.props.controls;assert.ok(controls);return nodes;}
@@ -155,4 +157,11 @@ test('converting an ordinary stop to water automatically detects without a coord
 test('placing a water waypoint directly on the map automatically checks the final position',async t=>{
  const m=mount(t,{points:[]});m.controls().startAddingToDay('d1','water');m.render();m.map().onPick(49,-123);m.render();assert.equal(m.requests.length,1);assert.equal(m.requests[0].url,'/api/trails/snap');
  m.requests[0].resolve({ok:true,status:200,json:async()=>({point:[49,-123]})});await m.tick();await m.tick();assert.equal(m.requests.length,2);assert.equal(m.requests[1].url,'/api/water-source');assert.deepEqual(JSON.parse(m.requests[1].options.body).point,[49,-123]);m.requests[1].resolve(osmReply());await m.tick();await m.tick();assert.equal(m.controls().points[0].resource.waterReliability,'seasonal');
+});
+
+
+// The opt-in shell exposes contextual tools without changing the route-mode safety rules.
+test('experimental terrain and weather retain dirty route; Events still asks before switching', t=>{
+ const workspace={active:'route',routePanel:'itinerary',expanded:false,navigate(target){if(target.panel)this.routePanel=target.panel;},setExpanded(next){this.expanded=typeof next==='function'?next(this.expanded):next;}};
+ const m=mount(t,{workspace});m.changeName('Unsaved route');m.click('Terrain');assert.equal(workspace.routePanel,'terrain');assert.equal(m.controls().dirty,true);assert.equal(m.controls().points[0].name,'Unsaved route');m.click('Weather');assert.equal(workspace.routePanel,'weather');assert.equal(m.controls().dirty,true);m.click('Events');assert.equal(workspace.routePanel,'itinerary');assert.ok(m.dialog());assert.equal(m.controls().mode,'itinerary');m.dialog().onCancel();m.render();assert.equal(m.controls().points[0].name,'Unsaved route');assert.equal(m.saves.length,0);
 });
