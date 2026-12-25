@@ -5,9 +5,10 @@ const path=require('node:path');
 const ts=require('typescript');
 const read=name=>fs.readFileSync(path.join(__dirname,'../../components/builder',name+'.tsx'),'utf8');
 const planner=read('FoodConsumablesPlanner'),inventory=read('UnifiedInventory'),weight=read('UnifiedCarriedWeight');
-test('keep main page title, description and save controls; remove redundant plan headings',()=>{
- assert.match(planner,/<h2[^>]*>Food & consumables<\/h2>/);
- assert.match(planner,/Prepare supplies and meals; see how they change across the trip\./);
+test('remove redundant page title and description; retain save controls in inventory toolbar',()=>{
+ assert.doesNotMatch(planner,/<h2[^>]*>Food & consumables<\/h2>/);
+ assert.doesNotMatch(planner,/Prepare supplies and meals; see how they change across the trip\./);
+ assert.match(planner,/<UnifiedInventory toolbarStatus=/); assert.match(inventory,/\{toolbarStatus\}/);
  assert.match(planner,/Save changes/); assert.match(planner,/Private when sharing/);
  assert.doesNotMatch(planner,/consumables-plan-heading|Choose what to carry|Plan consumption in itinerary|>Inventory<\/h[1-6]>/);
  assert.match(planner,/<UnifiedInventory\b/);
@@ -29,4 +30,5 @@ test('updated components transpile without syntax errors',()=>{
   assert.deepEqual(result.diagnostics.filter(d=>d.category===ts.DiagnosticCategory.Error),[],name);
  }
 });
+
 

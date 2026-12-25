@@ -62,3 +62,9 @@ export function windText(kmh: number | null | undefined, unit: DistanceUnit = "m
   if (kmh == null || !Number.isFinite(kmh)) return "—";
   return unit === "imperial" ? `${Math.round(kmh * 0.6213711922)} mph` : `${Math.round(kmh)} km/h`;
 }
+
+
+/** Item tables use grams for metric comparisons; retain imperial preference where supplied. */
+export function inventoryWeightText(grams: number, unit: WeightUnit = "metric"): string {
+  return unit === "imperial" ? weightText(grams, unit) : Number.isFinite(grams) ? `${Math.round(grams).toLocaleString("en-CA")} g` : "—";
+}

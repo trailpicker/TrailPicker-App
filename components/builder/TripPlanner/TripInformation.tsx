@@ -51,7 +51,7 @@ export default function TripInformation({buildId,value,editToken}:{buildId:strin
     }catch(e){setError(e instanceof Error?e.message:"Could not save notes.");}finally{setBusy(false);}
   }
 
-  return <section className="mb-4 min-w-0" aria-label="Trip information">
+  return <section id="trip-information" className="mb-4 min-w-0" aria-label="Trip information">
     <button type="button" onClick={()=>setOpen(!open)} aria-expanded={open} className="flex w-full items-center gap-3 rounded-lg px-1 pb-3 pt-1 text-left text-lg font-bold leading-6 text-gray-950 hover:bg-gray-50 focus-visible:outline-2 focus-visible:outline-green-700 sm:px-2">
       <ChevronDown className={`h-5 w-5 shrink-0 text-gray-600 transition-transform ${open?"":"-rotate-90"}`} aria-hidden="true"/>Trip information
     </button>
@@ -79,6 +79,7 @@ export default function TripInformation({buildId,value,editToken}:{buildId:strin
     </PlannerDialog>}
   </section>;
 }
+
 
 
 

@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
+import ExperimentalDestination from "@/components/discover/ExperimentalDestination";
 import DestinationDetail from "@/components/discover/DestinationDetail";
 import { DESTINATIONS, getDestination } from "@/lib/destinations";
 import { relatedCampgrounds, relatedPlaces } from "@/lib/destination-detail";
@@ -36,13 +37,14 @@ export default async function DestinationPage({ params }: {
 
   const related = await findRelatedPublicContent(destination.id, { limit: 4 });
 
-  return <DestinationDetail
-    destination={destination}
-    saved={saved}
-    signedIn={Boolean(userId)}
-    related={related}
-    campgrounds={relatedCampgrounds(destination, DESTINATIONS)}
-    places={relatedPlaces(destination, DESTINATIONS)}
-  />;
+  const props = {
+    destination, saved, signedIn: Boolean(userId), related,
+    campgrounds: relatedCampgrounds(destination, DESTINATIONS),
+    places: relatedPlaces(destination, DESTINATIONS),
+  };
+  const classic = <DestinationDetail {...props} />;
+  if (id !== "berg-lake-trail") return classic;
+  return <ExperimentalDestination destination={destination} saved={saved} signedIn={Boolean(userId)}
+    camps={DESTINATIONS.filter(item => item.park === destination.park && item.kind === "campground")}
+    classic={classic} />;
 }
-

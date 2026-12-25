@@ -10,7 +10,7 @@ test('classic links enter the correct experimental workspace',()=>{
   assert.equal(initialWorkspace('trip','invalid'),'route');
 });
 test('existing cross-tool links select the correct workspace and route panel',()=>{
-  assert.deepEqual(workspaceForAnchor('#compatibility-details'),{workspace:'gear',anchor:'compatibility-details'});
+  assert.deepEqual(workspaceForAnchor('#compatibility-details'),{workspace:'analysis',anchor:'compatibility-details'});
   assert.deepEqual(workspaceForAnchor('#weather'),{workspace:'route',panel:'weather',anchor:'weather'});
   assert.deepEqual(workspaceForAnchor('#analysis'),{workspace:'route',panel:'terrain',anchor:'analysis'});
   assert.deepEqual(workspaceForAnchor('#consumables'),{workspace:'supplies',anchor:'consumables'});

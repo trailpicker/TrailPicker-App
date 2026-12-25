@@ -220,7 +220,7 @@ async function getGeoMetWeather(query: ReturnType<typeof validateQuery>, options
 export async function mountain(lat:number,lng:number,date:string,zone:string,now=Date.now(),signal?:AbortSignal,metrics?:WeatherMetrics) {
   if (engineConfigured()) {
     const forecast = await fetchEngine({lat,lng,date,zone},signal);
-    const sample = forecast.available.find(h=>!date || dateKey(h.time,zone)===date);
+    const sample = forecast.available.find(h=>!date || forecast.engineLocalTimes[h.time]?.slice(0,10)===date);
     if (!sample) return {status:"outside-range" as const,message:"No Weather Engine forecast samples for that date."};
     if (sample.temperature === null) return {status:"unavailable" as const,message:"Model sample unavailable for this point."};
     return {status:"ok" as const,time:sample.time,run:sample.run,temperature:sample.temperature,wind:sample.wind,model:sample.model,resolutionKm:sample.resolutionKm,message:`${sample.model} ${sample.resolutionKm} km grid estimate; local conditions may differ.`};
@@ -243,6 +243,7 @@ export async function mountain(lat:number,lng:number,date:string,zone:string,now
     model:sample.model,resolutionKm:sample.resolutionKm,message:`${sample.model} ${sample.resolutionKm} km grid estimate; local conditions may differ.`};
 }
 type EngineResult = ReturnType<typeof engineWeather>;
-export type WeatherResult = Awaited<ReturnType<typeof getGeoMetWeather>> & Partial<Pick<EngineResult,"provider"|"engineCoverage"|"engineTransitions"|"engineWarnings">>;
+export type WeatherResult = Awaited<ReturnType<typeof getGeoMetWeather>> & Partial<Pick<EngineResult,"provider"|"engineCoverage"|"engineTransitions"|"engineWarnings"|"engineLocalTimes">>;
+
 
 

@@ -4,7 +4,7 @@ export type TrailSegment = {
   toId: string;
   geometry: LatLng[];
   distanceM: number;
-  source: "openrouteservice" | "gpx";
+  source: "openrouteservice" | "gpx" | "discover-osm";
   /** Elevations returned by ORS, one height per simplified geometry vertex. */
   elevationsM?: number[];
   /** Provider-computed cumulative ascent / descent before geometry simplification. */
@@ -43,7 +43,7 @@ export function validTrailSegment(value: unknown): value is TrailSegment {
   if (!value || typeof value !== "object" || Array.isArray(value)) return false;
   const s = value as Partial<TrailSegment>;
   return typeof s.toId === "string" && !!s.toId && s.toId.length <= 200 &&
-    (s.source === "openrouteservice" || s.source === "gpx") && typeof s.distanceM === "number" &&
+    (s.source === "openrouteservice" || s.source === "gpx" || s.source === "discover-osm") && typeof s.distanceM === "number" &&
     Number.isFinite(s.distanceM) && s.distanceM >= 0 && s.distanceM <= 1_000_000 &&
     Array.isArray(s.geometry) && s.geometry.length >= 2 && s.geometry.length <= MAX_TRAIL_VERTICES &&
     s.geometry.every(validLatLng) &&
@@ -168,3 +168,4 @@ export function parseRouteResponse(
   }
   return result;
 }
+

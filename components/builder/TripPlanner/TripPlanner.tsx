@@ -1,7 +1,9 @@
-
 "use client";
 
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useId, useMemo, useRef, useState, type ReactNode } from "react";
+import { createPortal } from "react-dom";
+import { Pencil } from "lucide-react";
+import PlannerDialog from "@/components/ui/PlannerDialog";
 import { isBuildReplacement } from "@/lib/build-save-status";
 import {TripFoodDraftProvider} from "@/components/builder/TripFoodDraft";
 import ConsumablesTimeline from "@/components/builder/ConsumablesTimeline";
@@ -21,13 +23,29 @@ export default function TripPlanner({
   issues,
   items,
   readOnly = false,
+  compatibilityDetails,
 }: {
   build: PlannerBuild;
   issues: CompatibilityIssue[];
   items: PackInputItem[];
   readOnly?: boolean;
+  compatibilityDetails?: ReactNode;
 }) {
   const workspace = useWorkspace();
+  const editTitleId = useId();
+  const [analysisTab, setAnalysisTab] = useState<"compatibility" | "weight">("compatibility");
+  useEffect(() => {
+    if (workspace?.active !== "analysis") return;
+    const sync = () => {
+      const hash = window.location.hash;
+      if (hash === "#compatibility-details") setAnalysisTab("compatibility");
+      if (hash === "#carried-weight" || hash === "#consumable-analysis-heading") setAnalysisTab("weight");
+    };
+    sync();
+    window.addEventListener("hashchange", sync);
+    window.addEventListener("trailpicker:analysis-anchor", sync);
+    return () => { window.removeEventListener("hashchange", sync); window.removeEventListener("trailpicker:analysis-anchor", sync); };
+  }, [workspace?.active]);
   const [editing, setEditing] = useState(!readOnly && !build.startDate);
   const lastEpoch=useRef(build.draftEpoch);
   useEffect(()=>{if(lastEpoch.current!==build.draftEpoch){lastEpoch.current=build.draftEpoch;setEditing(false);}},[build.draftEpoch]);
@@ -112,12 +130,17 @@ export default function TripPlanner({
         <div className="tp-route-workspace" hidden={workspace.active!=="route"}>{route}</div>
         <div id="consumables" className="tp-full-workspace" hidden={workspace.active!=="supplies"}>{supplies}</div>
         <div className="tp-full-workspace" hidden={workspace.active!=="analysis"}>
-          <div className="tp-section-heading"><div><h2 className="text-xl font-bold text-gray-950">Trip analysis</h2><p className="text-sm text-gray-500">Carried weight and resource changes throughout the trip.</p></div><button className="tp-control" type="button" onClick={()=>workspace.navigate({workspace:"route",panel:"terrain"})}>Terrain & hiking time</button></div>
-          <div ref={workspace.setAnalysisHost}/>
+          <nav aria-label="Analysis sections" className="flex gap-6 border-b border-gray-300">
+            {([['compatibility','Compatibility'],['weight','Carried weight']] as const).map(([id,label]) => <button key={id} type="button" aria-pressed={analysisTab===id} onClick={()=>setAnalysisTab(id)} className={`border-b-2 px-1 py-3 text-sm font-semibold ${analysisTab===id?'border-green-800 text-green-900':'border-transparent text-gray-600 hover:text-green-900'}`}>{label}</button>)}
+          </nav>
+          <div hidden={analysisTab!=="compatibility"}>{compatibilityDetails}</div>
+          <div hidden={analysisTab!=="weight"} className="pt-3" ref={workspace.setAnalysisHost}/>
         </div>
-        <div id="overview" className="tp-full-workspace" hidden={workspace.active!=="info"}>
-          <div className="mx-auto max-w-5xl space-y-5">{overview}<div id="trip-information" ref={workspace.setInfoHost}/></div>
-        </div>
+        {workspace.infoHost && createPortal(<button type="button" onClick={()=>setEditing(true)} className="inline-flex items-center gap-1.5 rounded-lg border border-gray-200 bg-white px-3 py-2 text-xs font-semibold text-gray-800 hover:bg-gray-50"><Pencil className="h-3.5 w-3.5" aria-hidden="true"/>Edit trip</button>,workspace.infoHost)}
+        {editing && <PlannerDialog size="wide" labelledBy={editTitleId} onDismiss={()=>{}} dismissOnBackdrop={false}>
+          <span id={editTitleId} className="sr-only">Edit trip details</span>
+          <TripEditForm build={build} onSaved={()=>setEditing(false)} onCancel={()=>setEditing(false)}/>
+        </PlannerDialog>}
       </> : <div className="mx-auto mt-4 max-w-screen-2xl space-y-8 px-4 pb-20">
         <nav aria-label="Trip sections" className="border-b border-gray-200">
           <div className="flex items-center gap-8 overflow-x-auto whitespace-nowrap [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
@@ -132,3 +155,4 @@ export default function TripPlanner({
     </TripFoodDraftProvider>
   );
 }
+

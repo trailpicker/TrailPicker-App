@@ -12,7 +12,7 @@ export function tripDayForecast(data:WeatherResult|null|undefined,date:string):F
   if(!day) return null;
   const combined=new Map((data.temperatureSamples ?? []).map(h=>[h.time,h]));
   for(const h of data.hourly) combined.set(h.time,h);
-  const hours=[...combined.values()].filter(h=>dateKey(h.time,data.query.zone)===date);
+  const hours=[...combined.values()].filter(h=>(data.engineLocalTimes?.[h.time]?.slice(0,10) ?? dateKey(h.time,data.query.zone))===date);
   const coverage=day.temperatureCoverage;
   const a=risk([],hours,[],!hours.length || Boolean(coverage && coverage.received < coverage.expected) || hours.some(h=>h.wind===null || h.gust===null));
   return {...day,level:a.level,reasons:a.reasons,periods:[]};
@@ -38,5 +38,6 @@ export function comparePlan(day:ForecastDay,plan:PlanningInputs):string[]{
   return notes;
 }
 export function localHour(iso:string,zone:string):string {return new Date(iso).toLocaleTimeString("en-CA",{timeZone:zone,hour:"numeric",hour12:true});}
+
 
 

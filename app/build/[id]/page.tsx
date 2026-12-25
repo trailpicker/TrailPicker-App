@@ -1,3 +1,4 @@
+import { WorkspaceTableHeader } from "@/components/builder/WorkspaceTable";
 import { getBuildViewAccess } from "@/lib/build-visibility";
 import PrivateBuildNotice from "@/components/builder/PrivateBuildNotice";
 import PublicBuildView from "@/components/builder/PublicBuildView";
@@ -29,6 +30,27 @@ import { initialWorkspace } from "@/components/builder/workspace/workspace-navig
 import ExperimentalEntry from "@/components/builder/workspace/ExperimentalEntry";
 import TripPlanner from "@/components/builder/TripPlanner/TripPlanner";
 import { evaluatePackIntelligence, type IntelligenceItem } from "@/lib/pack-intelligence";
+
+// Header-only formatting: preserve the full saved destination and UTC trip dates.
+function compactTripLocation(location: string | null | undefined) {
+  const parts = location?.split(",").map(part => part.trim()).filter(Boolean) ?? [];
+  if (parts.length < 2) return parts[0] ?? null;
+  const provinces: Record<string, string> = { "British Columbia": "BC", Alberta: "AB", Saskatchewan: "SK", Manitoba: "MB", Ontario: "ON", Quebec: "QC", "Québec": "QC", "New Brunswick": "NB", "Nova Scotia": "NS", "Prince Edward Island": "PE", "Newfoundland and Labrador": "NL", Yukon: "YT", "Northwest Territories": "NT", Nunavut: "NU" };
+  const province = parts.find(part => Object.prototype.hasOwnProperty.call(provinces, part));
+  const region = province ? provinces[province] : parts[parts.length - 1];
+  return region === parts[0] ? parts[0] : `${parts[0]}, ${region}`;
+}
+
+function compactTripDates(start: Date | null, end: Date | null) {
+  if (!start) return null;
+  const month = new Intl.DateTimeFormat("en-CA", { month: "short", timeZone: "UTC" });
+  const short = (date: Date) => `${month.format(date)} ${date.getUTCDate()}`;
+  const full = (date: Date) => `${short(date)}, ${date.getUTCFullYear()}`;
+  if (!end || start.toISOString().slice(0, 10) === end.toISOString().slice(0, 10)) return full(start);
+  if (start.getUTCFullYear() !== end.getUTCFullYear()) return `${full(start)} – ${full(end)}`;
+  if (start.getUTCMonth() === end.getUTCMonth()) return `${short(start)}–${end.getUTCDate()}, ${end.getUTCFullYear()}`;
+  return `${short(start)} – ${full(end)}`;
+}
 
 export default async function BuildPage({
   params,
@@ -196,6 +218,14 @@ export default async function BuildPage({
               gpxDays={build.days.map(day => ({ id: day.id, date: day.date }))}
             />
   );
+  const compatibilityDetails = (
+            <CompatibilityDetails
+              buildId={build.id}
+              trip={build}
+              items={compatItems}
+              foodPlan={plannedFood}
+            />
+  );
   const trip = (
 <TripPlanner
             build={{
@@ -218,18 +248,19 @@ export default async function BuildPage({
             }}
             issues={issues}
             items={compatItems}
+            compatibilityDetails={experimental ? compatibilityDetails : undefined}
           />
   );
   const gear = (
 <>
             <div className="mt-10 overflow-hidden rounded-xl bg-white">
-              <div className="grid max-md:hidden grid-cols-[180px_minmax(0,1fr)_100px_100px_100px] p-3 text-xs bg-gray-50 font-light text-gray-600">
+              <WorkspaceTableHeader className="grid-cols-[180px_minmax(0,1fr)_100px_100px_100px] p-3 bg-gray-50">
                 <div>Component</div>
                 <div>Selection</div>
                 <div className="text-center pr-5">Weight</div>
                 <div className="text-center pr-5">Price</div>
                 <div></div>
-              </div>
+              </WorkspaceTableHeader>
 
               <BuildRow name="Backpack" gearLink="/gear/packs" selectCategory="packs" categoryName="Packs" buildId={build.id} ownedGearIds={ownedGearIds}
                 items={build.items.filter((i) => i.gear?.category.name === "Packs" || i.customCategory === "Packs")} />
@@ -260,17 +291,13 @@ export default async function BuildPage({
               plannedUnknown={plannedUnknown}
             />
 
-            <CompatibilityDetails
-              buildId={build.id}
-              trip={build}
-              items={compatItems}
-              foodPlan={plannedFood}
-            />
+            {!experimental && compatibilityDetails}
           </>
   );
 
   if (experimental) return <ExperimentalWorkspace key={build.id} buildId={build.id} name={build.name}
-    description={[build.location, build.days.length ? `${build.days.length} days` : "Gear-only build", `${build.people} participants`].filter(Boolean).join(" · ")}
+    hasLocation={Boolean(compactTripLocation(build.location))}
+    description={[compactTripLocation(build.location), compactTripDates(build.startDate, build.endDate), build.days.length ? `${build.days.length} ${build.days.length === 1 ? "day" : "days"}` : "Gear-only build", `${build.people} ${build.people === 1 ? "participant" : "participants"}`].filter(Boolean).join(" · ")}
     initialView={initialWorkspace(tab, requestedView)} compatibility={compatibility} toolbar={toolbar} claim={claim} gear={gear} trip={trip} />;
 
   return <div className="min-h-screen bg-gray-50">
@@ -286,3 +313,4 @@ export default async function BuildPage({
     <main className="max-w-screen-2xl mx-auto p-2">{activeTab === "trip" ? trip : gear}</main>
   </div>;
 }
+

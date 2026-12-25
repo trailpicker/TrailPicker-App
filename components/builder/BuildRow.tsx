@@ -1,3 +1,5 @@
+import { WorkspaceTableRow, WorkspaceTableRows } from "./WorkspaceTable";
+import { inventoryWeightText } from "@/lib/user-preferences";
 import { openGearSelection } from "@/lib/gear-selection-actions";
 import Link from "next/link";
 import RemoveGearButton from "@/components/builder/RemoveGearButton";
@@ -94,7 +96,7 @@ export default function BuildRow({
                     </div>
                 ) : (
                     <div>
-                        <div className="divide-y divide-gray-100">
+                        <WorkspaceTableRows>
                             {items.map((item) => {
                                 const itemName =
                                     item.gear?.name ?? item.gearNameSnapshot ?? "Custom item";
@@ -105,7 +107,7 @@ export default function BuildRow({
                                 const isOwned = Boolean(item.gear && ownedGearIds.has(item.gear.id));
 
                                 return (
-                                    <div
+                                    <WorkspaceTableRow
                                         key={item.id}
                                         className="grid grid-cols-[minmax(0,1fr)_100px_100px_100px] max-md:grid-cols-2 max-md:gap-x-3 max-md:gap-y-3 items-center py-4 first:pt-0 last:pb-0"
                                     >
@@ -164,13 +166,13 @@ export default function BuildRow({
 
                                         <div className="text-center pr-5 max-md:pr-0 max-md:text-left max-md:break-words">
                                             <span className="hidden max-md:block max-md:text-xs max-md:text-gray-500">Weight</span>
-                                            {weight != null ? `${weight * item.quantity}g` : "—"}
+                                            {weight != null ? inventoryWeightText(weight * item.quantity) : "—"}
                                         </div>
 
                                         <div className="text-center pr-5 max-md:pr-0 max-md:text-left max-md:break-words">
                                             <span className="hidden max-md:block max-md:text-xs max-md:text-gray-500">Price</span>
                                             {price != null
-                                                ? `$${(price * item.quantity).toFixed(2)}`
+                                                ? `$${(price * item.quantity).toLocaleString("en-CA", {minimumFractionDigits: 2, maximumFractionDigits: 2})}`
                                                 : "—"}
                                         </div>
 
@@ -189,10 +191,10 @@ export default function BuildRow({
                                             ))}
                                             <RemoveGearButton itemId={item.id} buildId={buildId} />
                                         </div>
-                                    </div>
+                                    </WorkspaceTableRow>
                                 );
                             })}
-                        </div>
+                        </WorkspaceTableRows>
 
                         <div className="mt-2 flex items-center gap-4 max-md:flex-wrap max-md:items-start max-md:gap-3">
                             <form action={openGearSelection.bind(null, buildId, selectCategory)}><button type="submit" className="inline-block text-sm text-blue-600 hover:underline"
@@ -206,4 +208,5 @@ export default function BuildRow({
         </div>
     );
 }
+
 

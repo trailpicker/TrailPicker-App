@@ -6,6 +6,8 @@ import StopSelectPicker from "./StopSelectPicker";
 import type { PlannerDay, Waypoint } from "@/lib/trip-planner";
 import type { BreakSettings, SustainedSlope } from "@/lib/route-analysis-insights";
 import RouteElevationPanel from "./RouteElevationPanel";
+import TerrainRoutePanel from "./TerrainRoutePanel";
+import { useWorkspace } from "../workspace/WorkspaceContext";
 
 /** Hiking time and terrain only; itinerary owns scheduling and daylight checks. */
 export default function RouteAnalysisSection({
@@ -19,6 +21,7 @@ export default function RouteAnalysisSection({
   activeDayId: string | null; onDayChange: (dayId: string | null) => void;
   onInspectTerrain?: (section: SustainedSlope) => void;
 }) {
+  const workspace = useWorkspace();
   const analysisDayOptions = [
     { value: "", label: "Entire route" },
     ...days.map((day, index) => ({ value: day.id, label: `Day ${index + 1}` })),
@@ -52,11 +55,11 @@ export default function RouteAnalysisSection({
       )}
       <header className="flex flex-wrap items-start justify-between gap-4">
         <div>
-          <h2 id="route-analysis-heading" className="text-xl font-bold text-gray-950">Route analysis</h2>
-          <p className="mt-1 text-sm text-gray-500">Estimate hiking time and understand terrain.</p>
+          <h2 id="route-analysis-heading" className="text-xl font-bold text-gray-950">{workspace ? "Terrain" : "Route analysis"}</h2>
+          {!workspace && <p className="mt-1 text-sm text-gray-500">Estimate hiking time and understand terrain.</p>}
         </div>
         <div className="flex flex-wrap items-center gap-3">
-          {days.length > 0 && <div className="min-w-[170px]">
+          {days.length > 0 && <div className={workspace ? "min-w-0 max-w-full" : "min-w-[170px]"}>
             <StopSelectPicker label="Filter route analysis by day" hideLabel variant="analysis"
               value={scopeDayId ?? ""} options={analysisDayOptions}
               onChange={value => onDayChange(value || null)} />
@@ -70,11 +73,13 @@ export default function RouteAnalysisSection({
         </div>
       </header>
 
-      <RouteElevationPanel points={points} days={days} working={working} paceKmh={paceKmh} onPaceChange={onPaceChange} breaks={breaks} onBreaksChange={onBreaksChange} activeDayId={scopeDayId} onInspectTerrain={onInspectTerrain} />
+      {workspace ? <TerrainRoutePanel points={points} days={days} working={working} paceKmh={paceKmh} onPaceChange={onPaceChange} breaks={breaks} onBreaksChange={onBreaksChange} activeDayId={scopeDayId} onDayChange={onDayChange} onInspectTerrain={onInspectTerrain} /> :
+      <RouteElevationPanel points={points} days={days} working={working} paceKmh={paceKmh} onPaceChange={onPaceChange} breaks={breaks} onBreaksChange={onBreaksChange} activeDayId={scopeDayId} onInspectTerrain={onInspectTerrain} />}
 
     </section>
   );
 }
+
 
 
 

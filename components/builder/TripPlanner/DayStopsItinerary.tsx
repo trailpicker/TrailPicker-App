@@ -37,8 +37,6 @@ import ConsumablesItinerary from "./ConsumablesItinerary";
 import ItineraryWarnings from "./ItineraryWarnings";
 import { BookingProvider, BookingList, BookingSummary, useHasStopBooking } from "./PermitReservationManager";
 import TripInformation from "./TripInformation";
-import {createPortal} from "react-dom";
-import {useWorkspace} from "../workspace/WorkspaceContext";
 
 const STOP_DRAG_TYPE = "application/x-trailpicker-stop";
 
@@ -746,7 +744,6 @@ export default function DayStopsItinerary({
   weatherPoints: WeatherPoint[];
   people:number; packLines:PackLine[]; tripLogistics?:unknown; waterEditToken?:string; bookingEditToken?:string; logisticsEditToken?:string; draftEpoch?:string;
 }) {
-  const workspace=useWorkspace();
   const allowance=useWaterAllowance({buildId,logistics:tripLogistics,editToken:waterEditToken,draftEpoch});
   const {plan:foodPlan,report,updatePlan}=useTripFoodDraft();
   const updateMeals=useCallback((next:FoodPlan)=>updatePlan(next,true),[updatePlan]);
@@ -885,14 +882,14 @@ export default function DayStopsItinerary({
         <MealPlanningSection buildId={buildId} plan={foodPlan} projection={report.food} fuelProjection={report.sources.fuel??undefined} projectedFuel={report.sources.linked.fuel} onChange={updateMeals} days={days} route={route.points} gear={packLines} people={people} selectedDayId={editorDay??undefined} onClose={()=>setEditorDay(null)}/>
       </dialog></>}
       {route.mode==="consumables"&&<ConsumablesItinerary rateLpkmOverride={allowance.rateLpkm} rateEditor={route.readOnly?undefined:({dayIds,label})=><WaterRateSettings people={people} allowance={allowance} disabled={route.dirty||route.pending} days={(report.sources.automation?.days??[]).filter(day=>dayIds.includes(day.dayId))} expectedDays={dayIds.length} scopeLabel={label}/>} rateAdvancedEditor={route.readOnly?undefined:<WaterRateAdvanced allowance={allowance} disabled={route.dirty||route.pending}/>} tripLogistics={tripLogistics} buildId={buildId} route={route} days={orderedDays} packLines={packLines} people={people} renderDaySummary={day=><InlineDaySummary key={day.id} day={day} buildId={buildId} readOnly={route.readOnly} idPrefix="consumables-day-summary"/>}/>}
-      <BookingProvider key={`${buildId}:${draftEpoch??""}`} buildId={buildId} value={route.readOnly?null:tripLogistics} days={orderedDays} points={itineraryPoints} editToken={bookingEditToken} disabled={route.readOnly||route.dirty||route.pending||(route.mode==="consumables"&&workspace?.active!=="info")}>
+      <BookingProvider key={`${buildId}:${draftEpoch??""}`} buildId={buildId} value={route.readOnly?null:tripLogistics} days={orderedDays} points={itineraryPoints} editToken={bookingEditToken} disabled={route.readOnly||route.dirty||route.pending||route.mode==="consumables"}>
       <div hidden={route.mode==="consumables"} className="min-w-0 xl:h-full">
         <div
           ref={scroller} tabIndex={0}
           aria-label="Daily itinerary. Scroll to explore days. Drag stops between days to reorganize your route."
           className="xl:h-full xl:overflow-y-auto xl:overscroll-contain xl:pr-2 focus-visible:outline-2 focus-visible:outline-green-700"
         >
-          {!route.readOnly&&(!workspace?<TripInformation key={`${buildId}:${draftEpoch??""}`} buildId={buildId} value={tripLogistics} editToken={logisticsEditToken}/>:workspace.infoHost?createPortal(<TripInformation key={`${buildId}:${draftEpoch??""}`} buildId={buildId} value={tripLogistics} editToken={logisticsEditToken}/>,workspace.infoHost):null)}
+          {!route.readOnly&&<TripInformation key={`${buildId}:${draftEpoch??""}`} buildId={buildId} value={tripLogistics} editToken={logisticsEditToken}/>}
           {orderedDays.map((day, index) => (
             <div key={day.id} ref={(node) => { dayNodes.current[day.id] = node; }}>
               <DaySection
@@ -965,6 +962,7 @@ export default function DayStopsItinerary({
     </section>
   );
 }
+
 
 
 

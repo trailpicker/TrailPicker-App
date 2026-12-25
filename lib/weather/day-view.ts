@@ -13,12 +13,12 @@ export function defaultForecastDate(days: readonly ModelDay[], tripStart?: strin
 export function selectedForecastDate(days: readonly ModelDay[], choice: string, tripStart?: string, tripEnd?: string): string {
   return days.some(d=>d.date===choice) ? choice : defaultForecastDate(days,tripStart,tripEnd);
 }
-export type ForecastSlot = {time:string; sample:ModelHour|null};
-export function forecastSlots(date:string,zone:string,hours:readonly ModelHour[],expected:readonly string[],includeExpected:boolean):ForecastSlot[] {
+export type ForecastSlot = {time:string; sample:ModelHour|null; localTime?:string};
+export function forecastSlots(date:string,zone:string,hours:readonly ModelHour[],expected:readonly string[],includeExpected:boolean,localTimes?:Readonly<Record<string,string>>):ForecastSlot[] {
   const byTime=new Map(hours.map(h=>[h.time,h]));
   const times=new Set(hours.map(h=>h.time));
   if(includeExpected) for(const time of expected) times.add(time);
-  return [...times].filter(time=>dateKey(time,zone)===date).sort((a,b)=>Date.parse(a)-Date.parse(b)).map(time=>({time,sample:byTime.get(time)??null}));
+  return [...times].filter(time=>(localTimes?.[time]?.slice(0,10) ?? dateKey(time,zone))===date).sort((a,b)=>Date.parse(a)-Date.parse(b)).map(time=>({time,sample:byTime.get(time)??null,...(localTimes?.[time]?{localTime:localTimes[time]}:{})}));
 }
 export function temperatureSegments(slots:readonly ForecastSlot[],convert:(v:number)=>number|null, hourly:boolean) {
   const segments:{time:string;value:number}[][]=[];
@@ -70,7 +70,8 @@ export function precipitationChartState(bars:readonly {value:number|null}[],comp
 }
 
 /** Shared graph/strip label; preserve minutes in fractional-offset zones. */
-export function formatForecastHour(time:string,zone:string):string {
+export function formatForecastHour(time:string,zone:string,localTime?:string):string {
+  if(localTime) { const h=Number(localTime.slice(11,13)), m=localTime.slice(14,16); return `${h%12||12}${m==='00'?'':`:${m}`} ${h<12?'AM':'PM'}`; }
   const parts=new Intl.DateTimeFormat('en-US',{timeZone:zone,hour:'numeric',minute:'2-digit',hour12:true}).formatToParts(new Date(time));
   const part=(type:string)=>parts.find(p=>p.type===type)?.value??'';
   return `${part('hour')}${part('minute')==='00'?'':`:${part('minute')}`} ${part('dayPeriod')}`;
@@ -116,3 +117,4 @@ export function forecastLocationLabels(points: readonly {id: string; name: strin
   }
   return labels;
 }
+

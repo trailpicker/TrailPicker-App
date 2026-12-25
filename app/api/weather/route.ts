@@ -29,6 +29,7 @@ export async function GET(request: Request) {
     headers["Server-Timing"] = timing();
     return Response.json(data, { headers });
   } catch (error) {
+    console.error("[Weather API]", error);
     headers["Server-Timing"] = timing();
     return Response.json(
       {

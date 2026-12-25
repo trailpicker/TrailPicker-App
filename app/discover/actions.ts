@@ -9,6 +9,8 @@ import { recordBuildRevision } from "@/lib/build-history";
 import { remapRouteDays, validatedRoute } from "@/lib/itinerary-links";
 import { getDestination } from "@/lib/destinations";
 import { createBuild } from "@/app/build/actions";
+import { validateCampSequence } from "@/lib/berg-lake-itinerary";
+import { tripDateError } from "@/lib/discover-trip";
 
 function submittedId(formData: FormData): string {
   const id = formData.get("buildId");
@@ -185,8 +187,24 @@ export async function startDestinationPlan(formData: FormData): Promise<void> {
   // This flag is set by the server action, not trusted from the browser form.
   values.set("discoverPlan", "1");
   if (formData.get("seedItinerary") === "1") values.set("seedItinerary", "1");
+  const sequence = formData.get("bergCampSequence");
+  if (sequence !== null) {
+    const start = values.get("startDate"), end = values.get("endDate");
+    if (destination.id !== "berg-lake-trail" || values.get("seedItinerary") !== "1" ||
+        typeof start !== "string" || typeof end !== "string" || !start || !end ||
+        tripDateError(start, end)) throw new Error("Invalid Berg Lake draft dates.");
+    const count = Math.round((Date.parse(end + "T00:00:00Z") - Date.parse(start + "T00:00:00Z")) / 86400000) + 1;
+    const camps = validateCampSequence(sequence, count);
+    if (!camps) throw new Error("Invalid Berg Lake campground sequence.");
+    const people = Number(values.get("people"));
+    if (!Number.isInteger(people) || people < 1 || people > 12) throw new Error("Invalid Berg Lake party size.");
+    values.set("bergCampSequence", camps.join(","));
+    if (formData.get("bergMapped") === "1") values.set("bergMapped","1");
+  }
   await createBuild(values);
 }
+
+
 
 
 

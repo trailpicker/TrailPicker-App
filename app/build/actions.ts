@@ -12,6 +12,8 @@ import { currentBuildUserId, hasGuestBuildAccess, requireBuildAccess, requireBui
 import { guestBuildCookieName } from "@/lib/guest-build-token";
 import { getDestination } from "@/lib/destinations";
 import { createDiscoverDaySeed, createDiscoverLogistics } from "@/lib/discover-trip";
+import { prepareBerg } from "@/lib/berg-transfer";
+import { bergDaySeed, validateCampSequence } from "@/lib/berg-lake-itinerary";
 import { Prisma } from "@/app/generated/prisma/client";
 import { randomUUID } from "node:crypto";
 import { validatedRoute } from "@/lib/itinerary-links";
@@ -396,7 +398,21 @@ export async function createBuild(formData: FormData) {
   const selected = getDestination(parsed.destinationId);
   const discoverPlan = formData.get("discoverPlan") === "1" && selected !== null;
   const seedItinerary = formData.get("seedItinerary") === "1";
+  const rawBergSequence = formData.get("bergCampSequence");
+  const bergNights = rawBergSequence === null ? null : (
+    discoverPlan && seedItinerary && selected?.id === "berg-lake-trail" &&
+    parsed.dates.startDate && parsed.dates.endDate && parsed.people <= 12
+      ? validateCampSequence(rawBergSequence, getDateRange(parsed.dates.startDate, parsed.dates.endDate).length)
+      : null
+  );
+  if (rawBergSequence !== null && !bergNights) throw new Error("Invalid Berg Lake draft.");
+  const mapped = bergNights && formData.get("bergMapped") === "1" ? prepareBerg(bergNights, Array.from({length:bergNights.length+1},()=>randomUUID())) : null;
   const tripLogistics = discoverPlan && selected ? createDiscoverLogistics(selected) : undefined;
+  if (tripLogistics && bergNights) {
+    tripLogistics.notes = "Experimental Berg Lake campground draft. Overnight choices are not reservations; confirm feasibility and current access. No mapped geometry, daily distances, durations, or bookings imported.\n" + tripLogistics.notes.slice(0, 4600);
+    if (mapped) tripLogistics.notes = "Berg Lake main trail · © OpenStreetMap contributors, ODbL https://www.openstreetmap.org/copyright · Copernicus GLO-30 surface estimates. Verify current access with https://bcparks.ca/mount-robson-park/berg-lake-trail/ . Side trips excluded. No reservations made.";
+    tripLogistics.reservations = "Confirm each planned overnight campground with BC Parks. No booking has been made.";
+  }
   const location = selected ? `${selected.name}, ${selected.park}` : parsed.location;
   const locationLat = selected?.latitude ?? parsed.latitude;
   const locationLng = selected?.longitude ?? parsed.longitude;
@@ -409,13 +425,14 @@ export async function createBuild(formData: FormData) {
         people: parsed.people, minTemperature: parsed.minTemperature,
         conditions: parsed.conditions, userId: ownerId, isPublic: discoverPlan ? false : newBuildPublic,
         ...(tripLogistics ? { tripLogistics } : {}),
+        ...(mapped ? {routeWaypoints: JSON.parse(JSON.stringify(mapped.route))} : {}),
       },
     });
     if (created.startDate && created.endDate) {
       await tx.tripDay.createMany({
         data: getDateRange(created.startDate, created.endDate).map((date, index, dates) => ({
           buildId: created.id, date,
-          ...(discoverPlan && seedItinerary && selected ? createDiscoverDaySeed(selected, index, dates.length) : {}),
+          ...(mapped ? mapped.days[index] : bergNights ? bergDaySeed(bergNights, index) : discoverPlan && seedItinerary && selected ? createDiscoverDaySeed(selected, index, dates.length) : {}),
         })),
         skipDuplicates: true,
       });
@@ -456,3 +473,5 @@ export async function removeGear(formData: FormData) {
 
 export async function updateTripDetails(formData: FormData) { return saveTripDetails(formData); }
 export async function updateTripDay(formData: FormData) { return saveTripDay(formData); }
+
+

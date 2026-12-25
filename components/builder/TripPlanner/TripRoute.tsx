@@ -9,6 +9,9 @@ import { useRouter } from "next/navigation";
 import {
   Check,
   ChevronDown,
+  Layers,
+  Maximize2,
+  Minimize2,
   Mountain,
   Pencil,
   RotateCcw,
@@ -37,7 +40,7 @@ import { metersBetween, usableTrailSegment, validTrailSegment, type TrailSegment
 import { orsCoordinateKey, retryAfterSeconds } from "@/lib/ors-request-control";
 import { missingTrailLegs } from "@/lib/route-request-planner";
 import { MAX_ROUTE_SHAPING_WAYPOINTS } from "@/lib/route-shaping";
-import type { MapFocus } from "./RouteMapInner";
+import type { MapFocus, RouteBasemap } from "./RouteMapInner";
 import ResizableRouteLayout from "./ResizableRouteLayout";
 import RouteProfileDock from "./RouteProfileDock";
 import ResizableElevationDock from "./ResizableElevationDock";
@@ -160,6 +163,7 @@ export default function TripRoute({
   // Server props can change after import, restore, undo, or a route save.
   // Keep a stable fingerprint so unrelated router refreshes do not reset edits.
   const workspace=useWorkspace();
+  const [basemap, setBasemap] = useState<RouteBasemap>(process.env.NEXT_PUBLIC_MAPTILER_API_KEY?.trim() ? "outdoor" : "topographic");
   const [weatherVisited,setWeatherVisited]=useState(false);
   useEffect(()=>{if(workspace?.active==="route"&&workspace.routePanel==="weather")setWeatherVisited(true);},[workspace?.active,workspace?.routePanel]);
   const {plan:foodDraft,report,runRouteSave}=useTripFoodDraft();
@@ -1428,7 +1432,7 @@ export default function TripRoute({
           {([['itinerary','Itinerary',Route],['consumables','Consumables',Package]] as const).map(([value,label,Icon])=><button key={value} type="button" aria-pressed={mode===value} disabled={pending||Boolean(switchTarget)} onClick={()=>requestMode({mode:value})} className={`inline-flex min-h-9 items-center gap-1.5 rounded-md px-3 py-2 text-xs font-semibold focus-visible:outline-2 focus-visible:outline-green-700 ${mode===value?'bg-green-50 text-green-900':'text-gray-600 hover:bg-gray-50'}`}><Icon className="h-4 w-4" aria-hidden="true"/>{label}</button>)}
         </div>}
       </div>}
-      <ResizableRouteLayout enabled={Boolean(renderItinerary)} expanded={Boolean(workspace?.expanded && workspace.routePanel!=="itinerary")}>
+      <ResizableRouteLayout enabled={Boolean(renderItinerary)} expanded={Boolean(workspace?.expanded)}>
       <div className="min-w-0 tp-map-column">
       {/* One full-height map pane. Isolate its high-z-index Leaflet layers and elevation drawer so they cannot paint over the sticky navbar. */}
       <div
@@ -1558,7 +1562,32 @@ export default function TripRoute({
           </div>
         )}
       </div>
+      {workspace && <details className="tp-map-options">
+          <summary aria-label="Map options" title="Map options">
+            <Layers size={16} aria-hidden="true" />
+          </summary>
+          <div className="tp-map-options-panel">
+            <fieldset className="mb-3 border-b border-gray-200 pb-3">
+              <legend className="tp-map-options-heading">Basemap</legend>
+              {([ ["outdoor", "Outdoor"], ["topographic", "Topographic"], ["standard", "Standard"] ] as const).map(([value, label]) => (
+                <label key={value} className={`flex items-center gap-2 py-1 text-xs ${value === "outdoor" && !process.env.NEXT_PUBLIC_MAPTILER_API_KEY?.trim() ? "opacity-50" : "cursor-pointer"}`}>
+                  <input disabled={value === "outdoor" && !process.env.NEXT_PUBLIC_MAPTILER_API_KEY?.trim()} type="radio" name="route-basemap" checked={basemap === value} onChange={() => setBasemap(value)} className="accent-green-800" />
+                  {label}{value === "outdoor" && !process.env.NEXT_PUBLIC_MAPTILER_API_KEY?.trim() && " (key required)"}
+                </label>
+              ))}
+            </fieldset>
+            <div className="tp-map-options-heading">Map legend</div>
+            <div className="tp-legend-row"><i className="tp-legend-line" aria-hidden="true" />Mapped route (not independently verified)</div>
+            <div className="tp-legend-row"><i className="tp-legend-line tp-legend-dashed" aria-hidden="true" />Unverified connection</div>
+            <div className="tp-legend-markers">
+              {WAYPOINT_TYPES.map(type => <div key={type.kind} className="tp-legend-row">
+                <span className="tp-legend-symbol" style={{ color: type.color }}><WaypointIcon kind={type.kind} className="h-4 w-4" /></span>{type.label}
+              </div>)}
+            </div>
+          </div>
+        </details>}
       <RouteMap
+            basemap={workspace ? basemap : "standard"}
             points={points}
             fallback={fallback}
             selectedId={selectedId}
@@ -1611,7 +1640,7 @@ export default function TripRoute({
       </div>
 
       <footer className="space-y-2 pt-3" style={workspace ? { "--route-profile-inset": elevationOpen ? `min(${elevationHeight + 12}px, calc(100% - 170px))` : "0px" } as CSSProperties : undefined}>
-        {canEdit && (
+        {!workspace && canEdit && (
         <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
           {WAYPOINT_TYPES.map((type) => (
             <span
@@ -1630,18 +1659,7 @@ export default function TripRoute({
         </div>
         )}
 
-        {workspace ? <details className="tp-map-legend">
-          <summary aria-label="Route legend and verification details">
-            <span><i aria-hidden="true" />Mapped route</span>
-            <span><i aria-hidden="true" />Unverified connection</span>
-            <span className="tp-legend-info" aria-hidden="true">ⓘ</span>
-          </summary>
-          <div className="tp-map-legend-detail">        <p className="text-xs leading-5 text-gray-500">
-          Solid green sections are mapped hiking paths or imported GPX tracks (not independently verified).
-          Dashed sections are direct connections, not verified trails.
-          {canEdit ? " Click + or a route line to add a shaping waypoint, drag blue diamond handles, or drag saved stops." : ""}
-        </p></div>
-        </details> :         <p className="text-xs leading-5 text-gray-500">
+        {!workspace && <p className="text-xs leading-5 text-gray-500">
           Solid green sections are mapped hiking paths or imported GPX tracks (not independently verified).
           Dashed sections are direct connections, not verified trails.
           {canEdit ? " Click + or a route line to add a shaping waypoint, drag blue diamond handles, or drag saved stops." : ""}
@@ -1678,7 +1696,10 @@ export default function TripRoute({
           {([['itinerary','Itinerary'],['consumables','Events']] as const).map(([value,label])=><button key={value} type="button" className="tp-control" aria-pressed={workspace.routePanel==="itinerary"&&mode===value} disabled={pending||Boolean(switchTarget)} onClick={()=>{workspace.navigate({workspace:"route",panel:"itinerary"});requestMode({mode:value});}}>{label}</button>)}
           {([ ["terrain","Terrain"],["weather","Weather"] ] as const).map(([panel,label])=><button key={panel} className="tp-control" aria-pressed={workspace.routePanel===panel} onClick={()=>workspace.navigate({workspace:"route",panel})} type="button">{label}</button>)}
 
-        </div><div className="tp-inspector-actions">{workspace.routePanel!=="itinerary"&&<button type="button" className="tp-inspector-expand tp-control" aria-pressed={workspace.expanded} onClick={()=>workspace.setExpanded(v=>!v)}>{workspace.expanded?"Show map":"Expand"}</button>}</div></header>
+        <button type="button" className="tp-route-expand" aria-pressed={workspace.expanded} aria-label={workspace.expanded?"Show map":"Expand panel"} title={workspace.expanded?"Show map":"Expand panel"} onClick={()=>workspace.setExpanded(v=>!v)}>
+            {workspace.expanded ? <Minimize2 size={16} aria-hidden="true"/> : <Maximize2 size={16} aria-hidden="true"/>}
+          </button>
+        </div></header>
         <div className="tp-inspector-body">
         <div className="tp-itinerary-panel" hidden={workspace.routePanel!=="itinerary"}><ItineraryContent render={renderItinerary} controls={routeControls} /></div>
         <div className="tp-context-panel" hidden={workspace.routePanel!=="terrain"}>{analysisPanel}</div>
@@ -1692,3 +1713,4 @@ export default function TripRoute({
     </>
   );
 }
+

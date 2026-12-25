@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import {test} from 'node:test';
 import {readFileSync} from 'node:fs';
 import {parseEngineForecast,engineWeather,fetchEngine} from '../../lib/weather/engine';
+import {forecastSlots,formatForecastHour} from '../../lib/weather/day-view';
 import {mergeWeather,needsTemperatureRange} from '../../lib/weather/merge';
 const raw=JSON.parse(readFileSync(new URL('../fixtures/weather/engine-v1.json',import.meta.url),'utf8'));
 const q={lat:49.75,lng:-123.05,zone:'UTC',date:''};
@@ -44,6 +45,8 @@ test('Vancouver local-midnight aggregation from engine products, not UTC dates',
   const verify=(zone:string,permanentDaylight:boolean)=>{
     const local=structuredClone(raw);
     local.location.timezone=zone;
+    const offset=permanentDaylight?7:8;
+    for(const row of local.hourly) row.local_time=new Date(Date.parse(row.valid_time)-offset*3600000).toISOString().replace('Z',`-0${offset}:00`);
     const fixture=permanentDaylight?'engine-v1-vancouver-utc7-daily.json':'engine-v1-vancouver-daily.json';
     local.daily=JSON.parse(readFileSync(new URL(`../fixtures/weather/${fixture}`,import.meta.url),'utf8'));
     const localQ={...q,zone};
@@ -96,3 +99,22 @@ test('existing weather service calls engine and official alerts, not WMS, for co
   }finally{globalThis.fetch=oldFetch;if(oldUrl===undefined)delete process.env.WEATHER_ENGINE_URL;else process.env.WEATHER_ENGINE_URL=oldUrl;if(oldKey===undefined)delete process.env.WEATHER_ENGINE_API_KEY;else process.env.WEATHER_ENGINE_API_KEY=oldKey;}
 });
 
+
+
+test('engine civil dates remain authoritative when runtime timezone rules disagree',()=>{
+  const local=structuredClone(raw);
+  local.location.timezone='Etc/GMT+7'; // Runtime UTC-7; engine uses UTC-8 in this synthetic mismatch.
+  local.daily=JSON.parse(readFileSync(new URL('../fixtures/weather/engine-v1-vancouver-daily.json',import.meta.url),'utf8'));
+  for(const row of local.hourly) row.local_time=new Date(Date.parse(row.valid_time)-8*3600000).toISOString().replace('Z','-08:00');
+  const query={...q,zone:local.location.timezone,date:'2026-11-27'};
+  const f=parseEngineForecast(local,query);
+  const result=engineWeather(f,query,alerts);
+  assert.equal(result.hourly.length,3);
+  const slots=forecastSlots(query.date,query.zone,result.hourly,result.expectedTemperatureTimes,true,result.engineLocalTimes);
+  assert.equal(slots.length,3);
+  assert.equal(formatForecastHour(slots[2].time,query.zone,slots[2].localTime),'11 PM');
+  const bad=structuredClone(local); bad.hourly[0].local_time=bad.hourly[1].local_time;
+  assert.throws(()=>parseEngineForecast(bad,query));
+  local.daily[0].available_samples++;
+  assert.throws(()=>parseEngineForecast(local,query));
+});

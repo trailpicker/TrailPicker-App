@@ -67,7 +67,7 @@ export default function CompatibilityBar({ buildId, trip, items, totalWeight, fo
   };
   const status = summary.errors ? "error" : summary.warnings ? "warning" : summary.unknowns ? "incomplete" : summary.total ? "notes" : "ok";
   const style = styles[findings.length && active.length === 0 ? "notes" : status];
-  // Details render only in the gear tab. The bar also renders on trip/analysis tabs.
+  // Classic details remain in Gear; experimental details are in Analysis.
   const detailsHref = buildId ? `/build/${encodeURIComponent(buildId)}?tab=gear#compatibility-details` : "#compatibility-details";
 
   return (
@@ -82,7 +82,7 @@ export default function CompatibilityBar({ buildId, trip, items, totalWeight, fo
           {summary.total === 0 ? "No active findings (not a safety guarantee)" : `${summary.total} active finding${summary.total === 1 ? "" : "s"}`}
         </span>
         {ignoredIds.size > 0 && <span className="text-xs opacity-80">{ignoredIds.size} ignored</span>}
-        {findings.length > 0 && <Link href={workspace?"#compatibility-details":detailsHref} onClick={workspace?event=>{event.preventDefault();workspace.navigate({workspace:"gear",anchor:"compatibility-details"});}:undefined} className="font-semibold underline underline-offset-2">See what to fix</Link>}
+        {findings.length > 0 && <Link href={workspace?"#compatibility-details":detailsHref} onClick={workspace?event=>{event.preventDefault();workspace.navigate({workspace:"analysis",anchor:"compatibility-details"});}:undefined} className="font-semibold underline underline-offset-2">See what to fix</Link>}
       </div>
       <div className="flex flex-wrap items-center gap-3">
         <span className="rounded-md bg-white/60 px-3 py-1 text-xs font-semibold">
@@ -93,4 +93,3 @@ export default function CompatibilityBar({ buildId, trip, items, totalWeight, fo
     </div>
   );
 }
-

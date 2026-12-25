@@ -214,7 +214,7 @@ export default function WeatherPanel({ points, date, defaultPointId, controlledP
   const zone = data?.query.zone || "UTC";
   const days = useMemo(() => forecastDays(data?.daily || []), [data?.daily]);
   const day = date ? days.find(item => item.date === date) : undefined;
-  const hours = data?.hourly.filter(hour => !date || dateKey(hour.time, zone) === date) || [];
+  const hours = data?.hourly.filter(hour => !date || (data?.engineLocalTimes?.[hour.time]?.slice(0,10) ?? dateKey(hour.time, zone)) === date) || [];
   const featuredSky = skyCondition(hours);
   const engine = data?.provider === "engine";
   const selectedDate = date || selectedForecastDate(days, dateChoice.key === coordinates ? dateChoice.date : "", tripStart, tripEnd);
@@ -222,7 +222,7 @@ export default function WeatherPanel({ points, date, defaultPointId, controlledP
   const footerModels = selectedDay?.samples ? [...new Set(selectedDay.model.split("/").map(model => model.trim()).filter(Boolean))] : [];
   const precipScale = precipitationScaleMax(data?.hourly ?? []);
   const locationLabels = forecastLocationLabels(points);
-  const selectedSlots = forecastSlots(selectedDate, zone, data?.hourly ?? [], data?.expectedTemperatureTimes ?? [], engine);
+  const selectedSlots = forecastSlots(selectedDate, zone, data?.hourly ?? [], data?.expectedTemperatureTimes ?? [], engine, data?.engineLocalTimes);
   const selectedSky = forecastSky(selectedSlots.flatMap(slot => slot.sample ? [slot.sample] : []), engine);
   const pointLat = point?.lat, pointLng = point?.lng;
   const selectedDaylight = useMemo(()=>!date && pointLat != null && pointLng != null && selectedDate ? approximateDaylight(selectedDate,pointLat,pointLng,zone) : null,[date,pointLat,pointLng,selectedDate,zone]);
@@ -456,7 +456,7 @@ export default function WeatherPanel({ points, date, defaultPointId, controlledP
           {days.length ? <div className="overflow-hidden rounded-xl border border-gray-200 bg-white shadow-sm">
             <div ref={dayStrip} className="flex min-w-0 snap-x snap-mandatory overflow-x-auto overscroll-x-contain [scrollbar-width:none] [&::-webkit-scrollbar]:hidden" aria-label="Select forecast day">
             {days.map(item => {
-              const sky = forecastSky(data.hourly.filter(hour => dateKey(hour.time, zone) === item.date),engine);
+              const sky = forecastSky(data.hourly.filter(hour => (data.engineLocalTimes?.[hour.time]?.slice(0,10) ?? dateKey(hour.time, zone)) === item.date),engine);
               const coverage = dayCoverage(item,engine);
               const active = item.date === selectedDate;
               return <button key={item.date} type="button" aria-pressed={active} title={sky.detail} aria-label={`${shortDate(item.date)}, ${coverage === "unavailable" ? "forecast unavailable" : `${sky.label}, high ${temp(item.high,true)}, low ${temp(item.low,true)}, ${engine?dailyPrecip(item):number(item.pop,"%")}`}${isTripDay(item.date)?", trip day":""}`} onClick={() => setDateChoice({key:coordinates,date:item.date})} className={`relative flex min-h-[166px] min-w-[103px] shrink-0 basis-[max(103px,calc(100%/7))] snap-start flex-col items-center justify-start gap-2 border-l border-gray-200 px-2 pb-3 pt-4 text-center first:border-l-0 focus-visible:outline-2 focus-visible:outline-offset-[-3px] focus-visible:outline-green-700 ${active ? "bg-green-50/70 after:absolute after:inset-x-0 after:bottom-0 after:h-[3px] after:bg-green-700" : "hover:bg-gray-50"}`}>
@@ -496,9 +496,9 @@ export default function WeatherPanel({ points, date, defaultPointId, controlledP
                   {selectedSlots.map(slot => {
                     const hour=slot.sample, condition=forecastSky(hour?[hour]:[],engine);
                     const estimated=Boolean(hour?.estimatedFields?.length), transition=hour?.qualityFlags?.includes("model_transition");
-                    return <button type="button" key={slot.time} data-forecast-hour={slot.time} aria-pressed={selectedHour===slot.time} onClick={()=>chooseHour(slot.time)} className={`flex min-w-[76px] shrink-0 basis-[max(76px,calc(100%/12))] snap-start flex-col items-center gap-2 rounded-md px-1 py-2.5 text-center focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-green-700 ${selectedHour===slot.time?"bg-green-50/80":"hover:bg-gray-50"}`} title={hour?`${condition.label} · ${hour.model}${estimated?" · Contains estimated fields":""}${transition?" · Model change":""}`:"Forecast unavailable"} aria-label={`${hourLabel(slot.time,zone)}, ${condition.label}, ${temp(hour?.temperature,true)}, ${engine?`preceding-hour precipitation ${amount(hour?.precipMm)}`:`precipitation chance ${number(hour?.pop,"%")}`}, wind ${wind(hour?.wind)}${estimated?", estimated fields":""}${transition?", model change":""}`}>
-                      <span className="whitespace-nowrap text-[11px] font-medium text-gray-500">{hourLabel(slot.time,zone)}</span>
-                      <SkyIcon kind={condition.kind} className="h-7 w-7" night={isNightSample(slot.time,zone,selectedDaylight)} />
+                    return <button type="button" key={slot.time} data-forecast-hour={slot.time} aria-pressed={selectedHour===slot.time} onClick={()=>chooseHour(slot.time)} className={`flex min-w-[76px] shrink-0 basis-[max(76px,calc(100%/12))] snap-start flex-col items-center gap-2 rounded-md px-1 py-2.5 text-center focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-green-700 ${selectedHour===slot.time?"bg-green-50/80":"hover:bg-gray-50"}`} title={hour?`${condition.label} · ${hour.model}${estimated?" · Contains estimated fields":""}${transition?" · Model change":""}`:"Forecast unavailable"} aria-label={`${hourLabel(slot.time,zone,slot.localTime)}, ${condition.label}, ${temp(hour?.temperature,true)}, ${engine?`preceding-hour precipitation ${amount(hour?.precipMm)}`:`precipitation chance ${number(hour?.pop,"%")}`}, wind ${wind(hour?.wind)}${estimated?", estimated fields":""}${transition?", model change":""}`}>
+                      <span className="whitespace-nowrap text-[11px] font-medium text-gray-500">{hourLabel(slot.time,zone,slot.localTime)}</span>
+                      <SkyIcon kind={condition.kind} className="h-7 w-7" night={isNightSample(slot.time,zone,selectedDaylight,slot.localTime)} />
                       <span className="text-base font-semibold leading-none tabular-nums text-gray-950">{temp(hour?.temperature)}</span>
                       <span title={engine?"Precipitation during the preceding hour, including snow as melted water.":"Model precipitation chance"} className={`text-[11px] tabular-nums ${(engine?hour?.precipMm??0:hour?.pop??0)>0?"text-blue-700":"text-gray-500"}`}>{engine?amount(hour?.precipMm):number(hour?.pop,"%")}</span>
                       <span className="whitespace-nowrap text-[11px] tabular-nums text-gray-600">{wind(hour?.wind)}</span>
@@ -521,18 +521,18 @@ export default function WeatherPanel({ points, date, defaultPointId, controlledP
   );
 }
 
-function hourLabel(time:string,zone:string) {
-  return formatForecastHour(time,zone);
+function hourLabel(time:string,zone:string,localTime?:string) {
+  return formatForecastHour(time,zone,localTime);
 }
 
-function isNightSample(time:string, zone:string, solar:DaylightResult|null):boolean {
+function isNightSample(time:string, zone:string, solar:DaylightResult|null,localTime?:string):boolean {
   if (!solar) return false;
   if (solar.reason === "polar-night") return true;
   if (solar.sunriseMinutes == null || solar.sunsetMinutes == null) return false;
   // Match the existing solar helper's permanent BC civil-time correction.
   const civilZone=zone==="America/Vancouver"&&dateKey(time,zone)>="2026-11-01"?"America/Phoenix":zone;
   const parts=new Intl.DateTimeFormat("en-CA",{timeZone:civilZone,hour:"2-digit",minute:"2-digit",hourCycle:"h23"}).formatToParts(new Date(time));
-  const minutes=Number(parts.find(p=>p.type==="hour")?.value)*60+Number(parts.find(p=>p.type==="minute")?.value);
+  const minutes=localTime ? Number(localTime.slice(11,13))*60+Number(localTime.slice(14,16)) : Number(parts.find(p=>p.type==="hour")?.value)*60+Number(parts.find(p=>p.type==="minute")?.value);
   return minutes<solar.sunriseMinutes||minutes>=solar.sunsetMinutes;
 }
 
@@ -594,18 +594,19 @@ function TemperatureCurve({slots,precipScale,hourly,completeDay,zone,unit,select
           <line x1={left} x2={width-right} y1={precipBottom} y2={precipBottom} stroke="#e5e7eb"/>
           <text x={left} y={precipTop-7} fontSize="11" fontWeight="500" fill="#64748b">Precipitation · 0–{precipScale} mm</text>
           {maxPrecip>0&&<text x={width-right} y={precipTop-7} fontSize="10" textAnchor="end" fill="#64748b">Peak {amount(maxPrecip)}</text>}
-          {bars.map(bar=>bar.value==null?<line key={bar.time} x1={x(bar.time)-barWidth/3} x2={x(bar.time)+barWidth/3} y1={precipBottom-2} y2={precipBottom-2} stroke="#94a3b8" strokeDasharray="2 2"><title>Precipitation unavailable</title></line>:bar.value>0?<rect key={bar.time} x={x(bar.time)-barWidth/2} width={barWidth} y={precipBottom-precipitationBarHeight(bar.value,precipScale,precipBottom-precipTop)} height={precipitationBarHeight(bar.value,precipScale,precipBottom-precipTop)} rx="1" fill="#91b6d0"><title>{hourLabel(bar.time,zone)} · {amount(bar.value)}</title></rect>:null)}
+          {bars.map(bar=>bar.value==null?<line key={bar.time} x1={x(bar.time)-barWidth/3} x2={x(bar.time)+barWidth/3} y1={precipBottom-2} y2={precipBottom-2} stroke="#94a3b8" strokeDasharray="2 2"><title>Precipitation unavailable</title></line>:bar.value>0?<rect key={bar.time} x={x(bar.time)-barWidth/2} width={barWidth} y={precipBottom-precipitationBarHeight(bar.value,precipScale,precipBottom-precipTop)} height={precipitationBarHeight(bar.value,precipScale,precipBottom-precipTop)} rx="1" fill="#91b6d0"><title>{hourLabel(bar.time,zone,slots.find(slot=>slot.time===bar.time)?.localTime)} · {amount(bar.value)}</title></rect>:null)}
         </g>}
-        {timeLabels.map(slot=><text key={slot.time} x={x(slot.time)} y={height-5} textAnchor="middle" fontSize="10" fill="#64748b">{hourLabel(slot.time,zone)}</text>)}
+        {timeLabels.map(slot=><text key={slot.time} x={x(slot.time)} y={height-5} textAnchor="middle" fontSize="10" fill="#64748b">{hourLabel(slot.time,zone,slot.localTime)}</text>)}
         {active&&<g pointerEvents="none"><line x1={x(active.time)} x2={x(active.time)} y1="10" y2={base} stroke="#729284" strokeDasharray="3 3"/>{activeTemp!=null&&<circle cx={x(active.time)} cy={y(activeTemp)} r="4.5" fill="#177044" stroke="white" strokeWidth="2"/>}</g>}
-        {slots.map((slot,i)=>{const before=i===0?Math.max(0,x(slot.time)-barWidth/2):(x(slots[i-1].time)+x(slot.time))/2;const after=i===slots.length-1?Math.min(width,x(slot.time)+barWidth/2):(x(slots[i+1].time)+x(slot.time))/2;return <rect key={slot.time} x={before} y="0" width={Math.max(1,after-before)} height={base} fill="transparent" className="cursor-crosshair" onPointerEnter={()=>setHover(slot.time)} onClick={()=>onSelect(slot.time)}><title>{hourLabel(slot.time,zone)} · {slot.sample?.temperature==null?"Temperature unavailable":`${temperatureNumber(slot.sample.temperature,unit)?.toFixed(1)}°${unit.toUpperCase()}`}{hourly?` · ${amount(slot.sample?.precipMm)}`:""}</title></rect>;})}
+        {slots.map((slot,i)=>{const before=i===0?Math.max(0,x(slot.time)-barWidth/2):(x(slots[i-1].time)+x(slot.time))/2;const after=i===slots.length-1?Math.min(width,x(slot.time)+barWidth/2):(x(slots[i+1].time)+x(slot.time))/2;return <rect key={slot.time} x={before} y="0" width={Math.max(1,after-before)} height={base} fill="transparent" className="cursor-crosshair" onPointerEnter={()=>setHover(slot.time)} onClick={()=>onSelect(slot.time)}><title>{hourLabel(slot.time,zone,slot.localTime)} · {slot.sample?.temperature==null?"Temperature unavailable":`${temperatureNumber(slot.sample.temperature,unit)?.toFixed(1)}°${unit.toUpperCase()}`}{hourly?` · ${amount(slot.sample?.precipMm)}`:""}</title></rect>;})}
       </svg>
-      {active&&hover&&<div className="pointer-events-none absolute z-10 w-[126px] rounded-lg border border-gray-200 bg-white px-2.5 py-2 text-xs shadow-sm" style={{left:Math.max(0,Math.min(width-126,x(active.time)-63)),top:0}}><p className="font-medium text-gray-600">{hourLabel(active.time,zone)}</p><p className="mt-0.5 text-base font-semibold tabular-nums text-gray-950">{activeTemp==null?"—":`${activeTemp.toFixed(1)}°${unit.toUpperCase()}`}</p>{hourly&&<p className={`mt-0.5 ${(active.sample?.precipMm??0)>0?"text-blue-700":"text-gray-500"}`}>{amount(active.sample?.precipMm)}</p>}</div>}
+      {active&&hover&&<div className="pointer-events-none absolute z-10 w-[126px] rounded-lg border border-gray-200 bg-white px-2.5 py-2 text-xs shadow-sm" style={{left:Math.max(0,Math.min(width-126,x(active.time)-63)),top:0}}><p className="font-medium text-gray-600">{hourLabel(active.time,zone,active.localTime)}</p><p className="mt-0.5 text-base font-semibold tabular-nums text-gray-950">{activeTemp==null?"—":`${activeTemp.toFixed(1)}°${unit.toUpperCase()}`}</p>{hourly&&<p className={`mt-0.5 ${(active.sample?.precipMm??0)>0?"text-blue-700":"text-gray-500"}`}>{amount(active.sample?.precipMm)}</p>}</div>}
       {hourly&&!hasPrecip&&<p className="mt-1 text-xs text-gray-500">Hourly precipitation unavailable.</p>}
       {showPrecip&&maxPrecip===0&&<p className="mt-1 text-xs text-gray-500">No precipitation in available hourly samples.</p>}
     </>}
   </div>;
 }
+
 
 
 

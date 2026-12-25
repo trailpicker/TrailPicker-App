@@ -9,6 +9,8 @@ import {
 } from "lucide-react";
 import type { InventoryRow, InventoryFilter, InventoryTarget, InventoryKind, InventorySort } from "@/lib/inventory-workspace";
 import { filterInventoryRows, inventoryGroupWeight } from "@/lib/inventory-workspace";
+import { WorkspaceTableHeader, WorkspaceTableRow, WorkspaceTableRows } from "./WorkspaceTable";
+import { WorkspaceSidebar, WorkspaceSidebarItem } from "./WorkspaceSidebar";
 import QuantityStepperControl from "@/components/builder/QuantityStepperControl";
 import RemoveItemControl from "@/components/builder/RemoveItemControl";
 
@@ -95,14 +97,14 @@ function InventoryRowItem({ row, filter, selected, view, showCategory, onEdit, o
   const categoryLabel = <span className="text-xs font-medium text-gray-500">{category.name}</span>;
   const ItemIcon=row.kind==='filter'||row.kind==='treatment'?Droplets:category.icon;
   const categoryIcon=<span className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-lg ${itemColor[row.group]}`} title={category.name}><ItemIcon className="h-[18px] w-[18px]" aria-hidden="true"/><span className="sr-only">{category.name}</span></span>;
-  if (grid) return <li className={`flex min-w-0 flex-col rounded-lg border border-gray-200 bg-white p-4 transition-colors ${selected ? "border-green-600 ring-1 ring-green-600" : "hover:border-gray-300"}`}>
-    <div className="flex items-start justify-between gap-2">{categoryIcon}<div className="min-w-0 flex-1">{name}{details}{showCategory && <div className="mt-1">{categoryLabel}</div>}</div><div className={itemActions}>{edit}{remove}</div></div>
-    <div className="mt-auto pt-3"><div className="flex flex-wrap items-end justify-between gap-2 border-t border-gray-100 pt-3 text-sm">
-      <div className="space-y-1"><p className="text-xs text-gray-500">{row.kind === "container" ? "Starting volume" : "Quantity"}</p>{quantity}</div>
-      <div className="space-y-1 text-right"><p className="text-xs text-gray-500">Weight</p>{weight}</div>
+  if (grid) return <li className={`flex min-w-0 flex-col rounded-lg border border-gray-200 bg-white p-3 transition-colors ${selected ? "border-green-600 ring-1 ring-green-600" : "hover:border-gray-300"}`}>
+    <div className="flex items-start justify-between gap-2">{categoryIcon}<div className="min-w-0 flex-1">{name}{details}</div><div className={itemActions}>{edit}{remove}</div></div>
+    <div className="mt-auto pt-2"><div className="flex flex-wrap items-end justify-between gap-2 border-t border-[#dce2de] pt-2 text-sm">
+      <div className="space-y-0.5"><p className="text-xs text-gray-500">{row.kind === "container" ? "Starting volume" : "Quantity"}</p>{quantity}</div>
+      <div className="space-y-0.5 text-right"><p className="text-xs text-gray-500">Weight</p>{weight}</div>
     </div></div>
   </li>;
-  return <li className={`grid ${showCategory ? allItemColumns : builderItemColumns} ${rowInset} max-md:grid-cols-[minmax(0,1fr)_auto_auto] max-md:gap-x-2 max-md:gap-y-2 items-center min-h-[62px] py-3 transition-colors ${selected ? "bg-green-50/60" : "hover:bg-gray-50/70"}`}>
+  return <WorkspaceTableRow as="li" className={`${showCategory ? allItemColumns : builderItemColumns} ${rowInset} max-md:grid-cols-[minmax(0,1fr)_auto_auto] max-md:gap-x-2 max-md:gap-y-2 items-center min-h-[62px] py-3 transition-colors ${selected ? "bg-green-50/60" : "hover:bg-gray-50/70"}`}>
     <div className="min-w-0 max-md:col-span-2 max-md:row-start-1 pr-2">
       <div className="flex min-w-0 items-center gap-3">
         {categoryIcon}
@@ -115,13 +117,13 @@ function InventoryRowItem({ row, filter, selected, view, showCategory, onEdit, o
       <span className="hidden text-xs text-gray-500 max-md:block">Weight</span>{weight}
     </div>
     <div className={`${itemActions} max-md:col-start-3 max-md:row-start-1`}>{edit}{remove}</div>
-  </li>;
+  </WorkspaceTableRow>;
 }
 
-export default function UnifiedInventory({ rows, target, onTarget, onAdd, summary, children, archiveCount = 0, onFoodQuantity, onSetFoodQuantity, formatWeight = n=>`${n} g`, onRemove, active = true, notice, editorNew, onApplyEditor, editorError }: {
+export default function UnifiedInventory({ rows, target, onTarget, onAdd, summary, children, archiveCount = 0, onFoodQuantity, onSetFoodQuantity, formatWeight = n=>`${n} g`, onRemove, active = true, notice, editorNew, onApplyEditor, editorError, toolbarStatus, flatWorkspace = false }: {
   rows: InventoryRow[]; target: InventoryTarget | null; onTarget: (t: InventoryTarget | null) => void;
   onAdd: (kind: InventoryKind) => void; summary: { label: string; value: string; detail?: string }[];
-  children: ReactNode; onRemove: (row: InventoryRow) => void; archiveCount?: number; formatWeight?: (grams:number)=>string; onSetFoodQuantity?: (id:string,value:number)=>void; onFoodQuantity: (id: string, delta: number) => void; active?: boolean; notice?: string; editorNew?: boolean; onApplyEditor?:()=>void; editorError?:string;
+  children: ReactNode; flatWorkspace?: boolean; toolbarStatus?: ReactNode; onRemove: (row: InventoryRow) => void; archiveCount?: number; formatWeight?: (grams:number)=>string; onSetFoodQuantity?: (id:string,value:number)=>void; onFoodQuantity: (id: string, delta: number) => void; active?: boolean; notice?: string; editorNew?: boolean; onApplyEditor?:()=>void; editorError?:string;
 }) {
   const [view, setView] = useState<InventoryView>("row");
   useEffect(() => {
@@ -211,12 +213,14 @@ export default function UnifiedInventory({ rows, target, onTarget, onAdd, summar
   const primary = `inline-flex min-h-10 shrink-0 items-center justify-center gap-2 rounded-lg bg-green-900 px-3.5 py-2 text-sm font-semibold text-white transition-colors hover:bg-green-800 ${focus}`;
   const secondary = `inline-flex min-h-10 items-center justify-center gap-2 rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm font-medium text-gray-700 hover:bg-gray-50 ${focus}`;
   const reset = () => {setSearch("");setAttention(false);setSort("original");};
-  const renderRows = (items: InventoryRow[], label: string, categoryColumn = false) => <ul aria-label={label} className={view === "row" ? "divide-y divide-gray-100" : "grid grid-cols-1 gap-3 p-4 sm:grid-cols-2 xl:grid-cols-3"}>
+  const renderRows = (items: InventoryRow[], label: string, categoryColumn = false) => {
+    return <WorkspaceTableRows as="ul" divided={view === "row"} aria-label={label} className={view === "row" ? "" : "grid grid-cols-1 gap-3 p-4 sm:grid-cols-2 xl:grid-cols-3"}>
     {items.map(row => {
       const selected = !!target && "id" in target && target.kind === row.kind && target.id === row.id;
       return <InventoryRowItem key={`${row.kind}:${row.id}`} row={row} filter={filter} showCategory={categoryColumn} view={view} selected={selected} onEdit={() => choose(selected ? null : {kind:row.kind,id:row.id})} onFoodQuantity={onFoodQuantity} onSetFoodQuantity={onSetFoodQuantity} onRemove={() => onRemove(row)} />;
     })}
-  </ul>;
+  </WorkspaceTableRows>;
+  };
   const categoryAddButton = (category: Category, prominent = false) => <div className="relative inline-flex" onKeyDown={e => { if(e.key === "Escape") setAddMenu(null); }}>
     <button type="button" aria-label={`Add ${category}`} aria-expanded={category === "equipment" ? addMenu === "equipment" : undefined}
       className={prominent ? primary : sectionAction} onClick={() => groupAdd(category)}><Plus className="h-4 w-4" aria-hidden="true" />{addLabels[category]}</button>
@@ -226,41 +230,35 @@ export default function UnifiedInventory({ rows, target, onTarget, onAdd, summar
   const CategoryIcon = navCategories.find(c => c.id === filter)!.icon;
 
   return <section aria-label={active ? "Unified inventory" : undefined} className={active ? "grid w-full min-w-0 items-start gap-4 lg:grid-cols-[232px_minmax(0,1fr)] xl:grid-cols-[244px_minmax(0,1fr)]" : "min-w-0"}>
-    {active && <aside aria-label="Inventory categories" className="hidden rounded-xl border border-gray-200 bg-white p-3 lg:block">
-      <nav className="space-y-1" aria-label="Inventory category navigation">
-        {navCategories.map(category => <button key={category.id} type="button" aria-label={category.name} aria-pressed={filter === category.id} onClick={() => selectCategory(category.id)}
-          className={`flex min-h-[54px] w-full items-center gap-3 rounded-lg border px-2.5 py-2 text-left transition-colors ${focus} ${filter === category.id ? "border-green-100 bg-green-50 text-green-900" : "border-transparent text-gray-800 hover:bg-gray-50"}`}>
-          <category.icon className={`h-[18px] w-[18px] shrink-0 ${filter === category.id ? "text-green-800" : "text-gray-500"}`} aria-hidden="true" />
-          <span className="min-w-0 flex-1"><span className="block text-sm font-semibold">{category.name}</span><span className="mt-0.5 block break-words text-xs leading-4 text-gray-600">{categorySummary(category.id)}</span></span>
-          <span className="self-start pt-0.5 text-xs tabular-nums text-gray-500">{counts[category.id]}</span>
-        </button>)}
-      </nav>
-      <div className="mx-2 mt-4 border-t border-gray-200 pt-4 pb-2">
+    {active && <WorkspaceSidebar label="Inventory categories" navLabel="Inventory category navigation" className="hidden lg:block" footer={<>{/* inventory summary */}
         <p className="text-xs font-medium text-gray-600">Known inventory weight</p>
         <p className="mt-1.5 text-2xl font-semibold tracking-tight tabular-nums text-gray-950">{knownLabel}{incompleteWeight && knownWeight > 0 && <span className="ml-1 text-sm font-medium text-gray-500">+ ?</span>}</p>
-        <p className="mt-1 text-xs leading-5 text-gray-500">Excludes Builder-counted weight</p>
+        <p className="mt-1 text-xs leading-5 text-gray-500">Excludes weight counted in Gear</p>
         {(incompleteWeight || allMissing > 0) && <p className="mt-1 flex items-start gap-1.5 text-xs leading-5 text-amber-800" title={incompleteWeight ? "Weight total incomplete" : undefined}><AlertTriangle className="mt-0.5 h-3.5 w-3.5 shrink-0" aria-hidden="true" />{allMissing > 0 ? `${allMissing} ${allMissing === 1 ? "item needs" : "items need"} details` : "Weight total incomplete"}</p>}
-      </div>
-    </aside>}
+      </>}>
+      {navCategories.map(category => <WorkspaceSidebarItem key={category.id} label={category.name} icon={category.icon} selected={filter===category.id} count={counts[category.id]} summary={categorySummary(category.id)} onClick={()=>selectCategory(category.id)}/>)}
+    </WorkspaceSidebar>}
+
     {active && <div className="flex min-w-0 items-center gap-3 rounded-xl border border-gray-200 bg-white p-3 lg:hidden">
       <FormSelect aria-label="Inventory category" value={filter} onChange={e => selectCategory(e.target.value as InventoryFilter)} className="min-w-0 flex-1 rounded-lg border border-gray-300 bg-white px-2.5 py-2 text-sm font-medium text-gray-900">
         {navCategories.map(c => <option key={c.id} value={c.id}>{c.name} ({counts[c.id]})</option>)}
       </FormSelect>
       <div className="shrink-0 text-right text-xs text-gray-500">Known weight<p className="mt-0.5 font-semibold tabular-nums text-gray-900">{knownLabel}{incompleteWeight && knownWeight > 0 ? " + ?" : ""}</p></div>
     </div>}
-    <div id="inventory-list-start" className={active ? "min-w-0 scroll-mt-20 rounded-xl border border-gray-200 bg-white" : "min-w-0 space-y-3"}>
-      {active && <div className="relative z-20 rounded-t-xl border-b border-gray-200 bg-white" aria-label="Inventory navigation">
+    <div id="inventory-list-start" className={active ? (flatWorkspace ? "min-w-0 scroll-mt-20" : "min-w-0 scroll-mt-20 rounded-xl border border-gray-200 bg-white") : "min-w-0 space-y-3"}>
+      {active && <div className={`relative z-20 border-b border-gray-200 ${flatWorkspace ? "bg-transparent" : "rounded-t-xl bg-white"}`} aria-label="Inventory navigation">
         <div className="flex flex-wrap items-start justify-between gap-3 px-4 pt-4 sm:px-5 sm:pt-5">
           <div className="min-w-0 flex-1"><h4 className="text-xl font-semibold tracking-tight text-gray-950">{categoryName}</h4>
             <p className="mt-1 text-xs leading-5 text-gray-600 sm:text-sm">{countLabel(filter, counts[filter])}{filter !== "all" && <> · {categorySummary(filter)}</>}{filtering && <> · {visible.length} shown</>}{missing > 0 && <span className="text-amber-800"> · {missing} {missing === 1 ? "item needs" : "items need"} details</span>}</p>
           </div>
+          {toolbarStatus && <div className="self-center">{toolbarStatus}</div>}
           <div className="relative" onKeyDown={e => { if(e.key === "Escape") setAddMenu(null); }}>
             <button type="button" aria-label="Add item" aria-expanded={addMenu === "global"} className={primary} onClick={() => setAddMenu(v=>v === "global" ? null : "global")}><Plus className="h-4 w-4" aria-hidden="true"/> Add item <ChevronDown className="h-3.5 w-3.5" aria-hidden="true"/></button>
             {renderAddMenu("global")}
           </div>
         </div>
         <div className="flex flex-wrap items-center gap-2 px-4 py-3 sm:px-5 sm:pb-4">
-          <div className="relative min-w-[8rem] flex-1 basis-40 max-[360px]:basis-full">
+          <div className={`relative min-w-[8rem] flex-1 basis-40 max-[360px]:basis-full ${flatWorkspace ? "sm:max-w-xs" : ""}`}>
             <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-gray-400" aria-hidden="true" />
             <input aria-label="Search all inventory" placeholder="Search inventory…" value={search} onChange={e=>setSearch(e.target.value)} className="h-10 w-full rounded-lg border border-gray-300 bg-white pl-9 pr-9 text-sm text-gray-900 placeholder:text-gray-400 focus:border-green-700 focus:outline-none focus:ring-1 focus:ring-green-700" />
             {search && <button type="button" aria-label="Clear search" onClick={()=>setSearch("")} className={`absolute right-1 top-1/2 -translate-y-1/2 ${iconButton}`}><X className="h-4 w-4" aria-hidden="true"/></button>}
@@ -292,7 +290,7 @@ export default function UnifiedInventory({ rows, target, onTarget, onAdd, summar
         </div>
       </PlannerDialog>
       {active && <div data-inventory-view={view} className="min-w-0">
-        {view === "row" && visible.length > 0 && anyExpanded && <div data-inventory-columns={true} className={`grid max-md:hidden ${showCategory ? allItemColumns : builderItemColumns} ${rowInset} border-b border-gray-200 bg-gray-50 py-2.5 text-xs font-medium text-gray-600`} aria-hidden="true"><div>Item</div>{showCategory && <div>Category</div>}<div>Quantity</div><div className="pr-3 text-right">Weight</div><div/></div>}
+        {view === "row" && visible.length > 0 && anyExpanded && <WorkspaceTableHeader data-inventory-columns={true} className={`${showCategory ? allItemColumns : builderItemColumns} ${rowInset} border-b border-gray-200 bg-gray-50 py-2.5`} aria-hidden="true"><div>Item</div>{showCategory && <div>Category</div>}<div>Quantity</div><div className="pr-3 text-right">Weight</div><div/></WorkspaceTableHeader>}
         {visible.length === 0 && filtering ? <div className="px-5 py-14 text-center"><Search className="mx-auto mb-3 h-6 w-6 text-gray-400" aria-hidden="true"/><p className="font-semibold text-gray-950">No matching items</p><p className="mt-1 text-sm text-gray-500">Try another search or clear the filters.</p><button type="button" className={`${secondary} mt-4`} onClick={reset}>Clear filters</button></div>
         : grouped && rows.length > 0 ? categories.map(category => {
           const items=visible.filter(r=>r.group===category.id); if (!items.length && filtering) return null;
@@ -311,6 +309,8 @@ export default function UnifiedInventory({ rows, target, onTarget, onAdd, summar
     </div>
   </section>;
 }
+
+
 
 
 

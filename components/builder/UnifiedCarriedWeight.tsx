@@ -7,6 +7,7 @@ import type {MassComponent,MassSnapshot} from '@/lib/unified-consumables-mass';
 import {massGroups,VISUAL_GROUP_COMPONENTS,type VisualMassGroup} from '@/lib/unified-visual-analysis';
 import {weightText} from '@/lib/user-preferences';
 import {useDisplayPreferences} from '@/components/settings/DisplayPreferencesProvider';
+import {WorkspaceTableRow, WorkspaceTableRows} from './WorkspaceTable';
 import StopSelectPicker from './TripPlanner/StopSelectPicker';
 
 const labels:Record<MassComponent,string>={
@@ -14,8 +15,8 @@ const labels:Record<MassComponent,string>={
   'food-contents':'Food contents','food-packaging':'Food packaging',
   'water-contents':'Water contents','fuel-contents':'Fuel contents','fuel-containers':'Fuel container tare',
 };
-const groupNames:Record<VisualMassGroup,string>={builder:'Builder gear',food:'Food',water:'Water',fuel:'Fuel',retained:'Packaging & containers'};
-const groupColors:Record<VisualMassGroup,string>={builder:'#64748b',food:'#ce8a49',water:'#2c91b8',fuel:'#a36ab3',retained:'#aa7d59'};
+const groupNames:Record<VisualMassGroup,string>={builder:'Gear',food:'Food',water:'Water',fuel:'Fuel',retained:'Packaging & containers'};
+const groupColors:Record<VisualMassGroup,string>={builder:'#397dd6',food:'#ce8a49',water:'#2c91b8',fuel:'#a36ab3',retained:'#aa7d59'};
 const modes=[{id:'weight',label:'Weight'},{id:'changes',label:'Changes'}] as const;
 type ChartMode=typeof modes[number]['id'];
 type FormatWeight=(grams:number)=>string;
@@ -46,7 +47,7 @@ function WeightStack({snapshot,phase,max,format}:{snapshot:MassSnapshot;phase:'s
 }
 
 /** One selected day for the two views. All values are projections of the shared report. */
-export default function UnifiedCarriedWeight({report:shared,onInspectEvents}:{report:ConsumablesReport;onInspectEvents:()=>void}){
+export default function UnifiedCarriedWeight({report:shared,onInspectEvents,flatWorkspace=false}:{report:ConsumablesReport;onInspectEvents:()=>void;flatWorkspace?:boolean}){
   const {weightUnit}=useDisplayPreferences();
   const format:FormatWeight=g=>weightText(Math.max(0,g),weightUnit);
   const {plan,mass,visual,explained}=shared;
@@ -69,7 +70,7 @@ export default function UnifiedCarriedWeight({report:shared,onInspectEvents}:{re
   const metric=(snapshot:MassSnapshot|undefined)=>snapshot?(snapshot.incomplete&&snapshot.knownGrams===0?'—':format(snapshot.knownGrams)):'Unavailable';
   const tripChange=final?(!hasWeightData&&hasUnknown?'—':signed(final.knownGrams-initial.knownGrams,format)):'Unavailable';
   const rowGrid='grid grid-cols-[minmax(0,1fr)_4.5rem_4.5rem] items-baseline gap-x-2 sm:grid-cols-[minmax(0,1fr)_5.75rem_5.75rem] sm:gap-x-3';
-  return <section className="min-w-0 space-y-4 rounded-xl border border-gray-200 bg-white p-4 sm:p-5" aria-label="Unified carried-weight accounting">
+  return <section className={`min-w-0 space-y-4 ${flatWorkspace ? "" : "rounded-xl border border-gray-200 bg-white p-4 sm:p-5"}`} aria-label="Unified carried-weight accounting">
     <div className="grid grid-cols-3 divide-x divide-gray-100 border-b border-gray-100 pb-4" aria-label="Trip weight summary">
       {[{label:'Starting weight',value:metric(initial)},{label:'Ending weight',value:metric(final)},{label:'Net change',value:tripChange}].map(m=><div key={m.label} className="min-w-0 px-3 first:pl-0 sm:px-5"><p className="text-xs text-gray-500">{m.label}</p><p className="mt-1.5 break-words text-lg font-bold tabular-nums text-gray-950 sm:text-2xl">{m.value}</p></div>)}
     </div>
@@ -118,16 +119,16 @@ export default function UnifiedCarriedWeight({report:shared,onInspectEvents}:{re
         </div>
         <div className="min-w-0 space-y-3 border-t border-gray-100 pt-3 xl:border-l xl:border-t-0 xl:pl-4 xl:pt-0">
           <div className="flex flex-wrap items-center justify-between gap-2"><h5 className="text-sm font-bold text-gray-950">Daily breakdown</h5><div className="w-32"><StopSelectPicker label="Trip day" hideLabel value={day.dayId} options={visual.days.map(d=>({value:d.dayId,label:`Day ${d.dayNumber}`}))} onChange={setSelectedDay}/></div></div>
-          <div className="space-y-1 text-sm" role="group" aria-label={`Day ${day.dayNumber} weight breakdown`}>
-            <div className={`${rowGrid} pb-1 text-gray-500`}><span>Weight source</span><span className="text-right">Start</span><span className="text-right">End</span></div>
+          <WorkspaceTableRows divided={flatWorkspace} className="space-y-1 text-sm" role="group" aria-label={`Day ${day.dayNumber} weight breakdown`}>
+            <WorkspaceTableRow className={`${rowGrid} pb-1 text-gray-500`}><span>Weight source</span><span className="text-right">Start</span><span className="text-right">End</span></WorkspaceTableRow>
             {groups.map(g=>{
               const parts=VISUAL_GROUP_COMPONENTS[g.key];
               const values=<><span className="text-right font-medium tabular-nums">{componentWeight(row.start,parts,format)}</span><span className="text-right font-medium tabular-nums">{componentWeight(row.end,parts,format)}</span></>;
               const name=<span className="flex min-w-0 items-center gap-1.5"><span className="h-2 w-2 shrink-0 rounded-sm" style={{backgroundColor:groupColors[g.key]}}/>{groupNames[g.key]}</span>;
-              return parts.length>1?<details key={g.key} data-weight-group={g.key} className="group text-gray-700"><summary className={`${rowGrid} cursor-pointer list-none py-1.5 [&::-webkit-details-marker]:hidden`}><span className="flex min-w-0 items-center gap-0.5">{name}<ChevronRight className="h-3 w-3 shrink-0 text-gray-400 group-open:rotate-90" aria-hidden="true"/></span>{values}</summary><div className="space-y-1 pb-1 pl-3 text-[11px] text-gray-500">{parts.map(k=><div key={k} className={rowGrid}><span>{labels[k]}</span><span className="text-right tabular-nums">{componentWeight(row.start,[k],format)}</span><span className="text-right tabular-nums">{componentWeight(row.end,[k],format)}</span></div>)}</div></details>:<div key={g.key} data-weight-group={g.key} className={`${rowGrid} py-1.5 text-gray-700`}>{name}{values}</div>;
+              return parts.length>1?<details key={g.key} data-weight-group={g.key} className="group text-gray-700"><summary className={`${rowGrid} cursor-pointer list-none py-1.5 [&::-webkit-details-marker]:hidden`}><span className="flex min-w-0 items-center gap-0.5">{name}<ChevronRight className="h-3 w-3 shrink-0 text-gray-400 group-open:rotate-90" aria-hidden="true"/></span>{values}</summary><div className="space-y-1 pb-1 pl-3 text-[11px] text-gray-500">{parts.map(k=><div key={k} className={rowGrid}><span>{labels[k]}</span><span className="text-right tabular-nums">{componentWeight(row.start,[k],format)}</span><span className="text-right tabular-nums">{componentWeight(row.end,[k],format)}</span></div>)}</div></details>:<WorkspaceTableRow key={g.key} data-weight-group={g.key} className={`${rowGrid} py-1.5 text-gray-700`}>{name}{values}</WorkspaceTableRow>;
             })}
-            <div className={`${rowGrid} border-t border-gray-200 pt-2 font-bold text-gray-950`}><span>{row.start.incomplete||row.end.incomplete?'Known total':'Total'}</span><span className="text-right tabular-nums">{metric(row.start)}</span><span className="text-right tabular-nums">{metric(row.end)}</span></div>
-          </div>
+            <WorkspaceTableRow className={`${rowGrid} border-t border-gray-200 pt-2 font-bold text-gray-950`}><span>{row.start.incomplete||row.end.incomplete?'Known total':'Total'}</span><span className="text-right tabular-nums">{metric(row.start)}</span><span className="text-right tabular-nums">{metric(row.end)}</span></WorkspaceTableRow>
+          </WorkspaceTableRows>
           <div className="border-t border-gray-100 pt-2">
             <dl className="grid grid-cols-3 gap-2 text-xs"><div><dt className="text-gray-500">Added</dt><dd className="mt-0.5 font-semibold tabular-nums text-[#278cac]">{signed(day.knownIncreaseGrams,format)}</dd></div><div><dt className="text-gray-500">Removed</dt><dd className="mt-0.5 font-semibold tabular-nums text-[#c47860]">{signed(-day.knownDecreaseGrams,format)}</dd></div><div><dt className="text-gray-500">Net change</dt><dd className="mt-0.5 font-semibold tabular-nums text-gray-900" title="Net known change since the previous day end, or trip start">{signed(day.netKnownDeltaGrams,format)}</dd></div></dl>
             <button type="button" onClick={onInspectEvents} className="mt-2 inline-flex items-center gap-1 text-xs font-semibold text-green-800 hover:underline focus-visible:outline-2 focus-visible:outline-green-700">Inspect events in itinerary <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true"/></button>

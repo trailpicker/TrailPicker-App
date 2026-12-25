@@ -66,8 +66,8 @@ export default function Select({ label, ariaLabel, value, options, onChange, dis
     const panel = panelRef.current;
     const viewportWidth = document.documentElement.clientWidth || window.innerWidth;
     const viewportHeight = document.documentElement.clientHeight || window.innerHeight;
-    const width = Math.max(0, Math.min(Math.max(rect?.width || 180, menuMinWidth ?? 0), viewportWidth - 2 * MARGIN));
-    const height = Math.min(320, panel?.scrollHeight || options.length * 48 + 10);
+    const width = Math.max(0, Math.min(Math.max(rect?.width || 180, menuMinWidth ?? 180), viewportWidth - 2 * MARGIN));
+    const height = Math.min(320, panel ? panel.scrollHeight + 2 : options.length * 48 + 10);
     if (!rect) return { top: MARGIN, left: MARGIN, width, maxHeight: height };
     const below = viewportHeight - rect.bottom - MARGIN - GAP;
     const above = rect.top - MARGIN - GAP;
@@ -222,12 +222,9 @@ export default function Select({ label, ariaLabel, value, options, onChange, dis
         disabled={option.disabled} aria-selected={option.value === value} onKeyDown={event => onOptionKey(event, index)} onClick={() => choose(index)}
         className={`flex w-full items-center gap-2.5 rounded-lg px-3 py-2.5 text-left text-sm ${FOCUS_RING} ${option.value === value ? "bg-green-50 font-semibold text-green-900" : "text-gray-700 hover:bg-gray-50"} disabled:cursor-not-allowed disabled:opacity-40`}>
         {option.icon && <span className="shrink-0" aria-hidden="true">{option.icon}</span>}
-        <span className="min-w-0 flex-1"><span className={menuMinWidth ? "block whitespace-normal break-words" : "block truncate"}>{option.label}</span>{(option.detail || option.description) && <span className="block truncate text-[11px] font-normal text-gray-500">{option.detail ?? option.description}</span>}</span>
+        <span className="min-w-0 flex-1"><span className="block whitespace-normal break-words">{option.label}</span>{(option.detail || option.description) && <span className="block truncate text-[11px] font-normal text-gray-500">{option.detail ?? option.description}</span>}</span>
         {option.value === value && <Check className="h-4 w-4 shrink-0 text-green-700" aria-hidden="true" />}
       </button>)}
     </div>, host)}
   </span>;
 }
-
-
-

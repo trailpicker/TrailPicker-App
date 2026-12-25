@@ -1,7 +1,6 @@
 /** Adapter for Weather Engine schema 1.0. Imported by the server weather service only. */
 import { readBoundedText } from '../request-limits';
 import { WeatherCache } from './cache';
-import { dateKey } from './core';
 import { MODELS, assessModel, type ModelHour, type ModelDay } from './model-forecast';
 import type { Alert } from './core';
 
@@ -63,12 +62,28 @@ export function parseEngineForecast(raw: unknown, query: Query) {
   }
   if (coverage.available_hours !== available.length || keys.some(k => fields[k] !== fieldCounts[k])) throw invalid();
   const days: ModelDay[] = [];
+  const engineLocalTimes: Record<string,string> = {};
+  const dayBounds: {date:string; start:number; end:number}[] = [];
+  for (const value of rows) {
+    const row = record(value), time = instant(row.valid_time);
+    const local = row.local_time;
+    if (typeof local !== 'string' || !/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d+)?(?:Z|[+-]\d{2}:\d{2})$/.test(local) || instant(local)!==time) throw invalid();
+    engineLocalTimes[time]=local;
+  }
+  const localDate = (time:string) => engineLocalTimes[time]?.slice(0,10);
+  let generatedDate = '';
   const seen = new Set<string>();
   for (const value of list(data.daily)) {
     const row = record(value), date = row.date;
     if (typeof date !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(date) || seen.has(date)) throw invalid();
     seen.add(date);
-    const dayHours = available.filter(h => dateKey(h.time,query.zone) === date);
+    const start = Date.parse(instant(row.start_time)), end = Date.parse(instant(row.end_time));
+    if (end <= start || end-start > 26*3600000 || dayBounds.some(b=>start<b.end && end>b.start)) throw invalid();
+    dayBounds.push({date,start,end});
+    if (Date.parse(generated)>=start && Date.parse(generated)<end) generatedDate=date;
+    const inDay = (time:string) => Date.parse(time)>=start && Date.parse(time)<end;
+    if (expected.some(time=>inDay(time)!==(localDate(time)===date))) throw invalid();
+    const dayHours = available.filter(h => inDay(h.time));
     const expectedSamples = count(row.expected_samples,26), samples = count(row.available_samples,expectedSamples);
     const tempSamples = count(record(row.sample_coverage).temperature_c,expectedSamples);
     const coveredHours = number(row.precip_covered_hours,0,26);
@@ -79,11 +94,11 @@ export function parseEngineForecast(raw: unknown, query: Query) {
       cloudCover:number(row.cloud_avg_pct,0,100) ?? undefined, humidity:number(row.humidity_avg_pct,0,100), snowDepth:number(row.snow_depth_last_cm,0), precipMm,
       precipCoveredHours:coveredHours, dayHours:number(row.day_hours,0,26) ?? expectedSamples, complete:row.complete, qualityFlags:flags(row.quality_flags),
       summary:'Deterministic model estimates; precipitation amount is liquid-water equivalent.', model:modelNames.join(' / '), samples, sampledExtrema:true,
-      temperatureCoverage:{received:tempSamples,expected:expectedSamples,remainingDay:date===dateKey(generated,query.zone)}});
+      temperatureCoverage:{received:tempSamples,expected:expectedSamples,remainingDay:Date.parse(generated)>=start && Date.parse(generated)<end}});
   }
-  if (expected.some(time=>!seen.has(dateKey(time,query.zone)))) throw invalid();
+  if (expected.some(time=>!seen.has(localDate(time)))) throw invalid();
   const transitions = list(data.transitions).map(value=>{const t=record(value), from=modelDef(t.from), to=modelDef(t.to); if(!from||!to) throw invalid(); return {validTime:instant(t.valid_time),from:from.id,to:to.id};});
-  return {generated,models,available,expected,days,transitions,warnings:flags(data.warnings),coverage:{requested:rows.length,available:available.length}};
+  return {generated,generatedDate,engineLocalTimes,models,available,expected,days,transitions,warnings:flags(data.warnings),coverage:{requested:rows.length,available:available.length}};
 }
 export type EngineForecast = ReturnType<typeof parseEngineForecast>;
 const cache = new WeatherCache(64);
@@ -121,16 +136,16 @@ export async function fetchEngine(query: Query, signal?: AbortSignal, onAccess?:
   return result.value;
 }
 export function engineWeather(forecast: EngineForecast, query: Query, alerts: Alerts) {
-  const matching = (time:string) => !query.date || dateKey(time,query.zone) === query.date;
+  const matching = (time:string) => !query.date || forecast.engineLocalTimes[time]?.slice(0,10) === query.date;
   const hourly = forecast.available.filter(h=>matching(h.time));
   const expectedTemperatureTimes = forecast.expected.filter(matching);
   const daily = forecast.days.filter(d=>!query.date || d.date===query.date);
-  const now = Date.parse(forecast.generated);
   const incomplete = hourly.length < expectedTemperatureTimes.length || alerts.status !== 'ok';
-  const assessment = assessModel(hourly, !query.date || query.date===dateKey(now,query.zone) ? alerts.items.length : 0, incomplete,{requestedSamples:expectedTemperatureTimes.length,alertsAvailable:alerts.status==='ok'});
+  const assessment = assessModel(hourly, !query.date || query.date===forecast.generatedDate ? alerts.items.length : 0, incomplete,{requestedSamples:expectedTemperatureTimes.length,alertsAvailable:alerts.status==='ok'});
   return { query, alerts, sampleDensity:'detail' as const, modelsAvailable:forecast.models.map(m=>m.id), hourly, daily,
-    provider:'engine' as const, engineCoverage:{requested:expectedTemperatureTimes.length,available:hourly.length}, engineTransitions:forecast.transitions.filter(t=>matching(t.validTime)), engineWarnings:forecast.warnings.map(w=>{const model=MODELS.find(m=>w.startsWith(`${m.id}:`));return model ? `${model.id}: source data notice` : "Weather Engine source data notice";}),
+    provider:'engine' as const, engineLocalTimes:forecast.engineLocalTimes, engineCoverage:{requested:expectedTemperatureTimes.length,available:hourly.length}, engineTransitions:forecast.transitions.filter(t=>matching(t.validTime)), engineWarnings:forecast.warnings.map(w=>{const model=MODELS.find(m=>w.startsWith(`${m.id}:`));return model ? `${model.id}: source data notice` : "Weather Engine source data notice";}),
     modelRunKey:forecast.models.map(m=>`${m.id}@${m.run}`).join(','), secondaryRunKey:'engine:1.0', expectedTemperatureTimes, temperatureSamples:hourly, displayTimes:hourly.map(h=>h.time), requestedSamples:expectedTemperatureTimes.length,
     deadlineReached:false, assessment, forecastStale:!hourly.length, hourlyStale:!hourly.length, generated:forecast.generated,
     limitation:'ECCC deterministic grid model estimates, not observations or elevation-corrected mountain forecasts. Precipitation is liquid-water equivalent, not probability or snowfall. GDPS hours may be interpolated. Partial days and missing fields remain explicitly labelled.' };
 }
+

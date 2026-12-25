@@ -61,7 +61,7 @@ export default function ItemCategoryToggle({
                     rounded-full px-2 py-0.5 max-md:min-h-9 max-md:px-3 text-[10px] font-semibold
                     cursor-pointer transition whitespace-nowrap
                     ${optimisticCategory === "worn"
-                        ? "bg-amber-400 text-amber-950"
+                        ? "bg-[#eab308] text-[#493700]"
                         : "text-gray-400 hover:text-gray-600"
                     }
                 `}
@@ -77,7 +77,7 @@ export default function ItemCategoryToggle({
                     rounded-full px-2 py-0.5 max-md:min-h-9 max-md:px-3 text-[10px] font-semibold
                     cursor-pointer transition whitespace-nowrap
                     ${optimisticCategory === "consumable"
-                        ? "bg-emerald-400 text-emerald-950"
+                        ? "bg-[#20b2a0] text-[#073d35]"
                         : "text-gray-400 hover:text-gray-600"
                     }
                 `}
@@ -87,3 +87,4 @@ export default function ItemCategoryToggle({
         </div>
     );
 }
+

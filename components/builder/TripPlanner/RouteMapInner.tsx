@@ -31,7 +31,9 @@ const shapingWaypointIcon = divIcon({
 });
 
 export type MapFocus = { lat: number; lng: number; request: number };
+export type RouteBasemap = "standard" | "topographic" | "outdoor";
 type Props = {
+  basemap?: RouteBasemap;
   points: Waypoint[];
   fallback: [number, number] | null;
   onPick?: (lat: number, lng: number) => void;
@@ -416,13 +418,20 @@ function StopMarkerLayer({ points, selectedId, activeDayId, expandedDayIds, onSe
   </>;
 }
 
-export default function RouteMapInner({ points, fallback, onPick, onSelect, onMove, onInsert, onMoveVia, onRemoveVia, selectedId, activeDayId, expandedDayIds, editing = false, compact = false, profileDocked = false, profileOpen = false, hoverLocation, focus, waterRefills, onWaterEdit }: Props) {
-  const [mapBlocked,setMapBlocked] = useState(false);
+export default function RouteMapInner({ basemap = "standard", points, fallback, onPick, onSelect, onMove, onInsert, onMoveVia, onRemoveVia, selectedId, activeDayId, expandedDayIds, editing = false, compact = false, profileDocked = false, profileOpen = false, hoverLocation, focus, waterRefills, onWaterEdit }: Props) {
+  const [blockedBasemap, setBlockedBasemap] = useState<RouteBasemap | null>(null);
+  const mapBlocked = blockedBasemap === basemap;
+  const topo = basemap === "topographic";
+  const outdoor = basemap === "outdoor";
+  const outdoorKey = process.env.NEXT_PUBLIC_MAPTILER_API_KEY?.trim() ?? "";
   const first = points[0] ? [points[0].lat,points[0].lng] : fallback;
   const external = first ? `https://www.openstreetmap.org/?mlat=${first[0]}&mlon=${first[1]}#map=12/${first[0]}/${first[1]}` : "https://www.openstreetmap.org/";
   return <MapContainer center={fallback ?? [49.7, -123.1]} zoom={fallback ? 12 : 9} zoomControl={false} scrollWheelZoom={false} className={profileDocked ? "trailpicker-route-map relative z-0 h-[500px] w-full sm:h-[600px] xl:h-full" : compact ? "relative z-0 h-[480px] w-full sm:h-[580px] xl:h-[min(75vh,760px)]" : "relative z-0 h-[420px] w-full sm:h-[480px]"}>
-    <TileLayer referrerPolicy="origin" eventHandlers={{tileerror:()=>setMapBlocked(true)}} url="https://tile.openstreetmap.org/{z}/{x}/{y}.png" attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors' />
-    {mapBlocked && <div role="status" className="absolute inset-x-3 top-16 z-[1000] rounded-lg border border-amber-200 bg-white/95 px-3 py-2 text-xs text-slate-700 shadow-md">Map tiles unavailable. Route stops are still listed in the itinerary. <a href={external} target="_blank" rel="noopener noreferrer" className="font-semibold text-green-900 underline">Open map externally</a></div>}
+    <TileLayer key={basemap} referrerPolicy="origin" maxNativeZoom={topo ? 17 : 19} maxZoom={19}
+      eventHandlers={{ tileerror: () => setBlockedBasemap(basemap), tileload: () => setBlockedBasemap(previous => previous === basemap ? null : previous) }}
+      url={outdoor ? `https://api.maptiler.com/maps/outdoor-v4/256/{z}/{x}/{y}.png?key=${encodeURIComponent(outdoorKey)}` : topo ? "https://{s}.tile.opentopomap.org/{z}/{x}/{y}.png" : "https://tile.openstreetmap.org/{z}/{x}/{y}.png"}
+      attribution={outdoor ? '&copy; <a href="https://www.maptiler.com/copyright/">MapTiler</a> &copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors' : topo ? '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors, SRTM | Map style: <a href="https://opentopomap.org/">OpenTopoMap</a> (<a href="https://creativecommons.org/licenses/by-sa/3.0/">CC BY-SA</a>)' : '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'} />
+    {mapBlocked && <div role="status" className="absolute inset-x-3 top-16 z-[1000] rounded-lg border border-amber-200 bg-white/95 px-3 py-2 text-xs text-slate-700 shadow-md">Map tiles unavailable. {(topo || outdoor) && "Try another basemap in Map options. "}Route stops are still listed in the itinerary. <a href={external} target="_blank" rel="noopener noreferrer" className="font-semibold text-green-900 underline">Open map externally</a></div>}
     <FocusSelectedDay points={points} activeDayId={activeDayId} />
     <Controls points={points} onPick={onPick} focus={focus} />
     <RefreshMapOnResize />
@@ -493,6 +502,7 @@ export default function RouteMapInner({ points, fallback, onPick, onSelect, onMo
     {!points.length && fallback && <Marker position={fallback} icon={divIcon({ html: waypointMarkerHtml("waypoint", 1, false, 32), className: "trailpicker-stop-icon", iconSize: [32, 32], iconAnchor: [16, 16] })} title="Trip location"><Popup>Trip location · add your first route stop here or explore the map.</Popup></Marker>}
   </MapContainer>;
 }
+
 
 
 

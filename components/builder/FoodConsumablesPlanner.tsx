@@ -22,7 +22,7 @@ import {createConsumablesReport} from "@/lib/consumables-report";
 import FoodInventorySection from "@/components/builder/FoodInventorySection";
 import {useTripFoodDraft} from "@/components/builder/TripFoodDraft";
 import { useDisplayPreferences } from "@/components/settings/DisplayPreferencesProvider";
-import { weightText } from "@/lib/user-preferences";
+import { inventoryWeightText } from "@/lib/user-preferences";
 
 import {
   type FoodPlan,
@@ -34,7 +34,7 @@ const defaultWater = { startingLiters:0, countInPack:true, reserveLiters:0, cont
 export default function FoodConsumablesPlanner({ pack, trip }: { pack: PackAnalysis; trip: PlannerBuild }) {
   const workspace=useWorkspace();
   const { weightUnit } = useDisplayPreferences();
-  const format = (grams: number) => weightText(Math.max(0, grams), weightUnit);
+  const format = (grams: number) => inventoryWeightText(Math.max(0, grams), weightUnit);
   const {plan,report,dirty,saving,status,updatePlan,save}=useTripFoodDraft();
   const [inventoryTarget,setInventoryTarget]=useState<InventoryTarget|null>(null);
   const [inventoryNotice,setInventoryNotice]=useState("");
@@ -99,24 +99,22 @@ export default function FoodConsumablesPlanner({ pack, trip }: { pack: PackAnaly
   // Use the normal report pipeline for draft previews, including automatic and meal water.
   const editorReport=useMemo(()=>editorDraft?createConsumablesReport(editorDraft.value,dayIds,route,pack,report.waterContext):report,[editorDraft,pack,dayIds,route,report]);
 
-  const carriedWeight = <div className="mt-8 space-y-5">
-        <section id="carried-weight" className="min-w-0 space-y-4" aria-labelledby="consumable-analysis-heading">
-          <h3 id="consumable-analysis-heading" className="text-lg font-bold text-gray-950">Carried weight</h3>
+  const carriedWeight = <div className={workspace ? "space-y-3" : "mt-8 space-y-5"}>
+        <section id="carried-weight" className="min-w-0 space-y-4" aria-label={workspace ? "Carried weight" : undefined} aria-labelledby={workspace ? undefined : "consumable-analysis-heading"}>
+          {!workspace && <h3 id="consumable-analysis-heading" className="text-lg font-bold text-gray-950">Carried weight</h3>}
 
-          <UnifiedCarriedWeight report={report} onInspectEvents={()=>openChronology("all")} />
+          <UnifiedCarriedWeight flatWorkspace={Boolean(workspace)} report={report} onInspectEvents={()=>openChronology("all")} />
 
 
         </section>
       </div>;
 
   return (
-    <section aria-labelledby="food-consumables-heading" className="min-w-0 scroll-mt-20 border-b border-gray-200 pb-6 text-gray-800">
-      <header className="mb-4 flex flex-wrap items-start justify-between gap-3">
-        <div>
-          <h2 id="food-consumables-heading" className="text-xl font-bold text-gray-950">Food & consumables</h2>
-          <p className="mt-1 text-sm text-gray-500">Prepare supplies and meals; see how they change across the trip.</p>
-        </div>
-        <div className="flex flex-wrap items-center gap-3 text-xs font-medium text-gray-500">
+    <section id="food-consumables-heading" aria-label="Supplies" className={`min-w-0 scroll-mt-20 text-gray-800 ${workspace ? "" : "border-b border-gray-200 pb-6"}`}>
+      {status && <p role="status" className="mb-4 rounded-lg border border-gray-200 bg-gray-50 px-3 py-2 text-xs text-gray-700">{status}</p>}
+
+      <section aria-label="Inventory" className="min-w-0">
+              <UnifiedInventory toolbarStatus={<div className="flex flex-wrap items-center gap-3 text-xs font-medium text-gray-500">
           {dirty ? (
             <button type="button" onClick={save} disabled={saving}
               className="inline-flex min-h-9 items-center gap-2 rounded-lg bg-green-900 px-3.5 py-2 text-xs font-semibold text-white transition-colors hover:bg-green-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-green-700 disabled:opacity-50">
@@ -124,12 +122,7 @@ export default function FoodConsumablesPlanner({ pack, trip }: { pack: PackAnaly
             </button>
           ) : <span className="inline-flex items-center gap-1.5"><Check aria-hidden="true" className="h-3.5 w-3.5 text-green-700" /> Saved</span>}
           <span className="inline-flex items-center gap-1.5"><LockKeyhole aria-hidden="true" className="h-3.5 w-3.5" /> Private when sharing</span>
-        </div>
-      </header>
-      {status && <p role="status" className="mb-4 rounded-lg border border-gray-200 bg-gray-50 px-3 py-2 text-xs text-gray-700">{status}</p>}
-
-      <section aria-label="Inventory" className="min-w-0">
-              <UnifiedInventory active={true} rows={rows} target={inventoryTarget} onTarget={editTarget} onAdd={addInventoryItem} summary={inventorySummary} archiveCount={plan.foodTrash?.length??0} onFoodQuantity={changeFoodQuantity} onSetFoodQuantity={(id,value)=>updatePlan(setInventoryFoodQuantity(plan,id,value))} formatWeight={format} onRemove={removeItem} notice={inventoryNotice} editorNew={editorDraft?.isNew} onApplyEditor={editorDraft?applyEditor:undefined} editorError={editorError}>
+        </div>} flatWorkspace={Boolean(workspace)} active={true} rows={rows} target={inventoryTarget} onTarget={editTarget} onAdd={addInventoryItem} summary={inventorySummary} archiveCount={plan.foodTrash?.length??0} onFoodQuantity={changeFoodQuantity} onSetFoodQuantity={(id,value)=>updatePlan(setInventoryFoodQuantity(plan,id,value))} formatWeight={format} onRemove={removeItem} notice={inventoryNotice} editorNew={editorDraft?.isNew} onApplyEditor={editorDraft?applyEditor:undefined} editorError={editorError}>
               {/* The food editor remains mounted for global import/export and archive recovery. */}
               <div hidden={!foodTarget} className="min-w-0 space-y-5">
                 <FoodInventorySection buildId={trip.id} plan={editorPlan} exportFoods={plan.foods} onChange={changeEditorPlan} forecast={editorReport.food} days={days} format={format} inventoryTarget={inventoryTarget} onClose={()=>editTarget(null)} onRevealImport={revealImport} onFocusFood={editorDraft?id=>setInventoryTarget({kind:"food",id}):undefined}/>
@@ -147,6 +140,8 @@ export default function FoodConsumablesPlanner({ pack, trip }: { pack: PackAnaly
     </section>
   );
 }
+
+
 
 
 

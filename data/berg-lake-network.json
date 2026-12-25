@@ -1,0 +1,412 @@
+{
+  "destinationId": "berg-lake-trail",
+  "nodes": [
+    {
+      "id": "trailhead",
+      "name": "Berg Lake trailhead",
+      "kind": "trailhead",
+      "coordinates": null,
+      "listedKm": 0,
+      "provenance": null
+    },
+    {
+      "id": "kinney-lake-robson",
+      "name": "Kinney Lake Campground",
+      "kind": "campground",
+      "coordinates": null,
+      "listedKm": 6.5,
+      "provenance": null
+    },
+    {
+      "id": "whitehorn-robson",
+      "name": "Whitehorn Campground",
+      "kind": "campground",
+      "coordinates": null,
+      "listedKm": 10.5,
+      "provenance": null
+    },
+    {
+      "id": "emperor-falls-robson",
+      "name": "Emperor Falls Campground",
+      "kind": "campground",
+      "coordinates": null,
+      "listedKm": 15,
+      "provenance": null
+    },
+    {
+      "id": "marmot-robson",
+      "name": "Marmot Campground",
+      "kind": "campground",
+      "coordinates": null,
+      "listedKm": 17.5,
+      "provenance": null
+    },
+    {
+      "id": "berg-lake-robson",
+      "name": "Berg Lake Campground",
+      "kind": "campground",
+      "coordinates": null,
+      "listedKm": 19.5,
+      "provenance": null
+    },
+    {
+      "id": "rearguard-robson",
+      "name": "Rearguard Campground",
+      "kind": "campground",
+      "coordinates": null,
+      "listedKm": 20.5,
+      "provenance": null
+    },
+    {
+      "id": "robson-pass-robson",
+      "name": "Robson Pass Campground",
+      "kind": "campground",
+      "coordinates": null,
+      "listedKm": 21.5,
+      "provenance": null
+    },
+    {
+      "id": "kinney-lake-destination",
+      "name": "Kinney Lake",
+      "kind": "landmark",
+      "coordinates": null,
+      "listedKm": 5,
+      "provenance": null
+    },
+    {
+      "id": "snowbird-pass",
+      "name": "Snowbird Pass",
+      "kind": "landmark",
+      "coordinates": null,
+      "listedKm": null,
+      "provenance": null
+    },
+    {
+      "id": "hargreaves-lake",
+      "name": "Hargreaves Lake",
+      "kind": "landmark",
+      "coordinates": null,
+      "listedKm": null,
+      "provenance": null
+    },
+    {
+      "id": "toboggan-falls",
+      "name": "Toboggan Falls",
+      "kind": "landmark",
+      "coordinates": null,
+      "listedKm": null,
+      "provenance": null
+    },
+    {
+      "id": "mumm-basin",
+      "name": "Mumm Basin",
+      "kind": "landmark",
+      "coordinates": null,
+      "listedKm": null,
+      "provenance": null
+    },
+    {
+      "id": "valley-of-thousand-falls",
+      "name": "Valley of a Thousand Falls",
+      "kind": "landmark",
+      "coordinates": null,
+      "listedKm": null,
+      "provenance": null
+    },
+    {
+      "id": "white-falls",
+      "name": "White Falls",
+      "kind": "landmark",
+      "coordinates": null,
+      "listedKm": null,
+      "provenance": null
+    },
+    {
+      "id": "falls-of-the-pool",
+      "name": "Falls of the Pool",
+      "kind": "landmark",
+      "coordinates": null,
+      "listedKm": null,
+      "provenance": null
+    },
+    {
+      "id": "emperor-falls-viewpoint",
+      "name": "Emperor Falls",
+      "kind": "landmark",
+      "coordinates": null,
+      "listedKm": null,
+      "provenance": null
+    },
+    {
+      "id": "berg-lake-feature",
+      "name": "Berg Lake",
+      "kind": "landmark",
+      "coordinates": null,
+      "listedKm": null,
+      "provenance": null
+    },
+    {
+      "id": "berg-glacier",
+      "name": "Berg Glacier",
+      "kind": "landmark",
+      "coordinates": null,
+      "listedKm": null,
+      "provenance": null
+    },
+    {
+      "id": "mist-glacier",
+      "name": "Mist Glacier",
+      "kind": "landmark",
+      "coordinates": null,
+      "listedKm": null,
+      "provenance": null
+    },
+    {
+      "id": "mount-robson",
+      "name": "Mount Robson",
+      "kind": "landmark",
+      "coordinates": null,
+      "listedKm": null,
+      "provenance": null
+    },
+    {
+      "id": "robson-pass-feature",
+      "name": "Robson Pass",
+      "kind": "landmark",
+      "coordinates": null,
+      "listedKm": null,
+      "provenance": null
+    },
+    {
+      "id": "reef-icefield",
+      "name": "Reef Icefield",
+      "kind": "landmark",
+      "coordinates": null,
+      "listedKm": null,
+      "provenance": null
+    }
+  ],
+  "segments": [
+    {
+      "id": "guide-1",
+      "fromId": "trailhead",
+      "toId": "kinney-lake-destination",
+      "geometry": null,
+      "elevationsM": null,
+      "status": "mapped"
+    },
+    {
+      "id": "guide-2",
+      "fromId": "kinney-lake-destination",
+      "toId": "kinney-lake-robson",
+      "geometry": null,
+      "elevationsM": null,
+      "status": "mapped"
+    },
+    {
+      "id": "guide-3",
+      "fromId": "kinney-lake-robson",
+      "toId": "whitehorn-robson",
+      "geometry": null,
+      "elevationsM": null,
+      "status": "mapped"
+    },
+    {
+      "id": "guide-4",
+      "fromId": "whitehorn-robson",
+      "toId": "emperor-falls-robson",
+      "geometry": null,
+      "elevationsM": null,
+      "status": "mapped"
+    },
+    {
+      "id": "guide-5",
+      "fromId": "emperor-falls-robson",
+      "toId": "marmot-robson",
+      "geometry": null,
+      "elevationsM": null,
+      "status": "mapped"
+    },
+    {
+      "id": "guide-6",
+      "fromId": "marmot-robson",
+      "toId": "berg-lake-robson",
+      "geometry": null,
+      "elevationsM": null,
+      "status": "mapped"
+    },
+    {
+      "id": "guide-7",
+      "fromId": "berg-lake-robson",
+      "toId": "rearguard-robson",
+      "geometry": null,
+      "elevationsM": null,
+      "status": "mapped"
+    },
+    {
+      "id": "guide-8",
+      "fromId": "rearguard-robson",
+      "toId": "robson-pass-robson",
+      "geometry": null,
+      "elevationsM": null,
+      "status": "mapped"
+    }
+  ],
+  "routes": [
+    {
+      "id": "main",
+      "name": "Main trail corridor",
+      "segmentIds": [
+        "guide-1",
+        "guide-2",
+        "guide-3",
+        "guide-4",
+        "guide-5",
+        "guide-6",
+        "guide-7",
+        "guide-8"
+      ],
+      "kind": "main",
+      "evidence": "current-official",
+      "note": "Mapped overview only; consult official current access and trail information. Connected OSM alignment, not an official surveyed route."
+    },
+    {
+      "id": "snowbird-pass",
+      "name": "Snowbird Pass",
+      "kind": "side-trip",
+      "evidence": "current-official",
+      "segmentIds": [
+        "snowbird-pass-1"
+      ],
+      "note": "Mapped overview only; consult official current access and trail information. Includes a demanding mountain route and seasonal wildlife closure."
+    },
+    {
+      "id": "hargreaves-lake",
+      "name": "Hargreaves Lake",
+      "kind": "side-trip",
+      "evidence": "historical-map",
+      "segmentIds": [
+        "hargreaves-lake-1"
+      ],
+      "note": "Mapped overview only; consult official current access and trail information. "
+    },
+    {
+      "id": "toboggan-falls",
+      "name": "Toboggan Falls",
+      "kind": "side-trip",
+      "evidence": "historical-map",
+      "segmentIds": [
+        "toboggan-falls-1"
+      ],
+      "note": "Mapped overview only; consult official current access and trail information. "
+    },
+    {
+      "id": "mumm-basin",
+      "name": "Mumm Basin",
+      "kind": "side-trip",
+      "evidence": "historical-map",
+      "segmentIds": [
+        "mumm-basin-1",
+        "mumm-basin-2"
+      ],
+      "note": "Mapped overview only; consult official current access and trail information. Two independently mapped portions; continuity not established."
+    },
+    {
+      "id": "emperor-falls-viewpoint",
+      "name": "Emperor Falls viewpoint",
+      "kind": "spur",
+      "evidence": "research-candidate",
+      "segmentIds": [
+        "emperor-falls-viewpoint-1"
+      ],
+      "note": "Mapped overview only; consult official current access and trail information. "
+    }
+  ],
+  "sources": [
+    {
+      "url": "https://bcparks.ca/mount-robson-park/berg-lake-trail/",
+      "note": "Official page says updated map pending; checked 2026-12-16"
+    },
+    {
+      "url": "https://engage.gov.bc.ca/bcparksblog/2023/06/16/rebuilding-the-berg-lake-trail-phase-one-complete/",
+      "note": "Documents realignment and bridge work"
+    },
+    {
+      "url": "https://nrs.objectstore.gov.bc.ca/kuwyyf/berg_lake_trail_map_fce7c2b377.pdf",
+      "note": "Historical map only; not accepted as current geometry"
+    }
+  ],
+  "guideSections": [
+    {
+      "id": "guide-1",
+      "name": "Berg Lake trailhead \u2192 Kinney Lake",
+      "fromId": "trailhead",
+      "toId": "kinney-lake-destination",
+      "status": "mapped"
+    },
+    {
+      "id": "guide-2",
+      "name": "Kinney Lake \u2192 Kinney Lake Campground",
+      "fromId": "kinney-lake-destination",
+      "toId": "kinney-lake-robson",
+      "status": "mapped"
+    },
+    {
+      "id": "guide-3",
+      "name": "Kinney Lake Campground \u2192 Whitehorn Campground",
+      "fromId": "kinney-lake-robson",
+      "toId": "whitehorn-robson",
+      "status": "mapped"
+    },
+    {
+      "id": "guide-4",
+      "name": "Whitehorn Campground \u2192 Emperor Falls Campground",
+      "fromId": "whitehorn-robson",
+      "toId": "emperor-falls-robson",
+      "status": "mapped"
+    },
+    {
+      "id": "guide-5",
+      "name": "Emperor Falls Campground \u2192 Marmot Campground",
+      "fromId": "emperor-falls-robson",
+      "toId": "marmot-robson",
+      "status": "mapped"
+    },
+    {
+      "id": "guide-6",
+      "name": "Marmot Campground \u2192 Berg Lake Campground",
+      "fromId": "marmot-robson",
+      "toId": "berg-lake-robson",
+      "status": "mapped"
+    },
+    {
+      "id": "guide-7",
+      "name": "Berg Lake Campground \u2192 Rearguard Campground",
+      "fromId": "berg-lake-robson",
+      "toId": "rearguard-robson",
+      "status": "mapped"
+    },
+    {
+      "id": "guide-8",
+      "name": "Rearguard Campground \u2192 Robson Pass Campground",
+      "fromId": "rearguard-robson",
+      "toId": "robson-pass-robson",
+      "status": "mapped"
+    }
+  ],
+  "pointsOfInterest": [
+    "kinney-lake-destination",
+    "valley-of-thousand-falls",
+    "white-falls",
+    "falls-of-the-pool",
+    "emperor-falls-viewpoint",
+    "berg-lake-feature",
+    "berg-glacier",
+    "mist-glacier",
+    "mount-robson",
+    "robson-pass-feature",
+    "reef-icefield",
+    "hargreaves-lake",
+    "toboggan-falls"
+  ]
+}

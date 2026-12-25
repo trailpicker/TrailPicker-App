@@ -68,6 +68,8 @@
 │   │   │   └── page.tsx
 │   │   ├── favorites/
 │   │   │   └── page.tsx
+│   │   ├── food-meals/
+│   │   │   └── page.tsx
 │   │   ├── foods/
 │   │   │   └── page.tsx
 │   │   ├── gear/
@@ -76,6 +78,14 @@
 │   │   ├── meals/
 │   │   │   └── page.tsx
 │   │   ├── reviews/
+│   │   │   └── page.tsx
+│   │   ├── templates/
+│   │   │   ├── food/
+│   │   │   │   └── page.tsx
+│   │   │   ├── gear/
+│   │   │   │   └── page.tsx
+│   │   │   ├── meals/
+│   │   │   │   └── page.tsx
 │   │   │   └── page.tsx
 │   │   ├── actions.ts
 │   │   ├── layout.tsx
@@ -114,6 +124,7 @@
 │   │   │   ├── RouteProfileDock.tsx
 │   │   │   ├── StopSelectPicker.tsx
 │   │   │   ├── StopTimePicker.tsx
+│   │   │   ├── TerrainRoutePanel.tsx
 │   │   │   ├── TripDateShorteningDialog.tsx
 │   │   │   ├── TripEditForm.tsx
 │   │   │   ├── TripInformation.tsx
@@ -166,15 +177,25 @@
 │   │   ├── useIgnoredFindings.ts
 │   │   ├── WaterRateSettings.tsx
 │   │   ├── WaterSystemSection.tsx
-│   │   └── WeightSummary.tsx
+│   │   ├── WeightSummary.tsx
+│   │   ├── WorkspaceSidebar.tsx
+│   │   └── WorkspaceTable.tsx
 │   ├── dev/
 │   │   └── DesignPlayground.tsx
 │   ├── discover/
 │   │   ├── AdventureFinder.tsx
+│   │   ├── BergGuideNotes.tsx
+│   │   ├── BergLakeItinerary.tsx
+│   │   ├── BergLakeMap.tsx
+│   │   ├── BergLakeMapInner.tsx
+│   │   ├── BergLakeNetworkStatus.tsx
+│   │   ├── BergOverview.tsx
+│   │   ├── BergSeason.tsx
 │   │   ├── CtrlWheelZoom.tsx
 │   │   ├── DestinationDetail.tsx
 │   │   ├── DestinationDetailHero.tsx
 │   │   ├── DestinationSaveButton.tsx
+│   │   ├── DestinationSeason.tsx
 │   │   ├── DestinationTripForm.tsx
 │   │   ├── DiscoverDestinationMapView.tsx
 │   │   ├── DiscoverHeader.tsx
@@ -186,6 +207,7 @@
 │   │   ├── DiscoverSearchMap.tsx
 │   │   ├── DiscoverSearchMapInner.tsx
 │   │   ├── DiscoverSectionNav.tsx
+│   │   ├── ExperimentalDestination.tsx
 │   │   ├── PackActions.tsx
 │   │   ├── PackExplore.tsx
 │   │   ├── PublicPackDetail.tsx
@@ -215,18 +237,24 @@
 │   │   ├── DeleteBuildButton.tsx
 │   │   ├── GearLibraryCard.tsx
 │   │   ├── MyFoodsLibrary.tsx
-│   │   └── MyMealsLibrary.tsx
+│   │   ├── MyMealsLibrary.tsx
+│   │   ├── TemplateHeader.tsx
+│   │   └── TemplateIndex.tsx
 │   ├── settings/
 │   │   ├── DisplayPreferencesProvider.tsx
 │   │   └── SettingsClient.tsx
 │   ├── ui/
 │   │   ├── FormSelect.tsx
 │   │   ├── PlannerDialog.tsx
+│   │   ├── ResizeGrip.tsx
 │   │   └── Select.tsx
 │   ├── Navbar.tsx
 │   ├── NavbarNavigation.tsx
 │   └── ProfileDropdown.tsx
 ├── data/
+│   ├── berg-lake-elevation.json
+│   ├── berg-lake-network.json
+│   ├── berg-lake-osm.json
 │   ├── destination-coordinate-sources.json
 │   ├── destination-verified-metrics.json
 │   └── destinations.json
@@ -245,6 +273,10 @@
 │   │   ├── service.ts
 │   │   └── tz-lookup.d.ts
 │   ├── automatic-water.ts
+│   ├── berg-lake-guide.ts
+│   ├── berg-lake-itinerary.ts
+│   ├── berg-lake-network.ts
+│   ├── berg-transfer.ts
 │   ├── build-access.ts
 │   ├── build-edit-tokens.ts
 │   ├── build-history-actions.ts
@@ -441,6 +473,7 @@
 │   │   └── load-source.cjs
 │   ├── integration/
 │   │   ├── authorization.test.mjs
+│   │   ├── berg-lake-draft.test.cjs
 │   │   ├── consumables.test.mjs
 │   │   ├── discover.test.mjs
 │   │   ├── food.test.mjs
@@ -464,6 +497,8 @@
 │   │   └── weather.test.ts
 │   ├── unit/
 │   │   ├── automatic-water.test.cjs
+│   │   ├── berg-lake.test.mjs
+│   │   ├── berg-transfer.test.mjs
 │   │   ├── carried-weight.test.mjs
 │   │   ├── compatibility.test.mjs
 │   │   ├── consumables-findings.test.cjs
@@ -532,15 +567,15 @@
 - `app/api/trails/route/route.ts` (1.6 KB, 31 lines)
 - `app/api/trails/snap/route.ts` (1.4 KB, 30 lines)
 - `app/api/water-source/route.ts` (3.8 KB, 47 lines)
-- `app/api/weather/route.ts` (2.0 KB, 45 lines)
-- `app/build/[id]/page.tsx` (14.4 KB, 289 lines)
-- `app/build/actions.ts` (20.7 KB, 459 lines)
+- `app/api/weather/route.ts` (2.0 KB, 46 lines)
+- `app/build/[id]/page.tsx` (16.4 KB, 317 lines)
+- `app/build/actions.ts` (22.4 KB, 478 lines)
 - `app/build/page.tsx` (4.2 KB, 117 lines)
 - `app/community/page.tsx` (207 B, 6 lines)
 - `app/dev/page.tsx` (424 B, 15 lines)
-- `app/discover/actions.ts` (7.8 KB, 191 lines)
+- `app/discover/actions.ts` (8.9 KB, 211 lines)
 - `app/discover/community/page.tsx` (727 B, 15 lines)
-- `app/discover/destinations/[id]/page.tsx` (1.8 KB, 49 lines)
+- `app/discover/destinations/[id]/page.tsx` (2.2 KB, 51 lines)
 - `app/discover/error.tsx` (1.3 KB, 16 lines)
 - `app/discover/find/page.tsx` (920 B, 20 lines)
 - `app/discover/loading.tsx` (539 B, 9 lines)
@@ -558,17 +593,22 @@
 - `app/globals.css` (10.6 KB, 247 lines)
 - `app/layout.tsx` (1.5 KB, 54 lines)
 - `app/page.tsx` (2.1 KB, 121 lines)
-- `app/profile/actions.ts` (3.0 KB, 64 lines)
-- `app/profile/builds/page.tsx` (3.5 KB, 42 lines)
+- `app/profile/actions.ts` (3.0 KB, 67 lines)
+- `app/profile/builds/page.tsx` (3.5 KB, 43 lines)
 - `app/profile/edit/page.tsx` (2.8 KB, 26 lines)
 - `app/profile/favorites/page.tsx` (3.3 KB, 42 lines)
-- `app/profile/foods/page.tsx` (327 B, 9 lines)
+- `app/profile/food-meals/page.tsx` (121 B, 4 lines)
+- `app/profile/foods/page.tsx` (512 B, 10 lines)
 - `app/profile/gear/actions.ts` (5.2 KB, 126 lines)
 - `app/profile/gear/page.tsx` (5.7 KB, 77 lines)
-- `app/profile/layout.tsx` (4.9 KB, 103 lines)
-- `app/profile/meals/page.tsx` (358 B, 9 lines)
+- `app/profile/layout.tsx` (4.8 KB, 103 lines)
+- `app/profile/meals/page.tsx` (513 B, 10 lines)
 - `app/profile/page.tsx` (5.4 KB, 41 lines)
 - `app/profile/reviews/page.tsx` (2.2 KB, 13 lines)
+- `app/profile/templates/food/page.tsx` (1.4 KB, 25 lines)
+- `app/profile/templates/gear/page.tsx` (1.7 KB, 28 lines)
+- `app/profile/templates/meals/page.tsx` (939 B, 18 lines)
+- `app/profile/templates/page.tsx` (2.3 KB, 41 lines)
 - `app/settings/actions.ts` (3.9 KB, 100 lines)
 - `app/settings/export/route.ts` (1.6 KB, 49 lines)
 - `app/settings/page.tsx` (1.4 KB, 43 lines)
@@ -580,24 +620,24 @@
 - `components/build/LocationPicker.tsx` (11.0 KB, 270 lines)
 - `components/builder/AddCustomItemForm.tsx` (2.5 KB, 79 lines)
 - `components/builder/AddGearButton.tsx` (876 B, 51 lines)
-- `components/builder/AnalysisFindingCard.tsx` (3.6 KB, 32 lines)
+- `components/builder/AnalysisFindingCard.tsx` (12.4 KB, 121 lines)
 - `components/builder/build-data-utils.ts` (3.3 KB, 103 lines)
 - `components/builder/BuildDataTools.tsx` (64.5 KB, 1220 lines)
 - `components/builder/BuildHeader.tsx` (1.5 KB, 48 lines)
-- `components/builder/BuildRow.tsx` (10.0 KB, 210 lines)
+- `components/builder/BuildRow.tsx` (10.2 KB, 213 lines)
 - `components/builder/BuildSaveStatus.tsx` (1.1 KB, 20 lines)
 - `components/builder/BuildSettings.tsx` (5.8 KB, 119 lines)
-- `components/builder/CompatibilityBar.tsx` (5.7 KB, 97 lines)
-- `components/builder/CompatibilityDetails.tsx` (2.5 KB, 56 lines)
+- `components/builder/CompatibilityBar.tsx` (5.7 KB, 96 lines)
+- `components/builder/CompatibilityDetails.tsx` (3.2 KB, 63 lines)
 - `components/builder/ConsumablesTimeline.tsx` (19.7 KB, 458 lines)
 - `components/builder/CostSummary.tsx` (839 B, 23 lines)
-- `components/builder/FoodConsumablesPlanner.tsx` (10.4 KB, 155 lines)
+- `components/builder/FoodConsumablesPlanner.tsx` (10.3 KB, 150 lines)
 - `components/builder/FoodInventorySection.tsx` (50.1 KB, 501 lines)
 - `components/builder/FuelMealsSection.tsx` (12.9 KB, 130 lines)
 - `components/builder/FuelPlanningSection.tsx` (6.0 KB, 66 lines)
 - `components/builder/GearPicker.tsx` (12.9 KB, 248 lines)
 - `components/builder/InventoryEditorStyles.ts` (375 B, 3 lines)
-- `components/builder/ItemCategoryToggle.tsx` (2.6 KB, 90 lines)
+- `components/builder/ItemCategoryToggle.tsx` (2.6 KB, 91 lines)
 - `components/builder/MealPlanningSection.tsx` (30.8 KB, 339 lines)
 - `components/builder/MyMealsTripPicker.tsx` (3.4 KB, 28 lines)
 - `components/builder/PrivateBuildNotice.tsx` (1008 B, 17 lines)
@@ -606,53 +646,64 @@
 - `components/builder/QuantityStepperControl.tsx` (3.2 KB, 68 lines)
 - `components/builder/RemoveGearButton.tsx` (503 B, 25 lines)
 - `components/builder/RemoveItemControl.tsx` (759 B, 29 lines)
-- `components/builder/ShareBar.tsx` (3.2 KB, 88 lines)
+- `components/builder/ShareBar.tsx` (7.6 KB, 153 lines)
 - `components/builder/TripFoodDraft.tsx` (14.2 KB, 215 lines)
 - `components/builder/TripPlanner/ConsumableEventDialog.tsx` (57.2 KB, 310 lines)
-- `components/builder/TripPlanner/ConsumablesItinerary.tsx` (31.3 KB, 251 lines)
+- `components/builder/TripPlanner/ConsumablesItinerary.tsx` (31.2 KB, 247 lines)
 - `components/builder/TripPlanner/DailyResourceSummary.tsx` (11.3 KB, 108 lines)
-- `components/builder/TripPlanner/DayStopsItinerary.tsx` (56.2 KB, 974 lines)
+- `components/builder/TripPlanner/DayStopsItinerary.tsx` (55.8 KB, 972 lines)
 - `components/builder/TripPlanner/EventAddMenu.tsx` (3.1 KB, 19 lines)
 - `components/builder/TripPlanner/ItineraryWarnings.tsx` (1.3 KB, 20 lines)
 - `components/builder/TripPlanner/PermitReservationManager.tsx` (14.9 KB, 100 lines)
-- `components/builder/TripPlanner/ResizableElevationDock.tsx` (4.4 KB, 113 lines)
-- `components/builder/TripPlanner/ResizableRouteLayout.tsx` (5.5 KB, 136 lines)
+- `components/builder/TripPlanner/ResizableElevationDock.tsx` (4.1 KB, 110 lines)
+- `components/builder/TripPlanner/ResizableRouteLayout.tsx` (5.0 KB, 135 lines)
 - `components/builder/TripPlanner/ResupplyPickupDialog.tsx` (23.3 KB, 174 lines)
-- `components/builder/TripPlanner/RouteAnalysisSection.tsx` (4.7 KB, 84 lines)
+- `components/builder/TripPlanner/RouteAnalysisSection.tsx` (5.2 KB, 89 lines)
 - `components/builder/TripPlanner/RouteElevationPanel.tsx` (23.5 KB, 308 lines)
-- `components/builder/TripPlanner/RouteMapInner.tsx` (26.2 KB, 491 lines)
+- `components/builder/TripPlanner/RouteMapInner.tsx` (28.7 KB, 515 lines)
 - `components/builder/TripPlanner/RouteModeSwitchDialog.tsx` (4.2 KB, 54 lines)
 - `components/builder/TripPlanner/RouteProfileDock.tsx` (15.6 KB, 221 lines)
 - `components/builder/TripPlanner/StopSelectPicker.tsx` (210 B, 6 lines)
 - `components/builder/TripPlanner/StopTimePicker.tsx` (11.4 KB, 217 lines)
+- `components/builder/TripPlanner/TerrainRoutePanel.tsx` (23.0 KB, 269 lines)
 - `components/builder/TripPlanner/TripDateShorteningDialog.tsx` (4.3 KB, 24 lines)
 - `components/builder/TripPlanner/TripEditForm.tsx` (15.0 KB, 499 lines)
-- `components/builder/TripPlanner/TripInformation.tsx` (6.3 KB, 85 lines)
-- `components/builder/TripPlanner/TripPlanner.tsx` (5.9 KB, 135 lines)
+- `components/builder/TripPlanner/TripInformation.tsx` (6.3 KB, 86 lines)
+- `components/builder/TripPlanner/TripPlanner.tsx` (7.5 KB, 159 lines)
 - `components/builder/TripPlanner/TripPlanningWorkspace.tsx` (2.1 KB, 67 lines)
-- `components/builder/TripPlanner/TripRoute.tsx` (79.4 KB, 1687 lines)
+- `components/builder/TripPlanner/TripRoute.tsx` (81.9 KB, 1717 lines)
 - `components/builder/TripPlanner/TripSummaryCard.tsx` (6.7 KB, 208 lines)
 - `components/builder/TripPlanner/WaterWaypointPopup.tsx` (2.5 KB, 26 lines)
 - `components/builder/TripPlanner/WaypointIcon.tsx` (463 B, 8 lines)
 - `components/builder/TripPlanner/WaypointSearch.tsx` (5.0 KB, 81 lines)
-- `components/builder/TripPlanner/WeatherPanel.tsx` (46.4 KB, 613 lines)
-- `components/builder/UnifiedCarriedWeight.tsx` (18.2 KB, 153 lines)
-- `components/builder/UnifiedInventory.tsx` (31.5 KB, 317 lines)
+- `components/builder/TripPlanner/WeatherPanel.tsx` (46.8 KB, 615 lines)
+- `components/builder/UnifiedCarriedWeight.tsx` (18.5 KB, 154 lines)
+- `components/builder/UnifiedInventory.tsx` (31.2 KB, 317 lines)
 - `components/builder/useIgnoredFindings.ts` (2.4 KB, 52 lines)
 - `components/builder/WaterRateSettings.tsx` (12.0 KB, 123 lines)
 - `components/builder/WaterSystemSection.tsx` (12.1 KB, 132 lines)
-- `components/builder/WeightSummary.tsx` (3.5 KB, 94 lines)
+- `components/builder/WeightSummary.tsx` (3.5 KB, 95 lines)
 - `components/builder/workspace/ExperimentalEntry.tsx` (677 B, 9 lines)
-- `components/builder/workspace/ExperimentalWorkspace.tsx` (6.2 KB, 97 lines)
-- `components/builder/workspace/workspace-navigation.ts` (1.3 KB, 20 lines)
-- `components/builder/workspace/workspace.css` (7.6 KB, 86 lines)
+- `components/builder/workspace/ExperimentalWorkspace.tsx` (5.6 KB, 86 lines)
+- `components/builder/workspace/workspace-navigation.ts` (1.4 KB, 22 lines)
+- `components/builder/workspace/workspace.css` (28.9 KB, 315 lines)
 - `components/builder/workspace/WorkspaceContext.tsx` (668 B, 17 lines)
+- `components/builder/WorkspaceSidebar.tsx` (1.6 KB, 10 lines)
+- `components/builder/WorkspaceTable.tsx` (1.1 KB, 16 lines)
 - `components/dev/DesignPlayground.tsx` (12.3 KB, 124 lines)
 - `components/discover/AdventureFinder.tsx` (16.2 KB, 129 lines)
+- `components/discover/BergGuideNotes.tsx` (7.8 KB, 171 lines)
+- `components/discover/BergLakeItinerary.tsx` (9.8 KB, 281 lines)
+- `components/discover/BergLakeMap.tsx` (430 B, 6 lines)
+- `components/discover/BergLakeMapInner.tsx` (7.2 KB, 239 lines)
+- `components/discover/BergLakeNetworkStatus.tsx` (5.8 KB, 169 lines)
+- `components/discover/BergOverview.tsx` (12.6 KB, 123 lines)
+- `components/discover/BergSeason.tsx` (3.5 KB, 13 lines)
 - `components/discover/CtrlWheelZoom.tsx` (1.2 KB, 29 lines)
 - `components/discover/DestinationDetail.tsx` (16.8 KB, 197 lines)
 - `components/discover/DestinationDetailHero.tsx` (2.1 KB, 36 lines)
 - `components/discover/DestinationSaveButton.tsx` (1.9 KB, 31 lines)
+- `components/discover/DestinationSeason.tsx` (3.9 KB, 15 lines)
 - `components/discover/DestinationTripForm.tsx` (6.3 KB, 80 lines)
 - `components/discover/DiscoverDestinationMapView.tsx` (7.7 KB, 104 lines)
 - `components/discover/DiscoverHeader.tsx` (2.3 KB, 25 lines)
@@ -664,6 +715,7 @@
 - `components/discover/DiscoverSearchMap.tsx` (743 B, 26 lines)
 - `components/discover/DiscoverSearchMapInner.tsx` (5.7 KB, 110 lines)
 - `components/discover/DiscoverSectionNav.tsx` (1001 B, 14 lines)
+- `components/discover/ExperimentalDestination.tsx` (25.4 KB, 639 lines)
 - `components/discover/PackActions.tsx` (1.3 KB, 20 lines)
 - `components/discover/PackExplore.tsx` (11.0 KB, 62 lines)
 - `components/discover/PublicPackDetail.tsx` (9.6 KB, 69 lines)
@@ -691,21 +743,31 @@
 - `components/profile/BuildCard.tsx` (3.5 KB, 35 lines)
 - `components/profile/DeleteBuildButton.tsx` (462 B, 20 lines)
 - `components/profile/GearLibraryCard.tsx` (5.9 KB, 32 lines)
-- `components/profile/MyFoodsLibrary.tsx` (15.1 KB, 114 lines)
-- `components/profile/MyMealsLibrary.tsx` (16.3 KB, 121 lines)
-- `components/ProfileDropdown.tsx` (7.5 KB, 241 lines)
+- `components/profile/MyFoodsLibrary.tsx` (15.6 KB, 122 lines)
+- `components/profile/MyMealsLibrary.tsx` (16.5 KB, 126 lines)
+- `components/profile/TemplateHeader.tsx` (935 B, 22 lines)
+- `components/profile/TemplateIndex.tsx` (5.1 KB, 84 lines)
+- `components/ProfileDropdown.tsx` (7.5 KB, 252 lines)
 - `components/settings/DisplayPreferencesProvider.tsx` (581 B, 24 lines)
 - `components/settings/SettingsClient.tsx` (17.7 KB, 316 lines)
 - `components/ui/FormSelect.tsx` (5.9 KB, 107 lines)
 - `components/ui/PlannerDialog.tsx` (1.9 KB, 33 lines)
-- `components/ui/Select.tsx` (14.3 KB, 234 lines)
+- `components/ui/ResizeGrip.tsx` (941 B, 15 lines)
+- `components/ui/Select.tsx` (14.2 KB, 231 lines)
+- `data/berg-lake-elevation.json` (10.3 KB, 2 lines)
+- `data/berg-lake-network.json` (10.0 KB, 413 lines)
+- `data/berg-lake-osm.json` (46.3 KB, 2 lines)
 - `data/destination-coordinate-sources.json` (47.1 KB, 1194 lines)
 - `data/destination-verified-metrics.json` (54.8 KB, 1496 lines)
-- `data/destinations.json` (151.8 KB, 4710 lines)
+- `data/destinations.json` (157.6 KB, 4929 lines)
 - `DESIGN.md` (7.0 KB, 81 lines)
 - `docs.config.json` (609 B, 20 lines)
 - `eslint.config.mjs` (617 B, 21 lines)
 - `lib/automatic-water.ts` (8.5 KB, 111 lines)
+- `lib/berg-lake-guide.ts` (9.8 KB, 235 lines)
+- `lib/berg-lake-itinerary.ts` (2.1 KB, 77 lines)
+- `lib/berg-lake-network.ts` (4.0 KB, 57 lines)
+- `lib/berg-transfer.ts` (4.1 KB, 129 lines)
 - `lib/build-access.ts` (3.3 KB, 79 lines)
 - `lib/build-edit-tokens.ts` (4.3 KB, 63 lines)
 - `lib/build-history-actions.ts` (9.4 KB, 204 lines)
@@ -810,7 +872,7 @@
 - `lib/terrain-gradient-summary.ts` (3.8 KB, 98 lines)
 - `lib/tracked-build-actions.ts` (4.4 KB, 48 lines)
 - `lib/trail-routing-server.ts` (5.7 KB, 112 lines)
-- `lib/trail-routing.ts` (8.4 KB, 171 lines)
+- `lib/trail-routing.ts` (8.4 KB, 172 lines)
 - `lib/trip-arrangements.ts` (4.1 KB, 72 lines)
 - `lib/trip-date-change-actions.ts` (1022 B, 22 lines)
 - `lib/trip-date-change.ts` (6.2 KB, 62 lines)
@@ -827,7 +889,7 @@
 - `lib/unified-forecast-explain.ts` (12.6 KB, 191 lines)
 - `lib/unified-visual-analysis.ts` (7.5 KB, 110 lines)
 - `lib/use-build-autosave.ts` (7.4 KB, 139 lines)
-- `lib/user-preferences.ts` (2.5 KB, 65 lines)
+- `lib/user-preferences.ts` (2.9 KB, 71 lines)
 - `lib/water-advisory.ts` (4.6 KB, 74 lines)
 - `lib/water-assessment-view.ts` (4.2 KB, 71 lines)
 - `lib/water-compatibility.ts` (7.9 KB, 83 lines)
@@ -839,13 +901,13 @@
 - `lib/weather/canada.json` (1.5 MB, unknown lines)
 - `lib/weather/client-cache.ts` (2.0 KB, 49 lines)
 - `lib/weather/core.ts` (13.4 KB, 436 lines)
-- `lib/weather/day-view.ts` (5.8 KB, 119 lines)
-- `lib/weather/engine.ts` (10.7 KB, 137 lines)
+- `lib/weather/day-view.ts` (6.1 KB, 121 lines)
+- `lib/weather/engine.ts` (11.8 KB, 152 lines)
 - `lib/weather/locations.ts` (1.5 KB, 55 lines)
 - `lib/weather/merge.ts` (4.7 KB, 71 lines)
 - `lib/weather/model-forecast.ts` (8.8 KB, 160 lines)
-- `lib/weather/presentation.ts` (2.8 KB, 43 lines)
-- `lib/weather/service.ts` (16.6 KB, 249 lines)
+- `lib/weather/presentation.ts` (2.8 KB, 44 lines)
+- `lib/weather/service.ts` (16.7 KB, 250 lines)
 - `lib/weather/tz-lookup.d.ts` (101 B, 4 lines)
 - `lib/wilderness-location-label.ts` (2.1 KB, 32 lines)
 - `next-env.d.ts` (296 B, 8 lines)
@@ -884,7 +946,7 @@
 - `tests/components/trip-notes-preview.test.cjs` (5.1 KB, 30 lines)
 - `tests/components/water-allowance.test.cjs` (11.2 KB, 89 lines)
 - `tests/components/water-source-cleanup.test.cjs` (10.5 KB, 94 lines)
-- `tests/contracts/consumables-layout.test.cjs` (2.1 KB, 33 lines)
+- `tests/contracts/consumables-layout.test.cjs` (2.3 KB, 35 lines)
 - `tests/contracts/consumables.test.mjs` (6.2 KB, 120 lines)
 - `tests/contracts/design-foundation.test.cjs` (1.9 KB, 33 lines)
 - `tests/contracts/discover.test.mjs` (29.6 KB, 613 lines)
@@ -910,6 +972,7 @@
 - `tests/helpers/edit-boundary.cjs` (462 B, 5 lines)
 - `tests/helpers/load-source.cjs` (3.3 KB, 67 lines)
 - `tests/integration/authorization.test.mjs` (18.3 KB, 306 lines)
+- `tests/integration/berg-lake-draft.test.cjs` (4.0 KB, 55 lines)
 - `tests/integration/consumables.test.mjs` (20.0 KB, 233 lines)
 - `tests/integration/discover.test.mjs` (9.3 KB, 193 lines)
 - `tests/integration/food.test.mjs` (19.0 KB, 338 lines)
@@ -934,6 +997,8 @@
 - `tests/README.md` (4.0 KB, 40 lines)
 - `tests/unified-forecast-explain-v136.test.mjs` (13.7 KB, 185 lines)
 - `tests/unit/automatic-water.test.cjs` (20.0 KB, 163 lines)
+- `tests/unit/berg-lake.test.mjs` (3.9 KB, 69 lines)
+- `tests/unit/berg-transfer.test.mjs` (2.1 KB, 50 lines)
 - `tests/unit/carried-weight.test.mjs` (38.0 KB, 537 lines)
 - `tests/unit/compatibility.test.mjs` (18.4 KB, 298 lines)
 - `tests/unit/consumables-findings.test.cjs` (5.4 KB, 24 lines)
@@ -969,7 +1034,7 @@
 - `tests/unit/water-source-availability.test.cjs` (7.7 KB, 65 lines)
 - `tests/unit/water.test.mjs` (30.0 KB, 470 lines)
 - `tests/unit/weather-day-view.test.ts` (8.3 KB, 139 lines)
-- `tests/unit/weather-engine.test.ts` (7.2 KB, 99 lines)
+- `tests/unit/weather-engine.test.ts` (8.6 KB, 121 lines)
 - `tests/unit/weather-ui.test.ts` (2.1 KB, 34 lines)
 - `tests/unit/wilderness-location-label.test.cjs` (2.8 KB, 26 lines)
 - `tests/unit/workspace-navigation.test.cjs` (1.5 KB, 22 lines)

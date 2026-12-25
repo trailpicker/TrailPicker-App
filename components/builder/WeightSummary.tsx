@@ -49,25 +49,25 @@ export default function WeightSummary({
 
             <div className="mt-4 flex h-2 w-full overflow-hidden rounded-full bg-gray-100">
                 <div
-                    className="h-full bg-blue-500 transition-all"
+                    className="h-full bg-[#397dd6] transition-all"
                     style={{ width: `${basePct}%` }}
                 />
                 <div
-                    className="h-full bg-amber-400 transition-all"
+                    className="h-full bg-[#eab308] transition-all"
                     style={{ width: `${wornPct}%` }}
                 />
                 <div
-                    className="h-full bg-emerald-400 transition-all"
+                    className="h-full bg-[#20b2a0] transition-all"
                     style={{ width: `${consumablePct}%` }}
                 />
-                {plannedConsumables > 0 && <div className="h-full bg-green-800" style={{width:`${plannedPct}%`}} />}
+                {plannedConsumables > 0 && <div className="h-full bg-[#23734b]" style={{width:`${plannedPct}%`}} />}
             </div>
 
             <div className="mt-4 flex flex-wrap items-center gap-x-8 gap-y-2 text-sm">
-                <Stat dot="bg-blue-500" label="Base" grams={base} />
-                <Stat dot="bg-amber-400" label="Worn" grams={worn} />
-                <Stat dot="bg-emerald-400" label="Builder consumable" grams={consumable} />
-                {(plannedConsumables > 0 || plannedUnknown) && <Stat dot="bg-green-800" label="Additional starting resources (known)" grams={plannedConsumables} />}
+                <Stat dot="bg-[#397dd6]" label="Base" grams={base} />
+                <Stat dot="bg-[#eab308]" label="Worn" grams={worn} />
+                <Stat dot="bg-[#20b2a0]" label="Consumable" grams={consumable} />
+                {(plannedConsumables > 0 || plannedUnknown) && <Stat dot="bg-[#23734b]" label="Supplies" grams={plannedConsumables} />}
             </div>
         </section>
     );
@@ -91,3 +91,4 @@ function Stat({
         </div>
     );
 }
+
